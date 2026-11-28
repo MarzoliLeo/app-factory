@@ -1,0 +1,194 @@
+<title>What's around me? Direzioni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..700&family=Overpass:wght@400..800&family=Inter+Tight:wght@400..700&display=swap">
+<style>
+/* Layout: tre telefoni con la stessa struttura chiara della A; cambia solo l'identità. Interruttore chiaro/scuro in alto. */
+:root{--page:#eef0f3;--ink:#15171c;--muted:#5b6170;--chipbg:#fff;--chipline:#d5d9e0;--f-ui:"Inter Tight",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#14161b;--ink:#eceef2;--muted:#9aa1ad;--chipbg:#1d2027;--chipline:#2b2f38;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#14161b;--ink:#eceef2;--muted:#9aa1ad;--chipbg:#1d2027;--chipline:#2b2f38;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.intro{max-width:780px;margin:0 auto 20px;display:grid;gap:8px}
+.intro h1{font-size:1.55rem;margin:0;text-wrap:balance}
+.intro p{margin:0;color:var(--muted);line-height:1.5;max-width:68ch}
+.intro ul{margin:0;padding-left:1.1rem;color:var(--muted);line-height:1.5}
+.toggle{display:flex;gap:6px;margin-top:6px}
+.toggle button{font:inherit;font-weight:600;font-size:.85rem;padding:7px 14px;border-radius:99px;border:1px solid var(--chipline);background:var(--chipbg);color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.toggle button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;margin-top:20px}
+.dir{display:grid;gap:10px;width:340px;max-width:100%;align-content:start}
+.dir header{display:flex;align-items:baseline;gap:10px}
+.dir header b{font-size:1.35rem}
+.dir header span{color:var(--muted)}
+.dir .why{color:var(--muted);font-size:.86rem;line-height:1.45;margin:0}
+
+/* Struttura comune ai tre telefoni */
+.phone{width:340px;max-width:100%;height:720px;border-radius:34px;border:8px solid #0d0e12;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+.scroll{flex:1;overflow:hidden;padding:16px 16px 0;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:8px}
+.mark{width:26px;height:26px;flex:none}
+.brand{font-family:var(--f-title);font-weight:800;font-size:1.12rem;letter-spacing:-.01em}
+.search{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.search svg{width:18px;height:18px;color:var(--sub);flex:none}
+.search span{flex:1;font-weight:600}
+.search button{font:inherit;font-size:.75rem;font-weight:700;color:var(--acc-ink);background:var(--acc-soft);border:0;border-radius:calc(var(--r) - 3px);padding:6px 9px;display:flex;gap:5px;align-items:center}
+.search button svg{width:14px;height:14px;color:currentColor}
+.heading{font-family:var(--f-title);font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline}
+.heading small{font-family:var(--f-ui);font-weight:500;font-size:.68rem;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:48px 1fr;gap:12px;padding:12px}
+.date{display:grid;justify-items:center;align-content:start;line-height:1;padding-top:2px}
+.date b{font-family:var(--f-title);font-size:1.65rem;font-weight:800;color:var(--date)}
+.date small{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-top:3px}
+.body{display:grid;gap:4px;min-width:0}
+.kind{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--acc-ink);display:flex;gap:6px;align-items:center}
+.kind i{width:7px;height:7px;border-radius:50%;background:var(--dot)}
+h3{margin:0;font-family:var(--f-title);font-size:1rem;font-weight:750;line-height:1.2}
+.desc{margin:0;font-size:.8rem;color:var(--sub);line-height:1.4}
+.near{font-size:.72rem;color:var(--sub);font-weight:600}
+.open{grid-template-columns:1fr;gap:10px;border-color:var(--line-strong)}
+.open .head{display:grid;grid-template-columns:48px 1fr;gap:12px}
+.facts{display:grid;gap:7px;padding-top:8px;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:.8rem;line-height:1.35}
+.facts svg{width:16px;height:16px;color:var(--acc-ink);margin-top:1px}
+.facts strong{font-weight:700}
+.actions{display:flex;gap:8px}
+.actions span{flex:1;display:flex;justify-content:center;gap:6px;align-items:center;padding:9px;border-radius:calc(var(--r) - 2px);font-weight:700;font-size:.8rem;border:1px solid var(--line-strong)}
+.actions span:first-child{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.actions svg{width:15px;height:15px}
+.source{font-size:.76rem;font-weight:600;color:var(--acc-ink);text-decoration:underline;text-underline-offset:3px}
+.tabs{display:flex;justify-content:space-around;padding:9px 0 13px;border-top:1px solid var(--line);background:var(--bg)}
+.tabs div{display:grid;justify-items:center;gap:3px;font-size:.68rem;color:var(--sub)}
+.tabs .on{color:var(--acc-ink);font-weight:700}
+.tabs svg{width:22px;height:22px}
+
+/* ── 1 · Bacheca: la A, ma calda: rosso pomodoro, titoli Schibsted, colore per categoria ── */
+.p1{--f-title:"Schibsted Grotesk",sans-serif;--r:6px;
+  --bg:#f7f7f5;--card:#ffffff;--field:#ffffff;--fg:#1d1f24;--sub:#5f636c;--line:#e4e4e0;--line-strong:#c9c9c3;
+  --acc:#d4412a;--on-acc:#ffffff;--acc-ink:#b5361f;--acc-soft:#fbe7e2;--date:#d4412a;--dot:#d4412a;font-family:"Inter Tight",sans-serif}
+.dark .p1{--bg:#17181b;--card:#202226;--field:#202226;--fg:#efefec;--sub:#a6a9b0;--line:#2e3036;--line-strong:#40434a;
+  --acc:#ef6a50;--on-acc:#1a0f0c;--acc-ink:#f58a74;--acc-soft:#3a221d;--date:#f58a74;--dot:#f58a74}
+
+/* ── 2 · Piazza: verde ottanio + giallo evidenziatore, titoli Bricolage (il tocco umano della B) ── */
+.p2{--f-title:"Bricolage Grotesque",sans-serif;--r:14px;
+  --bg:#f3f6f6;--card:#ffffff;--field:#ffffff;--fg:#14262b;--sub:#56686d;--line:#dde6e7;--line-strong:#c2d1d3;
+  --acc:#0b5c6b;--on-acc:#ffffff;--acc-ink:#0b5c6b;--acc-soft:#dcecee;--date:#14262b;--dot:#e5b300;font-family:"Figtree",sans-serif}
+.p2 .date{background:#fff3c4;border-radius:10px;padding:6px 0}
+.p2 .date b{color:#14262b}.p2 .date small{color:#6b5a12}
+.dark .p2{--bg:#0f1b1e;--card:#162629;--field:#162629;--fg:#e7f0f1;--sub:#9fb2b5;--line:#22363a;--line-strong:#33494d;
+  --acc:#5cc3d1;--on-acc:#062227;--acc-ink:#7fd3de;--acc-soft:#173a40;--date:#e7f0f1;--dot:#f2c94c}
+.dark .p2 .date{background:#3a3412}.dark .p2 .date b{color:#f7e7a6}.dark .p2 .date small{color:#d9c77a}
+
+/* ── 3 · Segnaletica: il marrone dei cartelli turistici, carattere Overpass (nato dai cartelli stradali) ── */
+.p3{--f-title:"Overpass",sans-serif;--r:4px;
+  --bg:#f6f5f3;--card:#ffffff;--field:#ffffff;--fg:#1f1a16;--sub:#655c55;--line:#e5e1dc;--line-strong:#cdc6be;
+  --acc:#7a4421;--on-acc:#ffffff;--acc-ink:#7a4421;--acc-soft:#f1e6dc;--date:#ffffff;--dot:#7a4421;font-family:"Overpass",sans-serif}
+.p3 .date{background:#7a4421;border-radius:4px;padding:7px 0;align-self:start}
+.p3 .date small{color:#f1e1d2}
+.p3 .brand{text-transform:none}
+.dark .p3{--bg:#181512;--card:#221d19;--field:#221d19;--fg:#f1ece6;--sub:#b0a59b;--line:#332c26;--line-strong:#463d35;
+  --acc:#c98552;--on-acc:#1b120b;--acc-ink:#dc9e6e;--acc-soft:#3a2a1e;--date:#ffffff;--dot:#dc9e6e}
+.dark .p3 .date{background:#8f532b}
+@media (prefers-reduced-motion:no-preference){.phone{transition:background .2s,color .2s}}
+</style>
+
+<div class="intro">
+  <h1>Direzioni visive, secondo giro</h1>
+  <p>Tutte e tre partono dalla A: struttura chiara, data grande, si capisce subito che evento è. Cambia l'identità. Rispetto al primo giro:</p>
+  <ul>
+    <li>le informazioni sono frasi leggibili con un'icona, non etichette;</li>
+    <li>c'è il link alla pagina originale dell'evento;</li>
+    <li>ognuna ha il suo tema scuro: provalo con l'interruttore.</li>
+  </ul>
+  <p>Gli eventi sono esempi per giudicare l'aspetto. Rispondi con 1, 2 o 3, o con un mix.</p>
+  <div class="toggle" role="group" aria-label="Tema delle anteprime">
+    <button type="button" id="mode-light" aria-pressed="true">Chiaro</button>
+    <button type="button" id="mode-dark" aria-pressed="false">Scuro</button>
+  </div>
+</div>
+
+<template id="screen">
+  <div class="scroll">
+    <div class="top">
+      <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--acc)"/><circle cx="13" cy="13" r="4" fill="var(--on-acc)"/><circle cx="13" cy="13" r="8" fill="none" stroke="var(--on-acc)" stroke-width="1.6" stroke-dasharray="3 3"/></svg>
+      <span class="brand">What's around me?</span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Lucca</span>
+      <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/></svg>Posizione</button>
+    </div>
+    <div class="heading">Vicino a te <small>esempi</small></div>
+    <article class="card open">
+      <div class="head">
+        <div class="date"><b>29</b><small>ott</small></div>
+        <div class="body">
+          <div class="kind"><i></i>Fiera</div>
+          <h3>Lucca Comics &amp; Games</h3>
+          <p class="desc">Il festival di fumetto, gioco e cultura pop che ogni autunno riempie le mura e il centro storico.</p>
+        </div>
+      </div>
+      <div class="facts">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M8 10h8"/></svg><span><strong>12 minuti a piedi</strong> da dove sei</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Dal <strong>29 ottobre al 2 novembre</strong>, ogni giorno 9:00–19:00</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><span>Ideale <strong>con un gruppo di amici</strong></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Si tiene <strong>dal 1966</strong>: aspettati tanta gente</span></div>
+      </div>
+      <div class="actions">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l18-8-8 18-2-8z"/></svg>Indicazioni</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Salva</span>
+      </div>
+      <span class="source">Pagina dell'evento: luccacomicsandgames.com</span>
+    </article>
+    <article class="card">
+      <div class="date"><b>08</b><small>nov</small></div>
+      <div class="body"><div class="kind"><i></i>Sagra</div><h3>Mercato del tartufo</h3><p class="desc">Banchi di produttori locali, degustazioni e cene a tema nella piazza principale.</p><span class="near">A 9 km · 15 min in auto</span></div>
+    </article>
+    <article class="card">
+      <div class="date"><b>11</b><small>nov</small></div>
+      <div class="body"><div class="kind"><i></i>Festa</div><h3>Festa di San Martino</h3><p class="desc">Castagne, vino novello e musica popolare per tutta la sera.</p><span class="near">A 3 km · 9 min in auto</span></div>
+    </article>
+  </div>
+  <nav class="tabs">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>Eventi</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mappa</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Salvati</div>
+  </nav>
+</template>
+
+<div class="grid" id="grid">
+  <section class="dir">
+    <header><b>1</b><span>Bacheca</span></header>
+    <p class="why">La A con più calore: rosso pomodoro come i manifesti, angoli appena smussati, ogni categoria col suo puntino. Pulita e riconoscibile.</p>
+    <div class="phone p1"></div>
+  </section>
+  <section class="dir">
+    <header><b>2</b><span>Piazza</span></header>
+    <p class="why">Verde ottanio e la data evidenziata in giallo, titoli con un carattere più umano. Amichevole, fa venire voglia di uscire.</p>
+    <div class="phone p2"></div>
+  </section>
+  <section class="dir">
+    <header><b>3</b><span>Segnaletica</span></header>
+    <p class="why">Il marrone dei cartelli turistici italiani e svizzeri, con un carattere nato dalla segnaletica stradale. L'identità più forte e legata al tema.</p>
+    <div class="phone p3"></div>
+  </section>
+</div>
+
+<script>
+  const tpl = document.getElementById("screen");
+  document.querySelectorAll(".phone").forEach((phone) => phone.append(tpl.content.cloneNode(true)));
+  const grid = document.getElementById("grid");
+  const light = document.getElementById("mode-light");
+  const dark = document.getElementById("mode-dark");
+  function setMode(isDark) {
+    grid.classList.toggle("dark", isDark);
+    light.setAttribute("aria-pressed", String(!isDark));
+    dark.setAttribute("aria-pressed", String(isDark));
+  }
+  light.addEventListener("click", () => setMode(false));
+  dark.addEventListener("click", () => setMode(true));
+  const rootTheme = document.documentElement.dataset.theme;
+  setMode(rootTheme ? rootTheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+</script>

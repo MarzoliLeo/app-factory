@@ -1,0 +1,116 @@
+import type { EventCategory, SuggestedCompany } from "../models/event";
+
+export type Locale = "it" | "en";
+
+export function localeFromRequest(request: Request): Locale {
+  const header = request.headers.get("Accept-Language") ?? "";
+  return header.toLowerCase().startsWith("en") ? "en" : "it";
+}
+
+const it = {
+  appName: "What's around me?",
+  searchLabel: "Dove sei?",
+  searchPlaceholder: "Città o paese",
+  searchSubmit: "Cerca",
+  useMyLocation: "Posizione",
+  locating: "Cerco…",
+  locationDenied: "Non riesco a leggere la posizione. Scrivi il luogo nella barra.",
+  locationNotFound: (text: string) => `Non trovo "${text}". Prova con il nome di una città o di un paese.`,
+  nearHeading: (place: string) => `Vicino a ${place}`,
+  emptyHint: "Scrivi dove sei, oppure usa la tua posizione, e ti mostriamo gli eventi qui intorno.",
+  noEvents: "Nessun evento nei prossimi due mesi entro 40 km. Prova un luogo vicino.",
+  someSourcesFailed: "Alcune fonti non rispondono: la lista potrebbe essere incompleta.",
+  showMoreTitle: (hidden: number) => `Ci sono altri ${hidden} eventi qui intorno`,
+  showMoreBody: "Crea un account gratuito per vederli tutti e salvare quelli che ti interessano.",
+  showMoreCta: "Crea un account",
+  tabs: { events: "Eventi", map: "Mappa", saved: "Salvati" },
+  comingSoon: "In arrivo.",
+  walking: (minutes: string) => `${minutes} a piedi`,
+  driving: (minutes: string) => `${minutes} in auto`,
+  fromYou: "da dove sei",
+  distanceShort: (km: string, travel: string) => `A ${km} · ${travel}`,
+  dateRange: (from: string, to: string) => `Dal ${from} al ${to}`,
+  singleDay: (day: string) => `${day}`,
+  edition: (n: number) => `${n}ª edizione: un appuntamento consolidato`,
+  directions: "Indicazioni",
+  save: "Salva",
+  sourcePage: "Pagina dell'evento",
+  sourceCredit: (name: string) => `Fonte: ${name}`,
+  category: {
+    music: "Musica",
+    theatre: "Teatro",
+    film: "Cinema",
+    art: "Mostra",
+    fair: "Fiera",
+    "food-festival": "Sagra",
+    celebration: "Festa",
+    sport: "Sport",
+    family: "Per famiglie",
+    other: "Evento",
+  } satisfies Record<EventCategory, string>,
+  company: {
+    solo: "anche da soli",
+    couple: "in coppia",
+    friends: "con gli amici",
+    family: "in famiglia",
+    "large-group": "in gruppo",
+    everyone: "per tutti",
+  } satisfies Record<SuggestedCompany, string>,
+  companyLine: (list: string) => `Ideale ${list}`,
+};
+
+export type Messages = typeof it;
+
+const en: Messages = {
+  appName: "What's around me?",
+  searchLabel: "Where are you?",
+  searchPlaceholder: "City or town",
+  searchSubmit: "Search",
+  useMyLocation: "Location",
+  locating: "Locating…",
+  locationDenied: "Can't read your location. Type the place in the search bar.",
+  locationNotFound: (text) => `Can't find "${text}". Try the name of a city or town.`,
+  nearHeading: (place) => `Near ${place}`,
+  emptyHint: "Type where you are, or use your location, and we'll show you what's on nearby.",
+  noEvents: "No events in the next two months within 40 km. Try a nearby place.",
+  someSourcesFailed: "Some sources aren't responding: the list may be incomplete.",
+  showMoreTitle: (hidden) => `${hidden} more events around here`,
+  showMoreBody: "Create a free account to see them all and save the ones you like.",
+  showMoreCta: "Create an account",
+  tabs: { events: "Events", map: "Map", saved: "Saved" },
+  comingSoon: "Coming soon.",
+  walking: (minutes) => `${minutes} on foot`,
+  driving: (minutes) => `${minutes} by car`,
+  fromYou: "from where you are",
+  distanceShort: (km, travel) => `${km} away · ${travel}`,
+  dateRange: (from, to) => `From ${from} to ${to}`,
+  singleDay: (day) => day,
+  edition: (n) => `Edition no. ${n}: a long-running event`,
+  directions: "Directions",
+  save: "Save",
+  sourcePage: "Event page",
+  sourceCredit: (name) => `Source: ${name}`,
+  category: {
+    music: "Music",
+    theatre: "Theatre",
+    film: "Film",
+    art: "Exhibition",
+    fair: "Fair",
+    "food-festival": "Food festival",
+    celebration: "Festival",
+    sport: "Sport",
+    family: "For families",
+    other: "Event",
+  },
+  company: {
+    solo: "solo too",
+    couple: "as a couple",
+    friends: "with friends",
+    family: "with family",
+    "large-group": "in a group",
+    everyone: "for everyone",
+  },
+  companyLine: (list) => `Best enjoyed ${list}`,
+};
+
+export const messages: Record<Locale, Messages> = { it, en };

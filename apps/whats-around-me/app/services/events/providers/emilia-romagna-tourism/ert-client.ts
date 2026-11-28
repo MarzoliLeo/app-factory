@@ -1,0 +1,34 @@
+import type { JsonFetcher } from "../../../http/json-fetcher";
+import type { ErtEvent, ErtEventsPage } from "./api-types";
+
+/**
+ * Talks to the Emilia-Romagna Tourism API. Only knows how to page through it; mapping is elsewhere.
+ * The whole region has a few hundred active events, so we read them all and filter by distance ourselves
+ * (the API's town filter is ignored by the server).
+ */
+export class ErtClient {
+  private static readonly EVENTS_URL = "https://emiliaromagnaturismo.it/opendata/v1/events";
+  private static readonly PAGE_SIZE = 100;
+  /** Safety stop in case the API keeps returning a "next" link. */
+  private static readonly MAX_PAGES = 10;
+
+  constructor(private readonly http: JsonFetcher) {}
+
+  async fetchPublishedActiveEvents(): Promise<ErtEvent[]> {
+    const events: ErtEvent[] = [];
+    for (let page = 1; page <= ErtClient.MAX_PAGES; page++) {
+      const body = await this.http.get<ErtEventsPage>(this.pageUrl(page));
+      events.push(...body.data.filter((event) => event.status === 1 && event.scaduto === 0));
+      if (!body.links.next) break;
+    }
+    return events;
+  }
+
+  private pageUrl(page: number): URL {
+    const url = new URL(ErtClient.EVENTS_URL);
+    url.searchParams.set("lang", "it");
+    url.searchParams.set("limit", String(ErtClient.PAGE_SIZE));
+    url.searchParams.set("page", String(page));
+    return url;
+  }
+}

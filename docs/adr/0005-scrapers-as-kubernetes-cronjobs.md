@@ -1,0 +1,21 @@
+# Fonti eventi: scraper separati, in container, schedulati come CronJob Kubernetes
+
+Gli eventi che nessuna API copre (sagre, fiere di paese, feste patronali) arrivano da **scraper indipendenti**: uno per fonte, ognuno nel suo repository, impacchettato come immagine Docker ed eseguito come `CronJob` su un cluster Kubernetes (in locale per ora). Decisione di Leo: una fonte, una volta fatta, cambia di rado, quindi tenerla isolata costa poco e ne rende semplici il rilascio e la sostituzione.
+
+Regole per ogni scraper:
+- **Prima l'API.** Si legge HTML solo quando la fonte non ha API, feed JSON/XML, iCal o RSS.
+- **Rispetta la fonte**: `robots.txt`, termini d'uso, poche richieste, User-Agent riconoscibile.
+- **Non scrive nel database.** Normalizza nel contratto evento versionato e lo invia all'**endpoint di import** dell'app, autenticato con un token per scraper. Così gli scraper non conoscono D1 e l'app resta l'unica proprietaria dei dati.
+- **Solo eventi rilevanti** nella prima fase: fonti curate, non "tutto quello che si trova".
+- **Descrizione: un estratto breve + link alla fonte**, mai il testo intero copiato (diritto d'autore).
+
+**Linguaggio**: si sceglie per fonte quello che rende più semplice ottenere i dati (TypeScript o Python). Per questo il contratto evento è uno **schema JSON** e non un tipo TypeScript: vale per entrambi.
+
+## Considered Options
+
+- Fornitori dentro l'app (fetch a ogni ricerca): semplice, ma lento e fragile per le fonti HTML.
+- Ricerca AI sul web: copertura ampia, costo a consumo. Rimandata a una fase successiva come fonte aggiuntiva.
+
+## Consequences
+
+Serve un contratto evento condiviso tra repository diversi (schema JSON versionato, pubblicato dalla Fabbrica). In sviluppo il cluster gira in locale; in produzione su una VPS da acquistare al momento del rilascio, con la distribuzione Kubernetes da scegliere allora.

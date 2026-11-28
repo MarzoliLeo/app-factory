@@ -1,0 +1,76 @@
+/*
+ * Design tokens, direction "Segnaletica" (approved 2026-11-28).
+ * The single source of visual values: components use these through Tailwind utilities
+ * (bg-surface, text-ink, …) and never hard-code colors, fonts or radii.
+ * Re-skinning the app means editing this file and the assets, not the components.
+ */
+
+:root {
+  --font-sans: "Overpass", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 4px;
+  --radius-card: 4px;
+
+  /* Light */
+  --background: #f6f5f3;
+  --surface: #ffffff;
+  --ink: #1f1a16;
+  --ink-muted: #655c55;
+  --line: #e5e1dc;
+  --line-strong: #cdc6be;
+  /* Brown of Italian and Swiss tourist-attraction road signs */
+  --sign: #7a4421;
+  --on-sign: #ffffff;
+  --on-sign-muted: #f1e1d2;
+  --accent: #7a4421;
+  --accent-ink: #7a4421;
+  --accent-soft: #f1e6dc;
+  --on-accent: #ffffff;
+  --focus: #1d5fd6;
+  --warning-soft: #fdf2d8;
+  --warning-ink: #6b4a00;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #181512;
+    --surface: #221d19;
+    --ink: #f1ece6;
+    --ink-muted: #b0a59b;
+    --line: #332c26;
+    --line-strong: #463d35;
+    --sign: #8f532b;
+    --on-sign: #ffffff;
+    --on-sign-muted: #f1e1d2;
+    --accent: #c98552;
+    --accent-ink: #dc9e6e;
+    --accent-soft: #3a2a1e;
+    --on-accent: #1b120b;
+    --focus: #8db4ff;
+    --warning-soft: #3a2f14;
+    --warning-ink: #f3d68a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #181512;
+  --surface: #221d19;
+  --ink: #f1ece6;
+  --ink-muted: #b0a59b;
+  --line: #332c26;
+  --line-strong: #463d35;
+  --sign: #8f532b;
+  --on-sign: #ffffff;
+  --on-sign-muted: #f1e1d2;
+  --accent: #c98552;
+  --accent-ink: #dc9e6e;
+  --accent-soft: #3a2a1e;
+  --on-accent: #1b120b;
+  --focus: #8db4ff;
+  --warning-soft: #3a2f14;
+  --warning-ink: #f3d68a;
+  color-scheme: dark;
+}

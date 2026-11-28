@@ -1,0 +1,3 @@
+# Same line endings (LF) on every OS, so diffs stay clean and shell scripts run.
+* text=auto eol=lf
+*.ico binary

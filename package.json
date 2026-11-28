@@ -1,0 +1,11 @@
+{
+  "name": "app-factory",
+  "private": true,
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "dev:wam": "pnpm --filter whats-around-me dev"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

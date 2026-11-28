@@ -1,0 +1,59 @@
+import type { EventListing } from "../models/event-listing";
+import type { Location } from "../models/location";
+import type { EventSearchService } from "./events/event-search-service";
+import type { Geocoder } from "./geo/geocoder";
+
+/** What the user asked for: a typed place, or the device's coordinates. */
+export type PlaceRequest =
+  | { kind: "text"; text: string; language: "it" | "en" }
+  | { kind: "coordinates"; latitude: number; longitude: number };
+
+export type FindEventsResult =
+  | { status: "place-not-found" }
+  | {
+      status: "found";
+      location: Location;
+      /** What the visitor is allowed to see. */
+      visible: EventListing[];
+      /** How many more there are behind the sign-up wall. */
+      hiddenCount: number;
+      incomplete: boolean;
+    };
+
+/**
+ * The home page's single job: from "where are you?" to the list of events nearby.
+ * Visitors without an account see a limited number of events; the limit is applied here, on the server,
+ * so the hidden events never reach the browser.
+ */
+export class FindEventsUseCase {
+  static readonly ANONYMOUS_LIMIT = 10;
+
+  constructor(
+    private readonly geocoder: Geocoder,
+    private readonly events: EventSearchService,
+  ) {}
+
+  async execute(request: PlaceRequest, limit: number = FindEventsUseCase.ANONYMOUS_LIMIT): Promise<FindEventsResult> {
+    const location = await this.resolve(request);
+    if (!location) return { status: "place-not-found" };
+
+    const { listings, failedProviders } = await this.events.findNear(location);
+    return {
+      status: "found",
+      location,
+      visible: listings.slice(0, limit),
+      hiddenCount: Math.max(0, listings.length - limit),
+      incomplete: failedProviders.length > 0,
+    };
+  }
+
+  private async resolve(request: PlaceRequest): Promise<Location | null> {
+    if (request.kind === "text") {
+      const [best] = await this.geocoder.search(request.text, request.language);
+      return best ?? null;
+    }
+    // A missing place name must not block the search: the coordinates are what matters.
+    const { latitude, longitude } = request;
+    return this.geocoder.reverse(latitude, longitude).catch(() => ({ name: "", latitude, longitude }));
+  }
+}

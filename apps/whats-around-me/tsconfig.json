@@ -1,0 +1,14 @@
+// Root TypeScript config. The project has code that runs in two different places,
+// so it is split in two sub-projects with different built-in types:
+//   tsconfig.node.json       → build tooling that runs in Node.js on your PC (vite.config.ts)
+//   tsconfig.cloudflare.json → the app itself, which runs in the browser and on Cloudflare Workers
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.cloudflare.json" }],
+  "compilerOptions": {
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

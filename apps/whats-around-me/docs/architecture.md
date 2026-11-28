@@ -1,0 +1,141 @@
+# Architettura di What's around me?
+
+Questa guida spiega come è fatta l'app, dai file di configurazione alle classi.
+
+## Il quadro generale
+
+```
+Browser (telefono o PC)
+   │  GET /?q=Cesena
+   ▼
+Server Cloudflare  ── server/worker.ts
+   │  passa la richiesta a React Router
+   ▼
+React Router
+   │  1. trova la pagina che corrisponde all'URL (app/routes.ts)  →  app/pages/events.tsx
+   │  2. esegue il suo loader SUL SERVER  →  chiama FindEventsUseCase
+   │  3. disegna la pagina in HTML con i dati del loader e la manda al browser
+   ▼
+Browser
+   riceve HTML già pronto (veloce, leggibile anche senza JavaScript),
+   poi React "idrata" la pagina e la rende interattiva (animazioni, pulsante Posizione)
+```
+
+## Il server: cos'è un Worker
+
+Cloudflare Workers è il posto dove gira il nostro server. Non è una macchina da gestire: è una funzione che
+Cloudflare esegue in centinaia di data center vicino all'utente, a ogni richiesta. [server/worker.ts](../server/worker.ts)
+è il punto d'ingresso: riceve ogni richiesta HTTP, mette a disposizione l'ambiente (`env`: segreti e configurazione)
+e la passa a React Router.
+
+In locale `pnpm dev` simula lo stesso ambiente (con `workerd`, il motore di Cloudflare), quindi quello che funziona
+sul PC funziona uguale online.
+
+## Come funziona React Router
+
+React Router (versione 7, "framework mode") è il framework dell'app. Ogni pagina è un file in `app/pages/`
+che può esportare:
+
+| Export | Dove gira | A cosa serve |
+|---|---|---|
+| `loader` | solo sul server | legge i dati (qui: cerca gli eventi). Può usare segreti, non arriva mai al browser |
+| `default` (componente React) | server e browser | disegna la pagina con i dati del loader (`loaderData`) |
+| `meta` | server e browser | titolo e descrizione della pagina |
+
+Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
+
+```
+layout   pages/app-shell.tsx     cornice comune: logo in alto, barra con le 3 schede in basso
+├── /        pages/events.tsx    Eventi
+├── /map     pages/map.tsx       Mappa
+└── /saved   pages/saved.tsx     Salvati
+```
+
+Il form di ricerca è un normale form HTML con `method="get"`: premendo Invio il browser va a `/?q=Cesena`,
+React Router riesegue il loader e aggiorna la pagina senza ricaricarla. Per questo la ricerca funziona anche
+con JavaScript disattivato e l'URL si può condividere.
+
+## I file di configurazione nella cartella dell'app
+
+| File | A cosa serve |
+|---|---|
+| `package.json` | dipendenze e comandi (`pnpm dev`, `pnpm build`…) |
+| `vite.config.ts` | Vite compila e serve il codice. Qui si attivano i plugin di Cloudflare, React Router e Tailwind |
+| `react-router.config.ts` | opzioni di React Router: rendering sul server, comportamenti della prossima versione già attivi |
+| `wrangler.json` | configurazione del server per Cloudflare: nome, punto d'ingresso (`server/worker.ts`), in futuro database e ambienti |
+| `tsconfig.json` | configurazione TypeScript principale. Rimanda alle due sotto, perché il codice gira in due posti diversi |
+| `tsconfig.node.json` | per i file che girano in Node.js sul tuo PC (`vite.config.ts`, `react-router.config.ts`) |
+| `tsconfig.cloudflare.json` | per il codice dell'app e del server, che gira nel browser e su Cloudflare |
+| `worker-configuration.d.ts` | **generato** da `pnpm typegen`, che parte da solo dopo `pnpm install`: i tipi dell'ambiente Cloudflare. Ignorato da git |
+| `.dev.vars` | non esiste finché non serve una chiave (es. Ticketmaster): segreti locali, ignorato da git |
+| `.react-router/`, `.wrangler/`, `build/`, `*.tsbuildinfo` | **generati** dagli strumenti, ignorati da git |
+
+## Le cartelle del codice
+
+Il codice è diviso in strati: le pagine usano componenti e servizi, i servizi usano i modelli. Nessuno strato usa quelli sopra.
+
+```
+app/                   codice dell'app (React)
+├── pages/             PAGINE: leggono l'URL, chiamano un servizio, passano i dati ai componenti
+├── components/        INTERFACCIA: componenti React piccoli, ognuno con un compito
+│   └── event-card/    la card, divisa in data, fatti, azioni
+├── hooks/             logica riutilizzabile dei componenti (lingua, posizione del telefono)
+├── i18n/              testi in italiano e inglese, formattazione di date e distanze
+├── styles/            token di design (colori, font, raggi) e animazioni
+├── models/            MODELLI DEI DATI: cos'è un evento, un luogo, un evento in lista. Solo tipi
+├── services/          LOGICA E INTEGRAZIONI, girano solo sul server
+│   ├── container.ts               crea e collega tutte le classi (unico punto che usa `new`)
+│   ├── find-events-use-case.ts    il caso d'uso della home: da "dove sei?" alla lista
+│   ├── events/
+│   │   ├── event-provider.ts      interfaccia comune a tutte le fonti
+│   │   ├── event-search-service.ts unisce le fonti, calcola distanze, ordina
+│   │   └── providers/             una cartella per fonte
+│   │       ├── emilia-romagna-tourism/   client (HTTP) · mapper (traduzione) · provider · api-types
+│   │       └── ticketmaster/             stessa struttura
+│   ├── geo/           distanza, stima del tempo di viaggio, geocoder (nome luogo ↔ coordinate)
+│   └── http/          lettura di JSON via HTTP, con cache opzionale
+├── routes.ts          quale URL apre quale pagina
+├── root.tsx           scheletro HTML comune a tutte le pagine (<html>, <head>, font, CSS)
+├── entry.server.tsx   come il server trasforma React in HTML, nella versione adatta a Cloudflare
+└── env.d.ts           tipi dei segreti (es. TICKETMASTER_API_KEY)
+server/                IL SERVER CLOUDFLARE
+├── worker.ts          punto d'ingresso: riceve ogni richiesta e la passa a React Router
+└── cloudflare-context.ts  chiave tipizzata con cui le pagine leggono `env`
+```
+
+### Principi e pattern usati
+
+- **Single responsibility**: ogni classe fa una cosa. Esempio per una fonte: `ErtClient` parla con l'API,
+  `ErtEventMapper` traduce i dati nel nostro modello, `EmiliaRomagnaTourismProvider` li combina.
+- **Strategy**: tutte le fonti implementano `EventProvider`. `EventSearchService` le usa senza sapere quali sono.
+  Aggiungere una fonte = una nuova cartella in `providers/` + una riga in `container.ts` (open/closed).
+- **Dependency injection** e **composition root**: le classi ricevono le dipendenze nel costruttore;
+  solo [container.ts](../app/services/container.ts) sceglie le implementazioni concrete. Nei test si possono passare dei finti.
+- **Decorator**: `CachedJsonFetcher` ha la stessa interfaccia di `FetchJsonFetcher` e aggiunge la cache. Chi lo usa non se ne accorge.
+- **Dependency inversion**: la logica dipende da interfacce (`Geocoder`, `JsonFetcher`, `EventProvider`), non da servizi precisi.
+- **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza account,
+  applicato sul server così gli eventi nascosti non arrivano mai al browser.
+
+### Il percorso di una ricerca
+
+1. L'utente scrive "Cesena" e preme Invio → `GET /?q=Cesena`.
+2. `pages/events.tsx` → `loader` legge l'URL e crea una `PlaceRequest`.
+3. `FindEventsUseCase` chiede a `PhotonGeocoder` le coordinate di Cesena.
+4. `EventSearchService` chiede gli eventi a tutte le fonti in parallelo. Se una fonte fallisce, le altre continuano.
+5. Ogni evento riceve distanza, tempo di viaggio e prossimo giorno utile; la lista viene ordinata.
+6. Il caso d'uso tiene i primi 10 e conta gli altri.
+7. La pagina disegna la barra in alto e le card; le animazioni partono.
+
+## Grafica e animazioni
+
+- [app/styles/tokens.css](../app/styles/tokens.css): **unico posto** con colori, font e raggi, per tema chiaro e scuro.
+  I componenti usano solo questi token (`bg-surface`, `text-ink-muted`…). Cambiare identità grafica = cambiare questo file.
+- [app/styles/animations.css](../app/styles/animations.css): tutte le animazioni.
+  - La barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser: React Router la attiva con `viewTransition` sul form.
+  - Le card entrano una dopo l'altra (ritardo crescente con l'indice).
+  - L'apertura di una card si allarga gradualmente (`::details-content`).
+  - Chi ha chiesto al sistema di ridurre le animazioni non le vede.
+
+## Cosa manca ancora (vedi roadmap)
+
+Test automatici, account e Salvati, mappa, database D1 e importatori schedulati delle fonti.

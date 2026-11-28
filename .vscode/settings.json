@@ -1,0 +1,5 @@
+{
+  // Tailwind v4 uses CSS at-rules (@theme, @import "tailwindcss") that the built-in CSS linter does not know.
+  "css.lint.unknownAtRules": "ignore",
+  "typescript.tsdk": "node_modules/typescript/lib"
+}

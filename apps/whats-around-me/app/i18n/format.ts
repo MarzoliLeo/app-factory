@@ -1,0 +1,37 @@
+import type { Locale } from "./messages";
+
+// Source dates are calendar days ("2026-11-29"), not instants: format them in UTC so the day never shifts.
+
+function asDate(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
+/** Parts for the date sign on a card: 29 / "nov". */
+export function dayParts(day: string, locale: Locale) {
+  const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(asDate(day));
+  return { dayOfMonth: asDate(day).getUTCDate(), monthShort: month.replace(".", "") };
+}
+
+/** "29 novembre". */
+export function formatDay(day: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
+}
+
+/** "850 m", "4,2 km", "27 km". */
+export function formatKm(km: number, locale: Locale): string {
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km)} km`;
+}
+
+/** "22 min", "1 h", "1 h 05". */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")}`;
+}
+
+/** "in famiglia, con gli amici o in coppia". */
+export function formatAlternatives(items: string[], locale: Locale): string {
+  return new Intl.ListFormat(locale, { style: "long", type: "disjunction" }).format(items);
+}

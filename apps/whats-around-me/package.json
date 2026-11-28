@@ -1,0 +1,40 @@
+{
+  "name": "whats-around-me",
+  "private": true,
+  "description": "Events around you: concerts, fairs, food festivals, exhibitions.",
+  "type": "module",
+  "scripts": {
+    "postinstall": "pnpm typegen",
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "preview": "pnpm build && vite preview",
+    "typegen": "wrangler types && react-router typegen",
+    "typecheck": "pnpm typegen && tsc -b",
+    "deploy": "pnpm build && wrangler deploy"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.28",
+    "drizzle-orm": "^0.45.4",
+    "isbot": "5.1.32",
+    "maplibre-gl": "^6.19.0",
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "react-router": "7.18.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.52.1",
+    "@playwright/test": "^1.65.1",
+    "@react-router/dev": "7.18.5",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "^7.0.0",
+    "vite-tsconfig-paths": "5.1.4",
+    "wrangler": "4.136.1"
+  }
+}
