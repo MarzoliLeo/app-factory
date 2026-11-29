@@ -4,7 +4,6 @@ import type { ErtEvent, ErtLocation } from "./api-types";
 /** Translates one Emilia-Romagna Tourism event into our Event model. Pure: no I/O. */
 export class ErtEventMapper {
   static readonly PROVIDER = "emilia-romagna-tourism";
-  private static readonly ATTRIBUTION = "Emilia-Romagna Turismo (CC BY 4.0)";
 
   /** Category ids from GET /events/categories, in order of precedence when an event has several. */
   private static readonly CATEGORY_BY_ID: ReadonlyArray<[number, EventCategory]> = [
@@ -51,7 +50,7 @@ export class ErtEventMapper {
       longitude: location.lng,
       edition: ErtEventMapper.parseEdition(raw.title),
       suggestedCompany: this.company(raw),
-      source: { provider: ErtEventMapper.PROVIDER, url: raw.permalink, attribution: ErtEventMapper.ATTRIBUTION },
+      source: { provider: ErtEventMapper.PROVIDER, url: raw.permalink },
     };
   }
 

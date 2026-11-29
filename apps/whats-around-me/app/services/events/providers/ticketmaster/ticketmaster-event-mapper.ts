@@ -49,7 +49,7 @@ export class TicketmasterEventMapper {
       longitude: Number(venue.location.longitude),
       edition: null,
       suggestedCompany: TicketmasterEventMapper.COMPANY_BY_CATEGORY[category],
-      source: { provider: TicketmasterEventMapper.PROVIDER, url: raw.url, attribution: null },
+      source: { provider: TicketmasterEventMapper.PROVIDER, url: raw.url },
     };
   }
 }

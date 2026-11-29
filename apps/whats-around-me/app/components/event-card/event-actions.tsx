@@ -2,7 +2,7 @@ import type { EventListing } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
 import { ExternalIcon, HeartIcon, NavigateIcon } from "../icons";
 
-/** Directions, save, and the link to the event's own page with the source credit. */
+/** Directions, save, and the link to the event's own page. Licence credits are in the Sources panel. */
 export function EventActions({ event }: { event: EventListing }) {
   const t = useMessages();
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
@@ -39,7 +39,6 @@ export function EventActions({ event }: { event: EventListing }) {
         {t.sourcePage}: {sourceHost}
         <ExternalIcon className="size-3.5" />
       </a>
-      {event.source.attribution && <p className="text-xs text-ink-muted">{t.sourceCredit(event.source.attribution)}</p>}
     </>
   );
 }

@@ -26,7 +26,6 @@ export function EventList({ placeName, events, hiddenCount, incomplete }: Props)
         <EventCard key={event.id} event={event} index={index} />
       ))}
       {hiddenCount > 0 && <SignUpTeaser hiddenCount={hiddenCount} index={events.length} />}
-      <p className="text-xs text-ink-muted">{t.mapDataCredit}</p>
     </section>
   );
 }

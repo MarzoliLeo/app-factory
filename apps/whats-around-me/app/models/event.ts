@@ -21,10 +21,8 @@ export type SuggestedCompany = "solo" | "couple" | "friends" | "family" | "large
 export interface EventSource {
   /** Machine name of the provider, e.g. "ticketmaster". */
   provider: string;
-  /** The event's own page at the source. */
+  /** The event's own page at the source. Licence credits live in models/data-source.ts. */
   url: string;
-  /** Credit line required by the source's licence, if any. */
-  attribution: string | null;
 }
 
 export interface Event extends Coordinates {

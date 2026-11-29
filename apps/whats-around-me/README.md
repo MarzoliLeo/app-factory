@@ -55,7 +55,54 @@ La posizione del telefono funziona solo in HTTPS, quindi da qui usa la ricerca p
 | `pnpm build` | Crea la versione ottimizzata per la pubblicazione in `build/` |
 | `pnpm preview` | Avvia in locale la versione ottimizzata, per provarla com'è in produzione |
 | `pnpm typegen` | Rigenera solo i tipi (`worker-configuration.d.ts`, `.react-router/types`) |
-| `pnpm deploy` | Pubblica su Cloudflare (servirà l'account, fase 9) |
+| `pnpm deploy` | Pubblica a mano su Cloudflare (di norma non serve: lo fa Cloudflare a ogni push su `main`) |
+
+## Branch e pubblicazione
+
+| Branch | A cosa serve | Cosa succede al push |
+|---|---|---|
+| `dev` | lavoro quotidiano, provato in locale | GitHub Actions controlla tipi e build. **Non viene pubblicato** |
+| `main` | la versione online | GitHub Actions controlla; **Cloudflare Workers Builds pubblica** |
+
+Chi fa cosa:
+- **GitHub Actions** ([`.github/workflows/whats-around-me.yml`](../../.github/workflows/whats-around-me.yml)): solo controlli. Esito nella scheda **Actions** del repository.
+- **Cloudflare Workers Builds** (collegato al repository dalla dashboard di Cloudflare): a ogni push su `main` scarica il codice, esegue `pnpm run build` e `pnpm exec wrangler deploy` nella cartella `apps/whats-around-me`. Esito in *Workers & Pages → whats-around-me → Deployments*.
+
+Il flusso: si lavora su `dev`, si prova in locale con `pnpm dev`; quando va bene si porta su `main`:
+
+```bash
+git checkout main
+```
+
+```bash
+git merge dev
+```
+
+```bash
+git push
+```
+
+```bash
+git checkout dev
+```
+
+L'app online è su **https://whats-around-me.marzolileo.workers.dev**. Il sottodominio dell'account è in
+*Workers & Pages*, colonna a destra (si può cambiare da lì).
+
+### Impostazioni di Cloudflare Workers Builds
+
+Da *Workers & Pages → whats-around-me → Settings → Build*:
+
+| Campo | Valore |
+|---|---|
+| Git repository | `app-factory` |
+| Production branch | `main` |
+| Builds for non-production branches | disattivato |
+| Root directory | `apps/whats-around-me` |
+| Build command | `pnpm run build` |
+| Deploy command | `pnpm exec wrangler deploy` |
+
+Il nome del Worker su Cloudflare deve essere uguale a `name` in `wrangler.json` (`whats-around-me`).
 
 ## Documentazione
 

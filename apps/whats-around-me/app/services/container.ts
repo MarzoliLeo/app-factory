@@ -18,12 +18,17 @@ import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
-import { FetchJsonFetcher } from "./http/json-fetcher";
+import { FetchJsonFetcher, type JsonFetcher } from "./http/json-fetcher";
+import { MemoryCachedJsonFetcher, type MemoryCacheStore } from "./http/memory-cached-json-fetcher";
 
 const USER_AGENT = "whats-around-me/0.1";
 const SIX_HOURS = 6 * 60 * 60;
 /** Places do not move: cache geocoding for a long time, as the free services ask. */
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
+
+// State that must outlive a single request lives at module level: it lasts as long as the server instance.
+const memoryCache: MemoryCacheStore = new Map();
+const geocoderCircuits: CircuitBreakerState = new Map();
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
@@ -31,21 +36,23 @@ export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   return new FindEventsUseCase(createGeocoder(http), events);
 }
 
-/** Lives as long as the server process, so a failing service stays paused across requests. */
-const geocoderCircuits: CircuitBreakerState = new Map();
+/** Two cache layers: server memory first, then the Cloudflare cache (works on custom domains), then the network. */
+function cached(http: JsonFetcher, ttlSeconds: number): JsonFetcher {
+  return new MemoryCachedJsonFetcher(new CachedJsonFetcher(http, ttlSeconds), ttlSeconds, memoryCache);
+}
 
 /** Photon first (no hard rate limit); Nominatim when Photon is down or slow (max 1 request/second). */
-function createGeocoder(http: FetchJsonFetcher): Geocoder {
-  const cachedHttp = new CachedJsonFetcher(http, THIRTY_DAYS);
+function createGeocoder(http: JsonFetcher): Geocoder {
+  const cachedHttp = cached(http, THIRTY_DAYS);
   return new FallbackGeocoder([
     new CircuitBreakerGeocoder("photon", new PhotonGeocoder(cachedHttp), geocoderCircuits),
     new CircuitBreakerGeocoder("nominatim", new NominatimGeocoder(cachedHttp), geocoderCircuits),
   ]);
 }
 
-function createProviders(env: Env, http: FetchJsonFetcher): EventProvider[] {
+function createProviders(env: Env, http: JsonFetcher): EventProvider[] {
   const providers: EventProvider[] = [
-    new EmiliaRomagnaTourismProvider(new ErtClient(new CachedJsonFetcher(http, SIX_HOURS)), new ErtEventMapper()),
+    new EmiliaRomagnaTourismProvider(new ErtClient(cached(http, SIX_HOURS)), new ErtEventMapper()),
   ];
   if (env.TICKETMASTER_API_KEY) {
     const client = new TicketmasterClient(http, env.TICKETMASTER_API_KEY);

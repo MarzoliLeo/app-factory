@@ -1,0 +1,33 @@
+# What's around me? — automatic checks on every push to dev and main.
+#
+# Publishing is NOT done here: Cloudflare Workers Builds (connected to this repository in the
+# Cloudflare dashboard) builds and deploys every push to main. This workflow only makes sure
+# the code compiles, so a broken change is visible in GitHub's "Actions" tab.
+
+name: What's around me?
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - "apps/whats-around-me/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/whats-around-me.yml"
+
+defaults:
+  run:
+    working-directory: apps/whats-around-me
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # pnpm version comes from "packageManager" in the root package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build

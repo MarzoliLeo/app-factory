@@ -71,3 +71,38 @@
     transition: none !important;
   }
 }
+
+/* 4. Sources panel: slides up from the bottom over a dimmed page, and back down when closed. */
+.sources-sheet {
+  max-height: 80dvh;
+  transform: translateY(100%);
+  transition:
+    transform 0.35s var(--ease-out-soft),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.sources-sheet[open] {
+  transform: translateY(0);
+}
+
+.sources-sheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background 0.35s var(--ease-out-soft),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.sources-sheet[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+@starting-style {
+  .sources-sheet[open] {
+    transform: translateY(100%);
+  }
+  .sources-sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}

@@ -147,3 +147,32 @@ server/                IL SERVER CLOUDFLARE
 ## Cosa manca ancora (vedi roadmap)
 
 Test automatici, account e Salvati, mappa, database D1 e importatori schedulati delle fonti.
+
+## Da dove arrivano i dati oggi (prototipo)
+
+Non c'è ancora un database: a ogni ricerca il server interroga le fonti **al momento**, ma passando da una cache.
+
+| Cosa | Quando viene chiesto alla fonte | Cache |
+|---|---|---|
+| Eventi Emilia-Romagna Turismo | tutti gli eventi della regione, non per luogo; la distanza la calcoliamo noi | 6 ore |
+| Coordinate di un luogo (Photon / Nominatim) | per ogni luogo nuovo | 30 giorni |
+| Ticketmaster (quando attivo) | per ogni ricerca, con coordinate e raggio | nessuna |
+
+Le cache sono due, una dentro l'altra (`app/services/container.ts`):
+1. **Memoria del server** (`MemoryCachedJsonFetcher`): funziona ovunque, anche sul dominio gratuito `*.workers.dev`.
+   Dura finché Cloudflare tiene viva quell'istanza del server: è un aiuto, non un archivio.
+2. **Cache di Cloudflare** (`CachedJsonFetcher`): condivisa tra richieste nello stesso data center,
+   ma attiva solo su un dominio nostro, non su `*.workers.dev`.
+
+**Dove andremo** (fase 4): importatori schedulati (CronJob) che ogni giorno scaricano gli eventi di tutte le zone
+e li scrivono in un database (D1); l'app leggerà solo dal database, con una cache davanti per le ricerche ripetute
+(Workers KV, o Redis gestito come Upstash se servirà). Così nessuna ricerca dell'utente toccherà le fonti esterne.
+
+## Limiti della piattaforma (piano gratuito di Cloudflare Workers)
+
+| Limite | Valore | Situazione oggi |
+|---|---|---|
+| Richieste al giorno | 100.000 | ampiamente sotto con i tester |
+| CPU per richiesta | 10 ms (le attese di rete non contano) | il feed regionale pesa ~630 KB: la cache in memoria evita di rileggerlo a ogni richiesta. Se compare l'errore 1102, il piano a pagamento (5 $/mese) alza il limite |
+| Sotto-richieste per richiesta | 50 | al massimo ~6 (geocoder + 2-3 pagine regionali + Ticketmaster) |
+| Dimensione del server | 3 MB compressi | 170 KB |
