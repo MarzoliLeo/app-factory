@@ -1,7 +1,9 @@
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/root";
-import { localeFromRequest, messages, type Locale } from "./i18n/messages";
+import { useMessages } from "./hooks/use-messages";
+import { localeFromRequest } from "./i18n/locale-cookie";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -10,13 +12,13 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" },
 ];
 
-export function loader({ request }: Route.LoaderArgs) {
-  return { locale: localeFromRequest(request) };
+export async function loader({ request }: Route.LoaderArgs) {
+  return { locale: await localeFromRequest(request) };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
-  const locale: Locale = data?.locale ?? "it";
+  const locale: Locale = data?.locale ?? DEFAULT_LOCALE;
   return (
     <html lang={locale}>
       <head>
@@ -40,14 +42,14 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const t = messages.it;
-  let title = "Qualcosa non ha funzionato";
-  let details = "Riprova tra poco.";
+  const t = useMessages();
+  let title = t.errorTitle;
+  let details = t.errorBody;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    title = error.status === 404 ? "Pagina non trovata" : title;
-    details = error.status === 404 ? "L'indirizzo non esiste." : error.statusText || details;
+    title = error.status === 404 ? t.notFoundTitle : title;
+    details = error.status === 404 ? t.notFoundBody : error.statusText || details;
   } else if (import.meta.env.DEV && error instanceof Error) {
     details = error.message;
     stack = error.stack;

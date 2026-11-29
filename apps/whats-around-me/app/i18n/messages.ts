@@ -1,20 +1,23 @@
 import type { EventCategory, SuggestedCompany } from "../models/event";
 
-export type Locale = "it" | "en";
+export const LOCALES = ["en", "it"] as const;
+export type Locale = (typeof LOCALES)[number];
+/** English unless the visitor picks another language. */
+export const DEFAULT_LOCALE: Locale = "en";
 
-export function localeFromRequest(request: Request): Locale {
-  const header = request.headers.get("Accept-Language") ?? "";
-  return header.toLowerCase().startsWith("en") ? "en" : "it";
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
 const it = {
   appName: "What's around me?",
   searchLabel: "Dove sei?",
-  searchPlaceholder: "Città o paese",
-  searchSubmit: "Cerca",
+  languageLabel: "Lingua",
   useMyLocation: "Posizione",
   locating: "Cerco…",
   locationDenied: "Non riesco a leggere la posizione. Scrivi il luogo nella barra.",
+  locationServiceDown: "Il servizio che trova i luoghi non risponde. Riprova tra un minuto.",
+  mapDataCredit: "Luoghi © contributori di OpenStreetMap",
   locationNotFound: (text: string) => `Non trovo "${text}". Prova con il nome di una città o di un paese.`,
   nearHeading: (place: string) => `Vicino a ${place}`,
   emptyHint: "Scrivi dove sei, oppure usa la tua posizione, e ti mostriamo gli eventi qui intorno.",
@@ -25,6 +28,11 @@ const it = {
   showMoreCta: "Crea un account",
   tabs: { events: "Eventi", map: "Mappa", saved: "Salvati" },
   comingSoon: "In arrivo.",
+  errorTitle: "Qualcosa non ha funzionato",
+  errorBody: "Riprova tra poco.",
+  notFoundTitle: "Pagina non trovata",
+  notFoundBody: "Questo indirizzo non esiste.",
+  backToEvents: "Torna agli eventi",
   walking: (minutes: string) => `${minutes} a piedi`,
   driving: (minutes: string) => `${minutes} in auto`,
   fromYou: "da dove sei",
@@ -64,11 +72,12 @@ export type Messages = typeof it;
 const en: Messages = {
   appName: "What's around me?",
   searchLabel: "Where are you?",
-  searchPlaceholder: "City or town",
-  searchSubmit: "Search",
+  languageLabel: "Language",
   useMyLocation: "Location",
   locating: "Locating…",
   locationDenied: "Can't read your location. Type the place in the search bar.",
+  locationServiceDown: "The place-finding service isn't responding. Try again in a minute.",
+  mapDataCredit: "Places © OpenStreetMap contributors",
   locationNotFound: (text) => `Can't find "${text}". Try the name of a city or town.`,
   nearHeading: (place) => `Near ${place}`,
   emptyHint: "Type where you are, or use your location, and we'll show you what's on nearby.",
@@ -79,6 +88,11 @@ const en: Messages = {
   showMoreCta: "Create an account",
   tabs: { events: "Events", map: "Map", saved: "Saved" },
   comingSoon: "Coming soon.",
+  errorTitle: "Something went wrong",
+  errorBody: "Please try again in a moment.",
+  notFoundTitle: "Page not found",
+  notFoundBody: "This address doesn't exist.",
+  backToEvents: "Back to events",
   walking: (minutes) => `${minutes} on foot`,
   driving: (minutes) => `${minutes} by car`,
   fromYou: "from where you are",

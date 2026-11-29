@@ -48,8 +48,13 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 layout   pages/app-shell.tsx     cornice comune: logo in alto, barra con le 3 schede in basso
 ├── /        pages/events.tsx    Eventi
 ├── /map     pages/map.tsx       Mappa
-└── /saved   pages/saved.tsx     Salvati
+├── /saved   pages/saved.tsx     Salvati
+├── /language pages/set-language.ts  solo azione (POST): salva la lingua scelta in un cookie e torna alla pagina
+└── *        pages/not-found.tsx qualsiasi altro indirizzo: pagina 404
 ```
+
+La lingua è l'inglese finché il visitatore non sceglie IT con il selettore in alto a destra. La scelta sta nel cookie
+`locale` (un anno), letto da [app/i18n/locale-cookie.ts](../app/i18n/locale-cookie.ts).
 
 Il form di ricerca è un normale form HTML con `method="get"`: premendo Invio il browser va a `/?q=Cesena`,
 React Router riesegue il loader e aggiorna la pagina senza ricaricarla. Per questo la ricerca funziona anche
@@ -92,7 +97,8 @@ app/                   codice dell'app (React)
 │   │   └── providers/             una cartella per fonte
 │   │       ├── emilia-romagna-tourism/   client (HTTP) · mapper (traduzione) · provider · api-types
 │   │       └── ticketmaster/             stessa struttura
-│   ├── geo/           distanza, stima del tempo di viaggio, geocoder (nome luogo ↔ coordinate)
+│   ├── geo/           distanza, tempo di viaggio, geocoder (nome luogo ↔ coordinate):
+│   │                  Photon e Nominatim, ciascuno dietro un circuit breaker, combinati da FallbackGeocoder
 │   └── http/          lettura di JSON via HTTP, con cache opzionale
 ├── routes.ts          quale URL apre quale pagina
 ├── root.tsx           scheletro HTML comune a tutte le pagine (<html>, <head>, font, CSS)
@@ -112,6 +118,8 @@ server/                IL SERVER CLOUDFLARE
 - **Dependency injection** e **composition root**: le classi ricevono le dipendenze nel costruttore;
   solo [container.ts](../app/services/container.ts) sceglie le implementazioni concrete. Nei test si possono passare dei finti.
 - **Decorator**: `CachedJsonFetcher` ha la stessa interfaccia di `FetchJsonFetcher` e aggiunge la cache. Chi lo usa non se ne accorge.
+- **Chain of Responsibility**: `FallbackGeocoder` prova Photon, e se fallisce Nominatim. "Luogo non trovato" è una risposta valida e non passa al successivo.
+- **Circuit Breaker**: `CircuitBreakerGeocoder` mette in pausa per 5 minuti un servizio che ha appena fallito, così la riserva risponde subito invece di aspettare un altro timeout.
 - **Dependency inversion**: la logica dipende da interfacce (`Geocoder`, `JsonFetcher`, `EventProvider`), non da servizi precisi.
 - **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza account,
   applicato sul server così gli eventi nascosti non arrivano mai al browser.
@@ -120,7 +128,7 @@ server/                IL SERVER CLOUDFLARE
 
 1. L'utente scrive "Cesena" e preme Invio → `GET /?q=Cesena`.
 2. `pages/events.tsx` → `loader` legge l'URL e crea una `PlaceRequest`.
-3. `FindEventsUseCase` chiede a `PhotonGeocoder` le coordinate di Cesena.
+3. `FindEventsUseCase` chiede al geocoder le coordinate di Cesena (Photon, oppure Nominatim se Photon non risponde).
 4. `EventSearchService` chiede gli eventi a tutte le fonti in parallelo. Se una fonte fallisce, le altre continuano.
 5. Ogni evento riceve distanza, tempo di viaggio e prossimo giorno utile; la lista viene ordinata.
 6. Il caso d'uso tiene i primi 10 e conta gli altri.

@@ -2,7 +2,53 @@
 
 Catalogo delle fonti, zona per zona. Regola (ADR 0005): **prima l'API**, poi feed (JSON, XML, iCal, RSS), solo alla fine HTML. Solo fonti con eventi rilevanti e aggiornati.
 
+Ogni fonte riporta nelle Note il suo **rate limit** (header `X-RateLimit-*`, termini d'uso, comportamento sul 429), verificato con una chiamata vera prima di integrarla. Il codice deve restare sotto il limite: cache, importatori schedulati, pause e ritentativi sul 429.
+
 Stato: ✅ verificata con una chiamata vera · 🔍 da verificare · ❌ scartata
+
+## Come funziona la ricerca
+
+Gli eventi **non sono legati a una città**: sono legati a un punto sulla mappa.
+
+1. Il testo scritto ("Bologna") o la posizione del telefono diventano **coordinate** (geocoding, vedi sotto).
+2. Ogni fonte attiva restituisce i suoi eventi con le coordinate del luogo dove si svolgono.
+3. Teniamo gli eventi che si svolgono **entro 40 km** da quel punto e **nei prossimi 60 giorni**,
+   ordinati per data e poi per distanza.
+
+Per questo Bologna e Cesena danno risultati diversi (centri diversi, cerchi da 40 km diversi), ma in parte
+sovrapposti: un evento a Forlì compare sia cercando Cesena (circa 20 km) sia cercando Forlì.
+Raggio e finestra sono costanti in `app/services/events/event-search-service.ts`.
+
+La fonte Emilia-Romagna Turismo non permette di chiedere "gli eventi vicino a questo punto": scarichiamo
+tutti i suoi eventi attivi della regione (poche centinaia, in cache 6 ore) e filtriamo noi per distanza.
+Ticketmaster invece accetta direttamente coordinate e raggio.
+
+## Copertura attuale
+
+Fonti attive: **solo Emilia-Romagna Turismo** (Ticketmaster si accende con la chiave).
+Misurata il 2026-11-28: eventi trovati entro 40 km nei prossimi 60 giorni.
+
+| Zona | Eventi | Note |
+|---|---|---|
+| Emilia-Romagna, capoluoghi | Modena 37 · Reggio Emilia 38 · Parma 27 · Forlì 27 · Cesena 29 · Ravenna 26 · Bologna 24 · Piacenza 20 · Rimini 19 · Ferrara 9 | Coperta, ma solo con gli eventi scelti dalla redazione regionale del turismo: grandi fiere, sagre principali, mostre, Natale. Mancano teatro, concerti e la gran parte delle sagre di paese |
+| Appena fuori regione | San Marino 22 · Pesaro 7 · Mantova 2 | Solo gli eventi emiliano-romagnoli entro 40 km |
+| Resto d'Italia | Firenze 0 · Milano 0 | Non coperto |
+| Svizzera | Lugano 0 · Massagno 0 | Non coperto |
+| Resto del mondo | 0 | Non coperto |
+
+Prossimi passi per ampliarla, in ordine: chiave Ticketmaster (concerti, teatro, sport ovunque, da verificare in Italia),
+fonti di Cesena senza API (teatro, sagre di paese), poi Ticino per avere una seconda zona di prova.
+
+## Geocoding (da nome del luogo a coordinate)
+
+| Servizio | Ruolo | Rate limit e regole | Stato |
+|---|---|---|---|
+| Photon (photon.komoot.io) | primo tentativo | Uso "fair use", nessun numero dichiarato. Il 2026-11-28 ha smesso di rispondere (timeout) dopo le nostre prove ripetute | ⚠️ inaffidabile per la produzione |
+| Nominatim (nominatim.openstreetmap.org) | riserva automatica | **Massimo 1 richiesta al secondo**, User-Agent identificabile, risultati da mettere in cache, attribuzione "© OpenStreetMap contributors" obbligatoria | ✅ risponde in circa 0,3 s |
+
+Protezioni nel codice: timeout di 6 s per chiamata, cache dei luoghi per 30 giorni, circuit breaker (un servizio
+che fallisce viene saltato per 5 minuti), messaggio chiaro all'utente se nessuno risponde.
+Per la produzione servirà un geocoder con limiti chiari (un'istanza Photon nostra, oppure un servizio con piano gratuito dichiarato).
 
 ## Tutte le zone
 

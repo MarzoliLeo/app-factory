@@ -66,3 +66,11 @@ La grafica potrebbe essere ridisegnata da un modello dedicato alle immagini. Per
   - **Pulizia**: rimossa `.agents/` (skill del template, non nostra), documenti spostati in `docs/` (roadmap, fonti, proposte grafiche, glossario della fabbrica), tsconfig commentati e senza opzioni obsolete, `package.json` senza residui del template, opzioni della prossima versione di React Router attivate (niente più avvisi all'avvio), impostazioni VS Code per Tailwind.
   - **Documentazione**: README con i comandi esatti per l'avvio in locale, `docs/architecture.md` (React Router, Worker, configurazioni, strati del codice), `scripts/README.md`.
 - 2026-11-28 — Nomi delle cartelle decisi da Leo: `app/models` (modelli dei dati), `app/services` (logica e integrazioni), `app/pages` (pagine), `server/worker.ts` (server Cloudflare, prima `workers/app.ts`). Tolti i file di rumore: `.dev.vars.example`, `.gitignore` dell'app (ne resta uno solo alla radice), `.vscode/extensions.json`. `worker-configuration.d.ts` ora è generato da `pnpm install` e ignorato da git. Repository git creato alla radice del monorepo.
+- 2026-11-28 — Pagina 404 (`app/pages/not-found.tsx`): gli indirizzi sconosciuti (sonde di Chrome DevTools, service worker di altri progetti rimasti sulla stessa porta) ricevono 404 invece di riempire il terminale di errori. Regola sui rate limit aggiunta in `docs/event-sources.md`.
+- 2026-11-28 — Feedback di Leo sull'interfaccia.
+  - Tolto il titolo "Dove sei?" dalla home: resta solo la barra.
+  - **Inglese come lingua predefinita**, selettore EN/IT in alto a destra (cookie `locale`, rotta `/language`, redirect solo verso pagine del sito).
+  - Niente più contorno blu nella barra: quando è attiva cambia solo il colore del bordo.
+  - "Posizione" sostituisce il testo della barra con il luogo trovato, in forma breve ("Massagno, Ticino").
+  - **Geocoding robusto**: Photon ha smesso di rispondere (ricerche da 21 s). Ora: timeout 6 s, Nominatim come riserva, circuit breaker di 5 minuti, cache dei luoghi 30 giorni, messaggio chiaro se nessun servizio risponde. Ricerca tornata a circa 100 ms. Attribuzione OpenStreetMap sotto la lista.
+  - `docs/event-sources.md`: come funziona la ricerca, tabella della copertura attuale per zona, rate limit dei geocoder.

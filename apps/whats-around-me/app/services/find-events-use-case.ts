@@ -1,15 +1,18 @@
 import type { EventListing } from "../models/event-listing";
 import type { Location } from "../models/location";
 import type { EventSearchService } from "./events/event-search-service";
-import type { Geocoder } from "./geo/geocoder";
+import { GeocodingUnavailableError } from "./geo/fallback-geocoder";
+import type { Geocoder, GeocodingLanguage } from "./geo/geocoder";
 
 /** What the user asked for: a typed place, or the device's coordinates. */
 export type PlaceRequest =
-  | { kind: "text"; text: string; language: "it" | "en" }
-  | { kind: "coordinates"; latitude: number; longitude: number };
+  | { kind: "text"; text: string; language: GeocodingLanguage }
+  | { kind: "coordinates"; latitude: number; longitude: number; language: GeocodingLanguage };
 
 export type FindEventsResult =
   | { status: "place-not-found" }
+  /** No geocoding service answered: we cannot tell where the place is. */
+  | { status: "location-service-unavailable" }
   | {
       status: "found";
       location: Location;
@@ -34,7 +37,13 @@ export class FindEventsUseCase {
   ) {}
 
   async execute(request: PlaceRequest, limit: number = FindEventsUseCase.ANONYMOUS_LIMIT): Promise<FindEventsResult> {
-    const location = await this.resolve(request);
+    let location: Location | null;
+    try {
+      location = await this.resolve(request);
+    } catch (error) {
+      if (error instanceof GeocodingUnavailableError) return { status: "location-service-unavailable" };
+      throw error;
+    }
     if (!location) return { status: "place-not-found" };
 
     const { listings, failedProviders } = await this.events.findNear(location);
@@ -53,7 +62,7 @@ export class FindEventsUseCase {
       return best ?? null;
     }
     // A missing place name must not block the search: the coordinates are what matters.
-    const { latitude, longitude } = request;
-    return this.geocoder.reverse(latitude, longitude).catch(() => ({ name: "", latitude, longitude }));
+    const { latitude, longitude, language } = request;
+    return this.geocoder.reverse(latitude, longitude, language).catch(() => ({ name: "", latitude, longitude }));
   }
 }

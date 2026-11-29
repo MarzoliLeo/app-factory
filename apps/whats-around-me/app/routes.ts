@@ -5,5 +5,8 @@ export default [
     index("pages/events.tsx"),
     route("map", "pages/map.tsx"),
     route("saved", "pages/saved.tsx"),
+    route("language", "pages/set-language.ts"),
+    // Any other address: a real 404 page instead of a router error.
+    route("*", "pages/not-found.tsx"),
   ]),
 ] satisfies RouteConfig;

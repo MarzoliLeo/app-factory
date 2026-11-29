@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
 import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
+import { LanguageSwitcher } from "../components/language-switcher";
 import { useMessages } from "../hooks/use-messages";
 
 // Shared frame for the three main pages: brand on top, tab bar at the bottom.
@@ -16,7 +17,8 @@ export default function AppShell() {
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <BrandMark />
-        <span className="text-lg font-extrabold tracking-tight">{t.appName}</span>
+        <span className="flex-1 text-lg font-extrabold tracking-tight">{t.appName}</span>
+        <LanguageSwitcher />
       </header>
 
       <main className="flex-1 px-4 pt-4 pb-28">

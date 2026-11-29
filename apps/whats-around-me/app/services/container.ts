@@ -11,6 +11,10 @@ import { TicketmasterClient } from "./events/providers/ticketmaster/ticketmaster
 import { TicketmasterEventMapper } from "./events/providers/ticketmaster/ticketmaster-event-mapper";
 import { TicketmasterProvider } from "./events/providers/ticketmaster/ticketmaster-provider";
 import { FindEventsUseCase } from "./find-events-use-case";
+import { CircuitBreakerGeocoder, type CircuitBreakerState } from "./geo/circuit-breaker-geocoder";
+import { FallbackGeocoder } from "./geo/fallback-geocoder";
+import type { Geocoder } from "./geo/geocoder";
+import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
@@ -18,11 +22,25 @@ import { FetchJsonFetcher } from "./http/json-fetcher";
 
 const USER_AGENT = "whats-around-me/0.1";
 const SIX_HOURS = 6 * 60 * 60;
+/** Places do not move: cache geocoding for a long time, as the free services ask. */
+const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
   const events = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
-  return new FindEventsUseCase(new PhotonGeocoder(http), events);
+  return new FindEventsUseCase(createGeocoder(http), events);
+}
+
+/** Lives as long as the server process, so a failing service stays paused across requests. */
+const geocoderCircuits: CircuitBreakerState = new Map();
+
+/** Photon first (no hard rate limit); Nominatim when Photon is down or slow (max 1 request/second). */
+function createGeocoder(http: FetchJsonFetcher): Geocoder {
+  const cachedHttp = new CachedJsonFetcher(http, THIRTY_DAYS);
+  return new FallbackGeocoder([
+    new CircuitBreakerGeocoder("photon", new PhotonGeocoder(cachedHttp), geocoderCircuits),
+    new CircuitBreakerGeocoder("nominatim", new NominatimGeocoder(cachedHttp), geocoderCircuits),
+  ]);
 }
 
 function createProviders(env: Env, http: FetchJsonFetcher): EventProvider[] {

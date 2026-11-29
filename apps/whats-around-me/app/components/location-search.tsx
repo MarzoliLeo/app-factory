@@ -25,13 +25,15 @@ export function LocationSearch({ defaultValue }: Props) {
         method="get"
         role="search"
         viewTransition
-        className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 shadow-sm"
+        className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 shadow-sm transition-colors focus-within:border-accent"
       >
         <label htmlFor="place" className="sr-only">
           {t.searchLabel}
         </label>
         <SearchIcon className="size-5 shrink-0 text-ink-muted" />
+        {/* key: when the place changes (e.g. after "Location"), the field is recreated with the new text. */}
         <input
+          key={defaultValue}
           id="place"
           name="q"
           type="search"
@@ -40,7 +42,7 @@ export function LocationSearch({ defaultValue }: Props) {
           placeholder={t.searchLabel}
           autoComplete="address-level2"
           enterKeyHint="search"
-          className="min-w-0 flex-1 bg-transparent py-1 text-base font-semibold placeholder:font-normal placeholder:text-ink-muted focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent py-1 text-base font-semibold placeholder:font-normal placeholder:text-ink-muted focus-visible:outline-none"
         />
         <button
           type="button"
