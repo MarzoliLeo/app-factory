@@ -1,17 +1,35 @@
 // Entry point of the server. On Cloudflare, a "Worker" is a small program that receives every HTTP request
 // to the site and returns the response. This one hands each request to React Router, which runs the matching
-// route's loader and renders the page to HTML.
+// route's loader and renders the page to HTML. Once a day it also runs the database cleanup (scheduled).
 
 import { createRequestHandler, RouterContextProvider } from "react-router";
 
+import { createDatabase } from "../app/services/database/database";
+import { DatabaseCleanup } from "../app/services/database/database-cleanup";
 import { cloudflareContext } from "./cloudflare-context";
 
 const handleRequest = createRequestHandler(() => import("virtual:react-router/server-build"), import.meta.env.MODE);
+
+/** Header in which Cloudflare puts the visitor's IP address (used to limit sign-in attempts per person). */
+const CLIENT_IP_HEADER = "cf-connecting-ip";
 
 export default {
   fetch(request, env, ctx) {
     const context = new RouterContextProvider();
     context.set(cloudflareContext, { env, ctx });
-    return handleRequest(request, context);
+    return handleRequest(withLocalClientIp(request), context);
+  },
+
+  /** Cron Trigger from wrangler.json ("triggers"): every night at 03:00 UTC. */
+  scheduled(_controller, env, ctx) {
+    ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run());
   },
 } satisfies ExportedHandler<Env>;
+
+/** Locally there is no Cloudflare in front of the server: the visitor is this computer. */
+function withLocalClientIp(request: Request): Request {
+  if (!import.meta.env.DEV || request.headers.has(CLIENT_IP_HEADER)) return request;
+  const headers = new Headers(request.headers);
+  headers.set(CLIENT_IP_HEADER, "127.0.0.1");
+  return new Request(request, { headers });
+}

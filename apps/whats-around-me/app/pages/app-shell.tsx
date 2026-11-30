@@ -1,6 +1,7 @@
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 
 import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
+import { AccountLink } from "../components/account-link";
 import { LanguageSwitcher } from "../components/language-switcher";
 import { SourcesPanel } from "../components/sources-panel";
 import { useMessages } from "../hooks/use-messages";
@@ -17,9 +18,13 @@ export default function AppShell() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <BrandMark />
-        <span className="flex-1 text-lg font-extrabold tracking-tight">{t.appName}</span>
+        {/* The logo always leads back to the start: the empty search bar. */}
+        <Link to="/" viewTransition className="flex flex-1 items-center gap-2 rounded-control">
+          <BrandMark />
+          <span className="text-lg font-extrabold tracking-tight">{t.appName}</span>
+        </Link>
         <LanguageSwitcher />
+        <AccountLink />
       </header>
 
       <main className="flex-1 px-4 pt-4 pb-28">

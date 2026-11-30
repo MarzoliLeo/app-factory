@@ -42,16 +42,49 @@ La grafica potrebbe essere ridisegnata da un modello dedicato alle immagini. Per
 
 ## Fasi
 
-- [x] **1. Fondamenta** — monorepo pnpm, app React Router + Cloudflare, D1 locale, token di design provvisori.
-- [x] **2. Direzione visiva** — scelta "Segnaletica" (marrone dei cartelli turistici, carattere Overpass). Token in `app/styles/tokens.css`.
-- [x] **3. Ricerca e card** — barra luogo + geolocalizzazione, lista card, limite 10 senza account, card espansa.
-- [ ] **4. Fonti eventi** — Ticketmaster, contratto evento versionato, endpoint di import, cluster Kubernetes locale e primo scraper.
-- [ ] **5. Account** — registrazione guidata, verifica mail, sessione lunga, Salvati.
-- [ ] **6. Mappa** — pagina mappa con gli eventi intorno.
-- [ ] **7. Salvati in calendario** — vista calendario degli eventi salvati.
-- [ ] **8. Qualità** — test Playwright, screenshot mobile/desktop chiaro/scuro, Lighthouse ≥ 90, controllo testi.
-- [ ] **9. Pubblicazione** — richiede la Fase 0 della Fabbrica (Cloudflare, Resend, dominio). PWA installabile.
-- [ ] **10. App negli store** — Expo, quando la web app ha utenti.
+Strategia decisa il 2026-11-30: **crescere per regioni**. Prima coprire benissimo l'Emilia-Romagna (così il socio di Leo
+può già usarla e mostrarla), poi replicare lo stesso sistema in Ticino, poi le altre regioni in un ordine da decidere.
+Una fase alla volta, fatta bene, verificata in locale su `dev` e poi pubblicata da `main`.
+
+### Fatto
+
+- [x] **1. Fondamenta**: monorepo pnpm, React Router + Cloudflare Workers.
+- [x] **2. Direzione visiva** "Segnaletica": token in `app/styles/tokens.css`.
+- [x] **3. Ricerca e card**: barra luogo + posizione, card espandibili, limite di 10 senza account, animazioni.
+- [x] **4. Prima pubblicazione**: Cloudflare Workers Builds da `main`, controlli GitHub Actions.
+
+### Prossime, in ordine
+
+- [ ] **5. Account** (in corso): database D1, registrazione con email e password, verifica dell'email, sessione di un anno,
+  pagine protette, con l'account si vedono tutti gli eventi. Sicurezza: password con hash, limiti ai tentativi,
+  messaggi che non rivelano se un'email è registrata.
+  - Email vere gratis con un account Gmail (SMTP), accesso con Google e Microsoft: vedi `docs/accounts-setup.md`.
+  - Da fare dopo: recupero password, verifica in due passaggi (TOTP) per chi usa email e password.
+- [ ] **6. Iscrizione agli eventi e profilo**: "Iscriviti" su una card, elenco delle iscrizioni nel profilo (pagina Salvati).
+- [ ] **7. Ricerca per data**: icona calendario accanto alla barra; oggi come predefinito, giorni futuri o intervallo di date. Niente date passate.
+- [ ] **8. Immagini degli eventi**: dalla fonte quando c'è, altrimenti una copertina per categoria nello stile Segnaletica.
+- [ ] **9. Emilia-Romagna coperta bene**:
+  - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre, Facebook Eventi…), ognuna con rate limit e termini d'uso;
+  - database degli eventi (D1) popolato ogni giorno da importatori schedulati (CronJob, ADR 0005); l'app legge solo dal database, con una cache davanti;
+  - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping; da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
+- [ ] **10. Promemoria**: avviso prima di un evento a cui sei iscritto, prima per email, poi notifiche sul telefono (PWA).
+- [ ] **11. Mappa**: pagina con gli eventi intorno.
+- [ ] **12. Ticino**: stessa struttura, fonti svizzere.
+- [ ] **13. Altre regioni**, in ordine di priorità da decidere.
+- [ ] **14. App negli store** (Expo), quando la web app ha utenti.
+
+### Cosa si sblocca pagando (rimandato: per le prove restiamo sul gratuito)
+
+| Spesa | Costo | Cosa sblocca |
+|---|---|---|
+| Piano **Workers Paid** | 5 $/mese | CPU fino a 30 s per richiesta invece di 10 ms: hash delle password sempre sicuro (sul gratuito la registrazione con password può fallire con l'errore 1102); limiti molto più alti per richieste, D1 e KV; Cron Triggers e code per gli importatori |
+| **Dominio** nostro | ~10-15 CHF/anno | email da un indirizzo nostro con Resend (3.000/mese gratis) invece di Gmail; cache di Cloudflare attiva; indirizzo professionale |
+| VPS per Kubernetes | ~4-5 €/mese | importatori e scraper schedulati (fase 9) |
+
+Con il piano gratuito l'accesso con Google e Microsoft non ha il problema della CPU (nessuna password da controllare):
+è la strada consigliata per le prove online.
+
+Trasversali a tutte le fasi: test automatici, controllo grafico su telefono e computer in chiaro e scuro, documentazione aggiornata.
 
 ## Registro
 
@@ -76,3 +109,12 @@ La grafica potrebbe essere ridisegnata da un modello dedicato alle immagini. Per
   - `docs/event-sources.md`: come funziona la ricerca, tabella della copertura attuale per zona, rate limit dei geocoder.
 - 2026-11-29 — Crediti spostati in un pannello "Sources" in fondo alla pagina (si apre dal basso, animato); l'elenco delle fonti è in `app/models/data-source.ts`. Cache in memoria del server davanti alla cache Cloudflare (che sul dominio gratuito `*.workers.dev` non funziona). Pubblicazione con Cloudflare Workers Builds collegato al repository (push su `main` = pubblicazione, cartella `apps/whats-around-me`); GitHub Actions fa solo i controlli su `dev` e `main`, quindi nessun token Cloudflare salvato su GitHub. Documentati in `docs/architecture.md` la provenienza dei dati e i limiti del piano gratuito. Redis/database rimandati alla fase 4 (importatori schedulati), come deciso con Leo.
 - 2026-11-29 — **Prima pubblicazione** riuscita con Cloudflare Workers Builds: https://whats-around-me.marzolileo.workers.dev
+- 2026-11-30 — Nuova strategia per regioni (prima Emilia-Romagna, poi Ticino) e nuova lista delle fasi. Lavoro su branch `dev`.
+  **Fase 5, account, fatta in locale**: database D1 (Drizzle, migrazione `0000_create_accounts`), Better Auth con email e password,
+  verifica dell'email (in locale nella casella `/dev/mailbox`), sessione di un anno, pagine `/sign-up` `/sign-in` `/account`,
+  con l'account si vedono tutti gli eventi, icona account in alto. Sicurezza: hash scrypt, limiti ai tentativi, risposte che non
+  rivelano le email registrate, CSRF, redirect sicuri. Test Playwright (4 scenari) superati. ADR 0007.
+  Per pubblicarla mancano: database D1 online, segreto `BETTER_AUTH_SECRET`, dominio + Resend per le email, piano Workers Paid.
+- 2026-11-30 — Revisione di Leo sugli account: niente commenti in `wrangler.json` (JSON non li ammette); invio email vero e gratuito via SMTP (Gmail con password per le app, `app/services/mail/smtp-mailer.ts`), "Continua con Google / Microsoft" (si attivano con le chiavi), nuove pagine di accesso e registrazione (scheda con intestazione a cartello, schede Accedi/Crea account, vantaggi dell'account, campi con icone, animazioni), logo che riporta alla home. Guida `docs/accounts-setup.md` (dati salvati, Gmail, Google, Microsoft). Elenco di cosa si sblocca pagando. Test Playwright 4/4.
+- 2026-11-30 — Seconda revisione di Leo. Database pulito: tolti gli utenti di prova; i test ora usano un database loro (`.wrangler/e2e`) e la cartella `tests/e2e/`, separata dall'app; pulizia automatica notturna di sessioni, codici, contatori e registrazioni mai confermate; profili anonimi anche con Google/Microsoft. Barra di ricerca: pulsante freccia per avviare la ricerca, X per cancellare nei colori della palette (nascosta quella blu del browser). `docs/accounts-setup.md` spiega a cosa servono le chiavi e perché gli account non sono ancora online.
+- 2026-12-01 — Leo ha creato il database D1 online (migrazione applicata) e caricato `BETTER_AUTH_SECRET`; `wrangler.json` punta al database vero, lo sviluppo locale resta su un database separato. Configurazione degli account esterni (Gmail, Google, Microsoft) **in pausa**. Nuovo `docs/todo.md`: cose da fare, in pausa e tutte le configurazioni sulle piattaforme.

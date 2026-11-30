@@ -1,11 +1,18 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 export default [
+  // Endpoints without a page.
+  route("api/auth/*", "pages/auth-api.ts"),
+  route("language", "pages/set-language.ts"),
+
   layout("pages/app-shell.tsx", [
     index("pages/events.tsx"),
     route("map", "pages/map.tsx"),
     route("saved", "pages/saved.tsx"),
-    route("language", "pages/set-language.ts"),
+    route("sign-up", "pages/sign-up.tsx"),
+    route("sign-in", "pages/sign-in.tsx"),
+    route("account", "pages/account.tsx"),
+    route("dev/mailbox", "pages/dev-mailbox.tsx"),
     // Any other address: a real 404 page instead of a router error.
     route("*", "pages/not-found.tsx"),
   ]),

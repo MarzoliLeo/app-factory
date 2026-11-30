@@ -3,10 +3,25 @@
 	"name": "whats-around-me",
 	"main": "./server/worker.ts",
 	"compatibility_date": "2025-10-08",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
 	"observability": {
 		"enabled": true
 	},
 	"upload_source_maps": true,
-	"vars": {}
+	"vars": {},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "whats-around-me",
+			"database_id": "cbe7b3d8-5c9e-4450-af64-60eeeeef2e78",
+			"migrations_dir": "migrations"
+		}
+	],
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	}
 }

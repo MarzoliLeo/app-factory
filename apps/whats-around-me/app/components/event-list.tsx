@@ -40,7 +40,7 @@ function SignUpTeaser({ hiddenCount, index }: { hiddenCount: number; index: numb
       <h3 className="font-extrabold">{t.showMoreTitle(hiddenCount)}</h3>
       <p className="text-sm text-ink-muted">{t.showMoreBody}</p>
       {/* TODO(phase 5): sign-up page. */}
-      <Link to="/saved" className="justify-self-start rounded-control bg-accent px-4 py-2 text-sm font-bold text-on-accent">
+      <Link to="/sign-up" className="justify-self-start rounded-control bg-accent px-4 py-2 text-sm font-bold text-on-accent">
         {t.showMoreCta}
       </Link>
     </aside>

@@ -3,6 +3,9 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 import type { Route } from "./+types/root";
 import { useMessages } from "./hooks/use-messages";
 import { localeFromRequest } from "./i18n/locale-cookie";
+import { cloudflareContext } from "../server/cloudflare-context";
+import { getCurrentUser } from "./services/auth/current-user";
+import { createAuthService } from "./services/container";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
 import "./app.css";
 
@@ -12,8 +15,11 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" },
 ];
 
-export async function loader({ request }: Route.LoaderArgs) {
-  return { locale: await localeFromRequest(request) };
+/** Shared by every page: the language, and whether someone is signed in (for the header). */
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const auth = createAuthService(context.get(cloudflareContext).env, request);
+  const user = await getCurrentUser(auth, request);
+  return { locale: await localeFromRequest(request), signedIn: user !== null };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

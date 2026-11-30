@@ -5,8 +5,9 @@ import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import type { Locale } from "../i18n/messages";
 import { cloudflareContext } from "../../server/cloudflare-context";
-import { createFindEventsUseCase } from "../services/container";
-import type { PlaceRequest } from "../services/find-events-use-case";
+import { getCurrentUser } from "../services/auth/current-user";
+import { createAuthService, createFindEventsUseCase } from "../services/container";
+import { FindEventsUseCase, type PlaceRequest } from "../services/find-events-use-case";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -24,8 +25,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const placeRequest = readPlaceRequest(url, await localeFromRequest(request));
   if (!placeRequest) return { status: "idle" as const };
 
+  const env = context.get(cloudflareContext).env;
+  const user = await getCurrentUser(createAuthService(env, request), request);
+  // Signed-in people see every event; anonymous visitors see the first ones (limit applied on the server).
+  const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;
+
   const query = url.searchParams.get("q") ?? "";
-  const result = await createFindEventsUseCase(context.get(cloudflareContext).env).execute(placeRequest);
+  const result = await createFindEventsUseCase(env).execute(placeRequest, limit);
   return { ...result, query };
 }
 

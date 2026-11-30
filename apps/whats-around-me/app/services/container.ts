@@ -2,6 +2,8 @@
 // Everything else receives its dependencies through the constructor (dependency injection),
 // so swapping a source, a cache or a geocoder means changing this file only.
 
+import { createAuth, type Auth } from "./auth/auth";
+import { createDatabase } from "./database/database";
 import { EventSearchService } from "./events/event-search-service";
 import type { EventProvider } from "./events/event-provider";
 import { EmiliaRomagnaTourismProvider } from "./events/providers/emilia-romagna-tourism/emilia-romagna-tourism-provider";
@@ -20,6 +22,10 @@ import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
 import { FetchJsonFetcher, type JsonFetcher } from "./http/json-fetcher";
 import { MemoryCachedJsonFetcher, type MemoryCacheStore } from "./http/memory-cached-json-fetcher";
+import { DevMailbox } from "./mail/dev-mailbox";
+import type { Mailer } from "./mail/mailer";
+import { SmtpMailer } from "./mail/smtp-mailer";
+import { enabledSocialProviders, socialProvidersFromEnv, type SocialProvider } from "./auth/social-providers";
 
 const USER_AGENT = "whats-around-me/0.1";
 const SIX_HOURS = 6 * 60 * 60;
@@ -29,6 +35,49 @@ const THIRTY_DAYS = 30 * 24 * 60 * 60;
 // State that must outlive a single request lives at module level: it lasts as long as the server instance.
 const memoryCache: MemoryCacheStore = new Map();
 const geocoderCircuits: CircuitBreakerState = new Map();
+
+/** Accounts for this request. The site address comes from the request, so it works locally and online. */
+export function createAuthService(env: Env, request: Request): Auth {
+  if (!env.BETTER_AUTH_SECRET) {
+    throw new Error("BETTER_AUTH_SECRET is missing: see 'Avvio in locale' in the README");
+  }
+  return createAuth({
+    database: createDatabase(env.DB),
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: new URL(request.url).origin,
+    mailer: createMailer(env),
+    socialProviders: socialProvidersFromEnv(env),
+  });
+}
+
+/** Which Google / Microsoft buttons to show on the sign-in pages. */
+export function availableSocialProviders(env: Env): SocialProvider[] {
+  return enabledSocialProviders(socialProvidersFromEnv(env));
+}
+
+/**
+ * Real emails when an SMTP account is configured (locally too, to test the full flow).
+ * Otherwise: the dev mailbox locally, and a loud error online, so a missing setting is never silent.
+ */
+function createMailer(env: Env): Mailer {
+  // Automated tests never send real emails.
+  if (import.meta.env.MODE === "e2e") return new DevMailbox();
+  if (env.SMTP_USERNAME && env.SMTP_PASSWORD) {
+    return new SmtpMailer({
+      host: env.SMTP_HOST ?? "smtp.gmail.com",
+      port: Number(env.SMTP_PORT ?? 465),
+      username: env.SMTP_USERNAME,
+      password: env.SMTP_PASSWORD,
+      fromName: "What's around me?",
+    });
+  }
+  if (import.meta.env.DEV) return new DevMailbox();
+  return {
+    send: async () => {
+      throw new Error("No email account configured: set SMTP_USERNAME and SMTP_PASSWORD");
+    },
+  };
+}
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);

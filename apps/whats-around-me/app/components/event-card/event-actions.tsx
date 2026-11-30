@@ -1,10 +1,11 @@
 import type { EventListing } from "../../models/event-listing";
-import { useMessages } from "../../hooks/use-messages";
+import { useMessages, useSignedIn } from "../../hooks/use-messages";
 import { ExternalIcon, HeartIcon, NavigateIcon } from "../icons";
 
 /** Directions, save, and the link to the event's own page. Licence credits are in the Sources panel. */
 export function EventActions({ event }: { event: EventListing }) {
   const t = useMessages();
+  const signedIn = useSignedIn();
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
   const sourceHost = new URL(event.source.url).hostname.replace(/^www\./, "");
 
@@ -22,7 +23,7 @@ export function EventActions({ event }: { event: EventListing }) {
         </a>
         {/* TODO(phase 5): saves the event for signed-in users. */}
         <a
-          href="/saved"
+          href={signedIn ? "/saved" : "/sign-up"}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-control border border-line-strong py-2.5 text-sm font-bold transition-transform active:scale-[0.98]"
         >
           <HeartIcon className="size-4" />

@@ -19,20 +19,35 @@ cd C:/Users/Admin/dev/app-factory/apps/whats-around-me
 pnpm install
 ```
 
-3. Facoltativo, solo se hai una chiave Ticketmaster: crea il file `.dev.vars` (ignorato da git) con questa riga.
-   Senza, l'app funziona con le fonti libere.
+3. Solo la prima volta: crea il file dei segreti locali `.dev.vars` (ignorato da git) con una chiave casuale
+   per le sessioni degli account:
 
 ```bash
-echo "TICKETMASTER_API_KEY=la-tua-chiave" > .dev.vars
+node -e "console.log('BETTER_AUTH_SECRET=' + require('crypto').randomBytes(32).toString('base64url'))" > .dev.vars
 ```
 
-4. Avvia il server di sviluppo:
+   Facoltativo: se hai una chiave Ticketmaster, aggiungila come seconda riga `TICKETMASTER_API_KEY=...`.
+
+4. Prepara il database locale (la prima volta e ogni volta che arriva una nuova migrazione in `migrations/`):
+
+```bash
+pnpm db:migrate:local
+```
+
+5. Avvia il server di sviluppo:
 
 ```bash
 pnpm dev
 ```
 
-5. Apri **http://localhost:5173** nel browser. Prova con "Cesena".
+6. Apri **http://localhost:5173** nel browser. Prova con "Cesena".
+
+### Provare gli account in locale
+
+Senza configurazione le email non partono: finiscono in **http://localhost:5173/dev/mailbox** (e nel terminale).
+Per ricevere email vere, e per "Continua con Google / Microsoft", segui [docs/accounts-setup.md](docs/accounts-setup.md).
+Crea un account da *Sign in → Create an account*, apri la casella di prova e clicca il link di conferma.
+Il database locale sta in `.wrangler/state` (ignorato da git): cancellando quella cartella si riparte da zero.
 
 Il server si ricarica da solo quando salvi un file. Per fermarlo: `Ctrl+C` nel terminale.
 Se dice `Port 5173 is already in use`, è rimasto acceso un server precedente: chiudi quel terminale, oppure
@@ -55,6 +70,10 @@ La posizione del telefono funziona solo in HTTPS, quindi da qui usa la ricerca p
 | `pnpm build` | Crea la versione ottimizzata per la pubblicazione in `build/` |
 | `pnpm preview` | Avvia in locale la versione ottimizzata, per provarla com'è in produzione |
 | `pnpm typegen` | Rigenera solo i tipi (`worker-configuration.d.ts`, `.react-router/types`) |
+| `pnpm test:e2e` | Test automatici in un browser vero (in `tests/e2e/`, con un database tutto loro). La prima volta: `pnpm exec playwright install chromium` |
+| `pnpm db:generate` | Dopo una modifica a `app/services/database/schema.ts`: crea la migrazione SQL in `migrations/` |
+| `pnpm db:migrate:local` | Applica le migrazioni al database locale |
+| `pnpm db:migrate:remote` | Applica le migrazioni al database **online** (solo dopo averle provate in locale) |
 | `pnpm deploy` | Pubblica a mano su Cloudflare (di norma non serve: lo fa Cloudflare a ogni push su `main`) |
 
 ## Branch e pubblicazione
@@ -106,8 +125,11 @@ Il nome del Worker su Cloudflare deve essere uguale a `name` in `wrangler.json` 
 
 ## Documentazione
 
+- [docs/todo.md](docs/todo.md): **da dove ripartire**: cose da fare, cose in pausa e tutte le configurazioni fatte sulle piattaforme.
+
 - [docs/architecture.md](docs/architecture.md): **da leggere per capire il codice**. Come funziona React Router, cos'è il Worker, a cosa servono i file di configurazione, come sono organizzate le classi.
 - [docs/roadmap.md](docs/roadmap.md): come funziona l'app, fasi e registro dei cambiamenti.
 - [docs/event-sources.md](docs/event-sources.md): catalogo delle fonti di eventi.
+- [docs/accounts-setup.md](docs/accounts-setup.md): dove sono salvati gli account, email vere, Google e Microsoft.
 - [docs/design-proposals/](docs/design-proposals/): le proposte di direzione visiva (pagine HTML da aprire nel browser).
 - Decisioni comuni a tutta la fabbrica: [../../docs/adr/](../../docs/adr/).

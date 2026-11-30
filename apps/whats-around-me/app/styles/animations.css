@@ -106,3 +106,19 @@
     background: rgb(0 0 0 / 0);
   }
 }
+
+/* 5. Sign-in / sign-up card: rises in; switching tab slides the underline and cross-fades the card. */
+.auth-card {
+  animation: card-in 0.45s var(--ease-out-soft) both;
+  view-transition-name: auth-card;
+}
+
+.auth-tab-indicator {
+  view-transition-name: auth-tab-indicator;
+}
+
+::view-transition-group(auth-card),
+::view-transition-group(auth-tab-indicator) {
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease-out-soft);
+}

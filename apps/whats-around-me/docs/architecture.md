@@ -49,6 +49,11 @@ layout   pages/app-shell.tsx     cornice comune: logo in alto, barra con le 3 sc
 ├── /        pages/events.tsx    Eventi
 ├── /map     pages/map.tsx       Mappa
 ├── /saved   pages/saved.tsx     Salvati
+├── /sign-up pages/sign-up.tsx   registrazione (email e password)
+├── /sign-in pages/sign-in.tsx   accesso
+├── /account pages/account.tsx   profilo, solo con account; da qui si esce
+├── /dev/mailbox pages/dev-mailbox.tsx  solo in locale: le email "inviate"
+├── /api/auth/* pages/auth-api.ts  solo endpoint: quelli di Better Auth (accesso, verifica email…)
 ├── /language pages/set-language.ts  solo azione (POST): salva la lingua scelta in un cookie e torna alla pagina
 └── *        pages/not-found.tsx qualsiasi altro indirizzo: pagina 404
 ```
@@ -99,13 +104,17 @@ app/                   codice dell'app (React)
 │   │       └── ticketmaster/             stessa struttura
 │   ├── geo/           distanza, tempo di viaggio, geocoder (nome luogo ↔ coordinate):
 │   │                  Photon e Nominatim, ciascuno dietro un circuit breaker, combinati da FallbackGeocoder
-│   └── http/          lettura di JSON via HTTP, con cache opzionale
+│   ├── http/          lettura di JSON via HTTP, con cache opzionale
+│   ├── auth/          account: Better Auth, utente corrente, email e password, Google e Microsoft
+│   ├── database/      schema delle tabelle (Drizzle) e connessione a D1
+│   ├── mail/          invio email: interfaccia, SMTP (email vere), casella di prova locale, testo dell'email di verifica
+│   └── security/      piccole regole di sicurezza condivise (redirect solo verso il nostro sito)
 ├── routes.ts          quale URL apre quale pagina
 ├── root.tsx           scheletro HTML comune a tutte le pagine (<html>, <head>, font, CSS)
 ├── entry.server.tsx   come il server trasforma React in HTML, nella versione adatta a Cloudflare
 └── env.d.ts           tipi dei segreti (es. TICKETMASTER_API_KEY)
 server/                IL SERVER CLOUDFLARE
-├── worker.ts          punto d'ingresso: riceve ogni richiesta e la passa a React Router
+├── worker.ts          punto d'ingresso: richieste → React Router; ogni notte → pulizia del database
 └── cloudflare-context.ts  chiave tipizzata con cui le pagine leggono `env`
 ```
 
@@ -176,3 +185,39 @@ e li scrivono in un database (D1); l'app leggerà solo dal database, con una cac
 | CPU per richiesta | 10 ms (le attese di rete non contano) | il feed regionale pesa ~630 KB: la cache in memoria evita di rileggerlo a ogni richiesta. Se compare l'errore 1102, il piano a pagamento (5 $/mese) alza il limite |
 | Sotto-richieste per richiesta | 50 | al massimo ~6 (geocoder + 2-3 pagine regionali + Ticketmaster) |
 | Dimensione del server | 3 MB compressi | 170 KB |
+
+## Account e sicurezza
+
+Decisione e alternative: [ADR 0007](../../../docs/adr/0007-accounts-d1-better-auth.md).
+
+**Database**: Cloudflare D1, collegato come `DB` in `wrangler.json`. Le tabelle sono in
+[app/services/database/schema.ts](../app/services/database/schema.ts); ogni modifica diventa una migrazione SQL in
+`migrations/` (`pnpm db:generate`) applicata con Wrangler (`pnpm db:migrate:local`). In locale il database è un file in `.wrangler/state`.
+
+**Percorso di un account**
+1. `/sign-up`: email e password (minimo 10 caratteri). Il controllo del formato avviene prima di toccare il database.
+2. Better Auth salva l'utente con `email_verified = false` e la password solo come hash (scrypt), poi manda l'email con il link.
+3. Il link (`/api/auth/verify-email?token=…`, valido un'ora) conferma l'email e apre la sessione: cookie per un anno, rinnovato ogni giorno d'uso.
+4. Da lì l'utente vede tutti gli eventi e la pagina `/account`. "Esci" cancella la sessione.
+
+**Protezioni**
+| Rischio | Protezione |
+|---|---|
+| Password rubate dal database | solo hash scrypt, mai il testo |
+| Tentativi a ripetizione | 5 accessi e 3 registrazioni al minuto per indirizzo IP, contati nel database |
+| Scoprire chi è registrato | registrazione con un'email già usata: stessa risposta di una nuova; accesso sbagliato: "email o password non corrette" senza dire quale |
+| Account con email altrui | nessun accesso finché l'email non è confermata |
+| Richieste da altri siti (CSRF) | React Router rifiuta le azioni con un'origine diversa (400); Better Auth controlla di nuovo l'origine |
+| Furto del cookie via script | cookie di sessione HttpOnly, SameSite=Lax, Secure in HTTPS |
+| Redirect verso siti esterni | `safeRedirectTarget` accetta solo percorsi del nostro sito |
+| Pagine riservate | `requireUser` nel loader: chi non ha la sessione viene mandato a `/sign-in` e poi riportato indietro |
+
+Le form non chiamano Better Auth direttamente ma i suoi endpoint HTTP (`callAuthEndpoint`), così limiti ai tentativi e
+controllo dell'origine valgono anche per loro.
+
+**Pulizia**: ogni notte (Cron Trigger in `wrangler.json`, funzione `scheduled` in `server/worker.ts`) `DatabaseCleanup`
+cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai confermate dopo 7 giorni.
+
+**Test**: tutto in `tests/e2e/`, separato dal codice dell'app. `account.spec.ts` (Playwright) fa registrazione,
+conferma via casella di prova, accesso, password sbagliata e uscita in un browser vero, su un server avviato apposta
+sulla porta 5175 con un **database suo** (`.wrangler/e2e`, ricreato a ogni esecuzione) e senza mai inviare email vere.

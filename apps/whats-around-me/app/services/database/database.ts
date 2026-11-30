@@ -1,0 +1,10 @@
+import { drizzle } from "drizzle-orm/d1";
+
+import * as schema from "./schema";
+
+/** Typed access to the D1 database bound as `DB` in wrangler.json. */
+export function createDatabase(d1: D1Database) {
+  return drizzle(d1, { schema });
+}
+
+export type Database = ReturnType<typeof createDatabase>;

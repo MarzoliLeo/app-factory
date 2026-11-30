@@ -7,6 +7,12 @@ export function useLocale(): Locale {
   return data?.locale ?? DEFAULT_LOCALE;
 }
 
+/** True when someone is signed in (read from the root loader). */
+export function useSignedIn(): boolean {
+  const data = useRouteLoaderData("root") as { signedIn: boolean } | undefined;
+  return data?.signedIn ?? false;
+}
+
 export function useMessages(): Messages {
   return messages[useLocale()];
 }
