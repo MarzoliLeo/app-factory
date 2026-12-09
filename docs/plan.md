@@ -2,6 +2,13 @@
 
 Decisioni prese il 2026-11-21 nella sessione di design con Leo. Vocabolario in `docs/glossary.md`, decisioni difficili da invertire in `docs/adr/`.
 
+> **Stato reale (2026-12-09).** Questo è il piano di partenza della fabbrica: non tutto esiste ancora.
+> Esistono il monorepo pnpm, il primo Prodotto (`apps/whats-around-me`, online su Cloudflare Workers con D1 e Better Auth),
+> i controlli GitHub Actions e le ADR. **Non esistono ancora**: i `packages/` condivisi (nasceranno estraendo il codice
+> dal primo Prodotto quando ne arriverà un secondo), Turborepo, pagamenti, Sentry, Autocorrezione, avvisi Telegram,
+> analytics, dominio dello Studio. Lo stato del Prodotto è nella sua [roadmap](../apps/whats-around-me/docs/roadmap.md)
+> e nel suo [todo](../apps/whats-around-me/docs/todo.md).
+
 ## Obiettivo
 
 Una **Fabbrica** da cui Leo fa nascere e pubblica Prodotti in serie (web app prima, app e desktop quando servono), che guadagnano con abbonamenti, vendite una tantum o pubblicità. Leo lavora 8:30-18 tutti i giorni: la Fabbrica si monitora e si corregge da sola, lui approva dal telefono.
@@ -18,13 +25,13 @@ Una **Fabbrica** da cui Leo fa nascere e pubblica Prodotti in serie (web app pri
 
 | Pezzo | Scelta | Perché |
 |---|---|---|
-| Repo | Monorepo pnpm + Turborepo, GitHub privato (ADR 0001) | Una correzione arriva a tutti i Prodotti |
+| Repo | Monorepo pnpm (Turborepo quando ci saranno più Prodotti), GitHub privato (ADR 0001) | Una correzione arriva a tutti i Prodotti |
 | Web | React Router v7 su Cloudflare Workers | Modello ufficiale Cloudflare, React riusabile con Expo |
 | Dati | Cloudflare D1 (uno per Prodotto), R2 per i file (ADR 0002) | Gratis anche con tanti Prodotti |
 | Login | Better Auth | Dati nel D1 del Prodotto, nessun servizio a pagamento |
 | UI | shadcn/ui + Tailwind in `packages/ui`, personalizzato per Prodotto | Base solida, aspetto proprio |
 | Pagamenti | Polar o Lemon Squeezy (ADR 0003) | Gestisce l'IVA UE e le fatture |
-| Mail | Resend, mittente `@` dominio di Bottega | 3.000 mail/mese gratis |
+| Mail | SMTP con un Gmail dedicato per Prodotto; Resend con il dominio di Bottega quando ci sarà | Gratis |
 | Analytics | Cloudflare Web Analytics; PostHog quando serve | Senza cookie, niente banner |
 | Errori | Sentry (piano gratuito) | Alimenta l'Autocorrezione |
 | Autocorrezione | Claude Code GitHub Action con token dell'abbonamento | Costo aggiuntivo zero |
@@ -57,8 +64,8 @@ Errore in produzione (Sentry) → issue GitHub → Claude analizza e apre una PR
 
 ## Fasi
 
-- **Fase 0 (Leo, ~45 min):** verifica del marchio, account (GitHub con 2FA, Cloudflare, Polar, Sentry, Resend, bot Telegram), acquisto del dominio dello Studio, token `claude setup-token`. Guida interattiva in `scripts/setup-services.sh`.
-- **Fase 1 (Claude):** scheletro della Fabbrica con tutti i package, CI, Autocorrezione, Riepilogo serale, una app di prova che passa tutti i controlli.
+- **Fase 0 (Leo):** account. Fatti: GitHub, Cloudflare, Gmail, Google Cloud, Microsoft Entra (per What's around me?). Da fare quando serviranno: Polar, Sentry, bot Telegram, dominio dello Studio, token `claude setup-token`. Guida per quelli mancanti: `scripts/setup-services.sh`.
+- **Fase 1 (Claude):** scheletro condiviso (package, Autocorrezione, Riepilogo serale). Rimandata: i package si estraggono dal primo Prodotto.
 - **Fase 2 (insieme):** primo Prodotto = **What's around me?** (eventi intorno a te, `apps/whats-around-me`, vedi `apps/whats-around-me/docs/roadmap.md`; deciso il 2026-11-25). La web app di configurazione AI passa al secondo posto. Prima 2-3 Direzioni visive da scegliere, poi codice; ciò che si rivela riutilizzabile va nei package.
 
 ## Rimandato al primo incasso
@@ -77,7 +84,7 @@ Linear, Raycast, Cal.com, Arc.
 4. Framework "AI in sicurezza" (sandbox e permessi)
 5. Gestionale per liberi professionisti
 6. Elenco di strumenti AI in italiano con affiliazioni
-7. Eventi di zona
+7. Eventi di zona → diventata il primo Prodotto, What's around me?
 8. Gioco con pubblicità
 9. Marketplace a commissione
 

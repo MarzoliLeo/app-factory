@@ -1,3 +1,4 @@
+import type { DayRange } from "../models/day-range";
 import type { EventListing } from "../models/event-listing";
 import type { Location } from "../models/location";
 import type { EventSearchService } from "./events/event-search-service";
@@ -24,7 +25,7 @@ export type FindEventsResult =
     };
 
 /**
- * The home page's single job: from "where are you?" to the list of events nearby.
+ * The home page's single job: from "where are you?" (and optionally "when?") to the list of events nearby.
  * Visitors without an account see a limited number of events; the limit is applied here, on the server,
  * so the hidden events never reach the browser.
  */
@@ -36,7 +37,11 @@ export class FindEventsUseCase {
     private readonly events: EventSearchService,
   ) {}
 
-  async execute(request: PlaceRequest, limit: number = FindEventsUseCase.ANONYMOUS_LIMIT): Promise<FindEventsResult> {
+  async execute(
+    request: PlaceRequest,
+    range: DayRange,
+    limit: number = FindEventsUseCase.ANONYMOUS_LIMIT,
+  ): Promise<FindEventsResult> {
     let location: Location | null;
     try {
       location = await this.resolve(request);
@@ -46,7 +51,7 @@ export class FindEventsUseCase {
     }
     if (!location) return { status: "place-not-found" };
 
-    const { listings, failedProviders } = await this.events.findNear(location);
+    const { listings, failedProviders } = await this.events.findNear(location, range);
     return {
       status: "found",
       location,

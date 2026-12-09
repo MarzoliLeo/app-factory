@@ -1,6 +1,6 @@
-import type { EventListing } from "../../models/event-listing";
-import { useMessages, useSignedIn } from "../../hooks/use-messages";
-import { ExternalIcon, HeartIcon, NavigateIcon } from "../icons";
+import type { EventListing } from "../../../models/event-listing";
+import { useMessages, useSignedIn } from "../../../hooks/use-messages";
+import { ExternalIcon, HeartIcon, NavigateIcon } from "../../icons";
 
 /** Directions, save, and the link to the event's own page. Licence credits are in the Sources panel. */
 export function EventActions({ event }: { event: EventListing }) {

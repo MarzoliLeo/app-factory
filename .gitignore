@@ -25,3 +25,9 @@ worker-configuration.d.ts
 # Playwright reports and traces
 test-results/
 playwright-report/
+
+
+certificates/
+# OAuth credentials downloaded from Google / Microsoft consoles: never in the repository
+apps/*/certificates/
+client_secret*.json

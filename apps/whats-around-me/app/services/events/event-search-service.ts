@@ -1,3 +1,4 @@
+import type { DayRange } from "../../models/day-range";
 import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
 import type { Location } from "../../models/location";
@@ -11,18 +12,17 @@ export interface EventSearchResult {
   failedProviders: string[];
 }
 
-/** Asks every provider for events near a location and turns them into a single sorted list. */
+/** Asks every provider for events near a location in a range of days, and turns them into one sorted list. */
 export class EventSearchService {
   private static readonly RADIUS_KM = 40;
-  private static readonly WINDOW_DAYS = 60;
 
   constructor(
     private readonly providers: EventProvider[],
     private readonly travelTime: TravelTimeEstimator,
   ) {}
 
-  async findNear(location: Location, today: Date = new Date()): Promise<EventSearchResult> {
-    const query = this.buildQuery(location, today);
+  async findNear(location: Location, range: DayRange): Promise<EventSearchResult> {
+    const query: EventQuery = { location, radiusKm: EventSearchService.RADIUS_KM, fromDay: range.from, toDay: range.to };
     const results = await Promise.allSettled(this.providers.map((provider) => provider.search(query)));
 
     const events: Event[] = [];
@@ -37,32 +37,34 @@ export class EventSearchService {
       }
     });
 
-    const listings = events.map((event) => this.toListing(event, location, query.fromDay)).sort(byNextDayThenDistance);
+    const listings = events
+      .flatMap((event) => {
+        const day = firstDayWithin(event, range);
+        return day ? [this.toListing(event, location, day)] : [];
+      })
+      .sort(byNextDayThenDistance);
     return { listings, failedProviders };
   }
 
-  private buildQuery(location: Location, today: Date): EventQuery {
-    const lastDay = new Date(today.getTime() + EventSearchService.WINDOW_DAYS * 24 * 60 * 60 * 1000);
-    return { location, radiusKm: EventSearchService.RADIUS_KM, fromDay: toDay(today), toDay: toDay(lastDay) };
-  }
-
-  private toListing(event: Event, origin: Location, today: string): EventListing {
+  private toListing(event: Event, origin: Location, nextDay: string): EventListing {
     const km = distanceKm(origin, event);
-    return { ...event, distanceKm: km, travel: this.travelTime.estimate(km), nextDay: nextDayOn(event, today) };
+    return { ...event, distanceKm: km, travel: this.travelTime.estimate(km), nextDay };
   }
 }
 
-/** The next listed day from today; for continuous events, today if already running. */
-function nextDayOn(event: Event, today: string): string {
-  const listed = event.days.find((day) => day >= today);
-  if (listed) return listed;
-  return event.firstDay > today ? event.firstDay : today;
+/**
+ * The first day the event is on inside the range, or null if it is not on at all.
+ * Events with a list of days (e.g. "every Sunday") must have one of those days in the range;
+ * continuous events (an exhibition) only need to overlap it.
+ */
+function firstDayWithin(event: Event, range: DayRange): string | null {
+  if (event.days.length > 0) {
+    return event.days.find((day) => day >= range.from && day <= range.to) ?? null;
+  }
+  if (event.lastDay < range.from || event.firstDay > range.to) return null;
+  return event.firstDay > range.from ? event.firstDay : range.from;
 }
 
 function byNextDayThenDistance(a: EventListing, b: EventListing): number {
   return a.nextDay.localeCompare(b.nextDay) || a.distanceKm - b.distanceKm;
-}
-
-function toDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }

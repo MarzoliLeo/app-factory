@@ -1,7 +1,7 @@
 import { Form, useLocation } from "react-router";
 
-import { useLocale, useMessages } from "../hooks/use-messages";
-import { LOCALES } from "../i18n/messages";
+import { useLocale, useMessages } from "../../hooks/use-messages";
+import { LOCALES } from "../../i18n/messages";
 
 /** EN | IT toggle. A plain form, so it works without JavaScript; the server stores the choice in a cookie. */
 export function LanguageSwitcher() {

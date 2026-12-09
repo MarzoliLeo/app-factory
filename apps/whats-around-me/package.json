@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "test:unit": "vitest run --config tests/unit/vitest.config.ts",
+    "test": "pnpm test:unit && pnpm test:e2e"
   },
   "dependencies": {
     "better-auth": "^1.7.28",
@@ -39,6 +41,7 @@
     "typescript": "5.9.3",
     "vite": "^7.0.0",
     "vite-tsconfig-paths": "5.1.4",
+    "vitest": "^3.2.7",
     "wrangler": "4.136.1"
   }
 }

@@ -1,6 +1,6 @@
-import type { EventListing } from "../../models/event-listing";
-import { useLocale, useMessages } from "../../hooks/use-messages";
-import { formatKm } from "../../i18n/format";
+import type { EventListing } from "../../../models/event-listing";
+import { useLocale, useMessages } from "../../../hooks/use-messages";
+import { formatKm } from "../../../i18n/format";
 import { DateSign } from "./date-sign";
 import { EventActions } from "./event-actions";
 import { EventFacts } from "./event-facts";

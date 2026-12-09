@@ -1,9 +1,9 @@
 import { Link, NavLink, Outlet } from "react-router";
 
 import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
-import { AccountLink } from "../components/account-link";
-import { LanguageSwitcher } from "../components/language-switcher";
-import { SourcesPanel } from "../components/sources-panel";
+import { AccountLink } from "../components/layout/account-link";
+import { LanguageSwitcher } from "../components/layout/language-switcher";
+import { SourcesPanel } from "../components/layout/sources-panel";
 import { useMessages } from "../hooks/use-messages";
 
 // Shared frame for the three main pages: brand on top, tab bar at the bottom.

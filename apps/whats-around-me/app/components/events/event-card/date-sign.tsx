@@ -1,5 +1,5 @@
-import { useLocale } from "../../hooks/use-messages";
-import { dayParts } from "../../i18n/format";
+import { useLocale } from "../../../hooks/use-messages";
+import { dayParts } from "../../../i18n/format";
 
 /** The brown "tourist sign" with the next day the event is on. */
 export function DateSign({ day }: { day: string }) {

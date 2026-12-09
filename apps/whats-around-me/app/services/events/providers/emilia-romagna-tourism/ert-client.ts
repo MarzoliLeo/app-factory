@@ -7,7 +7,12 @@ import type { ErtEvent, ErtEventsPage } from "./api-types";
  * (the API's town filter is ignored by the server).
  */
 export class ErtClient {
-  private static readonly EVENTS_URL = "https://emiliaromagnaturismo.it/opendata/v1/events";
+  /**
+   * Transition address announced on 2026-10-30 in the official spec (github.com/APT-Servizi/openapi-ert):
+   * the old host emiliaromagnaturismo.it now redirects to the new portal and answers 404.
+   * Same endpoints and parameters. To be replaced when visitemiliaromagna.it publishes the final API (early 2027).
+   */
+  private static readonly EVENTS_URL = "https://stage.emiliaromagnaturismo.it/opendata/v1/events";
   private static readonly PAGE_SIZE = 100;
   /** Safety stop in case the API keeps returning a "next" link. */
   private static readonly MAX_PAGES = 10;

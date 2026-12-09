@@ -1,8 +1,8 @@
 import { useRef } from "react";
 
-import { useMessages } from "../hooks/use-messages";
-import { DATA_SOURCES } from "../models/data-source";
-import { ExternalIcon, InfoIcon } from "./icons";
+import { useMessages } from "../../hooks/use-messages";
+import { DATA_SOURCES } from "../../models/data-source";
+import { ExternalIcon, InfoIcon } from "../icons";
 
 /** A discreet "Sources" button that opens a sheet from the bottom with every source and its licence. */
 export function SourcesPanel() {

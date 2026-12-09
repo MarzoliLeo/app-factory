@@ -17,6 +17,12 @@ export function formatDay(day: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
 }
 
+/** "12 dic", "12–14 dic", "30 dic – 2 gen". */
+export function formatDayRange(from: string, to: string, locale: Locale): string {
+  const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  return from === to ? format.format(asDate(from)) : format.formatRange(asDate(from), asDate(to));
+}
+
 /** "850 m", "4,2 km", "27 km". */
 export function formatKm(km: number, locale: Locale): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;

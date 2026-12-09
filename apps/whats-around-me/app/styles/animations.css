@@ -122,3 +122,15 @@
   animation-duration: 0.35s;
   animation-timing-function: var(--ease-out-soft);
 }
+
+/* 6. Date panel: drops down gently under the search bar. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.date-panel {
+  animation: panel-in 0.25s var(--ease-out-soft) both;
+}

@@ -1,7 +1,7 @@
-import type { EventListing } from "../../models/event-listing";
-import { useLocale, useMessages } from "../../hooks/use-messages";
-import { formatAlternatives, formatDay, formatKm } from "../../i18n/format";
-import { CalendarIcon, ClockIcon, PeopleIcon, StarIcon } from "../icons";
+import type { EventListing } from "../../../models/event-listing";
+import { useLocale, useMessages } from "../../../hooks/use-messages";
+import { formatAlternatives, formatDay, formatKm } from "../../../i18n/format";
+import { CalendarIcon, ClockIcon, PeopleIcon, StarIcon } from "../../icons";
 import { TravelIcon, useTravelText } from "./travel";
 
 /** The readable facts in an open card: how to get there, when, with whom, how established. */

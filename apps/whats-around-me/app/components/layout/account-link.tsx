@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
-import { useMessages, useSignedIn } from "../hooks/use-messages";
-import { UserIcon } from "./icons";
+import { useMessages, useSignedIn } from "../../hooks/use-messages";
+import { UserIcon } from "../icons";
 
 /** Top right: "Sign in" for visitors, the account icon for signed-in people. */
 export function AccountLink() {

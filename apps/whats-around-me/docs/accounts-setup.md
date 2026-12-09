@@ -81,12 +81,37 @@ GOOGLE_CLIENT_SECRET=...
 
 ## "Continua con Microsoft"
 
-1. Vai su https://entra.microsoft.com → *App registrations → New registration*.
+### Prima: l'account Microsoft dell'app (come per Gmail)
+
+1. In una finestra in incognito apri https://signup.live.com e scegli **"Ottieni un nuovo indirizzo email"**.
+2. Indirizzo: `whatsaroundme.app`, dominio **@outlook.com** → `whatsaroundme.app@outlook.com`.
+3. Password lunga e unica, salvata subito nel password manager.
+4. Nome: `What's around me`; data di nascita reale (deve risultare maggiorenne); completa la verifica anti-robot.
+5. Verifica in due passaggi: https://account.microsoft.com/security → *Opzioni di sicurezza avanzate* → *Verifica in due passaggi* → attiva (app Microsoft Authenticator o SMS).
+6. Come email di recupero puoi usare `whatsaroundme.app@gmail.com`.
+
+### Poi: un tenant Microsoft Entra (gratuito)
+
+Un account personale da solo non può registrare app: serve un tenant, che si ottiene con un account Azure gratuito.
+
+1. Accedi con il nuovo account su https://azure.microsoft.com/free → *Inizia gratuitamente*.
+2. Azure chiede telefono e carta di credito **solo per verificare l'identità**: il piano gratuito non addebita nulla
+   finché non scegli tu di passare al pagamento a consumo. Non passarci.
+3. Alla fine esiste una directory ("Default Directory") con te come amministratore.
+
+### Infine: registrare l'app
+
+1. Vai su https://entra.microsoft.com (con l'account dell'app) → *App registrations → New registration*.
 2. Nome `whats-around-me`; *Supported account types*: **Accounts in any organizational directory and personal Microsoft accounts**.
-3. *Redirect URI*: piattaforma **Web**, `http://localhost:5173/api/auth/callback/microsoft`
-   (dopo, in *Authentication*, aggiungi anche `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/microsoft`).
-4. Copia l'*Application (client) ID*; poi *Certificates & secrets → New client secret* e copia il **Value**.
-5. In `.dev.vars`:
+3. *URI di reindirizzamento*: il modulo di registrazione accetta **un solo** indirizzo. Piattaforma **Web**, scrivi uno dei due
+   (per esempio quello online) e premi *Registra*.
+4. Nell'app appena creata apri *Autenticazione* (*Authentication*) → sezione *Web* → *Aggiungi URI* e inserisci l'altro, poi *Salva*.
+   Alla fine devono esserci entrambi:
+   - `http://localhost:5173/api/auth/callback/microsoft` (sviluppo locale)
+   - `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/microsoft` (online)
+5. Copia l'*ID applicazione (client)* dalla *Panoramica*; poi *Certificati e segreti → Nuovo segreto client* e copia il **Valore**
+   (non l'"ID segreto"): si vede una volta sola. Il segreto scade (massimo 24 mesi): annota la data in `todo.md`.
+6. In `.dev.vars`:
 
 ```
 MICROSOFT_CLIENT_ID=...
@@ -102,8 +127,8 @@ Il sito online è la versione di `main`. Gli account sono su `dev`.
 Stato dei passi (dettagli e date in [todo.md](todo.md)):
 1. ✅ database D1 online creato (`whats-around-me`) e id scritto in `wrangler.json`;
 2. ✅ migrazioni applicate al database online (`pnpm db:migrate:remote`);
-3. ⏳ segreti: `BETTER_AUTH_SECRET` caricato (da rigenerare); quelli degli account esterni quando esisteranno;
-4. ⏳ portare `dev` su `main` con il tuo ok: Cloudflare pubblica da solo.
+3. ✅ segreti caricati: `BETTER_AUTH_SECRET` e quelli di Gmail, Google e Microsoft (2026-12-09);
+4. ✅ `dev` portato su `main` il 2026-12-09: Cloudflare pubblica da solo. Le prove online sono in [todo.md](todo.md).
 
 **Locale e online restano separati**: `pnpm dev` usa sempre il database locale in `.wrangler/state`, quello online lo
 usa solo il sito pubblicato. I comandi che toccano l'online hanno sempre `--remote` scritto esplicitamente.

@@ -1,7 +1,20 @@
 # What's around me?
 
-Web app (poi app per telefono) che, dato un luogo, mostra gli eventi intorno: concerti, fiere, sagre, teatro,
-mostre, feste. Zona di prova: **Cesena**.
+Web app (poi app per telefono) che, dato un luogo e se vuoi delle date, mostra gli eventi intorno: concerti, fiere,
+sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https://whats-around-me.marzolileo.workers.dev**
+
+## Documentazione
+
+| File | Quando leggerlo |
+|---|---|
+| [docs/todo.md](docs/todo.md) | **da dove ripartire**: cose da fare, in pausa, e tutte le configurazioni fatte sulle piattaforme |
+| [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, configurazioni, cartelle, classi, sicurezza |
+| [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
+| [docs/changelog.md](docs/changelog.md) | cosa è cambiato, sessione per sessione |
+| [docs/event-sources.md](docs/event-sources.md) | fonti degli eventi, copertura per zona, rate limit |
+| [docs/accounts-setup.md](docs/accounts-setup.md) | dove sono salvati gli account; Gmail, Google, Microsoft; segreti online |
+| [docs/design-proposals/](docs/design-proposals/) | le proposte di direzione visiva (pagine HTML da aprire nel browser) |
+| [../../docs/adr/](../../docs/adr/) | decisioni comuni a tutta la fabbrica |
 
 ## Avvio in locale
 
@@ -13,20 +26,19 @@ Prerequisiti: Node.js 22 e pnpm 10 (vedi il [README del monorepo](../../README.m
 cd C:/Users/Admin/dev/app-factory/apps/whats-around-me
 ```
 
-2. Installa le dipendenze (solo la prima volta o dopo un `git pull` che cambia `package.json`):
+2. Installa le dipendenze (la prima volta, o dopo un `git pull` che cambia `package.json`):
 
 ```bash
 pnpm install
 ```
 
-3. Solo la prima volta: crea il file dei segreti locali `.dev.vars` (ignorato da git) con una chiave casuale
-   per le sessioni degli account:
+3. Solo la prima volta: crea il file dei segreti locali `.dev.vars` (ignorato da git) con una chiave casuale per le sessioni:
 
 ```bash
 node -e "console.log('BETTER_AUTH_SECRET=' + require('crypto').randomBytes(32).toString('base64url'))" > .dev.vars
 ```
 
-   Facoltativo: se hai una chiave Ticketmaster, aggiungila come seconda riga `TICKETMASTER_API_KEY=...`.
+   Le altre chiavi (email vere, Google, Microsoft) sono facoltative: [docs/accounts-setup.md](docs/accounts-setup.md).
 
 4. Prepara il database locale (la prima volta e ogni volta che arriva una nuova migrazione in `migrations/`):
 
@@ -40,41 +52,58 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-6. Apri **http://localhost:5173** nel browser. Prova con "Cesena".
+6. Apri **http://localhost:5173**. Il server si ricarica da solo quando salvi un file; `.dev.vars` invece si legge solo
+   all'avvio, quindi dopo averlo cambiato riavvia (`Ctrl+C`, poi `pnpm dev`).
+   Se dice `Port 5173 is already in use`, chiudi il terminale del server precedente o usa `pnpm dev --port 5174`.
 
-### Provare gli account in locale
+Dal telefono sulla stessa rete Wi-Fi: `pnpm dev --host` e apri l'indirizzo `Network: http://192.168.x.x:5173` che compare.
+La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nome.
 
-Senza configurazione le email non partono: finiscono in **http://localhost:5173/dev/mailbox** (e nel terminale).
-Per ricevere email vere, e per "Continua con Google / Microsoft", segui [docs/accounts-setup.md](docs/accounts-setup.md).
-Crea un account da *Sign in → Create an account*, apri la casella di prova e clicca il link di conferma.
-Il database locale sta in `.wrangler/state` (ignorato da git): cancellando quella cartella si riparte da zero.
+## Test
 
-Il server si ricarica da solo quando salvi un file. Per fermarlo: `Ctrl+C` nel terminale.
-Se dice `Port 5173 is already in use`, è rimasto acceso un server precedente: chiudi quel terminale, oppure
-avvialo su un'altra porta con `pnpm dev --port 5174`.
+### Automatici
 
-### Vederla dal telefono sulla stessa rete Wi-Fi
+| Comando | Cosa prova | Note |
+|---|---|---|
+| `pnpm test:unit` | logica pura: date (intervalli, scorciatoie), lettura delle edizioni ("51ª Fiera…") | Vitest, `tests/unit/`, in pochi secondi, senza rete |
+| `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: registrazione, verifica email, accesso, uscita, ricerca con date | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; la ricerca usa le fonti vere, quindi serve internet. La prima volta: `pnpm exec playwright install chromium` |
+| `pnpm test` | entrambi | |
+| `pnpm typecheck` | che tutto il TypeScript sia corretto | lo fa anche GitHub a ogni push |
+
+### A mano, in locale
+
+Con `pnpm dev` avviato, su http://localhost:5173:
+
+- [ ] **Ricerca**: scrivi "Cesena" e premi la freccia → messaggio "Looking for events…", poi la barra sale e compaiono le card.
+- [ ] **Posizione**: il pulsante con il mirino chiede la posizione e scrive il luogo nella barra.
+- [ ] **Date**: icona calendario → "This weekend" → sotto la barra compare il chip con le date e la lista si restringe; la × lo toglie.
+- [ ] **Card**: toccala per aprirla; "Directions" apre Google Maps; il link porta alla pagina originale dell'evento.
+- [ ] **Lingua**: EN / IT in alto a destra.
+- [ ] **Registrazione**: *Sign in → Create an account*. L'email di conferma arriva dal Gmail dell'app se l'SMTP è configurato,
+  altrimenti è in http://localhost:5173/dev/mailbox. Dopo la conferma: icona account in alto e tutte le card, non solo 10.
+- [ ] **Google / Microsoft**: "Continue with…" nella pagina di accesso (compaiono solo se le chiavi sono in `.dev.vars`).
+- [ ] **Tema scuro**: con il sistema operativo in modalità scura.
+
+Per vedere chi è registrato nel database locale:
 
 ```bash
-pnpm dev --host
+pnpm exec wrangler d1 execute DB --local --command "SELECT email, email_verified, created_at FROM user"
 ```
 
-Il terminale stampa un indirizzo `Network: http://192.168.x.x:5173`: aprilo dal telefono.
-La posizione del telefono funziona solo in HTTPS, quindi da qui usa la ricerca per nome.
+### Online, dopo una pubblicazione
 
-## Altri comandi
+- [ ] Su https://whats-around-me.marzolileo.workers.dev ripeti la lista qui sopra (al posto di `/dev/mailbox` l'email arriva davvero).
+- [ ] **Log in tempo reale** del server mentre provi (errori, tempi, errore 1102 di CPU):
 
-| Comando | Cosa fa |
-|---|---|
-| `pnpm typecheck` | Rigenera i tipi e controlla che tutto il codice TypeScript sia corretto |
-| `pnpm build` | Crea la versione ottimizzata per la pubblicazione in `build/` |
-| `pnpm preview` | Avvia in locale la versione ottimizzata, per provarla com'è in produzione |
-| `pnpm typegen` | Rigenera solo i tipi (`worker-configuration.d.ts`, `.react-router/types`) |
-| `pnpm test:e2e` | Test automatici in un browser vero (in `tests/e2e/`, con un database tutto loro). La prima volta: `pnpm exec playwright install chromium` |
-| `pnpm db:generate` | Dopo una modifica a `app/services/database/schema.ts`: crea la migrazione SQL in `migrations/` |
-| `pnpm db:migrate:local` | Applica le migrazioni al database locale |
-| `pnpm db:migrate:remote` | Applica le migrazioni al database **online** (solo dopo averle provate in locale) |
-| `pnpm deploy` | Pubblica a mano su Cloudflare (di norma non serve: lo fa Cloudflare a ogni push su `main`) |
+```bash
+pnpm exec wrangler tail
+```
+
+- [ ] **Utenti nel database online** (solo lettura):
+
+```bash
+pnpm exec wrangler d1 execute DB --remote --command "SELECT email, email_verified, created_at FROM user"
+```
 
 ## Branch e pubblicazione
 
@@ -83,11 +112,12 @@ La posizione del telefono funziona solo in HTTPS, quindi da qui usa la ricerca p
 | `dev` | lavoro quotidiano, provato in locale | GitHub Actions controlla tipi e build. **Non viene pubblicato** |
 | `main` | la versione online | GitHub Actions controlla; **Cloudflare Workers Builds pubblica** |
 
-Chi fa cosa:
 - **GitHub Actions** ([`.github/workflows/whats-around-me.yml`](../../.github/workflows/whats-around-me.yml)): solo controlli. Esito nella scheda **Actions** del repository.
-- **Cloudflare Workers Builds** (collegato al repository dalla dashboard di Cloudflare): a ogni push su `main` scarica il codice, esegue `pnpm run build` e `pnpm exec wrangler deploy` nella cartella `apps/whats-around-me`. Esito in *Workers & Pages → whats-around-me → Deployments*.
+- **Cloudflare Workers Builds**: a ogni push su `main` esegue `pnpm run build` e `pnpm exec wrangler deploy` nella cartella
+  `apps/whats-around-me`. Esito in *Workers & Pages → whats-around-me → Deployments*. Le sue impostazioni sono in
+  [docs/todo.md](docs/todo.md), tabella delle configurazioni.
 
-Il flusso: si lavora su `dev`, si prova in locale con `pnpm dev`; quando va bene si porta su `main`:
+Portare `dev` online, quando è pronto:
 
 ```bash
 git checkout main
@@ -105,31 +135,19 @@ git push
 git checkout dev
 ```
 
-L'app online è su **https://whats-around-me.marzolileo.workers.dev**. Il sottodominio dell'account è in
-*Workers & Pages*, colonna a destra (si può cambiare da lì).
+Se il rilascio aggiunge una migrazione del database, prima del push va applicata online con `pnpm db:migrate:remote`.
 
-### Impostazioni di Cloudflare Workers Builds
+## Tutti i comandi
 
-Da *Workers & Pages → whats-around-me → Settings → Build*:
-
-| Campo | Valore |
+| Comando | Cosa fa |
 |---|---|
-| Git repository | `app-factory` |
-| Production branch | `main` |
-| Builds for non-production branches | disattivato |
-| Root directory | `apps/whats-around-me` |
-| Build command | `pnpm run build` |
-| Deploy command | `pnpm exec wrangler deploy` |
-
-Il nome del Worker su Cloudflare deve essere uguale a `name` in `wrangler.json` (`whats-around-me`).
-
-## Documentazione
-
-- [docs/todo.md](docs/todo.md): **da dove ripartire**: cose da fare, cose in pausa e tutte le configurazioni fatte sulle piattaforme.
-
-- [docs/architecture.md](docs/architecture.md): **da leggere per capire il codice**. Come funziona React Router, cos'è il Worker, a cosa servono i file di configurazione, come sono organizzate le classi.
-- [docs/roadmap.md](docs/roadmap.md): come funziona l'app, fasi e registro dei cambiamenti.
-- [docs/event-sources.md](docs/event-sources.md): catalogo delle fonti di eventi.
-- [docs/accounts-setup.md](docs/accounts-setup.md): dove sono salvati gli account, email vere, Google e Microsoft.
-- [docs/design-proposals/](docs/design-proposals/): le proposte di direzione visiva (pagine HTML da aprire nel browser).
-- Decisioni comuni a tutta la fabbrica: [../../docs/adr/](../../docs/adr/).
+| `pnpm dev` | server di sviluppo su http://localhost:5173 |
+| `pnpm build` | versione ottimizzata per la pubblicazione, in `build/` |
+| `pnpm preview` | avvia in locale la versione ottimizzata |
+| `pnpm typecheck` | rigenera i tipi e controlla tutto il TypeScript |
+| `pnpm typegen` | rigenera solo i tipi (`worker-configuration.d.ts`, `.react-router/types`); parte da solo dopo `pnpm install` |
+| `pnpm test`, `pnpm test:unit`, `pnpm test:e2e` | test (vedi sopra) |
+| `pnpm db:generate` | dopo una modifica a `app/services/database/schema.ts`: crea la migrazione SQL in `migrations/` |
+| `pnpm db:migrate:local` | applica le migrazioni al database locale |
+| `pnpm db:migrate:remote` | applica le migrazioni al database **online** (solo dopo averle provate in locale) |
+| `pnpm deploy` | pubblica a mano (di norma non serve: lo fa Cloudflare a ogni push su `main`) |

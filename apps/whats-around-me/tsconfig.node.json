@@ -1,7 +1,7 @@
-// Tooling executed by Node.js on the developer's machine: build config, database migrations, end-to-end tests.
+// Tooling executed by Node.js on the developer's machine: build config, database migrations, test configs, end-to-end tests.
 {
   "extends": "./tsconfig.json",
-  "include": ["vite.config.ts", "react-router.config.ts", "drizzle.config.ts", "tests/**/*"],
+  "include": ["vite.config.ts", "react-router.config.ts", "drizzle.config.ts", "tests/e2e/**/*", "tests/unit/vitest.config.ts"],
   "compilerOptions": {
     "composite": true,
     "types": ["node"],

@@ -13,7 +13,7 @@ export const DATA_SOURCES: DataSource[] = [
   {
     id: "emilia-romagna-tourism",
     name: "Emilia-Romagna Turismo",
-    url: "https://emiliaromagnaturismo.it/en/open-data",
+    url: "https://github.com/APT-Servizi/openapi-ert",
     licence: "CC BY 4.0",
     usedFor: "events",
   },
