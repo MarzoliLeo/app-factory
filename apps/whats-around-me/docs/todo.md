@@ -5,7 +5,7 @@ Fasi complete in [roadmap.md](roadmap.md), cronologia in [changelog.md](changelo
 
 ## Adesso: prova online dopo il rilascio del 2026-12-09
 
-- [ ] Controllare su Cloudflare (*Workers & Pages → whats-around-me → Deployments*) che la build di `main` sia riuscita
+- [ ] Verificare che il push su `main` del 2026-12-09 venga pubblicato da Workers Builds (collegamento appena sistemato)
 - [ ] Prova online con la lista "Online, dopo una pubblicazione" del [README](../README.md#online-dopo-una-pubblicazione):
   ricerca con date, registrazione con email (l'email arriva davvero), conferma, accesso, uscita, Google, Microsoft
 - [ ] Con `pnpm exec wrangler tail` aperto durante la registrazione con password: se compare l'errore 1102 (CPU),
@@ -40,7 +40,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Branch | `main` = online, `dev` = lavoro |
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me`, su `https://whats-around-me.marzolileo.workers.dev` (nome uguale a `name` in `wrangler.json`) |
-| Cloudflare | Workers Builds | repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
+| Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
 | Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazione `0000_create_accounts` applicata il 2026-11-30 |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
 | Cloudflare | Cron Trigger | `0 3 * * *` pulizia del database (in `wrangler.json`, attivo online dal rilascio del 2026-12-09) |
@@ -53,6 +53,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 
 ## Fatto
 
+- 2026-12-09 — Workers Builds sistemato da Leo: repository collegato al Worker `whats-around-me` con comando di build, Worker `app-factory` eliminato.
 - 2026-12-09 — Segreti di Gmail, Google e Microsoft caricati online. Ricerca per date e indicatore di caricamento. Unit test. Documentazione riorganizzata. Rilascio di `dev` su `main`.
 - 2026-12-09 — App Microsoft Entra creata (segreto in scadenza l'8 dicembre 2028).
 - 2026-12-03 — Gmail dell'app con SMTP funzionante; client OAuth Google creato.

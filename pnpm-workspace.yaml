@@ -6,3 +6,6 @@ onlyBuiltDependencies:
   - workerd
   - sharp
   - "@tailwindcss/oxide"
+# Optional peer of drizzle-orm for SQLite on Node: never used here (the app uses Cloudflare D1), so no native build.
+ignoredBuiltDependencies:
+  - better-sqlite3
