@@ -42,3 +42,4 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
   Componenti riordinati per argomento (`events/`, `search/`, `layout/`, `auth/`, `forms/`); unit test con Vitest
   (`tests/unit`, 12) oltre ai test end-to-end (`tests/e2e`, 6). Documentazione riorganizzata: questo changelog separato
   dalla roadmap.
+- 2026-12-09 — Workers Builds collegato al Worker giusto (`whats-around-me`) con il comando di build: il push su `main` ora pubblica da solo (77 secondi). Account, date e caricamento online.

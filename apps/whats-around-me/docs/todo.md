@@ -3,9 +3,8 @@
 Il punto da cui ripartire. Si aggiorna a ogni sessione: quando una voce è fatta si sposta in "Fatto" con la data.
 Fasi complete in [roadmap.md](roadmap.md), cronologia in [changelog.md](changelog.md).
 
-## Adesso: prova online dopo il rilascio del 2026-12-09
+## Adesso: prove online che richiedono i tuoi account
 
-- [ ] Verificare che il push su `main` del 2026-12-09 venga pubblicato da Workers Builds (collegamento appena sistemato)
 - [ ] Prova online con la lista "Online, dopo una pubblicazione" del [README](../README.md#online-dopo-una-pubblicazione):
   ricerca con date, registrazione con email (l'email arriva davvero), conferma, accesso, uscita, Google, Microsoft
 - [ ] Con `pnpm exec wrangler tail` aperto durante la registrazione con password: se compare l'errore 1102 (CPU),
@@ -53,6 +52,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 
 ## Fatto
 
+- 2026-12-09 — Pipeline verificata: il push su `main` (`a11a6f5`) è stato pubblicato da solo in 77 secondi. Online funzionano ricerca con date, pagine di accesso, profilo protetto, `/dev/mailbox` nascosta; Google e Microsoft rimandano alle loro pagine con l'indirizzo di ritorno di produzione.
 - 2026-12-09 — Workers Builds sistemato da Leo: repository collegato al Worker `whats-around-me` con comando di build, Worker `app-factory` eliminato.
 - 2026-12-09 — Segreti di Gmail, Google e Microsoft caricati online. Ricerca per date e indicatore di caricamento. Unit test. Documentazione riorganizzata. Rilascio di `dev` su `main`.
 - 2026-12-09 — App Microsoft Entra creata (segreto in scadenza l'8 dicembre 2028).
