@@ -18,6 +18,8 @@ import { FallbackGeocoder } from "./geo/fallback-geocoder";
 import type { Geocoder } from "./geo/geocoder";
 import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
+import { ReminderSender } from "./saved/reminder-sender";
+import { SavedEventRepository } from "./saved/saved-event-repository";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
 import { FetchJsonFetcher, type JsonFetcher } from "./http/json-fetcher";
@@ -77,6 +79,16 @@ function createMailer(env: Env): Mailer {
       throw new Error("No email account configured: set SMTP_USERNAME and SMTP_PASSWORD");
     },
   };
+}
+
+export function createSavedEventRepository(env: Env): SavedEventRepository {
+  return new SavedEventRepository(createDatabase(env.DB));
+}
+
+/** Locally the links in the reminder emails point to the dev server, online to the published site. */
+export function createReminderSender(env: Env): ReminderSender {
+  const siteUrl = import.meta.env.DEV ? "http://localhost:5173" : env.SITE_URL;
+  return new ReminderSender(createSavedEventRepository(env), createMailer(env), siteUrl);
 }
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {

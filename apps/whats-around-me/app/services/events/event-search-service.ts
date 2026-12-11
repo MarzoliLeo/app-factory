@@ -1,6 +1,7 @@
 import type { DayRange } from "../../models/day-range";
 import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
+import { daysWithin, firstDayWithin } from "../../models/event-schedule";
 import type { Location } from "../../models/location";
 import { distanceKm } from "../geo/distance";
 import type { TravelTimeEstimator } from "../geo/travel-time-estimator";
@@ -40,7 +41,7 @@ export class EventSearchService {
     const listings = events
       .flatMap((event) => {
         const day = firstDayWithin(event, range);
-        return day ? [this.toListing(event, location, day)] : [];
+        return day ? [this.toListing({ ...event, days: daysWithin(event, range) }, location, day)] : [];
       })
       .sort(byNextDayThenDistance);
     return { listings, failedProviders };
@@ -50,19 +51,6 @@ export class EventSearchService {
     const km = distanceKm(origin, event);
     return { ...event, distanceKm: km, travel: this.travelTime.estimate(km), nextDay };
   }
-}
-
-/**
- * The first day the event is on inside the range, or null if it is not on at all.
- * Events with a list of days (e.g. "every Sunday") must have one of those days in the range;
- * continuous events (an exhibition) only need to overlap it.
- */
-function firstDayWithin(event: Event, range: DayRange): string | null {
-  if (event.days.length > 0) {
-    return event.days.find((day) => day >= range.from && day <= range.to) ?? null;
-  }
-  if (event.lastDay < range.from || event.firstDay > range.to) return null;
-  return event.firstDay > range.from ? event.firstDay : range.from;
 }
 
 function byNextDayThenDistance(a: EventListing, b: EventListing): number {

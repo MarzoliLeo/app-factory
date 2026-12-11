@@ -6,7 +6,6 @@ import { useMessages } from "../../hooks/use-messages";
 import type { DayRange } from "../../models/day-range";
 import { ArrowRightIcon, CalendarIcon, CloseIcon, CrosshairIcon, SearchIcon } from "../icons";
 import { Spinner } from "../spinner";
-import { DateRangeChip } from "./date-range-chip";
 import { DateRangePanel } from "./date-range-panel";
 import { searchUrl, type SearchPlace } from "./search-url";
 
@@ -136,7 +135,6 @@ export function LocationSearch({ defaultValue = "", chosenRange }: Props) {
       </Form>
 
       {datesOpen && <DateRangePanel current={range} onApply={applyDates} onClose={() => setDatesOpen(false)} />}
-      {range && !datesOpen && <DateRangeChip range={range} onEdit={() => setDatesOpen(true)} onRemove={() => applyDates(null)} />}
 
       {state === "denied" && (
         <p role="alert" className="animate-fade-in rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-ink">

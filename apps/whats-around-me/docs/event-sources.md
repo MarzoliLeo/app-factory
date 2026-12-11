@@ -12,8 +12,9 @@ Gli eventi **non sono legati a una città**: sono legati a un punto sulla mappa.
 
 1. Il testo scritto ("Bologna") o la posizione del telefono diventano **coordinate** (geocoding, vedi sotto).
 2. Ogni fonte attiva restituisce i suoi eventi con le coordinate del luogo dove si svolgono.
-3. Teniamo gli eventi che si svolgono **entro 40 km** da quel punto e **nei prossimi 60 giorni**,
-   ordinati per data e poi per distanza.
+3. Teniamo gli eventi che si svolgono **entro 40 km** da quel punto e **nei prossimi 60 giorni**
+   (o nelle date scelte), ordinati per data e poi per distanza. Un evento di più giorni compare una volta sola,
+   con il primo giorno utile; il filtro per giorno sopra la lista mostra tutti gli eventi in corso quel giorno.
 
 Per questo Bologna e Cesena danno risultati diversi (centri diversi, cerchi da 40 km diversi), ma in parte
 sovrapposti: un evento a Forlì compare sia cercando Cesena (circa 20 km) sia cercando Forlì.
@@ -22,6 +23,11 @@ Raggio e finestra sono costanti in `app/services/events/event-search-service.ts`
 La fonte Emilia-Romagna Turismo non permette di chiedere "gli eventi vicino a questo punto": scarichiamo
 tutti i suoi eventi attivi della regione (poche centinaia, in cache 6 ore) e filtriamo noi per distanza.
 Ticketmaster invece accetta direttamente coordinate e raggio.
+
+Come leggiamo le date di Emilia-Romagna Turismo: ogni evento ha `from`, `to` e a volte la lista dei giorni (`dates`).
+Senza lista l'evento è continuo (una mostra, ogni giorno da `from` a `to`). Con la lista vale solo nei giorni elencati.
+Eccezione: una lista di **soli due giorni**, uguali a `from` e `to` e distanti più di 14 giorni, è in realtà un evento
+continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in `ErtEventMapper.scheduledDays`.
 
 ## Copertura attuale
 

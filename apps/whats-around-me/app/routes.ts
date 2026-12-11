@@ -4,6 +4,7 @@ export default [
   // Endpoints without a page.
   route("api/auth/*", "pages/auth-api.ts"),
   route("language", "pages/set-language.ts"),
+  route("saved/:eventId/calendar.ics", "pages/saved-calendar.ts"),
 
   layout("pages/app-shell.tsx", [
     index("pages/events.tsx"),

@@ -8,15 +8,19 @@ import { useTravelText } from "./travel";
 
 type Props = {
   event: EventListing;
+  /** The day on the date sign: the next day it is on, or the day picked in the day filter. */
+  day: string;
   /** Position in the list, used to stagger the entrance animation. */
   index: number;
+  /** Whether the signed-in user saved it. */
+  saved: boolean;
 };
 
 /**
  * One event. Closed: date sign, category, title, source excerpt, distance.
  * Open: facts and actions. Built on <details>, so it opens and closes even without JavaScript.
  */
-export function EventCard({ event, index }: Props) {
+export function EventCard({ event, day, index, saved }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
@@ -27,7 +31,7 @@ export function EventCard({ event, index }: Props) {
       style={{ "--index": index } as React.CSSProperties}
     >
       <summary className="grid cursor-pointer grid-cols-[3.25rem_1fr] gap-3 p-3">
-        <DateSign day={event.nextDay} />
+        <DateSign day={day} />
         <div className="grid min-w-0 gap-1">
           <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
           <h3 className="text-base leading-snug font-extrabold text-balance">{event.title}</h3>
@@ -42,7 +46,7 @@ export function EventCard({ event, index }: Props) {
 
       <div className="grid gap-3 px-3 pb-3">
         <EventFacts event={event} />
-        <EventActions event={event} />
+        <EventActions event={event} day={day} saved={saved} />
       </div>
     </details>
   );

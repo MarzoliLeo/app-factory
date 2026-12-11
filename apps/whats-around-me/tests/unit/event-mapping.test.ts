@@ -13,3 +13,19 @@ describe("ErtEventMapper.parseEdition", () => {
     expect(ErtEventMapper.parseEdition("Festa 2026")).toBeNull();
   });
 });
+
+describe("ErtEventMapper.scheduledDays", () => {
+  it("reads a far-apart first and last day as a continuous event", () => {
+    expect(ErtEventMapper.scheduledDays({ from: "2026-12-08", to: "2027-01-06", dates: ["2026-12-08", "2027-01-06"] })).toEqual([]);
+  });
+
+  it("keeps two close dates as two separate days", () => {
+    const dates = ["2026-12-31", "2027-01-01"];
+    expect(ErtEventMapper.scheduledDays({ from: "2026-12-31", to: "2027-01-01", dates })).toEqual(dates);
+  });
+
+  it("keeps a real list of days", () => {
+    const dates = ["2026-12-06", "2026-12-13", "2026-12-20"];
+    expect(ErtEventMapper.scheduledDays({ from: "2026-12-06", to: "2026-12-20", dates })).toEqual(dates);
+  });
+});

@@ -3,13 +3,16 @@
 Il punto da cui ripartire. Si aggiorna a ogni sessione: quando una voce è fatta si sposta in "Fatto" con la data.
 Fasi complete in [roadmap.md](roadmap.md), cronologia in [changelog.md](changelog.md).
 
-## Adesso: prove online che richiedono i tuoi account
+## Prossima sessione
 
-- [ ] Prova online con la lista "Online, dopo una pubblicazione" del [README](../README.md#online-dopo-una-pubblicazione):
-  ricerca con date, registrazione con email (l'email arriva davvero), conferma, accesso, uscita, Google, Microsoft
-- [ ] Con `pnpm exec wrangler tail` aperto durante la registrazione con password: se compare l'errore 1102 (CPU),
-  valutare il piano Workers Paid oppure, per le prove, usare Google e Microsoft
-- [ ] Google: se la schermata di consenso è in modalità *Testing*, aggiungere i tester tra i *Test users* (o pubblicarla)
+- [ ] **Rilascio di Salvati e promemoria** (fatti in locale il 2026-12-11): al rilascio applicare
+  `pnpm db:migrate:remote` (migrazione `0001_saved_events`) **prima** del push su `main`, poi provare dal telefono:
+  salvare, cercare, calendario dell'iPhone, Outlook, promemoria email (arriva la mattina prima alle 7).
+- [ ] **Provare dal telefono gli eventi per giorno** (fatti il 2026-12-11, vedi "Fatto"), da account registrato:
+  con 3–5 giorni scelti, toccare le date nel titolo; ogni giorno deve contare gli eventi in corso quel giorno.
+- [ ] Provare online l'accesso con **Google** e con **Microsoft** (la registrazione con email e la conferma via SMTP
+  funzionano online: provato da Leo il 2026-12-09). Se Google blocca, aggiungere i tester tra i *Test users*.
+- [ ] Con `pnpm exec wrangler tail` aperto durante una registrazione con password: controllare se compare l'errore 1102 (CPU).
 
 ## Da tenere d'occhio
 
@@ -42,7 +45,8 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
 | Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazione `0000_create_accounts` applicata il 2026-11-30 |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
-| Cloudflare | Cron Trigger | `0 3 * * *` pulizia del database (in `wrangler.json`, attivo online dal rilascio del 2026-12-09) |
+| Cloudflare | Cron Trigger | `0 6 * * *` (06:00 UTC) pulizia del database e promemoria via email; in `wrangler.json`. Fino al prossimo rilascio online resta `0 3 * * *` (solo pulizia) |
+| Cloudflare | Variabile `SITE_URL` | `https://whats-around-me.marzolileo.workers.dev`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email di promemoria. Da cambiare quando ci sarà un dominio |
 | Google | Account Gmail dell'app | `whatsaroundme.app@gmail.com`, verifica in due passaggi attiva, password per le app `whats-around-me` (usata per l'SMTP) |
 | Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google` |
 | Microsoft | Account dell'app | account Microsoft dedicato a What's around me?, verifica in due passaggi attiva |
@@ -52,6 +56,9 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 
 ## Fatto
 
+- 2026-12-11 — Salvati (fase 6) e promemoria via email (fase 10, prima parte): Salva sulle card, pagina Salvati con ricerca e filtri, "Aggiungi al mio calendario" (iPhone, Outlook, email); Salvati e Mappa riservati agli account, con controllo sul server. Solo in locale finché non si rilascia.
+- 2026-12-11 — Valutato lo schema del database: le 5 tabelle sono tutte di Better Auth e ogni colonna gli serve; nessuna tabella o colonna estranea, nessuna modifica.
+- 2026-12-11 — Filtro per date: gli eventi c'erano, ma quelli di più giorni mostravano solo il primo giorno. Le date nel titolo aprono un calendario con il numero di eventi per giorno; recuperati gli eventi continui scritti dalla fonte come "inizio e fine". Dettagli nel changelog.
 - 2026-12-09 — Pipeline verificata: il push su `main` (`a11a6f5`) è stato pubblicato da solo in 77 secondi. Online funzionano ricerca con date, pagine di accesso, profilo protetto, `/dev/mailbox` nascosta; Google e Microsoft rimandano alle loro pagine con l'indirizzo di ritorno di produzione.
 - 2026-12-09 — Workers Builds sistemato da Leo: repository collegato al Worker `whats-around-me` con comando di build, Worker `app-factory` eliminato.
 - 2026-12-09 — Segreti di Gmail, Google e Microsoft caricati online. Ricerca per date e indicatore di caricamento. Unit test. Documentazione riorganizzata. Rilascio di `dev` su `main`.

@@ -6,15 +6,21 @@ function asDate(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
-/** Parts for the date sign on a card: 29 / "nov". */
+/** Parts of a day for the date sign and the day filter: 29 / "nov" / "sab". */
 export function dayParts(day: string, locale: Locale) {
-  const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(asDate(day));
-  return { dayOfMonth: asDate(day).getUTCDate(), monthShort: month.replace(".", "") };
+  const short = (part: "month" | "weekday") =>
+    new Intl.DateTimeFormat(locale, { [part]: "short", timeZone: "UTC" }).format(asDate(day)).replace(".", "");
+  return { dayOfMonth: asDate(day).getUTCDate(), monthShort: short("month"), weekdayShort: short("weekday") };
 }
 
 /** "29 novembre". */
 export function formatDay(day: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
+}
+
+/** "sabato 12 dicembre" / "Saturday, December 12". */
+export function formatWeekdayDay(day: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
 }
 
 /** "12 dic", "12–14 dic", "30 dic – 2 gen". */

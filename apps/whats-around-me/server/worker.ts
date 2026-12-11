@@ -1,9 +1,12 @@
 // Entry point of the server. On Cloudflare, a "Worker" is a small program that receives every HTTP request
 // to the site and returns the response. This one hands each request to React Router, which runs the matching
-// route's loader and renders the page to HTML. Once a day it also runs the database cleanup (scheduled).
+// route's loader and renders the page to HTML. Every morning it also cleans the database and sends the
+// reminder emails (scheduled).
 
 import { createRequestHandler, RouterContextProvider } from "react-router";
 
+import { dayOf } from "../app/models/day-range";
+import { createReminderSender } from "../app/services/container";
 import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
 import { cloudflareContext } from "./cloudflare-context";
@@ -20,9 +23,10 @@ export default {
     return handleRequest(withLocalClientIp(request), context);
   },
 
-  /** Cron Trigger from wrangler.json ("triggers"): every night at 03:00 UTC. */
+  /** Cron Trigger from wrangler.json ("triggers"): every morning at 06:00 UTC (7:00 in Italy, 8:00 in summer). */
   scheduled(_controller, env, ctx) {
     ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run());
+    ctx.waitUntil(createReminderSender(env).run(dayOf(new Date())));
   },
 } satisfies ExportedHandler<Env>;
 

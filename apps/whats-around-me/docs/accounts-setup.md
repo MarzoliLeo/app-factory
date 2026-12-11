@@ -29,6 +29,7 @@ In un database **Cloudflare D1** (SQLite). Tabelle in [`app/services/database/sc
 | `session` | i dispositivi collegati (scadenza un anno) |
 | `verification` | codici temporanei (es. conferma email) |
 | `rate_limit` | contatori dei tentativi per indirizzo IP |
+| `saved_event`, `reminder` | eventi salvati e promemoria via email (non di Better Auth: vedi [architecture.md](architecture.md)) |
 
 **In locale** il database è un file dentro `apps/whats-around-me/.wrangler/state/` (ignorato da git). Per vedere gli utenti:
 

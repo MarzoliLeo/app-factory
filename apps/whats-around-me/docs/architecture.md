@@ -90,9 +90,10 @@ Il codice è diviso in strati: le pagine usano componenti e servizi, i servizi u
 app/                        codice dell'app (React)
 ├── pages/                  PAGINE: leggono l'URL, chiamano un servizio, passano i dati ai componenti
 ├── components/             INTERFACCIA, raggruppata per argomento
-│   ├── search/             barra di ricerca, pannello e chip delle date, scorciatoie, indirizzo della ricerca
-│   ├── events/             lista dei risultati, stato "sto cercando", la card (data, fatti, azioni)
-│   ├── auth/               scheda di accesso/registrazione, pulsanti Google e Microsoft
+│   ├── search/             barra di ricerca, pannello delle date, scorciatoie, indirizzo della ricerca
+│   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (data, fatti, azioni)
+│   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Aggiungi al mio calendario"
+│   ├── auth/               scheda di accesso/registrazione, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── forms/              campi, pulsante d'invio, messaggi di errore dei form
 │   ├── layout/             link account, selettore lingua, pannello Sources
 │   ├── icons.tsx           tutte le icone
@@ -100,7 +101,7 @@ app/                        codice dell'app (React)
 ├── hooks/                  logica riutilizzabile dei componenti (lingua, account, posizione del telefono)
 ├── i18n/                   testi IT/EN, formattazione di date e distanze, cookie della lingua
 ├── styles/                 token di design (colori, font, raggi) e animazioni
-├── models/                 MODELLI DEI DATI e regole pure: evento, luogo, intervallo di date, fonti dei dati
+├── models/                 MODELLI DEI DATI e regole pure: evento, quando è in corso, luogo, intervallo di date, fonti dei dati, evento salvato, voce di calendario
 ├── services/               LOGICA E INTEGRAZIONI, girano solo sul server
 │   ├── container.ts                crea e collega tutte le classi (unico punto che usa `new`)
 │   ├── search-request.ts           legge dall'URL luogo e date della ricerca
@@ -112,15 +113,17 @@ app/                        codice dell'app (React)
 │   ├── geo/                distanza, tempo di viaggio, geocoder Photon e Nominatim (riserva, circuit breaker)
 │   ├── http/               lettura di JSON via HTTP, con due livelli di cache
 │   ├── auth/               Better Auth, utente corrente, email e password, Google e Microsoft
-│   ├── database/           schema delle tabelle (Drizzle), connessione a D1, pulizia notturna
-│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testo dell'email
+│   ├── saved/              eventi salvati e promemoria in D1, controllo dei dati ricevuti, invio dei promemoria
+│   ├── calendar/           file .ics (iPhone, Mac, Outlook, Google Calendar)
+│   ├── database/           schema delle tabelle (Drizzle), connessione a D1, pulizia giornaliera
+│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, promemoria)
 │   └── security/           regole condivise (redirect solo verso il nostro sito)
 ├── routes.ts               quale URL apre quale pagina
 ├── root.tsx                scheletro HTML comune a tutte le pagine
 ├── entry.server.tsx        come il server trasforma React in HTML, nella versione adatta a Cloudflare
 └── env.d.ts                tipi dei segreti
 server/                     IL SERVER CLOUDFLARE
-├── worker.ts               richieste → React Router; ogni notte → pulizia del database
+├── worker.ts               richieste → React Router; ogni mattina → pulizia del database e promemoria via email
 └── cloudflare-context.ts   chiave tipizzata con cui le pagine leggono `env`
 tests/                      TEST, separati dall'app
 ├── unit/                   logica pura (date, traduzione dei dati), con Vitest
@@ -153,7 +156,7 @@ tests/                      TEST, separati dall'app
    giorni deve cadere nell'intervallo.
 5. Ogni evento riceve distanza, tempo di viaggio e primo giorno utile nell'intervallo; la lista viene ordinata.
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
-7. La pagina disegna la barra in alto, il chip delle date e le card; le animazioni partono.
+7. La pagina disegna la barra in alto, il titolo con luogo e date (le date aprono gli eventi per giorno) e le card; le animazioni partono.
 
 ## Grafica e animazioni
 
@@ -222,3 +225,37 @@ controllo dell'origine valgono anche per loro.
 
 **Pulizia**: ogni notte (Cron Trigger in `wrangler.json`, funzione `scheduled` in `server/worker.ts`) `DatabaseCleanup`
 cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai confermate dopo 7 giorni.
+
+## Pagine riservate e eventi salvati
+
+**Salvati** e **Mappa** sono per chi ha un account. Il controllo avviene **sul server**, nel `loader` della pagina:
+senza sessione valida il server non legge né manda nessun dato, e la pagina mostra solo la spiegazione
+("serve un account", con Crea un account / Accedi). Anche ogni azione (salva, togli, avviso email) e il file
+del calendario controllano la sessione: senza, la risposta è 401 (o il rimando all'accesso per il file).
+Nascondere un pulsante non è mai la protezione. Lo verificano i test end-to-end in `tests/e2e/saved.spec.ts`.
+
+**Tabelle** (oltre a quelle di Better Auth):
+
+| Tabella | Chiave | Cosa contiene |
+|---|---|---|
+| `saved_event` | utente + evento | il giorno in cui la persona vuole andare e una **copia** dell'evento presa al salvataggio (JSON): le fonti si leggono dal vivo e possono cambiare o togliere un evento, la lista dei salvati non dipende da loro. Quando ci sarà il database degli eventi (fase 9) la copia potrà diventare un riferimento |
+| `reminder` | utente + evento (legata a `saved_event`) | giorno d'invio e lingua dell'email. La riga esiste solo finché il promemoria aspetta di partire: inviato, si cancella |
+
+Un evento salvato è "passato" quando il giorno salvato è prima di oggi (data del server). La ricerca dei Salvati lavora nel browser: la lista di una persona è piccola, quindi è istantanea e non fa
+richieste. L'evento mandato dal browser al salvataggio viene controllato campo per campo (`saved-event-input.ts`).
+
+**Dove gira il cron**: è un *Cron Trigger* di Cloudflare, dichiarato in `wrangler.json` (`triggers.crons`). Non c'è
+un server a parte: all'orario indicato Cloudflare chiama la funzione `scheduled` dello stesso Worker
+(`server/worker.ts`). Si pubblica insieme al codice a ogni push su `main` e si vede nella dashboard
+(Worker → Settings → Triggers). Gratis: il piano free ne permette 5 per account, ne usiamo 1. In locale non parte da solo.
+
+**Promemoria**: ogni mattina alle 06:00 UTC (le 7 in Italia, le 8 con l'ora legale) il Cron Trigger pulisce il
+database e manda le email del giorno: un'email la mattina prima dell'evento, o la mattina stessa se quella
+del giorno prima è già passata. Se nessun invio cade prima della fine dell'evento (es. evento di oggi, dopo le
+06:00 UTC) il promemoria non si può attivare e la pagina lo dice (`models/reminder-day.ts`). Al massimo 40 email per esecuzione: un'esecuzione schedulata sul piano gratuito apre circa 50
+connessioni in uscita e il Gmail dell'app ne manda circa 500 al giorno. Quelle non partite restano in coda finché
+l'evento non è passato.
+
+**Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
+link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
+raramente danno un orario preciso, gli orari vanno nelle note.

@@ -10,7 +10,9 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
-	"vars": {},
+	"vars": {
+		"SITE_URL": "https://whats-around-me.marzolileo.workers.dev"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -21,7 +23,7 @@
 	],
 	"triggers": {
 		"crons": [
-			"0 3 * * *"
+			"0 6 * * *"
 		]
 	}
 }

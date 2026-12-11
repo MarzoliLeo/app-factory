@@ -34,6 +34,22 @@ export class ErtEventMapper {
     return match ? Number(match[1]) : null;
   }
 
+  /** A list of exactly two days this far apart is the start and end of a continuous event, not two dates. */
+  private static readonly MAX_GAP_BETWEEN_TWO_DATES = 14;
+
+  /**
+   * The days the event is on, or an empty list for a continuous event.
+   * The source sometimes lists only the first and last day of an event that runs every day in between
+   * ("Forlì che brilla", 8 December – 6 January): read that as continuous, otherwise it would never show up
+   * between the two dates.
+   */
+  static scheduledDays(dates: ErtEvent["dates"]): string[] {
+    const days = dates.dates ?? [];
+    const onlyEnds = days.length === 2 && days[0] === dates.from && days[1] === dates.to;
+    if (onlyEnds && daysBetween(dates.from, dates.to) > ErtEventMapper.MAX_GAP_BETWEEN_TWO_DATES) return [];
+    return days;
+  }
+
   toEvent(raw: ErtEvent, location: ErtLocation & { lat: number; lng: number }): Event {
     return {
       id: `${ErtEventMapper.PROVIDER}:${raw.id}`,
@@ -42,7 +58,7 @@ export class ErtEventMapper {
       category: this.category(raw),
       firstDay: raw.dates.from,
       lastDay: raw.dates.to || raw.dates.from,
-      days: raw.dates.dates ?? [],
+      days: ErtEventMapper.scheduledDays(raw.dates),
       openingHours: plainText(raw.times?.friendly_text),
       venueName: plainText(location.title),
       address: plainText([location.address, location.number, location.city].filter(Boolean).join(" ")),
@@ -63,6 +79,10 @@ export class ErtEventMapper {
     const company = (raw.target ?? []).flatMap((term) => ErtEventMapper.COMPANY_BY_TARGET[term.id] ?? []);
     return company.length > 0 ? [...new Set(company)] : ["everyone"];
   }
+}
+
+function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / (24 * 60 * 60 * 1000);
 }
 
 /** Strips HTML tags and extra whitespace; null for empty text. */

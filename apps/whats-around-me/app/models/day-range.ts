@@ -29,6 +29,13 @@ export function addDays(day: string, days: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Every day of the range, in order. */
+export function daysOf(range: DayRange): string[] {
+  const days: string[] = [];
+  for (let day = range.from; day <= range.to; day = addDays(day, 1)) days.push(day);
+  return days;
+}
+
 export function defaultRange(today: string): DayRange {
   return { from: today, to: addDays(today, DEFAULT_WINDOW_DAYS) };
 }

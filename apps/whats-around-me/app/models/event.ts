@@ -3,20 +3,25 @@
 
 import type { Coordinates } from "./location";
 
-export type EventCategory =
-  | "music"
-  | "theatre"
-  | "film"
-  | "art"
-  | "fair"
-  | "food-festival"
-  | "celebration"
-  | "sport"
-  | "family"
-  | "other";
+export const EVENT_CATEGORIES = [
+  "music",
+  "theatre",
+  "film",
+  "art",
+  "fair",
+  "food-festival",
+  "celebration",
+  "sport",
+  "family",
+  "other",
+] as const;
+
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
 /** Who the event suits best: from the source when it says so, otherwise estimated from the category. */
-export type SuggestedCompany = "solo" | "couple" | "friends" | "family" | "large-group" | "everyone";
+export const SUGGESTED_COMPANIES = ["solo", "couple", "friends", "family", "large-group", "everyone"] as const;
+
+export type SuggestedCompany = (typeof SUGGESTED_COMPANIES)[number];
 
 export interface EventSource {
   /** Machine name of the provider, e.g. "ticketmaster". */

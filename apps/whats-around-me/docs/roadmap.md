@@ -50,14 +50,15 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [x] **7. Ricerca per data**: calendario con scorciatoie (oggi, weekend, 7 giorni) o intervallo; niente date passate.
   Durante la ricerca, messaggio e card segnaposto.
 - [ ] **5b. Account, rifiniture**: recupero password, verifica in due passaggi (TOTP) per chi usa email e password.
-- [ ] **6. Iscrizione agli eventi e profilo**: "Iscriviti" su una card, elenco delle iscrizioni nella pagina Salvati.
+- [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Aggiungi al mio calendario"
+  (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
 - [ ] **8. Immagini degli eventi**: dalla fonte quando c'è, altrimenti una copertina per categoria nello stile Segnaletica.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
   - database degli eventi popolato ogni giorno da importatori schedulati; l'app legge solo dal database, con una cache davanti;
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
-- [ ] **10. Promemoria**: avviso prima di un evento a cui sei iscritto, per email e poi con notifiche sul telefono.
+- [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
 - [ ] **11. Mappa**: pagina con gli eventi intorno.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.

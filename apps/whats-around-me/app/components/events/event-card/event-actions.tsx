@@ -1,11 +1,18 @@
 import type { EventListing } from "../../../models/event-listing";
-import { useMessages, useSignedIn } from "../../../hooks/use-messages";
-import { ExternalIcon, HeartIcon, NavigateIcon } from "../../icons";
+import { useMessages } from "../../../hooks/use-messages";
+import { ExternalIcon, NavigateIcon } from "../../icons";
+import { SaveButton } from "../../saved/save-button";
+
+type Props = {
+  event: EventListing;
+  /** The day on the card's date sign. */
+  day: string;
+  saved: boolean;
+};
 
 /** Directions, save, and the link to the event's own page. Licence credits are in the Sources panel. */
-export function EventActions({ event }: { event: EventListing }) {
+export function EventActions({ event, day, saved }: Props) {
   const t = useMessages();
-  const signedIn = useSignedIn();
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
   const sourceHost = new URL(event.source.url).hostname.replace(/^www\./, "");
 
@@ -21,14 +28,7 @@ export function EventActions({ event }: { event: EventListing }) {
           <NavigateIcon className="size-4" />
           {t.directions}
         </a>
-        {/* TODO(phase 5): saves the event for signed-in users. */}
-        <a
-          href={signedIn ? "/saved" : "/sign-up"}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-control border border-line-strong py-2.5 text-sm font-bold transition-transform active:scale-[0.98]"
-        >
-          <HeartIcon className="size-4" />
-          {t.save}
-        </a>
+        <SaveButton event={event} day={day} saved={saved} />
       </div>
 
       <a

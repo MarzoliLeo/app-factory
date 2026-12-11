@@ -5,7 +5,9 @@
 // Passwords never live in "user": Better Auth stores only their hash, in "account".
 
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+import type { Event } from "../../models/event";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp_ms" })
@@ -85,3 +87,43 @@ export const rateLimit = sqliteTable("rate_limit", {
   count: integer("count").notNull(),
   lastRequest: integer("last_request").notNull(),
 });
+
+/**
+ * An event a user saved, with the day they plan to go. The event itself is a copy taken when saving
+ * (sources are read live and can change or drop it): the saved list never depends on them.
+ */
+export const savedEvent = sqliteTable(
+  "saved_event",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** "<provider>:<id at the provider>", as in models/event.ts. */
+    eventId: text("event_id").notNull(),
+    /** The day the user plans to go, YYYY-MM-DD. */
+    day: text("day").notNull(),
+    event: text("event", { mode: "json" }).$type<Event>().notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.eventId] })],
+);
+
+/** An email reminder for a saved event. The row exists only while the reminder is waiting to be sent. */
+export const reminder = sqliteTable(
+  "reminder",
+  {
+    userId: text("user_id").notNull(),
+    eventId: text("event_id").notNull(),
+    /** The day the email goes out, YYYY-MM-DD (the day before the event). */
+    sendOn: text("send_on").notNull(),
+    /** Language of the email: the one the user had when turning the reminder on. */
+    locale: text("locale", { enum: ["en", "it"] }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.eventId] }),
+    foreignKey({ columns: [table.userId, table.eventId], foreignColumns: [savedEvent.userId, savedEvent.eventId] }).onDelete(
+      "cascade",
+    ),
+    index("reminder_send_on_idx").on(table.sendOn),
+  ],
+);

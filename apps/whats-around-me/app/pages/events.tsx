@@ -1,4 +1,4 @@
-import { useNavigation } from "react-router";
+import { useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/events";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -9,7 +9,7 @@ import { useLocale, useMessages } from "../hooks/use-messages";
 import { formatDayRange } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser } from "../services/auth/current-user";
-import { createAuthService, createFindEventsUseCase } from "../services/container";
+import { createAuthService, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
 import { FindEventsUseCase } from "../services/find-events-use-case";
 import { readSearchRequest } from "../services/search-request";
 
@@ -34,8 +34,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // Signed-in people see every event; anonymous visitors see the first ones (limit applied on the server).
   const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;
 
-  const result = await createFindEventsUseCase(env).execute(search.place, search.range, limit);
-  return { ...result, query: search.query, chosenRange };
+  const [result, savedIds] = await Promise.all([
+    createFindEventsUseCase(env).execute(search.place, search.range, limit),
+    user ? createSavedEventRepository(env).savedIds(user.id) : [],
+  ]);
+  return { ...result, query: search.query, chosenRange, savedIds };
+}
+
+/** Saving an event changes only its button: no need to run the whole search again. */
+export function shouldRevalidate({ formAction, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  return formAction === "/saved" ? false : defaultShouldRevalidate;
 }
 
 /** What the search bar shows: the typed text, or the place name found from the device position. */
@@ -80,9 +88,12 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
 
           {data.status === "found" && (
             <EventList
+              key={`${data.location.latitude},${data.location.longitude}:${data.chosenRange?.from}:${data.chosenRange?.to}`}
               placeName={data.location.name.split(",")[0] || data.query}
               datesLabel={data.chosenRange ? formatDayRange(data.chosenRange.from, data.chosenRange.to, locale) : null}
+              chosenRange={data.chosenRange}
               events={data.visible}
+              savedIds={data.savedIds}
               hiddenCount={data.hiddenCount}
               incomplete={data.incomplete}
             />

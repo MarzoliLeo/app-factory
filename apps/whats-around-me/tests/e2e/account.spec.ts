@@ -15,7 +15,7 @@ test("a visitor signs up, confirms the email and is signed in", async ({ page })
 
   // Locally emails land in the test mailbox instead of being sent.
   await page.goto("/dev/mailbox");
-  await page.getByRole("link", { name: /verify-email/ }).first().click();
+  await page.locator("article", { hasText: email }).getByRole("link", { name: /verify-email/ }).first().click();
 
   await expect(page).toHaveURL(/\/account\?welcome=1/);
   await expect(page.getByText(email)).toBeVisible();

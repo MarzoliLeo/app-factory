@@ -43,3 +43,36 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
   (`tests/unit`, 12) oltre ai test end-to-end (`tests/e2e`, 6). Documentazione riorganizzata: questo changelog separato
   dalla roadmap.
 - 2026-12-09 — Workers Builds collegato al Worker giusto (`whats-around-me`) con il comando di build: il push su `main` ora pubblica da solo (77 secondi). Account, date e caricamento online.
+- 2026-12-11 — **Filtro per date sistemato** (segnalato da Leo il 2026-12-09: con 9–13 dicembre "mancavano" gli eventi del 13).
+  Causa, verificata sui dati veri intorno a Cesena: gli eventi c'erano, ma ogni evento di più giorni mostrava solo il
+  primo giorno utile (il 9), quindi quelli del 13 sembravano assenti. In più un evento spariva davvero: la fonte
+  scrive alcuni eventi continui come lista di due soli giorni (inizio e fine).
+  - **Eventi per giorno**, dentro un filtro: le date nel titolo ("Near Cesena · Dec 11 – 24 ⌄") sono un pulsante.
+    Toccandolo si apre un pannello a calendario (lunedì per primo) con, sotto ogni giorno, il numero di eventi in
+    corso quel giorno, in una piccola pillola. Si vede subito quando ce ne sono di più. Toccando un giorno il pannello si chiude e la lista
+    mostra solo i suoi eventi, ordinati per distanza, con quel giorno sul cartello; il titolo diventa "Sun Dec 13".
+    "Tutti i giorni" nel pannello torna alla lista completa. I giorni senza eventi sono attenuati.
+    Due versioni scartate da Leo: una fila di pillole scorrevole (scorrimento orizzontale = cattivo design) e una
+    griglia di giorni sempre visibile sopra la lista (appesantisce la pagina).
+  - **Tolto il chip delle date** sotto la barra: le date si cambiano o tolgono dal calendario della barra
+    ("Qualsiasi data"), che resta evidenziato quando ci sono date scelte.
+  - Regole delle date in un modulo puro e testato (`app/models/event-schedule.ts`); `ErtEventMapper.scheduledDays`
+    legge come continuo un evento con soli inizio e fine distanti più di 14 giorni.
+  - Le liste di giorni mandate al browser sono tagliate alle date cercate (una mostra ne elencava 2301).
+  - Test: 21 unit test, 7 end-to-end.
+- 2026-12-11 — **Eventi salvati e promemoria** (fase 6 e prima parte della 10).
+  - **Salva** sulle card: diventa "Salvato" col cuore pieno, senza ricaricare la ricerca. Si salva il giorno mostrato
+    sul cartello (quello scelto nel filtro per giorno, o il prossimo in cui l'evento c'è). Chi non ha un account va
+    all'accesso con il messaggio "Accedi per salvare gli eventi" e poi torna dov'era.
+  - **Pagina Salvati**: ricerca per nome o luogo (anche senza accenti); in cima gli eventi in programma per data,
+    in fondo "Passati (n)" richiuso. Card con Indicazioni, Togli dai salvati e **Aggiungi al mio calendario**:
+    tre righe con icona, titolo e una frase su cosa succede (Calendario dell'iPhone, o "del telefono" sugli altri;
+    Outlook; Promemoria via email con interruttore e il giorno in cui arriva).
+    Prima versione con il pannello Filtri (In programma/Passati e categoria) e le diciture tecniche "file .ics":
+    scartata da Leo (la categoria è lavoro di classificazione inutile ora; niente dettagli tecnici agli utenti).
+  - **Salvati e Mappa riservati**: senza accesso la pagina spiega che serve un account; il controllo è sul server
+    (loader, azioni e file del calendario rispondono 401 o rimandano all'accesso senza sessione).
+  - Database: tabelle `saved_event` e `reminder` (migrazione `0001_saved_events`), chiavi utente + evento,
+    indice sul giorno d'invio. Cron spostato alle 06:00 UTC: pulizia e promemoria (al massimo 40 email per volta).
+  - Test: 32 unit test (calendario, controllo dei dati, invio promemoria), 10 end-to-end (accesso negato senza
+    account, salva → cerca → calendario → avviso → togli).
