@@ -87,3 +87,6 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
     ricerche andate a metà ed errori nel browser dei visitatori (`POST /log`); pagina d'errore con codice, "Riprova"
     e "Torna alla ricerca"; comando `pnpm logs:live`. Il codice dell'app ora si carica all'avvio del server e non
     dentro la prima richiesta. Dettagli in architecture.md, "Errori e log".
+  - Dopo il rilascio, il log ha mostrato subito un errore nuovo: la ricerca di Bologna andava in errore 500 ("Invalid
+    time value"). La Regione scrive alcune date come `2026/10/01`: ora tutte le date della fonte vengono portate a
+    `2026-10-01` appena arrivano (`ert-dates.ts`), prima di confrontarle o mostrarle.

@@ -1,5 +1,6 @@
 import type { JsonFetcher } from "../../../http/json-fetcher";
 import type { ErtEvent, ErtEventsPage } from "./api-types";
+import { withNormalisedDates } from "./ert-dates";
 
 /**
  * Talks to the Emilia-Romagna Tourism API. Only knows how to page through it; mapping is elsewhere.
@@ -23,7 +24,11 @@ export class ErtClient {
     const events: ErtEvent[] = [];
     for (let page = 1; page <= ErtClient.MAX_PAGES; page++) {
       const body = await this.http.get<ErtEventsPage>(this.pageUrl(page));
-      events.push(...body.data.filter((event) => event.status === 1 && event.scaduto === 0));
+      for (const event of body.data) {
+        if (event.status !== 1 || event.scaduto !== 0) continue;
+        const clean = withNormalisedDates(event);
+        if (clean) events.push(clean);
+      }
       if (!body.links.next) break;
     }
     return events;
