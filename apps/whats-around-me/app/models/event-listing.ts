@@ -13,4 +13,6 @@ export interface EventListing extends Event {
   travel: TravelEstimate;
   /** The next day the event is on (today if it is running now), YYYY-MM-DD. */
   nextDay: string;
+  /** Already running before the chosen days: listed after the events with a date, showing when it ends. */
+  ongoing: boolean;
 }

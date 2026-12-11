@@ -32,7 +32,9 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
   const canPickDay = days.length > 1 && events.length > 0;
   const [day, setDay] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const shown = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events;
+  // A picked day: everything on that day, nearest first. Otherwise the events with a date, then those already running.
+  const shown = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events.filter((event) => !event.ongoing);
+  const ongoing = day ? [] : events.filter((event) => event.ongoing);
 
   function selectDay(next: string | null) {
     setDay(next);
@@ -78,6 +80,19 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
           day={day ?? event.nextDay}
           index={index}
           saved={savedIds.includes(event.id)}
+        />
+      ))}
+      {ongoing.length > 0 && (
+        <h3 className="animate-fade-in mt-2 text-sm font-extrabold text-ink-muted">{t.ongoingHeading}</h3>
+      )}
+      {ongoing.map((event, index) => (
+        <EventCard
+          key={`ongoing:${event.id}`}
+          event={event}
+          day={event.nextDay}
+          index={shown.length + index}
+          saved={savedIds.includes(event.id)}
+          showEnd
         />
       ))}
       {hiddenCount > 0 && <SignUpTeaser hiddenCount={hiddenCount} index={events.length} />}

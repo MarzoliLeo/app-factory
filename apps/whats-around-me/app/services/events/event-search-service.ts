@@ -1,7 +1,7 @@
 import type { DayRange } from "../../models/day-range";
 import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
-import { daysWithin, firstDayWithin } from "../../models/event-schedule";
+import { daysWithin, firstDayWithin, startedBefore } from "../../models/event-schedule";
 import type { Location } from "../../models/location";
 import { distanceKm } from "../geo/distance";
 import type { TravelTimeEstimator } from "../geo/travel-time-estimator";
@@ -41,18 +41,20 @@ export class EventSearchService {
     const listings = events
       .flatMap((event) => {
         const day = firstDayWithin(event, range);
-        return day ? [this.toListing({ ...event, days: daysWithin(event, range) }, location, day)] : [];
+        if (!day) return [];
+        return [this.toListing({ ...event, days: daysWithin(event, range) }, location, day, startedBefore(event, range))];
       })
-      .sort(byNextDayThenDistance);
+      .sort(datedFirstThenByDayAndDistance);
     return { listings, failedProviders };
   }
 
-  private toListing(event: Event, origin: Location, nextDay: string): EventListing {
+  private toListing(event: Event, origin: Location, nextDay: string, ongoing: boolean): EventListing {
     const km = distanceKm(origin, event);
-    return { ...event, distanceKm: km, travel: this.travelTime.estimate(km), nextDay };
+    return { ...event, distanceKm: km, travel: this.travelTime.estimate(km), nextDay, ongoing };
   }
 }
 
-function byNextDayThenDistance(a: EventListing, b: EventListing): number {
-  return a.nextDay.localeCompare(b.nextDay) || a.distanceKm - b.distanceKm;
+/** Events with a date in the range first, by day then distance; then the ones already running, nearest first. */
+export function datedFirstThenByDayAndDistance(a: EventListing, b: EventListing): number {
+  return Number(a.ongoing) - Number(b.ongoing) || a.nextDay.localeCompare(b.nextDay) || a.distanceKm - b.distanceKm;
 }

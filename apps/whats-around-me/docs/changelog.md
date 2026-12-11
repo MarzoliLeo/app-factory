@@ -76,3 +76,14 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
     indice sul giorno d'invio. Cron spostato alle 06:00 UTC: pulizia e promemoria (al massimo 40 email per volta).
   - Test: 32 unit test (calendario, controllo dei dati, invio promemoria), 10 end-to-end (accesso negato senza
     account, salva → cerca → calendario → avviso → togli).
+- 2026-12-11 — Leo segnala due problemi online: cercando Cesena dall'11 al 25 vede solo eventi dell'11, e a un collega
+  la ricerca fallisce del tutto. Cause trovate:
+  - **solo l'11**: decine di eventi natalizi già in corso risultano "in corso oggi" e riempivano la lista con la data
+    di oggi. Ora prima gli eventi con una data nel periodo, poi "Già in corso in questi giorni" con "fino al …";
+  - **ricerca che fallisce**: non riprodotta, ma i log online mostrano che una ricerca costava 15–29 ms di CPU contro
+    i 10 ms del piano gratuito, quindi rischiava l'errore 1102 di Cloudflare, soprattutto su un server appena avviato. Il costo
+    veniva dai formattatori di date creati a ogni card: ora riusati. La sessione si legge una volta per richiesta.
+  - **Log degli errori** nei log di Cloudflare (la tabella nel database è stata scartata da Leo): errori del server,
+    ricerche andate a metà ed errori nel browser dei visitatori (`POST /log`); pagina d'errore con codice, "Riprova"
+    e "Torna alla ricerca"; comando `pnpm logs:live`. Il codice dell'app ora si carica all'avvio del server e non
+    dentro la prima richiesta. Dettagli in architecture.md, "Errori e log".

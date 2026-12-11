@@ -6,33 +6,51 @@ function asDate(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
+// Creating an Intl formatter costs about 0.15 ms of CPU; a page of results needs dozens of them, and the free
+// Cloudflare plan allows 10 ms per request. So each formatter is made once per server instance and reused.
+const formatters = new Map<string, Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat>();
+
+function reused<T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat>(key: string, create: () => T): T {
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = create();
+    formatters.set(key, formatter);
+  }
+  return formatter as T;
+}
+
+function dateFormat(locale: Locale, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  return reused(`date:${locale}:${JSON.stringify(options)}`, () => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }));
+}
+
 /** Parts of a day for the date sign and the day filter: 29 / "nov" / "sab". */
 export function dayParts(day: string, locale: Locale) {
   const short = (part: "month" | "weekday") =>
-    new Intl.DateTimeFormat(locale, { [part]: "short", timeZone: "UTC" }).format(asDate(day)).replace(".", "");
+    dateFormat(locale, { [part]: "short" }).format(asDate(day)).replace(".", "");
   return { dayOfMonth: asDate(day).getUTCDate(), monthShort: short("month"), weekdayShort: short("weekday") };
 }
 
 /** "29 novembre". */
 export function formatDay(day: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
+  return dateFormat(locale, { day: "numeric", month: "long" }).format(asDate(day));
 }
 
 /** "sabato 12 dicembre" / "Saturday, December 12". */
 export function formatWeekdayDay(day: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(asDate(day));
+  return dateFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(asDate(day));
 }
 
 /** "12 dic", "12–14 dic", "30 dic – 2 gen". */
 export function formatDayRange(from: string, to: string, locale: Locale): string {
-  const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const format = dateFormat(locale, { day: "numeric", month: "short" });
   return from === to ? format.format(asDate(from)) : format.formatRange(asDate(from), asDate(to));
 }
 
 /** "850 m", "4,2 km", "27 km". */
 export function formatKm(km: number, locale: Locale): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km)} km`;
+  const digits = km < 10 ? 1 : 0;
+  return `${reused(`km:${locale}:${digits}`, () => new Intl.NumberFormat(locale, { maximumFractionDigits: digits })).format(km)} km`;
 }
 
 /** "22 min", "1 h", "1 h 05". */
@@ -45,5 +63,5 @@ export function formatMinutes(minutes: number): string {
 
 /** "in famiglia, con gli amici o in coppia". */
 export function formatAlternatives(items: string[], locale: Locale): string {
-  return new Intl.ListFormat(locale, { style: "long", type: "disjunction" }).format(items);
+  return reused(`or:${locale}`, () => new Intl.ListFormat(locale, { style: "long", type: "disjunction" })).format(items);
 }

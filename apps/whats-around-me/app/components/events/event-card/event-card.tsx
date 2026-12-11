@@ -14,13 +14,15 @@ type Props = {
   index: number;
   /** Whether the signed-in user saved it. */
   saved: boolean;
+  /** Show the day it ends instead of the day it is on (events already running). */
+  showEnd?: boolean;
 };
 
 /**
  * One event. Closed: date sign, category, title, source excerpt, distance.
  * Open: facts and actions. Built on <details>, so it opens and closes even without JavaScript.
  */
-export function EventCard({ event, day, index, saved }: Props) {
+export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
@@ -31,7 +33,7 @@ export function EventCard({ event, day, index, saved }: Props) {
       style={{ "--index": index } as React.CSSProperties}
     >
       <summary className="grid cursor-pointer grid-cols-[3.25rem_1fr] gap-3 p-3">
-        <DateSign day={day} />
+        {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
         <div className="grid min-w-0 gap-1">
           <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
           <h3 className="text-base leading-snug font-extrabold text-balance">{event.title}</h3>

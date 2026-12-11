@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -6,6 +7,7 @@ import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
 import { createAuthService } from "./services/container";
+import { listenForBrowserErrors, reportBrowserError } from "./services/logging/browser-error-reporter";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
 import "./app.css";
 
@@ -44,6 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useEffect(listenForBrowserErrors, []);
   return <Outlet />;
 }
 
@@ -52,6 +55,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let title = t.errorTitle;
   let details = t.errorBody;
   let stack: string | undefined;
+
+  const expected = isRouteErrorResponse(error) && error.status < 500;
+  const code = useReportedError(error, expected);
 
   if (isRouteErrorResponse(error)) {
     title = error.status === 404 ? t.notFoundTitle : title;
@@ -66,6 +72,21 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <p className="text-sm font-bold text-accent-ink">{t.appName}</p>
       <h1 className="mt-2 text-2xl font-extrabold">{title}</h1>
       <p className="mt-2 text-ink-muted">{details}</p>
+      {!expected && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-control bg-accent px-4 py-2 text-sm font-bold text-on-accent"
+          >
+            {t.errorRetry}
+          </button>
+          <a href="/" className="rounded-control border border-line-strong px-4 py-2 text-sm font-bold">
+            {t.errorHome}
+          </a>
+        </div>
+      )}
+      {code && <p className="mt-4 text-xs text-ink-muted">{t.errorCode(code)}</p>}
       {stack && (
         <pre className="mt-4 overflow-x-auto rounded-card bg-surface p-4 text-xs">
           <code>{stack}</code>
@@ -73,4 +94,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       )}
     </main>
   );
+}
+
+/** Tells the server about the error once, from the browser, and returns the code to show (null for 404s and the like). */
+function useReportedError(error: unknown, expected: boolean): string | null {
+  const [code, setCode] = useState<string | null>(null);
+  useEffect(() => {
+    if (!expected) setCode(reportBrowserError("error-page", error));
+  }, [error, expected]);
+  return code;
 }

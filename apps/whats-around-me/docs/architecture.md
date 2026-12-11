@@ -154,7 +154,11 @@ tests/                      TEST, separati dall'app
 4. `EventSearchService` chiede gli eventi a tutte le fonti in parallelo (se una fallisce, le altre continuano) e tiene
    solo quelli che sono in corso in quelle date: per gli eventi con giorni precisi ("ogni domenica") almeno uno dei
    giorni deve cadere nell'intervallo.
-5. Ogni evento riceve distanza, tempo di viaggio e primo giorno utile nell'intervallo; la lista viene ordinata.
+5. Ogni evento riceve distanza, tempo di viaggio e primo giorno utile nell'intervallo; la lista viene ordinata:
+   prima gli eventi con una data nel periodo (per giorno, poi distanza), poi quelli **già in corso** (iniziati prima e
+   aperti quasi tutti i giorni: mercatini, mostre), per distanza, sotto "Già in corso in questi giorni" e con la
+   data di fine ("fino al 6 gen"). Senza questa regola le decine di eventi natalizi in corso riempivano la lista
+   tutti con la data di oggi (`startedBefore` in `models/event-schedule.ts`).
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con luogo e date (le date aprono gli eventi per giorno) e le card; le animazioni partono.
 
@@ -188,7 +192,7 @@ in D1; l'app leggerà solo dal database, con una cache davanti. Così nessuna ri
 | Limite | Valore | Situazione oggi |
 |---|---|---|
 | Richieste al giorno | 100.000 | ampiamente sotto con i tester |
-| CPU per richiesta | 10 ms (le attese di rete non contano) | la cache in memoria evita di rileggere il feed regionale (~630 KB); l'hash delle password può superarlo (errore 1102) |
+| CPU per richiesta | 10 ms (le attese di rete non contano) | il limite più stretto. Oltre, Cloudflare può interrompere la richiesta con l'errore 1102 e mostrare una sua pagina d'errore. Misurato l'11 dicembre: una ricerca con le card disegnate dal server costava 15–29 ms, quasi tutti per creare i formattatori di date e numeri (`Intl`, ~0,15 ms l'uno): ora sono creati una volta e riusati (`i18n/format.ts`). La sessione si legge una volta per richiesta e mai senza il cookie. La CPU di ogni richiesta si vede con `pnpm logs:live` |
 | Sotto-richieste per richiesta | 50 | al massimo ~6 |
 | Dimensione del server | 3 MB compressi | ~200 KB |
 | D1 | 5 milioni di righe lette e 100.000 scritte al giorno | molto sotto |
@@ -259,3 +263,23 @@ l'evento non è passato.
 **Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
 link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
 raramente danno un orario preciso, gli orari vanno nelle note.
+
+## Errori e log
+
+Un errore online non deve mai passare inosservato. Ogni problema diventa una riga JSON nel **log di Cloudflare**
+(`console.error`, `services/logging/error-logger.ts`): dashboard Cloudflare → Workers → whats-around-me →
+Observability, tenuti 3 giorni (gratis, `observability` in `wrangler.json`). In tempo reale: `pnpm logs:live`.
+Lì si vedono anche le richieste interrotte da Cloudflare (errore 1102 di CPU), che il nostro codice non può registrare.
+Niente dati personali: né IP né email né id utente. Una tabella degli errori nel database è stata valutata e
+scartata da Leo (2026-12-11): per ora bastano i log di Cloudflare.
+
+Chi registra cosa:
+
+| Dove | Cosa | File |
+|---|---|---|
+| Server | ogni eccezione in un loader o in un'action (non i 404/401 voluti) | `handleError` in `app/entry.server.tsx` |
+| Server | ricerche andate a metà: nessun servizio di luoghi risponde, o una fonte di eventi fallisce | `pages/events.tsx` |
+| Browser | la pagina d'errore (anche quando i dati non arrivano, es. 1102 durante una navigazione), errori JavaScript, promesse rifiutate | `services/logging/browser-error-reporter.ts` → `POST /log` |
+
+La pagina d'errore mostra un **codice** (es. `A1B2C3D4`) e i pulsanti "Riprova" e "Torna alla ricerca": se un tester
+manda il codice, lo si cerca nei log di Cloudflare (campo `errorId`). Il browser manda al massimo 5 segnalazioni per pagina.

@@ -15,6 +15,7 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "logs:live": "wrangler tail --format pretty",
     "test:unit": "vitest run --config tests/unit/vitest.config.ts",
     "test": "pnpm test:unit && pnpm test:e2e"
   },

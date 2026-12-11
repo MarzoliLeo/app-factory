@@ -4,6 +4,7 @@
 // reminder emails (scheduled).
 
 import { createRequestHandler, RouterContextProvider } from "react-router";
+import * as serverBuild from "virtual:react-router/server-build";
 
 import { dayOf } from "../app/models/day-range";
 import { createReminderSender } from "../app/services/container";
@@ -11,7 +12,9 @@ import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
 import { cloudflareContext } from "./cloudflare-context";
 
-const handleRequest = createRequestHandler(() => import("virtual:react-router/server-build"), import.meta.env.MODE);
+// The app is loaded when the server starts, not inside the first request: Cloudflare gives startup its own time
+// budget, while code loaded during a request counts against the 10 ms of CPU each request is allowed.
+const handleRequest = createRequestHandler(serverBuild, import.meta.env.MODE);
 
 /** Header in which Cloudflare puts the visitor's IP address (used to limit sign-in attempts per person). */
 const CLIENT_IP_HEADER = "cf-connecting-ip";

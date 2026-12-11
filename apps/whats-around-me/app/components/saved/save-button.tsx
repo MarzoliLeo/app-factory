@@ -58,6 +58,6 @@ export function SaveButton({ event, day, saved }: Props) {
 }
 
 /** The event without what depends on where the user searched from (distance, travel time). */
-function eventOnly({ distanceKm: _distance, travel: _travel, nextDay: _nextDay, ...event }: EventListing): Event {
+function eventOnly({ distanceKm: _distance, travel: _travel, nextDay: _nextDay, ongoing: _ongoing, ...event }: EventListing): Event {
   return event;
 }

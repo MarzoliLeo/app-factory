@@ -93,10 +93,12 @@ pnpm exec wrangler d1 execute DB --local --command "SELECT email, email_verified
 ### Online, dopo una pubblicazione
 
 - [ ] Su https://whats-around-me.marzolileo.workers.dev ripeti la lista qui sopra (al posto di `/dev/mailbox` l'email arriva davvero).
-- [ ] **Log in tempo reale** del server mentre provi (errori, tempi, errore 1102 di CPU):
+- [ ] **Errori registrati** (server e browser dei visitatori, ultimi 3 giorni): dashboard Cloudflare → Workers →
+  whats-around-me → Observability; cerca il codice mostrato sulla pagina d'errore.
+- [ ] **Log in tempo reale** del server mentre provi (errori, CPU usata da ogni richiesta, errore 1102 di CPU):
 
 ```bash
-pnpm exec wrangler tail
+pnpm logs:live
 ```
 
 - [ ] **Utenti nel database online** (solo lettura):
@@ -150,4 +152,5 @@ Se il rilascio aggiunge una migrazione del database, prima del push va applicata
 | `pnpm db:generate` | dopo una modifica a `app/services/database/schema.ts`: crea la migrazione SQL in `migrations/` |
 | `pnpm db:migrate:local` | applica le migrazioni al database locale |
 | `pnpm db:migrate:remote` | applica le migrazioni al database **online** (solo dopo averle provate in locale) |
+| `pnpm logs:live` | log del server online in tempo reale, finché non premi `Ctrl+C` |
 | `pnpm deploy` | pubblica a mano (di norma non serve: lo fa Cloudflare a ogni push su `main`) |

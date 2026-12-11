@@ -9,7 +9,8 @@ import { useLocale, useMessages } from "../hooks/use-messages";
 import { formatDayRange } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser } from "../services/auth/current-user";
-import { createAuthService, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
+import { reportedPath } from "../models/error-report";
+import { createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
 import { FindEventsUseCase } from "../services/find-events-use-case";
 import { readSearchRequest } from "../services/search-request";
 
@@ -38,7 +39,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     createFindEventsUseCase(env).execute(search.place, search.range, limit),
     user ? createSavedEventRepository(env).savedIds(user.id) : [],
   ]);
+  reportDegradedSearch(result, request);
   return { ...result, query: search.query, chosenRange, savedIds };
+}
+
+/** A search that half-worked is not an exception, but we want to know: logged like an error. */
+function reportDegradedSearch(
+  result: Awaited<ReturnType<FindEventsUseCase["execute"]>>,
+  request: Request,
+) {
+  const message =
+    result.status === "location-service-unavailable"
+      ? "No geocoding service answered"
+      : result.status === "found" && result.failedProviders.length > 0
+        ? `Event sources failed: ${result.failedProviders.join(", ")}`
+        : null;
+  if (!message) return;
+  const report = { source: "server" as const, kind: "search-degraded", message, path: reportedPath(new URL(request.url)) };
+  createErrorLogger().report({ ...report, userAgent: request.headers.get("user-agent") });
 }
 
 /** Saving an event changes only its button: no need to run the whole search again. */

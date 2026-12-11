@@ -8,10 +8,23 @@ export interface CurrentUser {
   email: string;
 }
 
+/** Better Auth's session cookie ("__Secure-" is added on https). Without it nobody is signed in. */
+const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/;
+
+/** One lookup per request: the root page and the page itself both ask, and each lookup costs CPU and a query. */
+const lookups = new WeakMap<Request, Promise<CurrentUser | null>>();
+
 /** The signed-in user, or null for anonymous visitors. */
-export async function getCurrentUser(auth: Auth, request: Request): Promise<CurrentUser | null> {
-  const result = await auth.api.getSession({ headers: request.headers });
-  return result ? { id: result.user.id, email: result.user.email } : null;
+export function getCurrentUser(auth: Auth, request: Request): Promise<CurrentUser | null> {
+  if (!SESSION_COOKIE.test(request.headers.get("Cookie") ?? "")) return Promise.resolve(null);
+  let lookup = lookups.get(request);
+  if (!lookup) {
+    lookup = auth.api
+      .getSession({ headers: request.headers })
+      .then((result) => (result ? { id: result.user.id, email: result.user.email } : null));
+    lookups.set(request, lookup);
+  }
+  return lookup;
 }
 
 /** For pages that need an account: anonymous visitors are sent to sign in, then brought back. */

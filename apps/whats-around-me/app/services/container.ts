@@ -18,6 +18,7 @@ import { FallbackGeocoder } from "./geo/fallback-geocoder";
 import type { Geocoder } from "./geo/geocoder";
 import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
+import { ErrorLogger } from "./logging/error-logger";
 import { ReminderSender } from "./saved/reminder-sender";
 import { SavedEventRepository } from "./saved/saved-event-repository";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
@@ -37,6 +38,11 @@ const THIRTY_DAYS = 30 * 24 * 60 * 60;
 // State that must outlive a single request lives at module level: it lasts as long as the server instance.
 const memoryCache: MemoryCacheStore = new Map();
 const geocoderCircuits: CircuitBreakerState = new Map();
+const errorLogger = new ErrorLogger();
+
+export function createErrorLogger(): ErrorLogger {
+  return errorLogger;
+}
 
 /** Accounts for this request. The site address comes from the request, so it works locally and online. */
 export function createAuthService(env: Env, request: Request): Auth {

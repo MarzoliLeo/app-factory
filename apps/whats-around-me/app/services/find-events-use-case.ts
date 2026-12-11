@@ -22,6 +22,8 @@ export type FindEventsResult =
       /** How many more there are behind the sign-up wall. */
       hiddenCount: number;
       incomplete: boolean;
+      /** Names of the sources that failed this time (public: they are listed under "Sources"). */
+      failedProviders: string[];
     };
 
 /**
@@ -58,6 +60,7 @@ export class FindEventsUseCase {
       visible: listings.slice(0, limit),
       hiddenCount: Math.max(0, listings.length - limit),
       incomplete: failedProviders.length > 0,
+      failedProviders,
     };
   }
 

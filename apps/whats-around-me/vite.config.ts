@@ -18,4 +18,14 @@ export default defineConfig(({ mode }) => ({
     reactRouter(),
     tsconfigPaths(),
   ],
+  build: {
+    rollupOptions: {
+      onwarn(warning, warn) {
+        // Routes without a page (/log, /language, the calendar file, auth) have no browser code by design:
+        // React Router still asks for a browser file for each, and Rollup warns that it is empty.
+        if (warning.code === "EMPTY_BUNDLE") return;
+        warn(warning);
+      },
+    },
+  },
 }));

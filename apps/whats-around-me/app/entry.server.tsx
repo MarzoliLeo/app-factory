@@ -1,7 +1,27 @@
-import type { AppLoadContext, EntryContext } from "react-router";
-import { ServerRouter } from "react-router";
+import type { AppLoadContext, EntryContext, HandleErrorFunction } from "react-router";
+import { isRouteErrorResponse, ServerRouter } from "react-router";
 import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
+
+import { describeError, reportedPath } from "./models/error-report";
+import { createErrorLogger } from "./services/container";
+
+/**
+ * Called by React Router for every error thrown in a loader or action: written to the Cloudflare log.
+ * Not logged: requests the visitor cancelled, and answers like 404 or 401 that are thrown on purpose.
+ */
+export const handleError: HandleErrorFunction = (error, { request }) => {
+	if (request.signal.aborted || isRouteErrorResponse(error)) return;
+	const { message, detail } = describeError(error);
+	createErrorLogger().report({
+		source: "server",
+		kind: request.method === "GET" ? "loader" : "action",
+		message,
+		detail,
+		path: reportedPath(new URL(request.url)),
+		userAgent: request.headers.get("user-agent"),
+	});
+};
 
 export default async function handleRequest(
 	request: Request,
@@ -22,7 +42,7 @@ export default async function handleRequest(
 				// errors encountered during initial shell rendering since they'll
 				// reject and get logged in handleDocumentRequest.
 				if (shellRendered) {
-					console.error(error);
+					console.error("Render failed after the page started streaming", error);
 				}
 			},
 		},
