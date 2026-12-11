@@ -16,14 +16,17 @@ export class HttpError extends Error {
 /** Plain fetch, with a recognisable User-Agent as public APIs ask, and a time limit. */
 export class FetchJsonFetcher implements JsonFetcher {
   /** A slow service must not keep the page waiting: give up and let the caller fall back. */
-  private static readonly TIMEOUT_MS = 6_000;
+  static readonly DEFAULT_TIMEOUT_MS = 6_000;
 
-  constructor(private readonly userAgent: string) {}
+  constructor(
+    private readonly userAgent: string,
+    private readonly timeoutMs: number = FetchJsonFetcher.DEFAULT_TIMEOUT_MS,
+  ) {}
 
   async get<T>(url: URL): Promise<T> {
     const response = await fetch(url, {
       headers: { "User-Agent": this.userAgent, Accept: "application/json" },
-      signal: AbortSignal.timeout(FetchJsonFetcher.TIMEOUT_MS),
+      signal: AbortSignal.timeout(this.timeoutMs),
     });
     if (!response.ok) throw new HttpError(this.redact(url), response.status);
     return (await response.json()) as T;

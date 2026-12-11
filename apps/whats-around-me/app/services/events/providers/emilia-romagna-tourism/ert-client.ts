@@ -14,7 +14,8 @@ export class ErtClient {
    * Same endpoints and parameters. To be replaced when visitemiliaromagna.it publishes the final API (early 2027).
    */
   private static readonly EVENTS_URL = "https://stage.emiliaromagnaturismo.it/opendata/v1/events";
-  private static readonly PAGE_SIZE = 100;
+  /** The whole region in one answer (135 events on 2026-12-11): one request instead of two in a row. */
+  private static readonly PAGE_SIZE = 300;
   /** Safety stop in case the API keeps returning a "next" link. */
   private static readonly MAX_PAGES = 10;
 

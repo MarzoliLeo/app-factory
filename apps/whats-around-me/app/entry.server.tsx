@@ -56,6 +56,9 @@ export default async function handleRequest(
 	}
 
 	responseHeaders.set("Content-Type", "text/html");
+	// Pages must be checked again on every visit: a copy kept by the phone points to script files that a newer
+	// release has removed, and the page would load without them (seen on an iPhone on 2026-12-11).
+	if (!responseHeaders.has("Cache-Control")) responseHeaders.set("Cache-Control", "no-cache");
 	return new Response(body, {
 		headers: responseHeaders,
 		status: responseStatusCode,

@@ -90,3 +90,8 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
   - Dopo il rilascio, il log ha mostrato subito un errore nuovo: la ricerca di Bologna andava in errore 500 ("Invalid
     time value"). La Regione scrive alcune date come `2026/10/01`: ora tutte le date della fonte vengono portate a
     `2026-10-01` appena arrivano (`ert-dates.ts`), prima di confrontarle o mostrarle.
+  - **Causa vera del problema del collega**, vista nei log mentre provava dall'iPhone: la fonte della Regione ci
+    metteva più di 6 secondi a rispondere e il server rinunciava, quindi lista vuota e "alcune fonti non rispondono".
+    A Leo funzionava perché il suo server aveva già il feed in memoria. Ora una sola richiesta per tutto il feed
+    (prima due in fila) e fino a 20 secondi di attesa per questa fonte. Le pagine HTML hanno `Cache-Control: no-cache`:
+    l'iPhone aveva tenuto una pagina vecchia che chiedeva file JavaScript non più esistenti (404).

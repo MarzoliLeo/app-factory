@@ -32,6 +32,12 @@ import { enabledSocialProviders, socialProvidersFromEnv, type SocialProvider } f
 
 const USER_AGENT = "whats-around-me/0.1";
 const SIX_HOURS = 6 * 60 * 60;
+/**
+ * The regional feed sends all its events (~630 KB) in one answer that takes 3 s from here and sometimes more than 6 s
+ * from Cloudflare: with the default 6 s limit, visitors landing on a fresh server got an empty list (2026-12-11).
+ * It is fetched at most once per server instance every six hours, so waiting longer once is the right trade.
+ */
+const REGIONAL_FEED_TIMEOUT_MS = 20_000;
 /** Places do not move: cache geocoding for a long time, as the free services ask. */
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
@@ -99,7 +105,8 @@ export function createReminderSender(env: Env): ReminderSender {
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
-  const events = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
+  const slowHttp = new FetchJsonFetcher(USER_AGENT, REGIONAL_FEED_TIMEOUT_MS);
+  const events = new EventSearchService(createProviders(env, http, slowHttp), new TravelTimeEstimator());
   return new FindEventsUseCase(createGeocoder(http), events);
 }
 
@@ -117,9 +124,9 @@ function createGeocoder(http: JsonFetcher): Geocoder {
   ]);
 }
 
-function createProviders(env: Env, http: JsonFetcher): EventProvider[] {
+function createProviders(env: Env, http: JsonFetcher, slowHttp: JsonFetcher): EventProvider[] {
   const providers: EventProvider[] = [
-    new EmiliaRomagnaTourismProvider(new ErtClient(cached(http, SIX_HOURS)), new ErtEventMapper()),
+    new EmiliaRomagnaTourismProvider(new ErtClient(cached(slowHttp, SIX_HOURS)), new ErtEventMapper()),
   ];
   if (env.TICKETMASTER_API_KEY) {
     const client = new TicketmasterClient(http, env.TICKETMASTER_API_KEY);
