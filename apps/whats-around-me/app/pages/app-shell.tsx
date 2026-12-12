@@ -4,13 +4,16 @@ import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
 import { AccountLink } from "../components/layout/account-link";
 import { LanguageSwitcher } from "../components/layout/language-switcher";
 import { SourcesPanel } from "../components/layout/sources-panel";
+import { useLastSearch } from "../hooks/use-last-search";
 import { useMessages } from "../hooks/use-messages";
 
 // Shared frame for the three main pages: brand on top, tab bar at the bottom.
 export default function AppShell() {
   const t = useMessages();
+  // The Events tab brings back the last search, so moving between tabs never loses it.
+  const lastSearch = useLastSearch();
   const tabs = [
-    { to: "/", label: t.tabs.events, Icon: ListIcon },
+    { to: `/${lastSearch}`, label: t.tabs.events, Icon: ListIcon },
     { to: "/map", label: t.tabs.map, Icon: PinIcon },
     { to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
   ];
@@ -40,7 +43,7 @@ export default function AppShell() {
       >
         <ul className="mx-auto flex max-w-xl justify-around">
           {tabs.map(({ to, label, Icon }) => (
-            <li key={to}>
+            <li key={label}>
               <NavLink
                 to={to}
                 end

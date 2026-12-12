@@ -13,7 +13,7 @@ type Props = {
 };
 
 /**
- * Save / Saved on a card. Switches at once (the request runs in the background) and stays on the page.
+ * The heart in the corner of a card. Switches at once (the request runs in the background) and stays on the page.
  * Anonymous visitors are taken to sign in and brought back here.
  */
 export function SaveButton({ event, day, saved }: Props) {
@@ -22,14 +22,17 @@ export function SaveButton({ event, day, saved }: Props) {
   const fetcher = useFetcher<{ saved?: boolean }>();
   const location = useLocation();
   const className =
-    "flex flex-1 items-center justify-center gap-1.5 rounded-control border py-2.5 text-sm font-bold transition-[transform,background-color,border-color] active:scale-[0.98]";
+    "grid size-10 place-items-center rounded-full transition-[transform,background-color,color] active:scale-90";
 
   if (!signedIn) {
     const back = encodeURIComponent(location.pathname + location.search);
     return (
-      <Link to={`/sign-in?redirectTo=${back}&reason=save`} className={`${className} border-line-strong`}>
-        <HeartIcon className="size-4" />
-        {t.save}
+      <Link
+        to={`/sign-in?redirectTo=${back}&reason=save`}
+        aria-label={t.save}
+        className={`${className} text-ink-muted hover:bg-accent-soft hover:text-accent-ink`}
+      >
+        <HeartIcon className="size-5" />
       </Link>
     );
   }
@@ -40,7 +43,7 @@ export function SaveButton({ event, day, saved }: Props) {
   const isSaved = pending ? pending === "save" : (fetcher.data?.saved ?? saved);
 
   return (
-    <fetcher.Form method="post" action="/saved" className="flex flex-1">
+    <fetcher.Form method="post" action="/saved">
       <input type="hidden" name="intent" value={isSaved ? "remove" : "save"} />
       <input type="hidden" name="eventId" value={event.id} />
       <input type="hidden" name="event" value={JSON.stringify(eventOnly(event))} />
@@ -48,10 +51,10 @@ export function SaveButton({ event, day, saved }: Props) {
       <button
         type="submit"
         aria-pressed={isSaved}
-        className={`${className} ${isSaved ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong"}`}
+        aria-label={isSaved ? t.savedTab.saved : t.save}
+        className={`${className} ${isSaved ? "text-accent-ink" : "text-ink-muted hover:bg-accent-soft hover:text-accent-ink"}`}
       >
-        <HeartIcon className={`size-4 ${isSaved ? "save-pop fill-current" : ""}`} />
-        {isSaved ? t.savedTab.saved : t.save}
+        <HeartIcon className={`size-5 ${isSaved ? "save-pop fill-current" : ""}`} />
       </button>
     </fetcher.Form>
   );

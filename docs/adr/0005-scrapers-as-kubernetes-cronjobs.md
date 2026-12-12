@@ -11,6 +11,13 @@ Regole per ogni scraper:
 
 **Linguaggio**: si sceglie per fonte quello che rende più semplice ottenere i dati (TypeScript o Python). Per questo il contratto evento è uno **schema JSON** e non un tipo TypeScript: vale per entrambi.
 
+## Aggiornamento 2026-12-12
+
+Leo conferma la direzione: gli scraper stanno in **un repository dedicato all'estrazione dei dati** (separato dalla
+Fabbrica, uno per tutti gli scraper di What's around me?), uno per cartella con la sua immagine, e girano come CronJob
+su **Kubernetes in una VPS Hetzner**, con **Redis** come cache. Lavoro in pausa finché non è configurato il dominio.
+Analisi e passi: `apps/whats-around-me/docs/event-import.md`.
+
 ## Considered Options
 
 - Fornitori dentro l'app (fetch a ogni ricerca): semplice, ma lento e fragile per le fonti HTML.

@@ -30,6 +30,18 @@ export interface EventSource {
   url: string;
 }
 
+/** The event's cover picture, as the source publishes it. Shown with its credit and licence. */
+export interface EventImage {
+  url: string;
+  width: number | null;
+  height: number | null;
+  /** Author or owner, as the source writes it ("Archivio Comune di Gatteo"). */
+  credit: string | null;
+  /** "CC BY-NC-SA 3.0". */
+  licence: string | null;
+  licenceUrl: string | null;
+}
+
 export interface Event extends Coordinates {
   /** "<provider>:<id at the provider>", stable across imports. */
   id: string;
@@ -50,5 +62,7 @@ export interface Event extends Coordinates {
   /** Edition number when the source states it ("51ª Fiera…"): tells how established the event is. */
   edition: number | null;
   suggestedCompany: SuggestedCompany[];
+  /** Null when the source has no picture: the card shows a placeholder icon. */
+  image: EventImage | null;
   source: EventSource;
 }

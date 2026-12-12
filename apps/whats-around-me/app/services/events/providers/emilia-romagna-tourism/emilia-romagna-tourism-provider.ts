@@ -5,6 +5,7 @@ import type { EventProvider, EventQuery } from "../../event-provider";
 import type { ErtEvent, ErtLocation } from "./api-types";
 import type { ErtClient } from "./ert-client";
 import type { ErtEventMapper } from "./ert-event-mapper";
+import { withTranslation } from "./ert-translation";
 
 /** Events from the Emilia-Romagna regional tourism board: fairs, food festivals, exhibitions, Christmas. */
 export class EmiliaRomagnaTourismProvider implements EventProvider {
@@ -16,13 +17,29 @@ export class EmiliaRomagnaTourismProvider implements EventProvider {
   ) {}
 
   async search(query: EventQuery): Promise<Event[]> {
-    const events = await this.client.fetchPublishedActiveEvents();
+    // Both feeds at the same time: the translation adds no waiting.
+    const [events, translations] = await Promise.all([
+      this.client.fetchPublishedActiveEvents(),
+      this.translations(query.language),
+    ]);
     return events.flatMap((raw) => {
       if (!overlaps(raw, query)) return [];
       const venue = nearestVenue(raw, query.location);
       if (!venue || distanceKm(query.location, toCoordinates(venue)) > query.radiusKm) return [];
-      return [this.mapper.toEvent(raw, venue)];
+      return [this.mapper.toEvent(withTranslation(raw, translations.get(raw.id)), venue)];
     });
+  }
+
+  /** The translated feed by event id; empty for Italian. If it fails the events still show, in Italian. */
+  private async translations(language: EventQuery["language"]): Promise<Map<number, ErtEvent>> {
+    if (language === "it") return new Map();
+    try {
+      const translated = await this.client.fetchPublishedActiveEvents(language);
+      return new Map(translated.map((event) => [event.id, event]));
+    } catch (error) {
+      console.error(`Emilia-Romagna Tourism: "${language}" texts unavailable, showing Italian`, error);
+      return new Map();
+    }
   }
 }
 

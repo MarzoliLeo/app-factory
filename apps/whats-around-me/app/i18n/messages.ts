@@ -45,6 +45,9 @@ const it = {
   locationNotFound: (text: string) => `Non trovo "${text}". Prova con il nome di una città o di un paese.`,
   nearHeading: (place: string) => `Vicino a ${place}`,
   ongoingHeading: "Già in corso in questi giorni",
+  ongoingInfoLabel: "Cosa vuol dire?",
+  ongoingInfo:
+    "Eventi iniziati prima delle date scelte e ancora aperti. La data indicata a sinistra indica quando terminano.",
   until: "fino al",
   emptyHint: "Scrivi dove sei, oppure usa la tua posizione, e ti mostriamo gli eventi qui intorno.",
   noEvents: "Nessun evento nei prossimi due mesi entro 40 km. Prova un luogo vicino.",
@@ -115,7 +118,7 @@ const it = {
     noUpcoming: "Nessun evento in programma.",
     past: (count: number) => `Passati (${count})`,
     remove: "Togli dai salvati",
-    addToCalendar: "Aggiungi al mio calendario",
+    remindMe: "Ricordamelo",
     iphoneCalendar: "Calendario dell'iPhone",
     phoneCalendar: "Calendario del telefono",
     phoneCalendarHint: "Si apre nel calendario, con un avviso il giorno prima",
@@ -137,6 +140,7 @@ const it = {
     saveNotice: "Accedi per salvare gli eventi: poi torni dove eri.",
   },
   sourcePage: "Pagina dell'evento",
+  photoCredit: "Foto",
   category: {
     music: "Musica",
     theatre: "Teatro",
@@ -198,6 +202,9 @@ const en: Messages = {
   locationNotFound: (text) => `Can't find "${text}". Try the name of a city or town.`,
   nearHeading: (place) => `Near ${place}`,
   ongoingHeading: "Already on during these days",
+  ongoingInfoLabel: "What does this mean?",
+  ongoingInfo:
+    "Events that started before your dates and are still open. The date on the left shows when they end.",
   until: "until",
   emptyHint: "Type where you are, or use your location, and we'll show you what's on nearby.",
   noEvents: "No events in the next two months within 40 km. Try a nearby place.",
@@ -268,7 +275,7 @@ const en: Messages = {
     noUpcoming: "No upcoming events.",
     past: (count: number) => `Past (${count})`,
     remove: "Remove from saved",
-    addToCalendar: "Add to my calendar",
+    remindMe: "Remind me",
     iphoneCalendar: "iPhone Calendar",
     phoneCalendar: "Phone calendar",
     phoneCalendarHint: "Opens in your calendar, with an alert the day before",
@@ -290,6 +297,7 @@ const en: Messages = {
     saveNotice: "Sign in to save events: you'll come straight back.",
   },
   sourcePage: "Event page",
+  photoCredit: "Photo",
   category: {
     music: "Music",
     theatre: "Theatre",

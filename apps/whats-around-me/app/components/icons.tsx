@@ -209,3 +209,32 @@ export function BrandMark({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Stand-in for an event without a picture (later: a picture generated for the event). */
+export const EventPlaceholderIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M3 10h18M8 3v4M16 3v4" />
+    <path d="m12 12.5 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" />
+  </Svg>
+);
+
+/** Outlook Calendar: the blue "O" tile in front of a calendar page, in Microsoft's colours. */
+export function OutlookCalendarLogo({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ?? "size-6"}>
+      <rect x="8" y="3" width="15" height="18" rx="2" fill="#28A8EA" />
+      <rect x="8" y="3" width="15" height="4.5" rx="2" fill="#0364B8" />
+      <path fill="#fff" fillOpacity=".9" d="M13 10h3v3h-3zm4.5 0h3v3h-3zM13 14.5h3v3h-3zm4.5 0h3v3h-3z" />
+      <rect x="1" y="6" width="12" height="12" rx="1.6" fill="#0078D4" />
+      <ellipse cx="7" cy="12" rx="3" ry="3.4" fill="none" stroke="#fff" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+export const BellIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </Svg>
+);

@@ -1,5 +1,5 @@
-import type { Event, EventCategory, SuggestedCompany } from "../../../../models/event";
-import type { TicketmasterEvent } from "./api-types";
+import type { Event, EventCategory, EventImage, SuggestedCompany } from "../../../../models/event";
+import type { TicketmasterEvent, TicketmasterImage } from "./api-types";
 
 /** Translates one Ticketmaster event into our Event model. Pure: no I/O. */
 export class TicketmasterEventMapper {
@@ -27,6 +27,19 @@ export class TicketmasterEventMapper {
     other: ["everyone"],
   };
 
+  /** Big enough for the open card, without downloading the 2048-pixel version. */
+  private static readonly WANTED_WIDTH = 640;
+
+  /** The 3:2 or 16:9 picture closest to WANTED_WIDTH. Ticketmaster states no separate credit or licence. */
+  static cover(images: TicketmasterImage[]): EventImage | null {
+    const wide = images.filter((image) => image.url?.startsWith("https://") && (image.ratio === "3_2" || image.ratio === "16_9"));
+    const candidates = wide.length > 0 ? wide : images.filter((image) => image.url?.startsWith("https://"));
+    const distance = (image: TicketmasterImage) => Math.abs((image.width ?? 0) - TicketmasterEventMapper.WANTED_WIDTH);
+    const best = [...candidates].sort((a, b) => distance(a) - distance(b))[0];
+    if (!best) return null;
+    return { url: best.url, width: best.width ?? null, height: best.height ?? null, credit: null, licence: null, licenceUrl: null };
+  }
+
   /** Null when the venue has no coordinates: we could not place it near the user. */
   toEvent(raw: TicketmasterEvent): Event | null {
     const venue = raw._embedded?.venues?.[0];
@@ -49,6 +62,7 @@ export class TicketmasterEventMapper {
       longitude: Number(venue.location.longitude),
       edition: null,
       suggestedCompany: TicketmasterEventMapper.COMPANY_BY_CATEGORY[category],
+      image: TicketmasterEventMapper.cover(raw.images ?? []),
       source: { provider: TicketmasterEventMapper.PROVIDER, url: raw.url },
     };
   }

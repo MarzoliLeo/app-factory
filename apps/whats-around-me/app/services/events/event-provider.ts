@@ -1,5 +1,6 @@
 import type { Event } from "../../models/event";
 import type { Location } from "../../models/location";
+import type { Locale } from "../../i18n/messages";
 
 export interface EventQuery {
   location: Location;
@@ -7,6 +8,8 @@ export interface EventQuery {
   /** First and last day of interest, YYYY-MM-DD. */
   fromDay: string;
   toDay: string;
+  /** The visitor's language: sources that publish translations answer in it when they can. */
+  language: Locale;
 }
 
 /**

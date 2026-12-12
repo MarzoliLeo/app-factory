@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => ({
     reactRouter(),
     tsconfigPaths(),
   ],
+  // Always http://localhost:5173. If it is taken, `pnpm dev` stops with an error instead of opening a second
+  // server on 5174: a server is already running, use that one. The e2e tests pass their own port (5175).
+  server: { port: 5173, strictPort: true },
   build: {
     rollupOptions: {
       onwarn(warning, warn) {

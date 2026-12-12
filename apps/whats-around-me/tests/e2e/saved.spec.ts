@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { localDay } from "./local-day";
+
 // Saving needs a real search, so these tests reach the event sources too (internet connection needed).
 const email = "saver@example.com";
 const password = "correct-horse-battery";
@@ -29,12 +31,12 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await signUp(page);
 
   // A few days ahead, so the email reminder can still be turned on.
-  const day = (offset: number) => new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const day = localDay;
   const search = `/?q=Cesena&from=${day(3)}&to=${day(5)}`;
   await page.goto(search);
   const card = page.locator(".event-card").first();
   const title = (await card.locator("h3").textContent()) ?? "";
-  await card.locator("summary").click();
+  // The heart is on the closed card: saving does not need to open it.
   const answered = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
   await card.getByRole("button", { name: "Save" }).click();
   await answered;
@@ -43,7 +45,6 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
 
   // Saved for real: still there after a reload.
   await page.reload();
-  await page.locator(".event-card").first().locator("summary").click();
   await expect(page.locator(".event-card").first().getByRole("button", { name: "Saved" })).toBeVisible();
 
   await page.goto("/saved");
@@ -57,7 +58,10 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await expect(page.getByText("No saved event matches your search.")).toBeVisible();
   await searchField.fill("");
 
-  await saved.getByRole("button", { name: "Add to my calendar" }).click();
+  // The saved copy keeps the event's picture.
+  await expect(saved.locator(".photo-frame img")).toHaveAttribute("src", /^https:\/\//);
+
+  await saved.getByRole("button", { name: "Remind me" }).click();
   const icsLink = saved.getByRole("link", { name: /Phone calendar/ });
   const ics = await page.request.get((await icsLink.getAttribute("href")) ?? "");
   expect(ics.headers()["content-type"]).toContain("text/calendar");

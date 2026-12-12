@@ -2,6 +2,9 @@ import type { JsonFetcher } from "../../../http/json-fetcher";
 import type { ErtEvent, ErtEventsPage } from "./api-types";
 import { withNormalisedDates } from "./ert-dates";
 
+/** Languages the API answers in (it also has de, fr; the app only offers these two). */
+export type ErtLanguage = "it" | "en";
+
 /**
  * Talks to the Emilia-Romagna Tourism API. Only knows how to page through it; mapping is elsewhere.
  * The whole region has a few hundred active events, so we read them all and filter by distance ourselves
@@ -21,10 +24,14 @@ export class ErtClient {
 
   constructor(private readonly http: JsonFetcher) {}
 
-  async fetchPublishedActiveEvents(): Promise<ErtEvent[]> {
+  /**
+   * Italian is the source's own language and has every event. Other languages ("en") have most of them,
+   * with the same ids: see ert-translation.ts.
+   */
+  async fetchPublishedActiveEvents(language: ErtLanguage = "it"): Promise<ErtEvent[]> {
     const events: ErtEvent[] = [];
     for (let page = 1; page <= ErtClient.MAX_PAGES; page++) {
-      const body = await this.http.get<ErtEventsPage>(this.pageUrl(page));
+      const body = await this.http.get<ErtEventsPage>(this.pageUrl(page, language));
       for (const event of body.data) {
         if (event.status !== 1 || event.scaduto !== 0) continue;
         const clean = withNormalisedDates(event);
@@ -35,9 +42,9 @@ export class ErtClient {
     return events;
   }
 
-  private pageUrl(page: number): URL {
+  private pageUrl(page: number, language: ErtLanguage): URL {
     const url = new URL(ErtClient.EVENTS_URL);
-    url.searchParams.set("lang", "it");
+    url.searchParams.set("lang", language);
     url.searchParams.set("limit", String(ErtClient.PAGE_SIZE));
     url.searchParams.set("page", String(page));
     return url;

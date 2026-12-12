@@ -75,6 +75,13 @@ Per la produzione servirà un geocoder con limiti chiari (un'istanza Photon nost
 ## Fonti consultate
 
 - [Emilia-Romagna Turismo, specifica e avvisi delle API](https://github.com/APT-Servizi/openapi-ert)
+- **Traduzioni** (Emilia-Romagna Turismo): parametro `lang` (`it`, `en`, …). L'elenco italiano ha tutti gli eventi,
+  quello inglese circa il 90%, con gli stessi id. Per i visitatori in inglese chiediamo entrambi (in parallelo, ognuno
+  con la sua cache di 6 ore): una richiesta in più ogni 6 ore per server, nessun limite dichiarato dalla fonte.
+- **Foto degli eventi** (Emilia-Romagna Turismo): campo `attachments`, prendiamo quella con `is_primary` (a dicembre 2026
+  ce l'hanno tutti i 137 eventi). Ogni foto ha la sua licenza, quasi sempre Creative Commons **non commerciale**
+  (BY-NC-SA, BY-NC-ND, BY-NC): mostriamo sempre autore e licenza nella card aperta. Prima di qualsiasi uso commerciale
+  dell'app (pubblicità, abbonamenti) queste foto vanno riverificate. Le foto sono larghe circa 1200 px (10–100 KB in WebP).
 - [Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2)
 - [TicketOne, Cesena](https://www.ticketone.it/cityd/cesena-1134/)
 - [itinerarinelgusto.it, Forlì-Cesena](https://www.itinerarinelgusto.it/sagre-e-feste/emilia-romagna/forli-fc)

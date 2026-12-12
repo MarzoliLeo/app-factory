@@ -92,7 +92,7 @@ app/                        codice dell'app (React)
 ├── components/             INTERFACCIA, raggruppata per argomento
 │   ├── search/             barra di ricerca, pannello delle date, scorciatoie, indirizzo della ricerca
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (data, fatti, azioni)
-│   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Aggiungi al mio calendario"
+│   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
 │   ├── auth/               scheda di accesso/registrazione, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── forms/              campi, pulsante d'invio, messaggi di errore dei form
 │   ├── layout/             link account, selettore lingua, pannello Sources
@@ -105,6 +105,7 @@ app/                        codice dell'app (React)
 ├── services/               LOGICA E INTEGRAZIONI, girano solo sul server
 │   ├── container.ts                crea e collega tutte le classi (unico punto che usa `new`)
 │   ├── search-request.ts           legge dall'URL luogo e date della ricerca
+│   ├── search/             solo nel browser: ultima ricerca (per la scheda Eventi) e ricerche già caricate (10 minuti)
 │   ├── find-events-use-case.ts     il caso d'uso della home: da "dove e quando?" alla lista
 │   ├── events/
 │   │   ├── event-provider.ts       interfaccia comune a tutte le fonti
@@ -161,6 +162,25 @@ tests/                      TEST, separati dall'app
    tutti con la data di oggi (`startedBefore` in `models/event-schedule.ts`).
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con luogo e date (le date aprono gli eventi per giorno) e le card; le animazioni partono.
+   Il cuore per salvare è sull'angolo della card chiusa, fuori da `<details>`: toccarlo non apre la card.
+   Ogni card ha la **foto dell'evento** presa dalla fonte (`image` nel modello `Event`): piccola a destra nella card chiusa,
+   grande con autore e licenza nella card aperta (`EventPhoto`, `PhotoCredit`). Mentre scarica la cornice luccica, poi la
+   foto entra a fuoco; se manca o non si carica compare un'icona segnaposto (in futuro: un'immagine generata per l'evento).
+   Le foto arrivano direttamente dal sito della fonte (CDN della Regione), non passano dal nostro server.
+   Nella card aperta l'ordine è: link alla pagina dell'evento, foto con crediti, informazioni, Indicazioni.
+   La stessa foto compare nelle card della pagina Salvati (fa parte della copia salvata dell'evento).
+
+**Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). La Regione
+scrive tutto in italiano e traduce in inglese la maggior parte degli eventi (122 su 137 a dicembre 2026): per chi usa
+l'inglese il server scarica i due elenchi insieme e sostituisce titolo, sottotitolo, estratto, orari e link con quelli
+inglesi quando ci sono (`ert-translation.ts`); gli altri restano in italiano. Se l'elenco inglese non risponde, la
+ricerca funziona lo stesso in italiano. Un evento salvato resta nella lingua in cui è stato salvato.
+
+**Cambiare scheda non perde la ricerca.** La scheda Eventi porta all'ultima ricerca fatta (`services/search/last-search.ts`,
+tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clientLoader` di `pages/events.tsx` tiene per
+10 minuti le ricerche già caricate (`SearchResultCache`): tornando da Mappa o Salvati la lista appare subito, senza
+chiedere di nuovo la ricerca al server. Non tiene le ricerche in cui una fonte non ha risposto, e si svuota a ogni form
+inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`), così cuori e limiti restano giusti.
 
 ## Grafica e animazioni
 
@@ -183,9 +203,12 @@ Gli eventi non sono ancora nel nostro database: a ogni ricerca il server interro
 Le cache sono due, una dentro l'altra (`app/services/container.ts`):
 1. **Memoria del server** (`MemoryCachedJsonFetcher`): funziona ovunque, anche su `*.workers.dev`. È un aiuto, non un archivio.
 2. **Cache di Cloudflare** (`CachedJsonFetcher`): condivisa nello stesso data center, attiva solo su un dominio nostro.
+   Dal dominio `whatsaroundme.app-factory.ch` (2026-12-12) è attiva; sul vecchio indirizzo `*.workers.dev`, che ora
+   rimanda al dominio, non lo era.
 
 **Dove andremo** (fase 9): importatori schedulati che ogni giorno scaricano gli eventi di tutte le zone e li scrivono
 in D1; l'app leggerà solo dal database, con una cache davanti. Così nessuna ricerca toccherà le fonti esterne.
+Analisi e passi in [event-import.md](event-import.md).
 
 ## Limiti della piattaforma (piano gratuito di Cloudflare Workers)
 

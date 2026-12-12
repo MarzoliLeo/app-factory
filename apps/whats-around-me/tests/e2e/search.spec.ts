@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { localDay } from "./local-day";
+
 // These tests reach the real event sources and geocoders, so they need an internet connection.
 
 test("picking dates before a place keeps them for the search", async ({ page }) => {
@@ -11,7 +13,9 @@ test("picking dates before a place keeps them for the search", async ({ page }) 
   await page.getByRole("searchbox", { name: "Where are you?" }).fill("Cesena");
   await page.getByRole("button", { name: "Search" }).click();
 
-  await expect(page).toHaveURL(/q=Cesena&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/);
+  // Often the first search of a fresh server: it downloads the regional feeds (Italian and English, about 3.5 s each,
+  // while the other test files search at the same time), so it gets more than the default 5 seconds.
+  await expect(page).toHaveURL(/q=Cesena&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: /^Near Cesena · / })).toBeVisible();
 });
 
@@ -24,10 +28,8 @@ test("removing the dates searches again over the default window", async ({ page 
 });
 
 test("the dates in the heading open the events per day, and a day shows only its events", async ({ page }) => {
-  const from = new Date();
-  const to = new Date(from.getTime() + 6 * 24 * 60 * 60 * 1000);
-  const day = (date: Date) => date.toISOString().slice(0, 10);
-  await page.goto(`/?q=Cesena&from=${day(from)}&to=${day(to)}`);
+  const to = new Date(Date.now() + 6 * 24 * 60 * 60 * 1000);
+  await page.goto(`/?q=Cesena&from=${localDay(0)}&to=${localDay(6)}`);
 
   const panel = page.getByRole("dialog", { name: "Events by day" });
   await expect(panel).toBeHidden();
@@ -42,7 +44,7 @@ test("the dates in the heading open the events per day, and a day shows only its
 
   await lastDay.click();
   await expect(panel).toBeHidden();
-  const dayOfMonth = String(to.getUTCDate());
+  const dayOfMonth = String(to.getDate());
   const signs = page.locator(".event-card summary > div:first-child > span:first-child");
   await expect(signs.first()).toHaveText(dayOfMonth);
   for (const sign of await signs.all()) await expect(sign).toHaveText(dayOfMonth);

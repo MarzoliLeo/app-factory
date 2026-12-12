@@ -36,7 +36,7 @@ export class SavedEventRepository {
       .leftJoin(reminder, and(eq(reminder.userId, savedEvent.userId), eq(reminder.eventId, savedEvent.eventId)))
       .where(where)
       .orderBy(asc(savedEvent.day));
-    return rows.map((row) => ({ event: row.event, day: row.day, reminder: row.sendOn !== null }));
+    return rows.map((row) => ({ event: withImageField(row.event), day: row.day, reminder: row.sendOn !== null }));
   }
 
   /** Ids of the user's saved events, to show "Saved" on the cards of a search. */
@@ -94,4 +94,9 @@ export class SavedEventRepository {
       sql`DELETE FROM ${reminder} WHERE (user_id, event_id) IN (SELECT user_id, event_id FROM ${savedEvent} WHERE day < ${today})`,
     );
   }
+}
+
+/** Events saved before pictures existed (December 2026) have no image field: read them as "no picture". */
+function withImageField(event: Event): Event {
+  return { ...event, image: event.image ?? null };
 }

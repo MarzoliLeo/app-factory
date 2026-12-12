@@ -19,6 +19,14 @@ const event: Event = {
   address: "Cesena",
   edition: 12,
   suggestedCompany: ["friends"],
+  image: {
+    url: "https://example.com/sagra.webp",
+    width: 1200,
+    height: 800,
+    credit: "Archivio Comune di Cesena",
+    licence: "CC BY-NC-SA 3.0",
+    licenceUrl: "http://creativecommons.org/licenses/by-nc-sa/3.0/it/legalcode",
+  },
   source: { provider: "ert", url: "https://example.com/sagra" },
   latitude: 44.14,
   longitude: 12.24,
@@ -43,6 +51,16 @@ describe("reminders", () => {
 });
 
 describe("parseSaveRequest", () => {
+  it("refuses a picture that is not served over https", () => {
+    const image = { ...event.image!, url: "http://example.com/sagra.webp" };
+    expect(parseSaveRequest(form({ event: JSON.stringify({ ...event, image }), day: "2026-12-13" }))).toBeNull();
+  });
+
+  it("accepts an event without a picture", () => {
+    const noPicture = { ...event, image: null };
+    expect(parseSaveRequest(form({ event: JSON.stringify(noPicture), day: "2026-12-13" }))?.event.image).toBeNull();
+  });
+
   it("accepts a real event and a day it is on", () => {
     expect(parseSaveRequest(form({ event: JSON.stringify(event), day: "2026-12-13" }))).toEqual({ event, day: "2026-12-13" });
   });

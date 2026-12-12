@@ -1,4 +1,5 @@
-import { useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
+import { useEffect } from "react";
+import { useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/events";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -13,6 +14,8 @@ import { reportedPath } from "../models/error-report";
 import { createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
 import { FindEventsUseCase } from "../services/find-events-use-case";
 import { readSearchRequest } from "../services/search-request";
+import { rememberSearch } from "../services/search/last-search";
+import { searchResults } from "../services/search/search-result-cache";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -41,6 +44,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   ]);
   reportDegradedSearch(result, request);
   return { ...result, query: search.query, chosenRange, savedIds };
+}
+
+/**
+ * In the browser: a search seen in the last minutes comes from memory, so coming back from Map or Saved is instant.
+ * Also runs when the page first loads, to keep that first answer (no extra request: it reuses the server's).
+ * A search where a source failed is not kept, so coming back tries again.
+ */
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  const search = new URL(request.url).search;
+  if (!search) return serverLoader();
+  const result = await searchResults.remember(search, serverLoader, isComplete);
+  return result as Awaited<ReturnType<typeof serverLoader>>;
+}
+clientLoader.hydrate = true as const;
+
+function isComplete(result: unknown): boolean {
+  const data = result as Awaited<ReturnType<typeof loader>>;
+  return data.status === "place-not-found" || (data.status === "found" && !data.incomplete);
 }
 
 /** A search that half-worked is not an exception, but we want to know: logged like an error. */
@@ -78,6 +99,8 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   const t = useMessages();
   const locale = useLocale();
   const navigation = useNavigation();
+  const { search } = useLocation();
+  useEffect(() => rememberSearch(search), [search]);
   const searching = navigation.state === "loading" && navigation.location.pathname === "/" && navigation.location.search !== "";
   const idle = data.status === "idle";
 

@@ -24,6 +24,16 @@ const eventSchema = z.object({
   address: text(500).nullable(),
   edition: z.number().int().positive().nullable(),
   suggestedCompany: z.array(z.enum(SUGGESTED_COMPANIES)).max(SUGGESTED_COMPANIES.length),
+  image: z
+    .object({
+      url: z.url({ protocol: /^https$/ }).max(2000),
+      width: z.number().int().positive().max(20_000).nullable(),
+      height: z.number().int().positive().max(20_000).nullable(),
+      credit: text(500).nullable(),
+      licence: text(100).nullable(),
+      licenceUrl: webUrl.nullable(),
+    })
+    .nullable(),
   source: z.object({ provider: text(50), url: webUrl }),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),

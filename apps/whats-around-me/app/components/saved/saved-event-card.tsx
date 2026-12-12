@@ -5,7 +5,8 @@ import { useMessages } from "../../hooks/use-messages";
 import type { SavedEvent } from "../../models/saved-event";
 import { reminderDay } from "../../models/reminder-day";
 import { DateSign } from "../events/event-card/date-sign";
-import { CalendarIcon, ChevronDownIcon, MailIcon, NavigateIcon, TrashIcon } from "../icons";
+import { EventPhoto } from "../events/event-card/event-photo";
+import { BellIcon, ChevronDownIcon, MailIcon, NavigateIcon, TrashIcon } from "../icons";
 import { AddToCalendar } from "./add-to-calendar";
 
 type Props = {
@@ -36,7 +37,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
       className={`event-card grid gap-3 rounded-card border border-line bg-surface p-3 ${past ? "opacity-70" : ""}`}
       style={{ "--index": index } as React.CSSProperties}
     >
-      <div className="grid grid-cols-[3.25rem_1fr] gap-3">
+      <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] gap-3">
         <DateSign day={saved.day} />
         <div className="grid min-w-0 gap-1">
           <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
@@ -50,6 +51,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
             </span>
           )}
         </div>
+        <EventPhoto image={event.image} className="size-18 rounded-control" />
       </div>
 
       <div className="flex gap-2">
@@ -85,8 +87,8 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
             calendarOpen ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong"
           }`}
         >
-          <CalendarIcon className="size-4" />
-          {t.savedTab.addToCalendar}
+          <BellIcon className="size-4" />
+          {t.savedTab.remindMe}
           <ChevronDownIcon className={`size-4 transition-transform ${calendarOpen ? "rotate-180" : ""}`} />
         </button>
       )}

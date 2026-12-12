@@ -8,6 +8,7 @@ import { useLocale, useMessages } from "../../hooks/use-messages";
 import { dayParts, formatDayRange } from "../../i18n/format";
 import type { Locale } from "../../i18n/messages";
 import { ChevronDownIcon } from "../icons";
+import { InfoTip } from "../info-tip";
 import { DayFilter } from "./day-filter";
 import { EventCard } from "./event-card/event-card";
 
@@ -83,7 +84,10 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
         />
       ))}
       {ongoing.length > 0 && (
-        <h3 className="animate-fade-in mt-2 text-sm font-extrabold text-ink-muted">{t.ongoingHeading}</h3>
+        <h3 className="animate-fade-in relative z-10 mt-2 flex items-center gap-1 text-sm font-extrabold text-ink-muted">
+          {t.ongoingHeading}
+          <InfoTip label={t.ongoingInfoLabel}>{t.ongoingInfo}</InfoTip>
+        </h3>
       )}
       {ongoing.map((event, index) => (
         <EventCard

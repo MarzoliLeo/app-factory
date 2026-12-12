@@ -1,5 +1,5 @@
-import type { Event, EventCategory, SuggestedCompany } from "../../../../models/event";
-import type { ErtEvent, ErtLocation } from "./api-types";
+import type { Event, EventCategory, EventImage, SuggestedCompany } from "../../../../models/event";
+import type { ErtAttachment, ErtEvent, ErtLocation } from "./api-types";
 
 /** Translates one Emilia-Romagna Tourism event into our Event model. Pure: no I/O. */
 export class ErtEventMapper {
@@ -66,7 +66,23 @@ export class ErtEventMapper {
       longitude: location.lng,
       edition: ErtEventMapper.parseEdition(raw.title),
       suggestedCompany: this.company(raw),
+      image: ErtEventMapper.cover(raw.attachments ?? []),
       source: { provider: ErtEventMapper.PROVIDER, url: raw.permalink },
+    };
+  }
+
+  /** The picture marked as primary, otherwise the first one. Only web addresses over https. */
+  static cover(attachments: ErtAttachment[]): EventImage | null {
+    const pictures = attachments.filter((picture) => picture.url?.startsWith("https://"));
+    const cover = pictures.find((picture) => picture.is_primary === 1) ?? pictures[0];
+    if (!cover) return null;
+    return {
+      url: cover.url,
+      width: cover.width ?? null,
+      height: cover.height ?? null,
+      credit: plainText(cover.copyright),
+      licence: plainText(cover.license),
+      licenceUrl: cover.license_url?.startsWith("http") ? cover.license_url : null,
     };
   }
 

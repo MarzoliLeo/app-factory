@@ -1,9 +1,13 @@
 import type { EventListing } from "../../../models/event-listing";
 import { useLocale, useMessages } from "../../../hooks/use-messages";
 import { formatKm } from "../../../i18n/format";
+import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
 import { EventActions } from "./event-actions";
 import { EventFacts } from "./event-facts";
+import { EventPhoto } from "./event-photo";
+import { PhotoCredit } from "./photo-credit";
+import { SourceLink } from "./source-link";
 import { useTravelText } from "./travel";
 
 type Props = {
@@ -19,8 +23,9 @@ type Props = {
 };
 
 /**
- * One event. Closed: date sign, category, title, source excerpt, distance.
- * Open: facts and actions. Built on <details>, so it opens and closes even without JavaScript.
+ * One event. Closed: date sign, category, title, source excerpt, distance, a small picture with the heart to save it.
+ * Open: the link to the event's page, the picture in large with its credit, facts and directions. Built on <details>, so it opens and closes even without JavaScript.
+ * The heart sits outside <details>, so tapping it saves without opening or closing the card.
  */
 export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
@@ -28,28 +33,38 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
   const travelText = useTravelText(event.travel);
 
   return (
-    <details
-      className="event-card group rounded-card border border-line bg-surface transition-colors open:border-line-strong"
-      style={{ "--index": index } as React.CSSProperties}
-    >
-      <summary className="grid cursor-pointer grid-cols-[3.25rem_1fr] gap-3 p-3">
-        {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
-        <div className="grid min-w-0 gap-1">
-          <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
-          <h3 className="text-base leading-snug font-extrabold text-balance">{event.title}</h3>
-          {event.description && (
-            <p className="line-clamp-2 text-sm leading-snug text-ink-muted group-open:line-clamp-none">{event.description}</p>
-          )}
-          <span className="text-xs font-semibold text-ink-muted group-open:hidden">
-            {t.distanceShort(formatKm(event.distanceKm, locale), travelText)}
-          </span>
-        </div>
-      </summary>
+    <div className="event-card relative" style={{ "--index": index } as React.CSSProperties}>
+      <details className="event-details group rounded-card border border-line bg-surface transition-colors open:border-line-strong">
+        <summary className="grid cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] gap-3 p-3 group-open:grid-cols-[3.25rem_minmax(0,1fr)] group-open:pr-12">
+          {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
+          <div className="grid min-w-0 gap-1">
+            <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
+            <h3 className="text-base leading-snug font-extrabold text-balance">{event.title}</h3>
+            {event.description && (
+              <p className="line-clamp-2 text-sm leading-snug text-ink-muted group-open:line-clamp-none">{event.description}</p>
+            )}
+            <span className="text-xs font-semibold text-ink-muted group-open:hidden">
+              {t.distanceShort(formatKm(event.distanceKm, locale), travelText)}
+            </span>
+          </div>
+          <EventPhoto image={event.image} className="size-18 rounded-control group-open:hidden" />
+        </summary>
 
-      <div className="grid gap-3 px-3 pb-3">
-        <EventFacts event={event} />
-        <EventActions event={event} day={day} saved={saved} />
+        <div className="grid gap-3 px-3 pb-3">
+          <SourceLink source={event.source} />
+          {event.image && (
+            <figure className="grid gap-1">
+              <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-control" />
+              <PhotoCredit image={event.image} />
+            </figure>
+          )}
+          <EventFacts event={event} />
+          <EventActions event={event} />
+        </div>
+      </details>
+      <div className="absolute top-1 right-1 rounded-full bg-surface/85 shadow-sm backdrop-blur-sm">
+        <SaveButton event={event} day={day} saved={saved} />
       </div>
-    </details>
+    </div>
   );
 }

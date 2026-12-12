@@ -6,6 +6,7 @@ import type { Location } from "../../models/location";
 import { distanceKm } from "../geo/distance";
 import type { TravelTimeEstimator } from "../geo/travel-time-estimator";
 import type { EventProvider, EventQuery } from "./event-provider";
+import type { Locale } from "../../i18n/messages";
 
 export interface EventSearchResult {
   listings: EventListing[];
@@ -22,8 +23,14 @@ export class EventSearchService {
     private readonly travelTime: TravelTimeEstimator,
   ) {}
 
-  async findNear(location: Location, range: DayRange): Promise<EventSearchResult> {
-    const query: EventQuery = { location, radiusKm: EventSearchService.RADIUS_KM, fromDay: range.from, toDay: range.to };
+  async findNear(location: Location, range: DayRange, language: Locale): Promise<EventSearchResult> {
+    const query: EventQuery = {
+      location,
+      radiusKm: EventSearchService.RADIUS_KM,
+      fromDay: range.from,
+      toDay: range.to,
+      language,
+    };
     const results = await Promise.allSettled(this.providers.map((provider) => provider.search(query)));
 
     const events: Event[] = [];

@@ -53,7 +53,7 @@ export class FindEventsUseCase {
     }
     if (!location) return { status: "place-not-found" };
 
-    const { listings, failedProviders } = await this.events.findNear(location, range);
+    const { listings, failedProviders } = await this.events.findNear(location, range, request.language);
     return {
       status: "found",
       location,

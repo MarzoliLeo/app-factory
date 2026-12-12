@@ -16,7 +16,16 @@ export interface TicketmasterEvent {
     end?: { localDate?: string };
   };
   classifications?: { segment?: { name: string } }[];
+  /** The same picture in several sizes and shapes ("16_9", "3_2", "4_3"). */
+  images?: TicketmasterImage[];
   _embedded?: { venues?: TicketmasterVenue[] };
+}
+
+export interface TicketmasterImage {
+  url: string;
+  ratio?: string;
+  width?: number;
+  height?: number;
 }
 
 export interface TicketmasterVenue {

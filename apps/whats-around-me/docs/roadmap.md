@@ -50,12 +50,14 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [x] **7. Ricerca per data**: calendario con scorciatoie (oggi, weekend, 7 giorni) o intervallo; niente date passate.
   Durante la ricerca, messaggio e card segnaposto.
 - [ ] **5b. Account, rifiniture**: recupero password, verifica in due passaggi (TOTP) per chi usa email e password.
-- [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Aggiungi al mio calendario"
+- [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
-- [ ] **8. Immagini degli eventi**: dalla fonte quando c'è, altrimenti una copertina per categoria nello stile Segnaletica.
+- [x] **8. Immagini degli eventi**: la foto della fonte (con autore e licenza), animata; senza foto un'icona segnaposto.
+  Da fare più avanti: un'immagine generata con l'AI per gli eventi senza foto.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
-  - database degli eventi popolato ogni giorno da importatori schedulati; l'app legge solo dal database, con una cache davanti;
+  - database degli eventi popolato ogni giorno da importatori schedulati (un'immagine Docker per fonte); l'app legge
+    solo dal database, con una cache davanti. Analisi, decisioni e passi in [event-import.md](event-import.md);
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
@@ -71,7 +73,7 @@ Trasversali a tutte le fasi: test automatici, controllo grafico su telefono e co
 | Spesa | Costo | Cosa sblocca |
 |---|---|---|
 | Piano **Workers Paid** | 5 $/mese | CPU fino a 30 s per richiesta invece di 10 ms: registrazione con password sempre sicura (sul gratuito può fallire con l'errore 1102); limiti molto più alti per richieste, D1 e KV; code per gli importatori |
-| **Dominio** nostro | ~10-15 CHF/anno | email da un indirizzo nostro con Resend (3.000/mese gratis); cache di Cloudflare attiva; indirizzo professionale |
+| **Dominio** nostro ✅ `app-factory.ch` (gratis fino al 12/12/2027) | rinnovo: vedi todo | email da un indirizzo nostro con Resend (3.000/mese gratis); cache di Cloudflare attiva; indirizzo professionale |
 | VPS per Kubernetes | ~4-5 €/mese | importatori e scraper schedulati (fase 9) |
 
 Con il piano gratuito l'accesso con Google e Microsoft non ha il problema della CPU (nessuna password da controllare).

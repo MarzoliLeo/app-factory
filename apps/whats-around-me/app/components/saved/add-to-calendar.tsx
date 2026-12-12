@@ -6,7 +6,8 @@ import { formatWeekdayDay } from "../../i18n/format";
 import { calendarEntry, outlookLink } from "../../models/calendar-entry";
 import { reminderDay } from "../../models/reminder-day";
 import type { SavedEvent } from "../../models/saved-event";
-import { ArrowRightIcon, CalendarIcon, ExternalIcon, MailIcon } from "../icons";
+import { ArrowRightIcon, ExternalIcon, MailIcon, OutlookCalendarLogo } from "../icons";
+import { PhoneCalendarIcon } from "./phone-calendar-icon";
 
 type Props = {
   saved: SavedEvent;
@@ -15,7 +16,7 @@ type Props = {
 };
 
 /**
- * "Add to my calendar": three ways to be reminded, each with one line on what happens when you tap it.
+ * "Remind me": three ways to be reminded, each with one line on what happens when you tap it.
  * The phone's calendar (on iPhone it opens "Add to Calendar"), Outlook on the web, or an email the morning before.
  */
 export function AddToCalendar({ saved, firstSendDay }: Props) {
@@ -39,17 +40,15 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
   return (
     <div className="date-panel grid divide-y divide-line overflow-hidden rounded-card border border-line bg-background">
       <a href={`/saved/${encodeURIComponent(saved.event.id)}/calendar.ics`} className={rowClass}>
-        <Tile>
-          <CalendarIcon className="size-5" />
-        </Tile>
+        <PhoneCalendarIcon day={saved.day} />
         <RowText title={isIphone ? t.savedTab.iphoneCalendar : t.savedTab.phoneCalendar} hint={t.savedTab.phoneCalendarHint} />
         <ArrowRightIcon className="size-4 shrink-0 text-ink-muted" />
       </a>
 
       <a href={outlookLink(calendarEntry(saved))} target="_blank" rel="noopener noreferrer" className={rowClass}>
-        <Tile>
-          <span className="text-base font-extrabold">O</span>
-        </Tile>
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-white shadow-sm">
+          <OutlookCalendarLogo className="size-7" />
+        </span>
         <RowText title={t.savedTab.outlook} hint={t.savedTab.outlookHint} />
         <ExternalIcon className="size-4 shrink-0 text-ink-muted" />
       </a>

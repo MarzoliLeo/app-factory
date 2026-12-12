@@ -48,7 +48,7 @@
 }
 
 /* 3. Opening a card: the content unfolds instead of jumping. */
-.event-card::details-content {
+.event-details::details-content {
   block-size: 0;
   overflow: clip;
   transition:
@@ -56,7 +56,7 @@
     content-visibility 0.3s allow-discrete;
 }
 
-.event-card[open]::details-content {
+.event-details[open]::details-content {
   block-size: auto;
 }
 
@@ -150,4 +150,59 @@
 
 .save-pop {
   animation: save-pop 0.35s var(--ease-out-soft) both;
+}
+
+/* 8. Event pictures: the frame shimmers while downloading, then the picture comes into focus.
+   In an open card the picture is slowly drawn closer. */
+@keyframes photo-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.photo-frame[data-state="loading"] {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: photo-shimmer 1.2s linear infinite;
+}
+
+.event-photo {
+  opacity: 0;
+  transform: scale(1.08);
+  filter: blur(8px);
+  transition:
+    opacity 0.5s var(--ease-out-soft),
+    transform 0.7s var(--ease-out-soft),
+    filter 0.5s var(--ease-out-soft);
+}
+
+.photo-frame[data-state="loaded"] .event-photo {
+  opacity: 1;
+  transform: scale(1);
+  filter: none;
+}
+
+@keyframes photo-drift {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.event-details[open] .photo-frame[data-state="loaded"] .event-photo {
+  animation: photo-drift 9s ease-out 0.5s both;
+}
+
+@keyframes placeholder-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.photo-placeholder svg {
+  animation: placeholder-in 0.4s var(--ease-out-soft) both;
+  animation-delay: calc(0.25s + var(--index, 0) * 0.05s);
 }

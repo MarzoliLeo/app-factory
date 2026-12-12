@@ -95,3 +95,31 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
     A Leo funzionava perché il suo server aveva già il feed in memoria. Ora una sola richiesta per tutto il feed
     (prima due in fila) e fino a 20 secondi di attesa per questa fonte. Le pagine HTML hanno `Cache-Control: no-cache`:
     l'iPhone aveva tenuto una pagina vecchia che chiedeva file JavaScript non più esistenti (404).
+- 2026-12-11 — Richieste di Leo sull'interfaccia.
+  - **"i" accanto a "Già in corso in questi giorni"**: toccandola si apre una breve spiegazione, si chiude toccando
+    altrove (`components/info-tip.tsx`).
+  - **La ricerca resta quando si cambia scheda**: la scheda Eventi riporta all'ultima ricerca, e la lista torna subito
+    perché il browser tiene le ricerche già caricate per 10 minuti (dettagli in architecture.md, "Il percorso di una ricerca").
+  - **Cuore sulla card chiusa**, in alto a destra: si salva senza aprire la card. Il pulsante "Salva" grande dentro la
+    card è stato tolto (due pulsanti per la stessa cosa); "Indicazioni" occupa tutta la riga.
+- 2026-12-11 — **Foto degli eventi** sulle card: la copertina della fonte, piccola nella card chiusa e grande nella card
+  aperta con autore e licenza (le licenze Creative Commons della Regione lo chiedono). Animate: la cornice luccica mentre
+  scarica, la foto entra a fuoco, nella card aperta si avvicina piano. Senza foto: icona segnaposto.
+  `pnpm dev` usa sempre la porta 5173 e si ferma con un errore se è occupata, invece di aprire un secondo server sulla 5174.
+- 2026-12-11 — Altre richieste di Leo.
+  - **Testi degli eventi in inglese**: la Regione pubblica già le traduzioni (circa 9 eventi su 10); chi usa l'app in
+    inglese vede titolo, descrizione e pagina dell'evento in inglese. Gli eventi senza traduzione restano in italiano.
+  - **Foto anche nei Salvati**; gli eventi salvati prima di oggi mostrano l'icona segnaposto finché non si salvano di nuovo.
+  - **Icone dei calendari**: un foglio di calendario con il giorno salvato per il calendario del telefono, il logo di
+    Outlook Calendar per Outlook.
+  - **Link "Pagina dell'evento"** spostato sotto titolo e descrizione, sopra la foto.
+  - Corretto: alcune foto scaricate restavano invisibili (il segnale "caricata" arrivava prima che la pagina fosse pronta).
+- 2026-12-12 — "Aggiungi al mio calendario" diventa **"Ricordamelo"** (con una campanella): comprende anche il
+  promemoria via email. Scritta l'analisi della proposta di Leo sugli importatori (un'immagine Docker per fonte,
+  esecuzione giornaliera, database, cache, allarmi) con la roadmap della fase 9: [event-import.md](event-import.md).
+- 2026-12-12 — Leo compra **`app-factory.ch`** (Swizzonic, gratis il primo anno). L'app andrà su
+  `https://whatsaroundme.app-factory.ch` (la radice resta per la Fabbrica): pronti `routes` in `wrangler.json`, nuovo
+  `SITE_URL` e il rimando permanente dal vecchio indirizzo `*.workers.dev` (`server/canonical-address.ts`). Si pubblica
+  quando la zona è attiva su Cloudflare. Decisioni di Leo sugli importatori (repository separato, Kubernetes su VPS
+  Hetzner, Redis) registrate in event-import.md e nell'ADR 0005; lavoro in pausa.
+

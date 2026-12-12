@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/root";
+import { useForgetSearchesOnSubmit } from "./hooks/use-forget-searches-on-submit";
 import { useMessages } from "./hooks/use-messages";
 import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
@@ -47,6 +48,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   useEffect(listenForBrowserErrors, []);
+  useForgetSearchesOnSubmit();
   return <Outlet />;
 }
 
