@@ -122,4 +122,8 @@ I percorsi citati nelle voci vecchie possono non esistere più: le cartelle sono
   `SITE_URL` e il rimando permanente dal vecchio indirizzo `*.workers.dev` (`server/canonical-address.ts`). Si pubblica
   quando la zona è attiva su Cloudflare. Decisioni di Leo sugli importatori (repository separato, Kubernetes su VPS
   Hetzner, Redis) registrate in event-import.md e nell'ADR 0005; lavoro in pausa.
+- 2026-12-12 — **Online su https://whatsaroundme.app-factory.ch** (zona Cloudflare attiva, Always Use HTTPS). Il vecchio
+  indirizzo rimanda al nuovo con 301. Durante la pubblicazione il nuovo dominio ha impiegato ~4 minuti a rispondere
+  (DNS e certificato) mentre il vecchio già rimandava lì: la prossima volta, collegare il dominio prima di attivare il
+  rimando. Log: nessun errore; CPU delle ricerche ancora 13–38 ms (in todo).
 

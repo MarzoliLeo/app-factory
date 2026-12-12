@@ -5,15 +5,10 @@ Fasi complete in [roadmap.md](roadmap.md), cronologia in [changelog.md](changelo
 
 ## Prossima sessione
 
-- [ ] **Dominio `app-factory.ch`** (comprato il 2026-12-12). Passi di Leo, in ordine:
-  1. Swizzonic: completare la **verifica dell'identità** richiesta nel pannello (altrimenti il dominio può essere sospeso).
-  2. Cloudflare → *Add a domain* → `app-factory.ch` → piano **Free**; Cloudflare mostra due nameserver.
-  3. Swizzonic → *Dominio & DNS* → nameserver: sostituire quelli di Swizzonic con i due di Cloudflare (se DNSSEC è
-     attivo su Swizzonic, disattivarlo prima).
-  4. Aspettare che Cloudflare scriva **Active** sulla zona (minuti, a volte qualche ora).
-  5. Google Cloud e Microsoft Entra: aggiungere gli indirizzi di ritorno del nuovo dominio (vedi la tabella sotto).
-  Poi si pubblica il codice già pronto (`routes` in `wrangler.json`, `SITE_URL`, rimando dal vecchio indirizzo): **non
-  prima**, altrimenti la pubblicazione fallisce perché il dominio non è ancora su Cloudflare.
+- [ ] **CPU per richiesta sopra i 10 ms** (misurato il 2026-12-12 sul nuovo dominio): ricerche 13–38 ms, pagine
+  senza ricerca 5–7 ms. Nessuna richiesta interrotta, ma il piano gratuito ne permette 10: capire dove va la CPU
+  (lettura del feed della Regione, card disegnate dal server, feed inglese) e ridurla.
+- [ ] Facoltativo: riattivare **DNSSEC** da Cloudflare (DNS → Settings) e inserire su Swizzonic il record DS che mostra.
 
 - [ ] **Import degli eventi: in pausa** (decisioni di Leo del 2026-12-12 in [event-import.md](event-import.md):
   repository separato, Kubernetes su VPS Hetzner, Redis). Si riprende dopo il dominio.
@@ -64,11 +59,11 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |
 | Swizzonic | Dominio `app-factory.ch` | registrato da Leo il 2026-12-12 (cliente LM2194-CH), offerta gratis 1 anno, **scade il 12/12/2027** con rinnovo automatico a prezzo pieno: prima della scadenza decidere se rinnovare o trasferire (codice di trasferimento). Nameserver da puntare su Cloudflare. Hosting, caselle email e WordPress dell'offerta: non usati |
-| Cloudflare | Zona DNS `app-factory.ch` | piano gratuito; da aggiungere (vedi "Prossima sessione") |
+| Cloudflare | Zona DNS `app-factory.ch` | piano gratuito, **attiva dal 2026-12-12**; nameserver `igor.ns.cloudflare.com` e `jen.ns.cloudflare.com` (impostati su Swizzonic, DNSSEC disattivato dal cambio). Record di `whatsaroundme` creato dalla pubblicazione (dominio personalizzato del Worker): non aggiungere record a mano. SSL/TLS → **Always Use HTTPS** attivo |
 | Google | Account Gmail dell'app | `whatsaroundme.app@gmail.com`, verifica in due passaggi attiva, password per le app `whats-around-me` (usata per l'SMTP) |
-| Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`; da aggiungere `https://whatsaroundme.app-factory.ch/api/auth/callback/google` |
+| Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`; `https://whatsaroundme.app-factory.ch/api/auth/callback/google` (aggiunto il 2026-12-12) |
 | Microsoft | Account dell'app | account Microsoft dedicato a What's around me?, verifica in due passaggi attiva |
-| Microsoft Azure / Entra | Tenant e app | Azure gratuito (nessun pagamento a consumo); app `whats-around-me`, account supportati: qualsiasi tenant Entra ID + account Microsoft personali; indirizzi di ritorno `localhost:5173` e `whats-around-me.marzolileo.workers.dev` (`/api/auth/callback/microsoft`), da aggiungere `whatsaroundme.app-factory.ch`; **segreto client in scadenza l'8 dicembre 2028** (rinnovo: Certificati e segreti → nuovo segreto → aggiornare `MICROSOFT_CLIENT_SECRET` in `.dev.vars` e su Cloudflare) |
+| Microsoft Azure / Entra | Tenant e app | Azure gratuito (nessun pagamento a consumo); app `whats-around-me`, account supportati: qualsiasi tenant Entra ID + account Microsoft personali; indirizzi di ritorno `localhost:5173` e `whats-around-me.marzolileo.workers.dev` (`/api/auth/callback/microsoft`) e `whatsaroundme.app-factory.ch` (aggiunto il 2026-12-12); **segreto client in scadenza l'8 dicembre 2028** (rinnovo: Certificati e segreti → nuovo segreto → aggiornare `MICROSOFT_CLIENT_SECRET` in `.dev.vars` e su Cloudflare) |
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
 | PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
 
