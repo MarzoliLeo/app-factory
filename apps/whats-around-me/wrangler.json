@@ -11,8 +11,15 @@
 	},
 	"upload_source_maps": true,
 	"vars": {
-		"SITE_URL": "https://whats-around-me.marzolileo.workers.dev"
+		"SITE_URL": "https://whatsaroundme.app-factory.ch"
 	},
+	"routes": [
+		{
+			"pattern": "whatsaroundme.app-factory.ch",
+			"custom_domain": true
+		}
+	],
+	"workers_dev": true,
 	"d1_databases": [
 		{
 			"binding": "DB",

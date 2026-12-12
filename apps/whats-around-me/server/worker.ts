@@ -10,6 +10,7 @@ import { dayOf } from "../app/models/day-range";
 import { createReminderSender } from "../app/services/container";
 import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
+import { canonicalRedirect } from "./canonical-address";
 import { cloudflareContext } from "./cloudflare-context";
 
 // The app is loaded when the server starts, not inside the first request: Cloudflare gives startup its own time
@@ -21,6 +22,8 @@ const CLIENT_IP_HEADER = "cf-connecting-ip";
 
 export default {
   fetch(request, env, ctx) {
+    const redirect = canonicalRedirect(request, env.SITE_URL);
+    if (redirect) return redirect;
     const context = new RouterContextProvider();
     context.set(cloudflareContext, { env, ctx });
     return handleRequest(withLocalClientIp(request), context);

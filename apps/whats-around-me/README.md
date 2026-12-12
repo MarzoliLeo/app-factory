@@ -1,7 +1,8 @@
 # What's around me?
 
 Web app (poi app per telefono) che, dato un luogo e se vuoi delle date, mostra gli eventi intorno: concerti, fiere,
-sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https://whats-around-me.marzolileo.workers.dev**
+sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https://whatsaroundme.app-factory.ch**
+(il vecchio indirizzo `whats-around-me.marzolileo.workers.dev` rimanda lì)
 
 ## Documentazione
 
@@ -12,6 +13,7 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
 | [docs/changelog.md](docs/changelog.md) | cosa è cambiato, sessione per sessione |
 | [docs/event-sources.md](docs/event-sources.md) | fonti degli eventi, copertura per zona, rate limit |
+| [docs/event-import.md](docs/event-import.md) | importatori degli eventi: analisi, decisioni, roadmap della fase 9 |
 | [docs/accounts-setup.md](docs/accounts-setup.md) | dove sono salvati gli account; Gmail, Google, Microsoft; segreti online |
 | [docs/design-proposals/](docs/design-proposals/) | le proposte di direzione visiva (pagine HTML da aprire nel browser) |
 | [../../docs/adr/](../../docs/adr/) | decisioni comuni a tutta la fabbrica |
@@ -54,7 +56,8 @@ pnpm dev
 
 6. Apri **http://localhost:5173**. Il server si ricarica da solo quando salvi un file; `.dev.vars` invece si legge solo
    all'avvio, quindi dopo averlo cambiato riavvia (`Ctrl+C`, poi `pnpm dev`).
-   Se dice `Port 5173 is already in use`, chiudi il terminale del server precedente o usa `pnpm dev --port 5174`.
+   Se dice `Port 5173 is already in use`, un server è già acceso: usa quello, oppure chiudi il suo terminale e riprova.
+   Non si apre mai un secondo server su un'altra porta (`strictPort` in `vite.config.ts`).
 
 Dal telefono sulla stessa rete Wi-Fi: `pnpm dev --host` e apri l'indirizzo `Network: http://192.168.x.x:5173` che compare.
 La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nome.
@@ -92,7 +95,7 @@ pnpm exec wrangler d1 execute DB --local --command "SELECT email, email_verified
 
 ### Online, dopo una pubblicazione
 
-- [ ] Su https://whats-around-me.marzolileo.workers.dev ripeti la lista qui sopra (al posto di `/dev/mailbox` l'email arriva davvero).
+- [ ] Su https://whatsaroundme.app-factory.ch ripeti la lista qui sopra (al posto di `/dev/mailbox` l'email arriva davvero).
 - [ ] **Errori registrati** (server e browser dei visitatori, ultimi 3 giorni): dashboard Cloudflare → Workers →
   whats-around-me → Observability; cerca il codice mostrato sulla pagina d'errore.
 - [ ] **Log in tempo reale** del server mentre provi (errori, CPU usata da ogni richiesta, errore 1102 di CPU):

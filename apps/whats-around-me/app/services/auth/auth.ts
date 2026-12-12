@@ -15,7 +15,7 @@ export interface AuthOptions {
   database: Database;
   /** Signs session cookies and tokens. Long random string, different per environment, never in the repository. */
   secret: string;
-  /** Public address of the site, e.g. http://localhost:5173 or https://whats-around-me.marzolileo.workers.dev */
+  /** Public address of the site, e.g. http://localhost:5173 or https://whatsaroundme.app-factory.ch */
   baseURL: string;
   mailer: Mailer;
   /** Google / Microsoft sign-in, only the configured ones. */

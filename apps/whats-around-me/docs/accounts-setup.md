@@ -72,7 +72,9 @@ Limite di Gmail: circa 500 email al giorno. Va bene per le prove; con un dominio
 3. *APIs & Services → Credentials → Create credentials → OAuth client ID*, tipo **Web application**.
 4. *Authorized redirect URIs*, aggiungi:
    - `http://localhost:5173/api/auth/callback/google`
-   - `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`
+   - `https://whatsaroundme.app-factory.ch/api/auth/callback/google`
+   - `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google` (vecchio indirizzo: lasciarlo finché
+     qualcuno può aver iniziato un accesso da lì, poi si può togliere)
 5. Copia *Client ID* e *Client secret* in `.dev.vars`:
 
 ```
@@ -109,7 +111,8 @@ Un account personale da solo non può registrare app: serve un tenant, che si ot
 4. Nell'app appena creata apri *Autenticazione* (*Authentication*) → sezione *Web* → *Aggiungi URI* e inserisci l'altro, poi *Salva*.
    Alla fine devono esserci entrambi:
    - `http://localhost:5173/api/auth/callback/microsoft` (sviluppo locale)
-   - `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/microsoft` (online)
+   - `https://whatsaroundme.app-factory.ch/api/auth/callback/microsoft` (online)
+   - `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/microsoft` (vecchio indirizzo, da togliere più avanti)
 5. Copia l'*ID applicazione (client)* dalla *Panoramica*; poi *Certificati e segreti → Nuovo segreto client* e copia il **Valore**
    (non l'"ID segreto"): si vede una volta sola. Il segreto scade (massimo 24 mesi): annota la data in `todo.md`.
 6. In `.dev.vars`:
