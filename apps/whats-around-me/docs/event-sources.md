@@ -40,12 +40,12 @@ fonti di Cesena senza API (teatro, sagre di paese), poi Ticino per avere una sec
 
 | Servizio | Ruolo | Rate limit e regole | Stato |
 |---|---|---|---|
-| Photon (photon.komoot.io) | primo tentativo | Uso "fair use", nessun numero dichiarato. Il 2026-11-28 ha smesso di rispondere (timeout) dopo le nostre prove ripetute | ⚠️ inaffidabile per la produzione |
-| Nominatim (nominatim.openstreetmap.org) | riserva automatica | **Massimo 1 richiesta al secondo**, User-Agent identificabile, risultati da mettere in cache, attribuzione "© OpenStreetMap contributors" obbligatoria | ✅ risponde in circa 0,3 s |
+| Photon (photon.komoot.io) | riserva | Uso "fair use", nessun numero dichiarato. Il 2026-11-28 ha smesso di rispondere dopo le nostre prove; dal 2026-12-13 risponde 521 a tutte le richieste dai server Cloudflare | ⚠️ inaffidabile per la produzione |
+| Nominatim (nominatim.openstreetmap.org) | primo tentativo (dal 2026-12-13) | **Massimo 1 richiesta al secondo**, User-Agent identificabile, risultati da mettere in cache, attribuzione "© OpenStreetMap contributors" obbligatoria | ✅ risponde in circa 0,3 s |
 
 Protezioni nel codice: timeout di 6 s per chiamata, cache dei luoghi per 30 giorni, circuit breaker (un servizio
 che fallisce viene saltato per 5 minuti), messaggio chiaro all'utente se nessuno risponde.
-Per la produzione servirà un geocoder con limiti chiari (un'istanza Photon nostra, oppure un servizio con piano gratuito dichiarato).
+Per la produzione: una tabella nostra dei comuni d'Italia e Svizzera in D1 (dati aperti), così i nomi di paese non dipendono da servizi esterni.
 
 ## Tutte le zone
 

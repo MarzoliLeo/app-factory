@@ -166,8 +166,7 @@ Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:l
 - [x] **9.2 Repository dati e Regione** (online 2026-12-13): `whats-around-me-data` con Cron, Queue, tentativi,
   dead letter e importatore della Regione (192 eventi in 4 s).
 - [x] **9.3 La ricerca legge dal database** (online 2026-12-13): `StoredEventProvider`, cache con versione dei dati.
-- [ ] **9.4 Allarmi** (issue GitHub online dal 2026-12-13): manca l'email (impostazione GitHub di Leo) e una pagina
-  breve "cosa fare quando arriva un allarme". Misure online: prima ricerca su un server nuovo e CPU.
+- [x] **9.4 Allarmi** (online 2026-12-13): issue su GitHub con email a Leo. L'agente che le analizza è il 9.9.
 - [ ] **9.5 Ticketmaster** come secondo importatore (serve la chiave API gratuita, la crea Leo). Prova che il sistema
   regge una seconda fonte senza toccare l'app.
 - [ ] **9.6 Duplicati e luoghi**: unione degli eventi uguali da fonti diverse; tabella `venue`.

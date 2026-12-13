@@ -126,12 +126,16 @@ function cached(http: JsonFetcher, ttlSeconds: number): JsonFetcher {
   return new MemoryCachedJsonFetcher(new CachedJsonFetcher(http, ttlSeconds), ttlSeconds, memoryCache);
 }
 
-/** Photon first (no hard rate limit); Nominatim when Photon is down or slow (max 1 request/second). */
+/**
+ * Nominatim first, Photon when Nominatim is down. Since 2026-12-13 Photon answers 521 to every request coming from
+ * Cloudflare's servers (it works from a PC), so asking it first cost ~100 ms on every new place.
+ * Nominatim allows at most 1 request per second: every answer is cached for 30 days.
+ */
 function createGeocoder(http: JsonFetcher): Geocoder {
   const cachedHttp = cached(http, THIRTY_DAYS);
   return new FallbackGeocoder([
-    new CircuitBreakerGeocoder("photon", new PhotonGeocoder(cachedHttp), geocoderCircuits),
     new CircuitBreakerGeocoder("nominatim", new NominatimGeocoder(cachedHttp), geocoderCircuits),
+    new CircuitBreakerGeocoder("photon", new PhotonGeocoder(cachedHttp), geocoderCircuits),
   ]);
 }
 
