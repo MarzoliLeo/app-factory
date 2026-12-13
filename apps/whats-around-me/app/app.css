@@ -54,3 +54,24 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
+
+/* Map controls and credits in the app's colours, light and dark (MapLibre draws them white by default). */
+.map-frame .maplibregl-ctrl-group,
+.map-frame .maplibregl-ctrl-attrib,
+.map-frame .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.map-frame .maplibregl-ctrl-attrib a {
+  color: var(--ink-muted);
+}
+
+.map-frame .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+
+.map-frame .maplibregl-ctrl button .maplibregl-ctrl-icon,
+.map-frame .maplibregl-ctrl-attrib-button {
+  filter: var(--map-icon-filter, none);
+}

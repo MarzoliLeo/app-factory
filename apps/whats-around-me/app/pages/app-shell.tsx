@@ -10,11 +10,11 @@ import { useMessages } from "../hooks/use-messages";
 // Shared frame for the three main pages: brand on top, tab bar at the bottom.
 export default function AppShell() {
   const t = useMessages();
-  // The Events tab brings back the last search, so moving between tabs never loses it.
+  // Events and Map bring back the last search (the same place and dates), so moving between tabs never loses it.
   const lastSearch = useLastSearch();
   const tabs = [
     { to: `/${lastSearch}`, label: t.tabs.events, Icon: ListIcon },
-    { to: "/map", label: t.tabs.map, Icon: PinIcon },
+    { to: `/map${lastSearch}`, label: t.tabs.map, Icon: PinIcon },
     { to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
   ];
 

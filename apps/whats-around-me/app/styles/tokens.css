@@ -37,6 +37,8 @@
   :root:not([data-theme="light"]) {
     --background: #181512;
     --surface: #221d19;
+    /* MapLibre's control icons are dark drawings: turned light on dark backgrounds. */
+    --map-icon-filter: invert(0.9);
     --ink: #f1ece6;
     --ink-muted: #b0a59b;
     --line: #332c26;
@@ -58,6 +60,7 @@
 :root[data-theme="dark"] {
   --background: #181512;
   --surface: #221d19;
+  --map-icon-filter: invert(0.9);
   --ink: #f1ece6;
   --ink-muted: #b0a59b;
   --line: #332c26;

@@ -45,3 +45,34 @@ test("signing in brings the visitor back, and signing out closes the session", a
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
+
+test("a forgotten password is replaced through the emailed link, which then stops working", async ({ page }) => {
+  const newPassword = "staple-battery-horse-2";
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("heading", { name: "Forgot your password" })).toBeVisible();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send me the link" }).click();
+  await expect(page.getByText(`If ${email} has an account`)).toBeVisible();
+
+  await page.goto("/dev/mailbox");
+  const link = page.locator("article", { hasText: "Choose a new password" }).getByRole("link", { name: /reset-password/ }).first();
+  const resetLink = (await link.getAttribute("href")) ?? "";
+  await link.click();
+  await expect(page).toHaveURL(/\/reset-password\?token=/);
+  // Reached through a redirect, with a full page load: wait until the page is interactive before typing.
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Save the new password" }).click();
+
+  await expect(page).toHaveURL(/\/sign-in\?reset=done/);
+  await expect(page.getByRole("status")).toHaveText("Password changed. Now sign in with the new one.");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // The same link a second time: refused.
+  await page.goto(resetLink);
+  await expect(page.getByRole("alert")).toContainText("This link no longer works");
+});

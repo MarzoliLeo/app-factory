@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => ({
   // server on 5174: a server is already running, use that one. The e2e tests pass their own port (5175).
   server: { port: 5173, strictPort: true },
   build: {
+    // MapLibre, the map library, is one 1.1 MB file (310 KB compressed) that cannot be split. It is downloaded only
+    // when the Map page opens, so the warning about large files (default 500 KB) is raised to just above it.
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       onwarn(warning, warn) {
         // Routes without a page (/log, /language, the calendar file, auth) have no browser code by design:

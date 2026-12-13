@@ -1,4 +1,4 @@
-import { data, Form, redirect, useSearchParams } from "react-router";
+import { data, Form, Link, redirect, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/sign-in";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -64,6 +64,11 @@ export default function SignInPage({ loaderData, actionData }: Route.ComponentPr
       {searchParams.get("reason") === "save" && !error && (
         <p className="rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{t.gate.saveNotice}</p>
       )}
+      {searchParams.get("reset") === "done" && !error && (
+        <p role="status" className="rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">
+          {t.auth.resetDone}
+        </p>
+      )}
       {error && <FormAlert>{t.auth.errors[error]}</FormAlert>}
       <SocialButtons providers={loaderData.providers} />
       <Form method="post" className="grid gap-4" noValidate>
@@ -78,7 +83,12 @@ export default function SignInPage({ loaderData, actionData }: Route.ComponentPr
           autoComplete="email"
           defaultValue={actionData?.email}
         />
-        <PasswordField autoComplete="current-password" />
+        <div className="grid gap-1.5">
+          <PasswordField autoComplete="current-password" />
+          <Link to="/forgot-password" viewTransition className="justify-self-end text-sm font-semibold text-accent-ink hover:text-ink">
+            {t.auth.forgotPassword}
+          </Link>
+        </div>
         <SubmitButton>{t.auth.signInSubmit}</SubmitButton>
       </Form>
     </AuthCard>

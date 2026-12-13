@@ -50,10 +50,12 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
 layout          pages/app-shell.tsx    cornice comune: logo, lingua, account in alto; 3 schede in basso; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
-├── /map          pages/map.tsx          Mappa (in arrivo)
-├── /saved        pages/saved.tsx        Salvati (in arrivo)
+├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
+├── /saved        pages/saved.tsx        Salvati (solo con account)
 ├── /sign-up      pages/sign-up.tsx      registrazione
 ├── /sign-in      pages/sign-in.tsx      accesso
+├── /forgot-password  pages/forgot-password.tsx  password dimenticata: chiede l'email e manda il link
+├── /reset-password   pages/reset-password.tsx   nuova password, dal link dell'email
 ├── /account      pages/account.tsx      profilo, solo con account; da qui si esce
 ├── /dev/mailbox  pages/dev-mailbox.tsx  solo in locale: le email "inviate" quando non c'è SMTP
 └── *             pages/not-found.tsx    qualsiasi altro indirizzo: pagina 404
@@ -93,7 +95,8 @@ app/                        codice dell'app (React)
 │   ├── search/             barra di ricerca, pannello delle date, scorciatoie, indirizzo della ricerca
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (data, fatti, azioni)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
-│   ├── auth/               scheda di accesso/registrazione, pulsanti Google e Microsoft, avviso "serve un account"
+│   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
+│   ├── map/                mappa (MapLibre), punti degli eventi, pannello con la card dell'evento
 │   ├── forms/              campi, pulsante d'invio, messaggi di errore dei form
 │   ├── layout/             link account, selettore lingua, pannello Sources
 │   ├── icons.tsx           tutte le icone
@@ -111,13 +114,13 @@ app/                        codice dell'app (React)
 │   │   ├── event-provider.ts       interfaccia comune a tutte le fonti
 │   │   ├── event-search-service.ts unisce le fonti, tiene gli eventi nelle date scelte, calcola distanze, ordina
 │   │   └── providers/              una cartella per fonte: client (HTTP) · mapper (traduzione) · provider · api-types
-│   ├── geo/                distanza, tempo di viaggio, geocoder Photon e Nominatim (riserva, circuit breaker)
+│   ├── geo/                distanza, tempo di viaggio, geocoder Nominatim e Photon (riserva, circuit breaker)
 │   ├── http/               lettura di JSON via HTTP, con due livelli di cache
 │   ├── auth/               Better Auth, utente corrente, email e password, Google e Microsoft
 │   ├── saved/              eventi salvati e promemoria in D1, controllo dei dati ricevuti, invio dei promemoria
 │   ├── calendar/           file .ics (iPhone, Mac, Outlook, Google Calendar)
 │   ├── database/           schema delle tabelle (Drizzle), connessione a D1, pulizia giornaliera
-│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, promemoria)
+│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, nuova password, promemoria)
 │   └── security/           regole condivise (redirect solo verso il nostro sito)
 ├── routes.ts               quale URL apre quale pagina
 ├── root.tsx                scheletro HTML comune a tutte le pagine
@@ -142,7 +145,7 @@ tests/                      TEST, separati dall'app
   solo [container.ts](../app/services/container.ts) sceglie le implementazioni concrete.
 - **Decorator**: `CachedEventFinder` ha la stessa interfaccia di `EventSearchService` e aggiunge la cache dei risultati;
   `MemoryCachedJsonFetcher` e `CachedJsonFetcher` fanno lo stesso per le chiamate HTTP (geocoder).
-- **Chain of Responsibility**: `FallbackGeocoder` prova Photon, e se fallisce Nominatim.
+- **Chain of Responsibility**: `FallbackGeocoder` prova Nominatim, e se fallisce Photon.
 - **Circuit Breaker**: `CircuitBreakerGeocoder` mette in pausa per 5 minuti un servizio che ha appena fallito.
 - **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza
   account, applicato sul server così gli eventi nascosti non arrivano mai al browser.
@@ -188,7 +191,8 @@ inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`),
 - [app/styles/animations.css](../app/styles/animations.css): tutte le animazioni, spente per chi chiede al sistema di ridurle.
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
   - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
-  - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso.
+  - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso;
+  - sulla mappa il pannello dell'evento sale dal basso e la mappa si sposta con un'animazione sugli eventi trovati.
 
 ## Da dove arrivano i dati
 
@@ -199,7 +203,7 @@ l'entrypoint `EventImport` (`server/event-import-entrypoint.ts`, service binding
 | Cosa | Da dove | Cache |
 |---|---|---|
 | Eventi | D1 (`StoredEventProvider`) | risultati della ricerca 1 ora |
-| Coordinate di un luogo (Photon / Nominatim) | al momento, per ogni luogo nuovo | 30 giorni |
+| Coordinate di un luogo (Nominatim / Photon) | al momento, per ogni luogo nuovo | 30 giorni |
 | Ticketmaster (quando attivo) | al momento, con coordinate, raggio e date | risultati della ricerca 1 ora |
 
 Ogni cache ha due livelli, uno dentro l'altro (`app/services/container.ts`): la **memoria del server** (veloce, ma
@@ -238,13 +242,21 @@ Decisione e alternative: [ADR 0007](../../../docs/adr/0007-accounts-d1-better-au
 
 Con Google o Microsoft i passi 1-3 li fa il loro servizio: l'email arriva già confermata. Salviamo solo l'email.
 
+**Password dimenticata** ("Forgot your password?" sotto il campo password dell'accesso)
+1. `/forgot-password`: l'email. La risposta è sempre "se l'indirizzo ha un account ti abbiamo scritto", così la
+   pagina non rivela chi è registrato.
+2. Better Auth crea un codice casuale (valido un'ora, una volta sola) e manda il link `…/api/auth/reset-password/<codice>`.
+3. Il link passa da Better Auth, che controlla il codice e porta a `/reset-password?token=…` (o `?error=INVALID_TOKEN`).
+4. La nuova password (stesse regole della registrazione) sostituisce la vecchia; **tutte le sessioni aperte si chiudono**
+   (chi aveva rubato la sessione resta fuori) e si torna all'accesso con "Password cambiata".
+
 **Protezioni**
 
 | Rischio | Protezione |
 |---|---|
 | Password rubate dal database | solo hash scrypt, mai il testo |
-| Tentativi a ripetizione | 5 accessi e 3 registrazioni al minuto per indirizzo IP, contati nel database |
-| Scoprire chi è registrato | email già usata: stessa risposta di una nuova; accesso sbagliato: "email o password non corrette" |
+| Tentativi a ripetizione | per indirizzo IP, contati nel database: 5 accessi, 3 registrazioni, 3 richieste di nuova password e 5 cambi password al minuto |
+| Scoprire chi è registrato | email già usata: stessa risposta di una nuova; accesso sbagliato: "email o password non corrette"; password dimenticata: stessa risposta per tutti |
 | Account con email altrui | nessun accesso finché l'email non è confermata |
 | Richieste da altri siti (CSRF) | React Router rifiuta le azioni con un'origine diversa; Better Auth controlla di nuovo l'origine |
 | Furto del cookie via script | cookie di sessione HttpOnly, SameSite=Lax, Secure in HTTPS |
@@ -291,6 +303,24 @@ l'evento non è passato.
 **Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
 link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
 raramente danno un orario preciso, gli orari vanno nelle note.
+
+## Mappa
+
+La pagina `/map` usa lo stesso indirizzo e la stessa ricerca di Eventi (`/map?q=Cesena&from=…`): le due schede
+mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite: sulla mappa ci sono tutti gli eventi.
+
+- **MapLibre GL** (libreria open source, licenza BSD) disegna la mappa con WebGL nel browser. Pesa 310 KB compressi:
+  si scarica solo aprendo la Mappa e non entra nel codice del server (`import.meta.env.SSR`). Il suo *web worker*
+  (decodifica delle mappe fuori dal thread principale) è un file a parte, indicato con `setWorkerUrl`.
+- **OpenFreeMap** (`tiles.openfreemap.org`) fornisce le mappe: dati OpenStreetMap, gratis, senza chiave e senza
+  limite dichiarato di richieste (si regge su donazioni: niente uso fuori misura, nessuna richiesta dai nostri server,
+  le mappe le chiede il browser di chi guarda). Stile chiaro `positron`, scuro `dark`. Il riquadro dei crediti
+  "© OpenStreetMap" è obbligatorio e resta sempre visibile.
+- **Ogni evento è un punto** (un layer GeoJSON, veloce anche con migliaia di punti), senza gruppi con il numero:
+  una zona piena di eventi si vede piena. Gli eventi nello stesso luogo sono sparsi su un piccolo cerchio
+  (`event-points.ts`). La mappa si apre sul luogo cercato e i 12 eventi più vicini; gli altri sono a un trascinamento.
+- Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un punto sale un
+  pannello con **la stessa card della lista**, già aperta: cuore per salvare e pulsante Indicazioni.
 
 ## Errori e log
 

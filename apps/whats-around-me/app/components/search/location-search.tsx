@@ -13,13 +13,15 @@ type Props = {
   defaultValue?: string;
   /** Dates picked for the current results, or null for the default window. */
   chosenRange: DayRange | null;
+  /** The page that shows the results: the list ("/", default) or the map ("/map"). */
+  page?: "/" | "/map";
 };
 
 /**
  * The search bar: where (typed place or device position) and, optionally, when (calendar icon).
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
-export function LocationSearch({ defaultValue = "", chosenRange }: Props) {
+export function LocationSearch({ defaultValue = "", chosenRange, page = "/" }: Props) {
   const t = useMessages();
   const navigate = useNavigate();
   const navigation = useNavigation();
@@ -32,7 +34,7 @@ export function LocationSearch({ defaultValue = "", chosenRange }: Props) {
   // After each search the page tells us which dates were really used.
   useEffect(() => setRange(chosenRange), [chosenRange?.from, chosenRange?.to]);
 
-  const search = (place: SearchPlace, nextRange: DayRange | null) => navigate(searchUrl(place, nextRange), { viewTransition: true });
+  const search = (place: SearchPlace, nextRange: DayRange | null) => navigate(searchUrl(place, nextRange, page), { viewTransition: true });
   const { state, requestLocation } = useDeviceLocation((latitude, longitude) => search({ latitude, longitude }, range));
   const busy = state === "locating" || navigation.state !== "idle";
 

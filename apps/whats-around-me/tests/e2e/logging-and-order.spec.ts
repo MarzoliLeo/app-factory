@@ -36,7 +36,7 @@ test("the Events tab brings back the last search after visiting Map and Saved", 
 
   const tabs = page.getByRole("navigation");
   await tabs.getByRole("link", { name: "Map" }).click();
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/map\?q=Cesena$/);
   await tabs.getByRole("link", { name: "Saved" }).click();
   await expect(page).toHaveURL(/\/saved$/);
 

@@ -3,6 +3,7 @@ import { Form } from "react-router";
 import type { Route } from "./+types/sign-up";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
+import { CheckEmailPanel } from "../components/auth/check-email-panel";
 import { SocialButtons } from "../components/auth/social-buttons";
 import { FormAlert } from "../components/forms/form-alert";
 import { PasswordField } from "../components/forms/password-field";
@@ -60,15 +61,7 @@ export default function SignUpPage({ loaderData, actionData }: Route.ComponentPr
   const result = actionData as ActionResult | undefined;
 
   if (result?.status === "check-email") {
-    return (
-      <section className="auth-card grid justify-items-center gap-3 rounded-card border border-line-strong bg-surface p-8 text-center">
-        <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent-ink">
-          <MailIcon className="size-7" />
-        </span>
-        <h1 className="text-2xl font-extrabold">{t.auth.checkEmailTitle}</h1>
-        <p className="text-ink-muted">{t.auth.checkEmailBody(result.email)}</p>
-      </section>
-    );
+    return <CheckEmailPanel title={t.auth.checkEmailTitle} body={t.auth.checkEmailBody(result.email)} />;
   }
 
   return (

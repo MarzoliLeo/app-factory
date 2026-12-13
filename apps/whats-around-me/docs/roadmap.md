@@ -22,10 +22,10 @@ da dove ripartire oggi è in [todo.md](todo.md).
 | Dati | Cloudflare D1: account oggi, eventi e iscrizioni dopo (ADR 0007) | ✅ |
 | Accesso | Better Auth: email + password con verifica, Google, Microsoft; sessione di un anno | ✅ |
 | Email | SMTP con un Gmail dedicato; Resend con un indirizzo `@app-factory.ch` più avanti | ✅ |
-| Luoghi | Photon, con Nominatim di riserva (OpenStreetMap) | ✅ |
+| Luoghi | Nominatim, con Photon di riserva (OpenStreetMap) | ✅ |
 | Distanza e tempo | stima dalla distanza; percorsi veri (OpenRouteService) più avanti | ✅ stima |
 | Eventi | API ufficiali per prime, poi scraper; importatori su Cloudflare (ADR 0008) | ✅ Emilia-Romagna Turismo |
-| Mappa | MapLibre + OpenFreeMap (nessuna chiave) | fase 11 |
+| Mappa | MapLibre + OpenFreeMap (nessuna chiave) | ✅ |
 
 **Fonti degli eventi**, in ordine di preferenza: API ufficiali → importatori e scraper per le fonti senza API (un repository dati,
 un importatore per fonte su Cloudflare, Cron Trigger + Queue, ADR 0008) → ricerca AI sul web → organizzatori che inseriscono i propri
@@ -49,7 +49,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   pulizia notturna del database.
 - [x] **7. Ricerca per data**: calendario con scorciatoie (oggi, weekend, 7 giorni) o intervallo; niente date passate.
   Durante la ricerca, messaggio e card segnaposto.
-- [ ] **5b. Account, rifiniture**: recupero password, verifica in due passaggi (TOTP) per chi usa email e password.
+- [ ] **5b. Account, rifiniture**: ✅ recupero password; in pausa: verifica in due passaggi (TOTP) per chi usa email e password.
 - [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
 - [x] **8. Immagini degli eventi**: la foto della fonte (con autore e licenza), animata; senza foto un'icona segnaposto.
@@ -61,7 +61,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
-- [ ] **11. Mappa**: pagina con gli eventi intorno.
+- [x] **11. Mappa**: ogni evento un punto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.

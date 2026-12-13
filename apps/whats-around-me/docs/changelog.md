@@ -15,3 +15,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-12 — Importatori: tutto su Cloudflare con Workers Paid, repository separato (ADR 0008, [event-import.md](event-import.md)).
 - 2026-12-13 — Workers Paid. Ricerca dal database D1 con cache di 1 ora; importatori nel repository `whats-around-me-data` (Cron + Queue, Regione; si scrivono solo eventi nuovi o cambiati), contratto in `packages/event-contract`.
 - 2026-12-13 — Online: importatori, ricerca da D1, allarmi su GitHub. La cache delle ricerche ora segue la versione dei dati.
+- 2026-12-13 — Ricerca più veloce: Nominatim prima di Photon (Photon rifiuta i server Cloudflare), sessione tenuta nel cookie per 5 minuti. Allarmi (9.4) chiusi: issue + email.
+- 2026-12-14 — Recupero password dall'accesso (link di un'ora, chiude tutte le sessioni). Mappa con MapLibre e OpenFreeMap: ogni evento un punto, la tua posizione, pannello con la card.

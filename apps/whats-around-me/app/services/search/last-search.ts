@@ -1,6 +1,6 @@
 /**
- * The address of the last search on the Events page ("?q=Cesena&from=…", or "" for the empty search bar),
- * so the Events tab goes back to it from Map and Saved. Kept for the browser tab, also across reloads.
+ * The last search on the Events or Map page ("?q=Cesena&from=…", or "" for the empty search bar), so both tabs show
+ * the same place and dates when moving between them. Kept for the browser tab, also across reloads.
  */
 const STORAGE_KEY = "last-search";
 

@@ -5,8 +5,12 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Leo: email degli allarmi**: GitHub → Settings → Notifications → spuntare *Include your own updates* (le issue
-  le apre il tuo token, e GitHub non manda email per le azioni tue). Poi rifare la prova con la coda `event-import-failed`.
+- [ ] **Fuso orario**: oggi "oggi" è il giorno UTC del server. Regola decisa da Leo (2026-12-13): istanti sempre in UTC,
+  giorno e ore mostrati nel fuso del visitatore (dal browser), Europe/Zurich se non si sa.
+- [ ] **Grafica con HeroUI** (scelta di Leo, 2026-12-13): card, calendario a intervallo, pulsanti e campi rifatti con
+  HeroUI v3, tenendo i nostri token (colori, font) e le animazioni; poi gli stessi token per l'app Swift.
+- [ ] **Verifica in due passaggi**: in pausa (decisione di Leo, 2026-12-13).
+- [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 
 ## Prove di Leo (quando vuole)
 
@@ -16,14 +20,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Da tenere d'occhio
 
-- [ ] **"Oggi" segue il fuso del server**: online il Worker usa l'ora UTC, quindi in Italia tra mezzanotte e l'1
-  (le 2 d'estate) "oggi" è ancora il giorno prima. Si è visto il 2026-12-12 in un test (corretto il test). Da sistemare
-  calcolando il giorno nel fuso dell'Europa centrale.
-- [ ] Rigenerare `BETTER_AUTH_SECRET` online (comparso in chiaro in chat il 2026-11-30). Rimandato da Leo: non urgente finché non ci sono utenti veri.
-- [ ] Segreto Microsoft in scadenza l'**8 dicembre 2028**: rinnovarlo qualche settimana prima.
-- [ ] **API Emilia-Romagna in migrazione**: usiamo l'indirizzo di transizione (unico punto: `ErtClient` nel repository
-  dati). Con l'API definitiva di visitemiliaromagna.it (attesa inizio 2027) aggiornarlo. Avvisi su https://github.com/APT-Servizi/openapi-ert
-- [ ] File scaricato da Google in `apps/whats-around-me/certificates/`: ignorato da git; cancellarlo o spostarlo nel password manager.
+- [ ] File scaricato da Google in `apps/whats-around-me/certificates/`: copia del segreto OAuth, che l'app non legge.
+  Leo: salvare il segreto nel password manager e cancellare il file.
 
 ## Configurazioni sulle piattaforme
 
@@ -50,8 +48,9 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Piano | **Workers Paid** ($5/mese) attivo dal 2026-12-13 |
 | GitHub | Repository dati | `MarzoliLeo/whats-around-me-data` (cartella `C:/Users/Admin/dev/whats-around-me-data`); Actions: typecheck e test a ogni push |
 | npm | Pacchetto del contratto | `whats-around-me-event-contract`, pubblico, account npm `app-factory` (email dell'app, verifica in due passaggi); 1.0.0 pubblicata il 2026-12-13 |
-| Cloudflare | Worker degli importatori | `whats-around-me-importers`, senza indirizzo web, pubblicato a mano con `pnpm run deploy` dal repository dati; Cron `0 3 * * *` (import) e `0 5 * * *` (controllo fonti ferme); service binding `APP` → `whats-around-me` entrypoint `EventImport` |
-| GitHub | Token degli allarmi | `whats-around-me-alerts`, fine-grained, solo `whats-around-me-data`, *Issues: Read and write*, **senza scadenza** (scelta di Leo, 2026-12-13): se trapela, revocarlo da Settings → Developer settings. Caricato come segreto `GITHUB_TOKEN` del Worker `whats-around-me-importers` |
+| Cloudflare | Worker degli importatori | `whats-around-me-importers`, senza indirizzo web, pubblicato da Workers Builds (sotto); Cron `0 3 * * *` (import) e `0 5 * * *` (controllo fonti ferme); service binding `APP` → `whats-around-me` entrypoint `EventImport` |
+| GitHub | Token degli allarmi | `whats-around-me-alerts`, fine-grained, solo `whats-around-me-data`, *Issues: Read and write*, **senza scadenza** (scelta di Leo, 2026-12-13): se trapela, revocarlo da Settings → Developer settings. Caricato come segreto `GITHUB_TOKEN` del Worker `whats-around-me-importers`. Email delle issue attive (*Include your own updates*, 2026-12-13) |
+| Cloudflare | Workers Builds degli importatori | configurato da Leo il 2026-12-13: Worker `whats-around-me-importers`, repo `whats-around-me-data`, branch `main`, root `/`, deploy `pnpm exec wrangler deploy`. Un push su `main` del repository dati pubblica gli importatori |
 | Cloudflare | Queues | `event-import` (lavoro: 3 tentativi a 5 minuti) e `event-import-failed` (dead letter), create il 2026-12-13 |
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
 | PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |

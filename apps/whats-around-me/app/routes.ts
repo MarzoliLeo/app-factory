@@ -13,6 +13,8 @@ export default [
     route("saved", "pages/saved.tsx"),
     route("sign-up", "pages/sign-up.tsx"),
     route("sign-in", "pages/sign-in.tsx"),
+    route("forgot-password", "pages/forgot-password.tsx"),
+    route("reset-password", "pages/reset-password.tsx"),
     route("account", "pages/account.tsx"),
     route("dev/mailbox", "pages/dev-mailbox.tsx"),
     // Any other address: a real 404 page instead of a router error.

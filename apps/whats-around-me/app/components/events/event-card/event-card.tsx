@@ -21,6 +21,8 @@ type Props = {
   saved: boolean;
   /** Show the day it ends instead of the day it is on (events already running). */
   showEnd?: boolean;
+  /** Start open (the map's event panel). */
+  open?: boolean;
 };
 
 /**
@@ -30,7 +32,7 @@ type Props = {
  * The open part is hidden until tapped, so the server does not render it: it was more than half of each card's HTML
  * and of the server's CPU for a search (measured 2026-12-13). The browser adds it right after the page loads.
  */
-export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
+export function EventCard({ event, day, index, saved, showEnd = false, open = false }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
@@ -38,7 +40,7 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
 
   return (
     <div className="event-card relative" style={{ "--index": index } as React.CSSProperties}>
-      <details className="event-details group rounded-card border border-line bg-surface transition-colors open:border-line-strong">
+      <details open={open} className="event-details group rounded-card border border-line bg-surface transition-colors open:border-line-strong">
         <summary className="grid cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] gap-3 p-3 group-open:grid-cols-[3.25rem_minmax(0,1fr)] group-open:pr-12">
           {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
           <div className="grid min-w-0 gap-1">

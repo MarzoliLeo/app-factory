@@ -78,6 +78,23 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await expect(page.getByText("You haven't saved any events yet.")).toBeVisible();
 });
 
+test("the map shows every event of the search, on the same place as the Events tab", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto("/?q=Cesena");
+  const listed = await page.locator(".event-card").count();
+  await page.getByRole("navigation").getByRole("link", { name: "Map" }).click();
+  await expect(page).toHaveURL(/\/map\?q=Cesena$/);
+  // Signed in, the map has no limit: at least as many events as the list.
+  const count = Number((await page.getByRole("status").textContent())?.match(/\d+/)?.[0]);
+  expect(count).toBeGreaterThanOrEqual(listed);
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+});
+
 async function signUp(page: Page) {
   await page.goto("/sign-up");
   await page.getByLabel("Email").fill(email);
