@@ -8,12 +8,12 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 
 | File | Quando leggerlo |
 |---|---|
-| [docs/todo.md](docs/todo.md) | **da dove ripartire**: cose da fare, in pausa, e tutte le configurazioni fatte sulle piattaforme |
-| [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, configurazioni, cartelle, classi, sicurezza |
+| [docs/todo.md](docs/todo.md) | **da dove ripartire**: cose da fare e tutte le configurazioni fatte sulle piattaforme |
+| [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, cartelle, classi, percorso di una ricerca, limiti della piattaforma, sicurezza |
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
-| [docs/changelog.md](docs/changelog.md) | cosa è cambiato, sessione per sessione |
-| [docs/event-sources.md](docs/event-sources.md) | fonti degli eventi, copertura per zona, rate limit |
-| [docs/event-import.md](docs/event-import.md) | importatori degli eventi: analisi, decisioni, roadmap della fase 9 |
+| [docs/changelog.md](docs/changelog.md) | cosa è cambiato, una riga per cambiamento |
+| [docs/event-sources.md](docs/event-sources.md) | catalogo delle fonti: copertura per zona, licenze, rate limit |
+| [docs/event-import.md](docs/event-import.md) | importatori degli eventi (fase 9): architettura su Cloudflare, database, allarmi, passi |
 | [docs/accounts-setup.md](docs/accounts-setup.md) | dove sono salvati gli account; Gmail, Google, Microsoft; segreti online |
 | [docs/design-proposals/](docs/design-proposals/) | le proposte di direzione visiva (pagine HTML da aprire nel browser) |
 | [../../docs/adr/](../../docs/adr/) | decisioni comuni a tutta la fabbrica |
@@ -68,8 +68,8 @@ La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nom
 
 | Comando | Cosa prova | Note |
 |---|---|---|
-| `pnpm test:unit` | logica pura: date (intervalli, scorciatoie), lettura delle edizioni ("51ª Fiera…") | Vitest, `tests/unit/`, in pochi secondi, senza rete |
-| `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: registrazione, verifica email, accesso, uscita, ricerca con date | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; la ricerca usa le fonti vere, quindi serve internet. La prima volta: `pnpm exec playwright install chromium` |
+| `pnpm test:unit` | logica pura: date e giorni degli eventi, regole dell'import (contratto, crolli, pulizia), ricerca nel database, ordine della lista, eventi salvati, promemoria, cache delle ricerche, rimando dal vecchio indirizzo | Vitest, `tests/unit/`, in pochi secondi, senza rete |
+| `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: account, ricerca con date, foto, salvati e "Remind me", ricerca tenuta cambiando scheda | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; il database parte con eventi di prova intorno a Cesena (`tests/e2e/seed-events.mjs`); serve internet solo per il geocoder. La prima volta: `pnpm exec playwright install chromium` |
 | `pnpm test` | entrambi | |
 | `pnpm typecheck` | che tutto il TypeScript sia corretto | lo fa anche GitHub a ogni push |
 
@@ -80,11 +80,16 @@ Con `pnpm dev` avviato, su http://localhost:5173:
 - [ ] **Ricerca**: scrivi "Cesena" e premi la freccia → messaggio "Looking for events…", poi la barra sale e compaiono le card.
 - [ ] **Posizione**: il pulsante con il mirino chiede la posizione e scrive il luogo nella barra.
 - [ ] **Date**: icona calendario → "This weekend" → sotto la barra compare il chip con le date e la lista si restringe; la × lo toglie.
-- [ ] **Card**: toccala per aprirla; "Directions" apre Google Maps; il link porta alla pagina originale dell'evento.
-- [ ] **Lingua**: EN / IT in alto a destra.
+- [ ] **Card**: foto piccola a destra (o l'icona segnaposto); toccala per aprirla: link alla pagina dell'evento, foto grande
+  con autore e licenza, informazioni, "Directions" (apre Google Maps).
+- [ ] **"Already on during these days"**: la piccola "i" accanto al titolo spiega cosa vuol dire.
+- [ ] **Lingua**: EN / IT in alto a destra; in inglese anche titoli e descrizioni degli eventi, quando la fonte li traduce.
+- [ ] **Cambio scheda**: cerca, vai su Saved e torna su Events → la ricerca è ancora lì, senza ricaricare.
 - [ ] **Registrazione**: *Sign in → Create an account*. L'email di conferma arriva dal Gmail dell'app se l'SMTP è configurato,
   altrimenti è in http://localhost:5173/dev/mailbox. Dopo la conferma: icona account in alto e tutte le card, non solo 10.
 - [ ] **Google / Microsoft**: "Continue with…" nella pagina di accesso (compaiono solo se le chiavi sono in `.dev.vars`).
+- [ ] **Salvati**: con un account, il cuore sull'angolo della card salva l'evento; nella pagina Saved c'è con la foto, e
+  "Remind me" offre calendario del telefono, Outlook e promemoria email.
 - [ ] **Tema scuro**: con il sistema operativo in modalità scura.
 
 Per vedere chi è registrato nel database locale:
@@ -98,7 +103,7 @@ pnpm exec wrangler d1 execute DB --local --command "SELECT email, email_verified
 - [ ] Su https://whatsaroundme.app-factory.ch ripeti la lista qui sopra (al posto di `/dev/mailbox` l'email arriva davvero).
 - [ ] **Errori registrati** (server e browser dei visitatori, ultimi 3 giorni): dashboard Cloudflare → Workers →
   whats-around-me → Observability; cerca il codice mostrato sulla pagina d'errore.
-- [ ] **Log in tempo reale** del server mentre provi (errori, CPU usata da ogni richiesta, errore 1102 di CPU):
+- [ ] **Log in tempo reale** del server mentre provi (errori e CPU usata da ogni richiesta, da tenere più bassa possibile):
 
 ```bash
 pnpm logs:live

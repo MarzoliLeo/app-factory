@@ -91,4 +91,4 @@ Linear, Raycast, Cal.com, Arc.
 ## Ambienti e infrastruttura
 
 - Tre ambienti separati: local, development, production (ADR 0006).
-- Scraper come CronJob Kubernetes (ADR 0005): cluster locale in sviluppo, VPS da acquistare al momento della produzione.
+- Importatori e scraper su Cloudflare (ADR 0008, aggiorna la 0005): Worker in un repository separato, Cron Trigger + Queue, piano Workers Paid.

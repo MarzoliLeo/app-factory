@@ -1,0 +1,42 @@
+{
+  "name": "whats-around-me-event-contract",
+  "version": "1.0.0",
+  "description": "The shape of an event sent by the What's around me? importers to the app (zod schema + TypeScript types).",
+  "keywords": [
+    "events",
+    "zod",
+    "schema",
+    "cloudflare-workers"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/MarzoliLeo/app-factory.git",
+    "directory": "packages/event-contract"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "^3.2.7",
+    "zod": "^4.6.7"
+  }
+}

@@ -13,9 +13,8 @@ test("picking dates before a place keeps them for the search", async ({ page }) 
   await page.getByRole("searchbox", { name: "Where are you?" }).fill("Cesena");
   await page.getByRole("button", { name: "Search" }).click();
 
-  // Often the first search of a fresh server: it downloads the regional feeds (Italian and English, about 3.5 s each,
-  // while the other test files search at the same time), so it gets more than the default 5 seconds.
-  await expect(page).toHaveURL(/q=Cesena&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/, { timeout: 15_000 });
+  // The first search of a fresh server also asks the geocoder where Cesena is: more than the default 5 seconds.
+  await expect(page).toHaveURL(/q=Cesena&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/, { timeout: 10_000 });
   await expect(page.getByRole("heading", { name: /^Near Cesena · / })).toBeVisible();
 });
 
@@ -40,7 +39,6 @@ test("the dates in the heading open the events per day, and a day shows only its
   const days = panel.getByRole("button", { name: /: \d+ events?$/ });
   await expect(days).toHaveCount(7);
   const lastDay = days.last();
-  test.skip(await lastDay.isDisabled(), "No events near Cesena on the last day this week");
 
   await lastDay.click();
   await expect(panel).toBeHidden();

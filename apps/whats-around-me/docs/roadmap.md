@@ -21,14 +21,14 @@ da dove ripartire oggi è in [todo.md](todo.md).
 | App | React Router 7 su Cloudflare Workers | ✅ online |
 | Dati | Cloudflare D1: account oggi, eventi e iscrizioni dopo (ADR 0007) | ✅ |
 | Accesso | Better Auth: email + password con verifica, Google, Microsoft; sessione di un anno | ✅ |
-| Email | SMTP con un Gmail dedicato; Resend quando ci sarà un dominio | ✅ |
+| Email | SMTP con un Gmail dedicato; Resend con un indirizzo `@app-factory.ch` più avanti | ✅ |
 | Luoghi | Photon, con Nominatim di riserva (OpenStreetMap) | ✅ |
 | Distanza e tempo | stima dalla distanza; percorsi veri (OpenRouteService) più avanti | ✅ stima |
-| Eventi | API ufficiali per prime, poi scraper dedicati (ADR 0005) | ✅ Emilia-Romagna Turismo |
+| Eventi | API ufficiali per prime, poi scraper; importatori su Cloudflare (ADR 0008) | ✅ Emilia-Romagna Turismo |
 | Mappa | MapLibre + OpenFreeMap (nessuna chiave) | fase 11 |
 
-**Fonti degli eventi**, in ordine di preferenza: API ufficiali → scraper per le fonti senza API (un repository e
-un'immagine Docker per fonte, CronJob su Kubernetes) → ricerca AI sul web → organizzatori che inseriscono i propri
+**Fonti degli eventi**, in ordine di preferenza: API ufficiali → importatori e scraper per le fonti senza API (un repository dati,
+un importatore per fonte su Cloudflare, Cron Trigger + Queue, ADR 0008) → ricerca AI sul web → organizzatori che inseriscono i propri
 eventi (la via per guadagnare). Solo eventi rilevanti; per ogni fonte si documenta il rate limit
 ([event-sources.md](event-sources.md)).
 
@@ -56,8 +56,8 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   Da fare più avanti: un'immagine generata con l'AI per gli eventi senza foto.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
-  - database degli eventi popolato ogni giorno da importatori schedulati (un'immagine Docker per fonte); l'app legge
-    solo dal database, con una cache davanti. Analisi, decisioni e passi in [event-import.md](event-import.md);
+  - database degli eventi popolato ogni giorno da importatori su Cloudflare (Cron Trigger + Queue, un importatore per
+    fonte, repository separato); l'app legge solo dal database, con una cache davanti. Analisi, decisioni e passi in [event-import.md](event-import.md);
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
@@ -68,12 +68,11 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 
 Trasversali a tutte le fasi: test automatici, controllo grafico su telefono e computer in chiaro e scuro, documentazione aggiornata.
 
-## Cosa si sblocca pagando (rimandato: per le prove restiamo sul gratuito)
+## Cosa si sblocca pagando
 
 | Spesa | Costo | Cosa sblocca |
 |---|---|---|
-| Piano **Workers Paid** | 5 $/mese | CPU fino a 30 s per richiesta invece di 10 ms: registrazione con password sempre sicura (sul gratuito può fallire con l'errore 1102); limiti molto più alti per richieste, D1 e KV; code per gli importatori |
+| Piano **Workers Paid** (deciso da Leo il 2026-12-12) | 5 $/mese | CPU fino a 5 minuti per richiesta (30 s di default) invece di 10 ms, quindi niente più errore 1102; limiti molto più alti per richieste, D1 e KV; Cron Trigger, Queue e Workflows per gli importatori (fase 9) |
 | **Dominio** nostro ✅ `app-factory.ch` (gratis fino al 12/12/2027) | rinnovo: vedi todo | email da un indirizzo nostro con Resend (3.000/mese gratis); cache di Cloudflare attiva; indirizzo professionale |
-| VPS per Kubernetes | ~4-5 €/mese | importatori e scraper schedulati (fase 9) |
+| Browser Rendering | a consumo, solo se servirà | scraper per siti che funzionano solo in un browser vero |
 
-Con il piano gratuito l'accesso con Google e Microsoft non ha il problema della CPU (nessuna password da controllare).

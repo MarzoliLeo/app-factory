@@ -1,0 +1,6 @@
+// Type-checks the tests (src/ is compiled by ../tsconfig.json; the tests are never published).
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "rootDir": ".." },
+  "include": ["."]
+}

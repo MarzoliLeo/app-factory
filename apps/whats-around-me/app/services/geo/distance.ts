@@ -15,3 +15,17 @@ export function distanceKm(from: Coordinates, to: Coordinates): number {
 function toRadians(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
+
+/** The square of coordinates that contains a circle: a fast first filter before measuring exact distances. */
+export function boxAround(center: Coordinates, radiusKm: number) {
+  const latitudeDelta = radiusKm / KM_PER_DEGREE_OF_LATITUDE;
+  const longitudeDelta = radiusKm / (KM_PER_DEGREE_OF_LATITUDE * Math.cos(toRadians(center.latitude)));
+  return {
+    south: center.latitude - latitudeDelta,
+    north: center.latitude + latitudeDelta,
+    west: center.longitude - longitudeDelta,
+    east: center.longitude + longitudeDelta,
+  };
+}
+
+const KM_PER_DEGREE_OF_LATITUDE = 111.32;

@@ -5,6 +5,7 @@ import { daysWithin, firstDayWithin, startedBefore } from "../../models/event-sc
 import type { Location } from "../../models/location";
 import { distanceKm } from "../geo/distance";
 import type { TravelTimeEstimator } from "../geo/travel-time-estimator";
+import type { EventFinder } from "./event-finder";
 import type { EventProvider, EventQuery } from "./event-provider";
 import type { Locale } from "../../i18n/messages";
 
@@ -15,7 +16,7 @@ export interface EventSearchResult {
 }
 
 /** Asks every provider for events near a location in a range of days, and turns them into one sorted list. */
-export class EventSearchService {
+export class EventSearchService implements EventFinder {
   private static readonly RADIUS_KM = 40;
 
   constructor(

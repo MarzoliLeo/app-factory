@@ -4,11 +4,10 @@
 
 import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
+import { CachedEventFinder, type SearchResultStore } from "./events/cached-event-finder";
 import { EventSearchService } from "./events/event-search-service";
+import { StoredEventProvider } from "./events/stored-event-provider";
 import type { EventProvider } from "./events/event-provider";
-import { EmiliaRomagnaTourismProvider } from "./events/providers/emilia-romagna-tourism/emilia-romagna-tourism-provider";
-import { ErtClient } from "./events/providers/emilia-romagna-tourism/ert-client";
-import { ErtEventMapper } from "./events/providers/emilia-romagna-tourism/ert-event-mapper";
 import { TicketmasterClient } from "./events/providers/ticketmaster/ticketmaster-client";
 import { TicketmasterEventMapper } from "./events/providers/ticketmaster/ticketmaster-event-mapper";
 import { TicketmasterProvider } from "./events/providers/ticketmaster/ticketmaster-provider";
@@ -21,6 +20,9 @@ import { PhotonGeocoder } from "./geo/photon-geocoder";
 import { ErrorLogger } from "./logging/error-logger";
 import { ReminderSender } from "./saved/reminder-sender";
 import { SavedEventRepository } from "./saved/saved-event-repository";
+import { EventImportService } from "./import/event-import-service";
+import { ImportRunRepository } from "./import/import-run-repository";
+import { StoredEventRepository } from "./import/stored-event-repository";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
 import { FetchJsonFetcher, type JsonFetcher } from "./http/json-fetcher";
@@ -31,19 +33,15 @@ import { SmtpMailer } from "./mail/smtp-mailer";
 import { enabledSocialProviders, socialProvidersFromEnv, type SocialProvider } from "./auth/social-providers";
 
 const USER_AGENT = "whats-around-me/0.1";
-const SIX_HOURS = 6 * 60 * 60;
-/**
- * The regional feed sends all its events (~630 KB) in one answer that takes 3 s from here and sometimes more than 6 s
- * from Cloudflare: with the default 6 s limit, visitors landing on a fresh server got an empty list (2026-12-11).
- * It is fetched at most once per server instance every six hours, so waiting longer once is the right trade.
- */
-const REGIONAL_FEED_TIMEOUT_MS = 20_000;
+/** Events change once a day: the same search is answered from the cache for an hour. */
+const ONE_HOUR = 60 * 60;
 /** Places do not move: cache geocoding for a long time, as the free services ask. */
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
 // State that must outlive a single request lives at module level: it lasts as long as the server instance.
 const memoryCache: MemoryCacheStore = new Map();
 const geocoderCircuits: CircuitBreakerState = new Map();
+const searchResults: SearchResultStore = new Map();
 const errorLogger = new ErrorLogger();
 
 export function createErrorLogger(): ErrorLogger {
@@ -93,6 +91,11 @@ function createMailer(env: Env): Mailer {
   };
 }
 
+export function createEventImportService(env: Env): EventImportService {
+  const db = createDatabase(env.DB);
+  return new EventImportService(new StoredEventRepository(db), new ImportRunRepository(db));
+}
+
 export function createSavedEventRepository(env: Env): SavedEventRepository {
   return new SavedEventRepository(createDatabase(env.DB));
 }
@@ -105,9 +108,14 @@ export function createReminderSender(env: Env): ReminderSender {
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
-  const slowHttp = new FetchJsonFetcher(USER_AGENT, REGIONAL_FEED_TIMEOUT_MS);
-  const events = new EventSearchService(createProviders(env, http, slowHttp), new TravelTimeEstimator());
+  const search = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
+  const events = new CachedEventFinder(search, ONE_HOUR, searchResults, workersCache());
   return new FindEventsUseCase(createGeocoder(http), events);
+}
+
+/** The Cloudflare cache of this data centre; missing in unit tests, where everything simply passes through. */
+function workersCache(): Cache | undefined {
+  return typeof caches === "undefined" ? undefined : (caches as unknown as { default?: Cache }).default;
 }
 
 /** Two cache layers: server memory first, then the Cloudflare cache (works on custom domains), then the network. */
@@ -124,10 +132,12 @@ function createGeocoder(http: JsonFetcher): Geocoder {
   ]);
 }
 
-function createProviders(env: Env, http: JsonFetcher, slowHttp: JsonFetcher): EventProvider[] {
-  const providers: EventProvider[] = [
-    new EmiliaRomagnaTourismProvider(new ErtClient(cached(slowHttp, SIX_HOURS)), new ErtEventMapper()),
-  ];
+/**
+ * Our database (filled every day by the importers) for every source. Ticketmaster is still asked live, until it gets
+ * its own importer (step 9.5 of docs/event-import.md).
+ */
+function createProviders(env: Env, http: JsonFetcher): EventProvider[] {
+  const providers: EventProvider[] = [new StoredEventProvider(new StoredEventRepository(createDatabase(env.DB)))];
   if (env.TICKETMASTER_API_KEY) {
     const client = new TicketmasterClient(http, env.TICKETMASTER_API_KEY);
     providers.push(new TicketmasterProvider(client, new TicketmasterEventMapper()));

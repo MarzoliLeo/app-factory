@@ -1,4 +1,5 @@
 import type { EventListing } from "../../../models/event-listing";
+import { useHydrated } from "../../../hooks/use-hydrated";
 import { useLocale, useMessages } from "../../../hooks/use-messages";
 import { formatKm } from "../../../i18n/format";
 import { SaveButton } from "../../saved/save-button";
@@ -24,13 +25,16 @@ type Props = {
 
 /**
  * One event. Closed: date sign, category, title, source excerpt, distance, a small picture with the heart to save it.
- * Open: the link to the event's page, the picture in large with its credit, facts and directions. Built on <details>, so it opens and closes even without JavaScript.
+ * Open: the link to the event's page, the picture in large with its credit, facts and directions.
  * The heart sits outside <details>, so tapping it saves without opening or closing the card.
+ * The open part is hidden until tapped, so the server does not render it: it was more than half of each card's HTML
+ * and of the server's CPU for a search (measured 2026-12-13). The browser adds it right after the page loads.
  */
 export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
+  const hydrated = useHydrated();
 
   return (
     <div className="event-card relative" style={{ "--index": index } as React.CSSProperties}>
@@ -50,17 +54,19 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           <EventPhoto image={event.image} className="size-18 rounded-control group-open:hidden" />
         </summary>
 
-        <div className="grid gap-3 px-3 pb-3">
-          <SourceLink source={event.source} />
-          {event.image && (
-            <figure className="grid gap-1">
-              <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-control" />
-              <PhotoCredit image={event.image} />
-            </figure>
-          )}
-          <EventFacts event={event} />
-          <EventActions event={event} />
-        </div>
+        {hydrated && (
+          <div className="grid gap-3 px-3 pb-3">
+            <SourceLink source={event.source} />
+            {event.image && (
+              <figure className="grid gap-1">
+                <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-control" />
+                <PhotoCredit image={event.image} />
+              </figure>
+            )}
+            <EventFacts event={event} />
+            <EventActions event={event} />
+          </div>
+        )}
       </details>
       <div className="absolute top-1 right-1 rounded-full bg-surface/85 shadow-sm backdrop-blur-sm">
         <SaveButton event={event} day={day} saved={saved} />

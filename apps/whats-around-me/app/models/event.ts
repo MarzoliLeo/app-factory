@@ -1,27 +1,13 @@
 // What an event is for this app, independent of where it comes from.
 // Every source is translated into this shape. UI labels for these values live in app/i18n.
 
+import type { EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
+
 import type { Coordinates } from "./location";
 
-export const EVENT_CATEGORIES = [
-  "music",
-  "theatre",
-  "film",
-  "art",
-  "fair",
-  "food-festival",
-  "celebration",
-  "sport",
-  "family",
-  "other",
-] as const;
-
-export type EventCategory = (typeof EVENT_CATEGORIES)[number];
-
-/** Who the event suits best: from the source when it says so, otherwise estimated from the category. */
-export const SUGGESTED_COMPANIES = ["solo", "couple", "friends", "family", "large-group", "everyone"] as const;
-
-export type SuggestedCompany = (typeof SUGGESTED_COMPANIES)[number];
+// Categories and companions are part of the contract with the importers: one list for both sides.
+export { EVENT_CATEGORIES, SUGGESTED_COMPANIES } from "whats-around-me-event-contract";
+export type { EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
 
 export interface EventSource {
   /** Machine name of the provider, e.g. "ticketmaster". */

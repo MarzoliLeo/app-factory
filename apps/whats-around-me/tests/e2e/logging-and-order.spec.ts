@@ -21,7 +21,6 @@ test("events already running are listed after the dated ones, with their last da
   await page.goto(`/?q=Cesena&from=${day(0)}&to=${day(1)}`);
   await expect(page.getByRole("heading", { name: /Near Cesena/ })).toBeVisible();
   const ongoing = page.getByRole("heading", { name: /^Already on during these days/ });
-  test.skip((await ongoing.count()) === 0, "No event near Cesena started before today");
   await expect(page.locator(".event-card").filter({ hasText: /^until/i }).first()).toBeVisible();
 
   // The "i" explains the heading, and a tap anywhere else closes it.

@@ -1,5 +1,8 @@
 # Fonti eventi: scraper separati, in container, schedulati come CronJob Kubernetes
 
+> **Superata in parte dall'[ADR 0008](0008-importers-on-cloudflare.md)** (2026-12-12): gli importatori girano su
+> Cloudflare (Cron Trigger + Queue, piano Workers Paid), non su Kubernetes. Le regole per ogni scraper qui sotto restano valide.
+
 Gli eventi che nessuna API copre (sagre, fiere di paese, feste patronali) arrivano da **scraper indipendenti**: uno per fonte, ognuno nel suo repository, impacchettato come immagine Docker ed eseguito come `CronJob` su un cluster Kubernetes (in locale per ora). Decisione di Leo: una fonte, una volta fatta, cambia di rado, quindi tenerla isolata costa poco e ne rende semplici il rilascio e la sostituzione.
 
 Regole per ogni scraper:

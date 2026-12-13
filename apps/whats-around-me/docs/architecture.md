@@ -125,6 +125,7 @@ app/                        codice dell'app (React)
 └── env.d.ts                tipi dei segreti
 server/                     IL SERVER CLOUDFLARE
 ├── worker.ts               richieste → React Router; ogni mattina → pulizia del database e promemoria via email
+├── event-import-entrypoint.ts  EventImport: gli importatori salvano gli eventi qui (service binding)
 └── cloudflare-context.ts   chiave tipizzata con cui le pagine leggono `env`
 tests/                      TEST, separati dall'app
 ├── unit/                   logica pura (date, traduzione dei dati), con Vitest
@@ -133,13 +134,14 @@ tests/                      TEST, separati dall'app
 
 ### Principi e pattern usati
 
-- **Single responsibility**: ogni classe fa una cosa. Per una fonte: `ErtClient` parla con l'API,
-  `ErtEventMapper` traduce i dati nel nostro modello, `EmiliaRomagnaTourismProvider` li combina.
-- **Strategy**: tutte le fonti implementano `EventProvider`; `EventSearchService` le usa senza sapere quali sono.
-  Aggiungere una fonte = una nuova cartella in `providers/` + una riga in `container.ts` (open/closed).
+- **Single responsibility**: ogni classe fa una cosa. Per Ticketmaster: `TicketmasterClient` parla con l'API,
+  `TicketmasterEventMapper` traduce i dati nel nostro modello, il provider li combina.
+- **Strategy**: tutte le fonti implementano `EventProvider` (`StoredEventProvider` = il nostro database, Ticketmaster);
+  `EventSearchService` le usa senza sapere quali sono.
 - **Dependency injection** e **composition root**: le classi ricevono le dipendenze nel costruttore;
   solo [container.ts](../app/services/container.ts) sceglie le implementazioni concrete.
-- **Decorator**: `MemoryCachedJsonFetcher` e `CachedJsonFetcher` hanno la stessa interfaccia di `FetchJsonFetcher` e aggiungono la cache.
+- **Decorator**: `CachedEventFinder` ha la stessa interfaccia di `EventSearchService` e aggiunge la cache dei risultati;
+  `MemoryCachedJsonFetcher` e `CachedJsonFetcher` fanno lo stesso per le chiamate HTTP (geocoder).
 - **Chain of Responsibility**: `FallbackGeocoder` prova Photon, e se fallisce Nominatim.
 - **Circuit Breaker**: `CircuitBreakerGeocoder` mette in pausa per 5 minuti un servizio che ha appena fallito.
 - **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza
@@ -152,7 +154,10 @@ tests/                      TEST, separati dall'app
 2. `pages/events.tsx` → `loader` usa `readSearchRequest`: luogo, e date controllate (niente giorni passati,
    inizio non dopo la fine, al massimo un anno; senza date: oggi + 60 giorni).
 3. `FindEventsUseCase` chiede al geocoder le coordinate di Cesena.
-4. `EventSearchService` chiede gli eventi a tutte le fonti in parallelo (se una fallisce, le altre continuano) e tiene
+4. `CachedEventFinder` risponde dalla cache se la stessa ricerca (coordinate arrotondate a ~100 m, date, lingua) è
+   stata fatta nell'ultima ora. Altrimenti `EventSearchService` chiede gli eventi a tutte le fonti in parallelo: il
+   nostro database (`StoredEventProvider`: riquadro intorno al luogo sull'indice delle coordinate, poi distanza esatta;
+   di un evento in più luoghi resta il più vicino) e Ticketmaster se attivo. Se una fonte fallisce le altre continuano; tiene
    solo quelli che sono in corso in quelle date: per gli eventi con giorni precisi ("ogni domenica") almeno uno dei
    giorni deve cadere nell'intervallo.
 5. Ogni evento riceve distanza, tempo di viaggio e primo giorno utile nell'intervallo; la lista viene ordinata:
@@ -162,19 +167,14 @@ tests/                      TEST, separati dall'app
    tutti con la data di oggi (`startedBefore` in `models/event-schedule.ts`).
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con luogo e date (le date aprono gli eventi per giorno) e le card; le animazioni partono.
-   Il cuore per salvare è sull'angolo della card chiusa, fuori da `<details>`: toccarlo non apre la card.
-   Ogni card ha la **foto dell'evento** presa dalla fonte (`image` nel modello `Event`): piccola a destra nella card chiusa,
-   grande con autore e licenza nella card aperta (`EventPhoto`, `PhotoCredit`). Mentre scarica la cornice luccica, poi la
-   foto entra a fuoco; se manca o non si carica compare un'icona segnaposto (in futuro: un'immagine generata per l'evento).
-   Le foto arrivano direttamente dal sito della fonte (CDN della Regione), non passano dal nostro server.
-   Nella card aperta l'ordine è: link alla pagina dell'evento, foto con crediti, informazioni, Indicazioni.
-   La stessa foto compare nelle card della pagina Salvati (fa parte della copia salvata dell'evento).
+   Il cuore per salvare sta sulla card chiusa, fuori da `<details>`. Ogni card ha la foto della fonte (`EventPhoto`,
+   con autore e licenza nella card aperta, icona segnaposto se manca); le foto arrivano dal sito della fonte, non dal
+   nostro server.
 
-**Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). La Regione
-scrive tutto in italiano e traduce in inglese la maggior parte degli eventi (122 su 137 a dicembre 2026): per chi usa
-l'inglese il server scarica i due elenchi insieme e sostituisce titolo, sottotitolo, estratto, orari e link con quelli
-inglesi quando ci sono (`ert-translation.ts`); gli altri restano in italiano. Se l'elenco inglese non risponde, la
-ricerca funziona lo stesso in italiano. Un evento salvato resta nella lingua in cui è stato salvato.
+**Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). Ogni evento
+in D1 ha i testi della fonte più le traduzioni che la fonte offre (`translations.en`): per chi usa l'inglese titolo,
+descrizione, orari e link inglesi sostituiscono quelli italiani quando ci sono. Un evento salvato resta nella lingua in
+cui è stato salvato.
 
 **Cambiare scheda non perde la ricerca.** La scheda Eventi porta all'ultima ricerca fatta (`services/search/last-search.ts`,
 tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clientLoader` di `pages/events.tsx` tiene per
@@ -190,35 +190,37 @@ inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`),
   - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
   - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso.
 
-## Da dove arrivano i dati oggi
+## Da dove arrivano i dati
 
-Gli eventi non sono ancora nel nostro database: a ogni ricerca il server interroga le fonti **al momento**, passando da una cache.
+Gli eventi stanno nella tabella `event` di D1, riempita ogni giorno dagli importatori (repository separato) attraverso
+l'entrypoint `EventImport` (`server/event-import-entrypoint.ts`, service binding): regole e motivi in
+[event-import.md](event-import.md). Durante una ricerca il server non scarica eventi da nessuna parte.
 
-| Cosa | Quando viene chiesto alla fonte | Cache |
+| Cosa | Da dove | Cache |
 |---|---|---|
-| Eventi Emilia-Romagna Turismo | tutti gli eventi della regione, non per luogo; distanza e date le filtriamo noi | 6 ore |
-| Coordinate di un luogo (Photon / Nominatim) | per ogni luogo nuovo | 30 giorni |
-| Ticketmaster (quando attivo) | per ogni ricerca, con coordinate, raggio e date | nessuna |
+| Eventi | D1 (`StoredEventProvider`) | risultati della ricerca 1 ora |
+| Coordinate di un luogo (Photon / Nominatim) | al momento, per ogni luogo nuovo | 30 giorni |
+| Ticketmaster (quando attivo) | al momento, con coordinate, raggio e date | risultati della ricerca 1 ora |
 
-Le cache sono due, una dentro l'altra (`app/services/container.ts`):
-1. **Memoria del server** (`MemoryCachedJsonFetcher`): funziona ovunque, anche su `*.workers.dev`. È un aiuto, non un archivio.
-2. **Cache di Cloudflare** (`CachedJsonFetcher`): condivisa nello stesso data center, attiva solo su un dominio nostro.
-   Dal dominio `whatsaroundme.app-factory.ch` (2026-12-12) è attiva; sul vecchio indirizzo `*.workers.dev`, che ora
-   rimanda al dominio, non lo era.
+Ogni cache ha due livelli, uno dentro l'altro (`app/services/container.ts`): la **memoria del server** (veloce, ma
+ogni server ha la sua e la perde quando si spegne) e la **Cache di Cloudflare** (condivisa nello stesso data center,
+attiva solo sul nostro dominio). Una ricerca in cui una fonte non ha risposto non viene mai tenuta.
 
-**Dove andremo** (fase 9): importatori schedulati che ogni giorno scaricano gli eventi di tutte le zone e li scrivono
-in D1; l'app leggerà solo dal database, con una cache davanti. Così nessuna ricerca toccherà le fonti esterne.
-Analisi e passi in [event-import.md](event-import.md).
+## Limiti della piattaforma
 
-## Limiti della piattaforma (piano gratuito di Cloudflare Workers)
+Dal 2026-12-12 si passa al piano **Workers Paid** (deciso da Leo). I limiti che contano:
 
-| Limite | Valore | Situazione oggi |
+| Limite | Gratuito | Workers Paid |
 |---|---|---|
-| Richieste al giorno | 100.000 | ampiamente sotto con i tester |
-| CPU per richiesta | 10 ms (le attese di rete non contano) | il limite più stretto. Oltre, Cloudflare può interrompere la richiesta con l'errore 1102 e mostrare una sua pagina d'errore. Misurato l'11 dicembre: una ricerca con le card disegnate dal server costava 15–29 ms, quasi tutti per creare i formattatori di date e numeri (`Intl`, ~0,15 ms l'uno): ora sono creati una volta e riusati (`i18n/format.ts`). La sessione si legge una volta per richiesta e mai senza il cookie. La CPU di ogni richiesta si vede con `pnpm logs:live` |
-| Sotto-richieste per richiesta | 50 | al massimo ~6 |
-| Dimensione del server | 3 MB compressi | ~200 KB |
-| D1 | 5 milioni di righe lette e 100.000 scritte al giorno | molto sotto |
+| CPU per richiesta (le attese di rete non contano) | 10 ms, oltre c'è l'errore 1102 | 30 s di default, fino a 5 minuti |
+| Richieste | 100.000 al giorno | 10 milioni al mese incluse |
+| D1 | 5 milioni di righe lette e 100.000 scritte al giorno | 25 miliardi lette e 50 milioni scritte al mese |
+| Cron Trigger | 5 per account | 250 per account |
+
+**La CPU resta da tenere al minimo** anche sul piano a pagamento: è tempo d'attesa per il visitatore e, con molto
+traffico, costo. Si controlla dopo ogni rilascio con `pnpm logs:live`. Misure: l'11 dicembre una ricerca costava
+15–29 ms, quasi tutti per creare i formattatori di date (`Intl`): ora sono riusati (`i18n/format.ts`). Il 12 dicembre
+13–38 ms, da ridurre (passo 9.0 di [event-import.md](event-import.md)).
 
 ## Account e sicurezza
 

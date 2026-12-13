@@ -1,33 +1,24 @@
 # Fonti di eventi
 
-Catalogo delle fonti, zona per zona. Regola (ADR 0005): **prima l'API**, poi feed (JSON, XML, iCal, RSS), solo alla fine HTML. Solo fonti con eventi rilevanti e aggiornati.
+Catalogo delle fonti, zona per zona. Regola (ADR 0005 e 0008): **prima l'API**, poi feed (JSON, XML, iCal, RSS), solo alla fine HTML. Solo fonti con eventi rilevanti e aggiornati.
 
 Ogni fonte riporta nelle Note il suo **rate limit** (header `X-RateLimit-*`, termini d'uso, comportamento sul 429), verificato con una chiamata vera prima di integrarla. Il codice deve restare sotto il limite: cache, importatori schedulati, pause e ritentativi sul 429.
 
 Stato: ✅ verificata con una chiamata vera · 🔍 da verificare · ❌ scartata
 
-## Come funziona la ricerca
+## Note sulle fonti attive
 
-Gli eventi **non sono legati a una città**: sono legati a un punto sulla mappa.
+Come si svolge una ricerca (raggio di 40 km, 60 giorni, ordine della lista): [architecture.md](architecture.md),
+"Il percorso di una ricerca".
 
-1. Il testo scritto ("Bologna") o la posizione del telefono diventano **coordinate** (geocoding, vedi sotto).
-2. Ogni fonte attiva restituisce i suoi eventi con le coordinate del luogo dove si svolgono.
-3. Teniamo gli eventi che si svolgono **entro 40 km** da quel punto e **nei prossimi 60 giorni**
-   (o nelle date scelte), ordinati per data e poi per distanza. Un evento di più giorni compare una volta sola,
-   con il primo giorno utile; il filtro per giorno sopra la lista mostra tutti gli eventi in corso quel giorno.
-
-Per questo Bologna e Cesena danno risultati diversi (centri diversi, cerchi da 40 km diversi), ma in parte
-sovrapposti: un evento a Forlì compare sia cercando Cesena (circa 20 km) sia cercando Forlì.
-Raggio e finestra sono costanti in `app/services/events/event-search-service.ts`.
-
-La fonte Emilia-Romagna Turismo non permette di chiedere "gli eventi vicino a questo punto": scarichiamo
-tutti i suoi eventi attivi della regione (poche centinaia, in cache 6 ore) e filtriamo noi per distanza.
-Ticketmaster invece accetta direttamente coordinate e raggio.
+Dal 2026-12-13 la Regione non viene più interrogata durante le ricerche: l'importatore (repository
+`whats-around-me-data`, licenza e rate limit in `docs/sources.md` di quel repository) la legge una volta al giorno e
+l'app cerca nel suo database. Ticketmaster per ora è ancora interrogato al momento (diventa un importatore in 9.5).
 
 Come leggiamo le date di Emilia-Romagna Turismo: ogni evento ha `from`, `to` e a volte la lista dei giorni (`dates`).
 Senza lista l'evento è continuo (una mostra, ogni giorno da `from` a `to`). Con la lista vale solo nei giorni elencati.
 Eccezione: una lista di **soli due giorni**, uguali a `from` e `to` e distanti più di 14 giorni, è in realtà un evento
-continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in `ErtEventMapper.scheduledDays`.
+continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in `ErtEventMapper.scheduledDays` (repository dati).
 
 ## Copertura attuale
 
@@ -76,8 +67,8 @@ Per la produzione servirà un geocoder con limiti chiari (un'istanza Photon nost
 
 - [Emilia-Romagna Turismo, specifica e avvisi delle API](https://github.com/APT-Servizi/openapi-ert)
 - **Traduzioni** (Emilia-Romagna Turismo): parametro `lang` (`it`, `en`, …). L'elenco italiano ha tutti gli eventi,
-  quello inglese circa il 90%, con gli stessi id. Per i visitatori in inglese chiediamo entrambi (in parallelo, ognuno
-  con la sua cache di 6 ore): una richiesta in più ogni 6 ore per server, nessun limite dichiarato dalla fonte.
+  quello inglese circa il 90%, con gli stessi id. L'importatore li legge entrambi e salva i testi inglesi in
+  `translations.en`.
 - **Foto degli eventi** (Emilia-Romagna Turismo): campo `attachments`, prendiamo quella con `is_primary` (a dicembre 2026
   ce l'hanno tutti i 137 eventi). Ogni foto ha la sua licenza, quasi sempre Creative Commons **non commerciale**
   (BY-NC-SA, BY-NC-ND, BY-NC): mostriamo sempre autore e licenza nella card aperta. Prima di qualsiasi uso commerciale

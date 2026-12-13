@@ -1,195 +1,179 @@
 # Import degli eventi: analisi e roadmap
 
-Proposta di Leo del 2026-12-12: smettere di interrogare le fonti a ogni ricerca. Ogni fonte ha un suo **importatore**
-(uno scraper, oppure un lettore di API) in un'immagine Docker, eseguito ogni giorno. Gli importatori scrivono nel nostro
-database e la ricerca legge solo da lì, con una cache davanti. Ogni importatore è monitorato e manda un allarme quando
-fallisce.
+Obiettivo di Leo (2026-12-12): coprire quante più zone possibile, partendo dall'Emilia-Romagna, poi Ticino, tutta
+l'Italia e tutta la Svizzera. Le fonti non si interrogano più a ogni ricerca: ogni fonte ha un suo **importatore**
+(un lettore di API o, solo se non c'è altro, uno scraper) eseguito **una volta al giorno**. Gli importatori riempiono il
+nostro database e la ricerca fa solo una query, con una cache davanti. Ogni importatore è monitorato: quando fallisce
+arriva un allarme, e in futuro un agente ne cercherà la causa e proporrà la correzione.
 
-Questo documento contiene l'analisi della proposta, i punti da decidere e le fasi di lavoro. Riprende e aggiorna
-l'[ADR 0005](../../../docs/adr/0005-scrapers-as-kubernetes-cronjobs.md).
+**Decisione del 2026-12-12: tutto su Cloudflare, piano Workers Paid** (5 $/mese), senza Kubernetes, VPS né Redis.
+Sostituisce la prima proposta (GitHub Actions, poi k3s) e la scelta intermedia (Kubernetes su VPS Hetzner): stessa
+idea, molta meno manutenzione. Decisione registrata nell'[ADR 0008](../../../docs/adr/0008-importers-on-cloudflare.md),
+che aggiorna l'[ADR 0005](../../../docs/adr/0005-scrapers-as-kubernetes-cronjobs.md).
 
-## Com'è oggi e perché va cambiato
+## Perché
 
-Oggi a ogni ricerca il Worker scarica dalla Regione l'elenco di tutti gli eventi: circa 630 KB in italiano, più altri
-550 KB in inglese per chi usa l'inglese. Poi lo legge e calcola le distanze. Una cache in memoria aiuta, ma ogni server
-appena avviato ricomincia da capo. Le conseguenze:
+Oggi ogni ricerca scarica dalla Regione l'intero elenco (circa 630 KB, più 550 KB in inglese): attese fino a 3,5 s su
+un server appena avviato, 13–38 ms di CPU, e se la fonte è lenta o cambia la ricerca si rompe. Con gli importatori la
+fonte riceve una richiesta al giorno e la ricerca legge solo il nostro database. La Regione ha un'API (CC BY): per lei
+basta un lettore di API; lo scraping serve solo per le fonti senza API.
 
-- **Attesa**: la prima ricerca su un server nuovo aspetta la fonte, circa 3,5 secondi, a volte di più. Il 2026-12-11,
-  quando la fonte ha superato i 6 secondi, il collega di Leo ha visto la lista vuota.
-- **CPU**: leggere 600 KB di JSON supera da solo i 10 ms di CPU per richiesta del piano gratuito.
-- **Fragilità**: se la fonte cambia indirizzo o è giù, la nostra ricerca si rompe nello stesso momento.
-- **Rispetto della fonte**: la fonte riceve una richiesta per ogni server avviato. Un importatore ne fa una al giorno.
-
-Una precisazione: la Regione (Emilia-Romagna Turismo) **ha** un'API pubblica di open data, con licenza CC BY. Per lei
-non serve scraping: l'importatore legge l'API. Lo scraping (leggere l'HTML delle pagine) servirà per le fonti che
-un'API non l'hanno, come Pro Loco, comuni e siti di sagre. Per il resto dell'architettura la differenza non conta:
-è comunque un importatore.
-
-## L'architettura proposta, pezzo per pezzo
+## L'architettura
 
 ```
- GitHub (monorepo)                 Dove girano                 Cloudflare
- ─────────────────                 ───────────                 ──────────
- importers/<fonte>/   ──build──▶   immagine Docker   ──ogni──▶  POST /api/import/<fonte>
-   Dockerfile                      (GHCR)             giorno     (Worker, token per fonte)
-   src/                              │                              │
- packages/event-contract/            ▼                              ▼
-   schema JSON condiviso          esecutore:                     D1: tabella event
-                                  1) GitHub Actions (subito)        tabella import_run
-                                  2) Kubernetes k3s (più avanti)    │
-                                                                    ▼
-                                                              ricerca = query su D1
-                                                              + cache (memoria, poi Cache API)
+ Repository dati (separato)                 Cloudflare, stesso account                      App (app-factory)
+ ──────────────────────────                 ──────────────────────────                      ─────────────────
+ importers/<fonte>.ts        ─deploy─▶  Worker "importatori"
+ sources.ts (elenco fonti)                 │
+                                           │ Cron Trigger 03:00 UTC (uno o due in tutto)
+                                           ▼
+                                        Queue "import": un messaggio per fonte attiva
+                                           │  (nuovi tentativi automatici, poi "dead letter")
+                                           ▼
+                                        consumer: esegue l'importatore di quella fonte
+                                           │  legge API / feed / pagine, rispetta il rate limit
+                                           │
+                                           └──── service binding (RPC) ────▶  EventImport.save(fonte, eventi)
+                                                                                  controlla lo schema
+                                                                                  scrive in D1: event, import_run
+                                                                                        │
+                                       visitatore ──▶ ricerca = query su D1 + Cache API ◀┘
 ```
 
-### 1. Un importatore per fonte, ognuno con la sua immagine Docker: **sì**
+### 1. Un importatore per fonte: **sì**
 
-È la parte più solida della proposta. Ogni fonte è isolata: si rompe, si corregge e si rilascia da sola, e può essere
-scritta nel linguaggio più comodo (TypeScript, oppure Python per lo scraping). La stessa immagine gira identica sul PC,
-su GitHub Actions e su Kubernetes. È questo che rende l'esecutore sostituibile senza riscrivere niente.
+Ogni fonte è un modulo a sé (`importers/<fonte>.ts`) con la stessa interfaccia: scarica, trasforma nel contratto
+evento, restituisce gli eventi. Si rompe, si corregge e si rilascia da solo. Le fonti che usano la stessa piattaforma
+(molti Comuni hanno lo stesso tipo di sito) condividono un importatore "per piattaforma" con impostazioni diverse: meno
+codice da mantenere.
 
-### 2. Un solo repository per tutti gli importatori: **sì, dentro il monorepo**
+Ordine di preferenza, sempre: **API o open data** → **feed** (JSON, XML, iCal, RSS) → **aggregatori** con licenza →
+**scraping** solo se non c'è altro. Ogni scraper è manutenzione per sempre.
 
-Leo propone un repository strutturato per contenere tutti gli importatori; l'ADR 0005 ne prevedeva uno per fonte.
-Consiglio una cartella `importers/` nel monorepo esistente (ADR 0001):
-- il **contratto evento** (`packages/event-contract/`, uno schema JSON) è usato sia dagli importatori sia dall'app;
-  nello stesso repository una modifica al contratto e il suo uso cambiano insieme, in una sola pull request;
-- GitHub Actions costruisce solo l'immagine dell'importatore cambiato (filtro sui percorsi), quindi ogni importatore
-  resta indipendente come se avesse un repository suo;
-- ci sono un solo posto per segreti, controlli e documentazione.
+### 2. Repository separato: **sì** (decisione di Leo)
 
-### 3. Gli importatori non scrivono direttamente nel database: **confermato**
+Un repository dedicato all'estrazione dei dati per What's around me?, separato dalla Fabbrica. Nome da decidere
+(per esempio `whats-around-me-data`). Contiene il Worker degli importatori, l'elenco delle fonti, i test con pagine e
+risposte di esempio salvate e la documentazione di ogni fonte (licenza, termini d'uso, rate limit).
 
-Come già deciso nell'ADR 0005, ogni importatore manda gli eventi all'app con `POST /api/import/<fonte>`, autenticato
-con un token diverso per ogni fonte. L'app controlla i dati con lo stesso schema e li scrive in D1. Motivi:
-- D1 si raggiunge comodamente solo da un Worker. Da fuori servirebbe l'API REST di Cloudflare con un token che dà
-  accesso all'**intero** database;
-- un importatore difettoso o compromesso può solo mandare eventi che l'app controlla, mai cancellare account;
+### 3. Esecuzione: **Cron Trigger + Queue sul piano Workers Paid**
+
+Non serve un cron per fonte. Uno (o due) Cron Trigger al giorno mettono in coda **un messaggio per fonte**. La coda
+consegna ogni messaggio al consumer, che esegue quell'importatore da solo:
+- **isolamento**: una fonte lenta o rotta non blocca le altre;
+- **nuovi tentativi automatici** (per esempio 3, con attesa crescente); dopo l'ultimo il messaggio va nella coda
+  "dead letter" e parte l'allarme;
+- **rate limit**: la coda limita quanti importatori girano insieme; ogni importatore rispetta il limite della sua fonte;
+- **lancio a mano**: un comando mette in coda una sola fonte, per provarla dopo una correzione.
+
+Limiti del piano (luglio 2026): 250 Cron Trigger per account; consumer della coda fino a 5 minuti di CPU e 15 di durata;
+1 milione di operazioni di coda al mese incluse. Centinaia di fonti al giorno sono circa 30.000 operazioni al mese.
+Per una fonte enorme a molte pagine si può usare **Workflows** (passi che ripartono da dove si erano fermati).
+
+Cosa Cloudflare **non** copre e come si gestisce se capita:
+- solo JavaScript/TypeScript, niente Python: va bene, le librerie per leggere HTML ci sono;
+- siti che funzionano solo in un browser vero: **Browser Rendering** di Cloudflare (a consumo, oltre il piano);
+- siti che bloccano gli indirizzi di Cloudflare: una piccola VPS solo per quelle fonti, che manda gli eventi con lo
+  stesso contratto. Si decide se e quando succede.
+
+### 4. Gli importatori non scrivono direttamente nel database: **confermato**
+
+Il Worker degli importatori chiama l'app con un **service binding** (una chiamata diretta tra Worker dello stesso
+account, senza passare da internet e senza token pubblici): `EventImport.save(fonte, eventi)`. L'app controlla gli
+eventi con lo schema e li scrive in D1. Così:
+- l'app resta l'unica proprietaria del database e delle migrazioni;
+- un importatore difettoso può solo mandare eventi che vengono controllati, mai toccare gli account;
 - la regola su cosa è un evento valido sta in un posto solo.
 
-### 4. Dove far girare gli importatori: **prima GitHub Actions, poi Kubernetes quando serve davvero**
-
-Qui la proposta va calibrata. Un importatore fa **una richiesta al giorno** e lavora per pochi secondi. Un cluster
-Kubernetes acceso 24 ore su 24 per qualche minuto di lavoro al giorno è molto più del necessario, e ha un costo di
-manutenzione reale: aggiornamenti di sicurezza del server, certificati, disco, accessi. Le opzioni:
-
-| Esecutore | Costo | Pro | Contro |
-|---|---|---|---|
-| **Cron Trigger di Cloudflare** | gratis | già usato | 5 per account e **10 ms di CPU** ciascuno sul gratuito: non bastano per leggere il feed della Regione; niente Docker, niente Python |
-| **GitHub Actions programmate** | gratis (2.000 minuti/mese sui repository privati; un importatore usa circa 1 minuto al giorno) | Docker e qualsiasi linguaggio, log di ogni esecuzione, **email automatica se fallisce**, zero server da gestire | orario non preciso (qualche minuto di ritardo nelle ore di punta); con decine di importatori pesanti i minuti finiscono |
-| **k3s su Oracle Cloud "Always Free"** | gratis (fino a 4 core ARM e 24 GB) | vero Kubernetes, CronJob, nessun limite di minuti | serve una carta di credito per registrarsi; capacità ARM spesso esaurita in certe regioni; Oracle può recuperare le istanze inattive; il server lo gestiamo noi |
-| **k3s su una VPS** (es. Hetzner, ~4–5 €/mese) | a pagamento | affidabile, prevedibile | server da gestire |
-| **Cloudflare Containers** | solo con il piano a pagamento (5 $/mese) | stessa piattaforma dell'app | non c'è sul gratuito |
-
-Cloudflare non offre Kubernetes. La risposta alla domanda "dove ospitare il cluster" è quindi: Oracle Cloud Always Free
-se vogliamo restare gratis, una piccola VPS se vogliamo affidabilità.
-
-**Proposta**: si parte con le immagini Docker eseguite da GitHub Actions programmate. Si passa a k3s, con le **stesse**
-immagini e un CronJob per fonte, quando si verifica almeno una di queste condizioni:
-- gli importatori sono più di 15–20, oppure i minuti di GitHub non bastano più;
-- servono scraper con browser vero (Playwright), lenti e pesanti;
-- serve un orario preciso o esecuzioni più frequenti di una al giorno.
-
-Il passaggio costa poco perché l'importatore non sa chi lo esegue: riceve l'indirizzo dell'app e il token come
-variabili d'ambiente in entrambi i casi.
+Il **contratto evento** è il pacchetto `whats-around-me-event-contract` (`packages/event-contract`): schema zod
+versionato (`CONTRACT_VERSION`), tipi TypeScript e l'interfaccia `EventImportApi` del service binding. Lo usano l'app e
+gli importatori; si pubblica su npm, pubblico (deciso da Leo il 2026-12-13: contiene solo forme di dati, nessun segreto).
 
 ### 5. Database: **D1, con due tabelle nuove**
 
 - `event`: un evento per riga, con id stabile `<fonte>:<id>`, fonte, testi, categoria, primo e ultimo giorno, giorni,
-  coordinate, foto e traduzioni (`{ en: { title, description, url, openingHours } }`).
+  coordinate, foto con licenza e traduzioni (`{ en: { title, description, url, openingHours } }`), più
+  `content_hash`, l'impronta (SHA-256) dell'evento. A ogni import l'app confronta le impronte: scrive solo gli eventi
+  nuovi o cambiati, non tocca quelli identici, cancella quelli che la fonte non ha più. La Regione cambia pochi eventi
+  al giorno, quindi quasi sempre non si scrive quasi niente. Gli eventi finiti da più di un giorno li cancella anche la
+  pulizia notturna, per le fonti che li lasciano pubblicati.
   Indici su date e coordinate: la ricerca legge solo gli eventi nel riquadro intorno al luogo e nelle date scelte,
-  poi calcola le distanze precise come oggi.
-- `import_run`: un'esecuzione per riga (fonte, inizio, fine, eventi ricevuti, nuovi, aggiornati, tolti, esito,
-  messaggio d'errore). Serve a tre cose: dire quando una fonte è stata aggiornata l'ultima volta, accorgersi di una
-  fonte ferma, togliere gli eventi spariti dalla fonte. Ogni import completo segna gli eventi visti; quelli non più
-  presenti si tolgono. Le righe più vecchie di 90 giorni si cancellano.
+  poi calcola le distanze precise.
+- `import_run`: un'esecuzione per riga (fonte, inizio, fine, eventi ricevuti, nuovi, aggiornati, invariati, tolti,
+  esito, messaggio d'errore). Serve agli allarmi (punto 7) e a capire, quando ne arriva uno, se il problema è nuovo o
+  cresce da giorni. Una riga per fonte al giorno: le righe più vecchie di 30 giorni si cancellano. (Diversa dalla tabella di log scartata
+  da Leo: senza di essa il monitoraggio che Leo vuole non è possibile.)
+- Più avanti `venue`: luoghi già geolocalizzati, per non chiedere le coordinate a Nominatim (1 richiesta al secondo)
+  per ogni evento.
 
-  Leo aveva scartato una tabella per i log degli errori. Questa è diversa: senza di essa l'app non sa se una fonte è
-  ferma né quali eventi sono spariti. Va comunque decisa da Leo (vedi sotto).
+Con il piano a pagamento D1 include 25 miliardi di righe lette e 50 milioni scritte al mese, 5 GB di spazio
+(database fino a 10 GB): Italia e Svizzera intere ci stanno.
 
-Limiti del piano gratuito di D1: 100.000 righe scritte e 5 milioni di righe lette al giorno. Dal 1° settembre 2026,
-oltre questi limiti le query falliscono. La Regione sono circa 140 righe al giorno, quindi siamo lontanissimi dal
-limite. Una ricerca legge qualche centinaio di righe: il limite di lettura vale circa 10.000 ricerche al giorno senza
-cache, molte di più con la cache.
+### 6. Cache: **Cache API di Cloudflare, niente Redis**
 
-### 6. Cache: **Redis non serve, per ora**
+1. **Memoria del Worker** (c'è già).
+2. **Cache del browser** (fatta il 2026-12-11).
+3. **Cache API**: attiva dal 2026-12-12 grazie al dominio `app-factory.ch`. I risultati di una ricerca (luogo, date,
+   lingua) si tengono qualche ora: gli eventi cambiano una volta al giorno.
 
-Con i dati in D1 e gli indici giusti una query richiede pochi millisecondi. Le cache vanno in ordine di costo:
-1. **Memoria del Worker** (c'è già): stesse ricerche nello stesso server.
-2. **Cache del browser** (fatta il 2026-12-11): tornare alla scheda Eventi non richiede niente al server.
-3. **Cache API di Cloudflare**: condivisa da tutti i visitatori dello stesso data center. Funziona solo con un
-   **dominio nostro**: su `*.workers.dev` non fa niente. È un motivo concreto in più per comprare un dominio.
-4. **Workers KV**: gratis 100.000 letture e 1.000 scritture al giorno. Utile per risultati precalcolati per città.
+Redis aggiungerebbe un servizio esterno e un salto di rete senza fare niente che D1 e Cache API non facciano già.
 
-Redis va bene su un server tradizionale. Da un Worker si usa via HTTP (Upstash ha un piano gratuito), ma aggiunge un
-servizio esterno e un salto di rete. D1 con la cache di Cloudflare fa già lo stesso lavoro. Lo rivaluteremo solo se le
-misure lo chiedono.
+### 7. Monitoraggio e allarmi
 
-### 7. Monitoraggio e allarmi: **sì, a tre livelli**
+1. **Esecuzione fallita**: 3 nuovi tentativi a 5 minuti, poi l'errore va in `import_run` e si apre un allarme. Se il
+   Worker si blocca (tempo o memoria finiti) dopo l'ultimo tentativo Cloudflare sposta il messaggio nella coda
+   "dead letter" `event-import-failed`, che produce lo stesso allarme.
+2. **Fallimento silenzioso**, il caso più frequente: il sito cambia e lo scraper non dà errore ma trova zero eventi.
+   Un import con molti meno eventi del solito (per esempio meno della metà dell'ultima volta) **non cancella niente**:
+   tiene i vecchi eventi, salva i nuovi e apre un allarme "da controllare".
+3. **Fonte ferma**: ogni mattina un controllo verifica che ogni fonte si sia aggiornata nelle ultime 26 ore.
 
-1. **Esecuzione**: se un importatore termina con errore, GitHub manda subito un'email (su k3s: il CronJob fallito,
-   visibile e allarmabile).
-2. **Fonte ferma**: il cron di Cloudflare delle 06:00, che già esiste, controlla in `import_run` che ogni fonte si
-   sia aggiornata nelle ultime 26 ore. Se no, manda un'email a Leo con la fonte e l'ultimo errore, usando l'SMTP che
-   abbiamo già. Copre anche il caso "il lavoro non è proprio partito", che il punto 1 non vede.
-3. **Dati sospetti**: un import che riceve molti meno eventi del solito, per esempio il 70% in meno, non cancella
-   niente. Salva gli eventi ricevuti, tiene i vecchi e segna l'esecuzione come "da controllare". È il caso del sito
-   che cambia struttura: lo scraper non dà errore ma trova zero eventi. Senza questa regola la ricerca si svuoterebbe.
+**Dove arriva l'allarme**: una **issue su GitHub** nel repository dati, una per fonte e problema (fonte, errore,
+estratto della risposta, ultimo import riuscito), più un'email riassuntiva a Leo. La issue è il punto di aggancio del
+sistema futuro: un agente la legge, indaga, prepara la correzione in una pull request e Leo la approva dal telefono.
+I log di ogni esecuzione restano in Workers Observability.
 
 Più avanti: una pagina `/admin/sources`, riservata a Leo, con lo stato di ogni fonte.
 
-## Decisioni di Leo (2026-12-12)
+### 8. Altri punti da non dimenticare
 
-Questa parte è **in pausa**: prima si configura il dominio `app-factory.ch`. Quando si riprende, le scelte sono queste
-e prevalgono sulle proposte delle sezioni sopra:
+- **Licenze**: molte foto della Regione sono CC **non commerciale**. Prima di guadagnare con l'app (pubblicità,
+  abbonamenti) vanno sostituite, con un permesso o con immagini nostre. Le descrizioni: estratto breve e link alla
+  fonte, mai il testo intero di siti con tutti i diritti riservati. Termini d'uso e `robots.txt` documentati per fonte.
+- **Duplicati tra fonti** (9.6): lo stesso evento arriverà da più fonti (Regione, Comune, Ticketmaster) con id
+  diversi, quindi l'impronta non basta. Serve un passaggio che li riconosca (titolo simile, stesse date, luogo vicino)
+  e li unisca.
+- **API JSON per l'app del telefono**: la ricerca va esposta anche come API, così l'app nativa userà lo stesso backend.
+- **Svizzera**: verificare Guidle, l'hub degli eventi usato da molti enti turistici svizzeri (licenza e API), prima di
+  scrivere scraper per il Ticino.
 
-1. **Repository separato** da app-factory, dedicato all'estrazione dei dati per What's around me?. Il nome è da
-   decidere. Dentro, un importatore per cartella, ognuno con la sua immagine Docker. Il contratto evento (schema JSON)
-   va pubblicato in modo che lo usino sia quel repository sia l'app.
-2. **Kubernetes su una VPS Hetzner** (~4–5 €/mese), non GitHub Actions: Leo prevede molti scraper. Un CronJob per
-   fonte.
-3. **Redis** come cache nel setup del cluster. Da verificare al momento: come lo raggiunge il Worker (via HTTP o TCP,
-   con autenticazione e cifratura), oppure se usarlo solo lato importatori, con le cache di Cloudflare davanti alle
-   ricerche.
-4. **Tabella `import_run`**: ancora da confermare.
+### Costi
 
-Con la scelta del repository separato, i passi 9.1–9.2 qui sotto valgono uguali, ma in quel repository invece che in
-`importers/`. I passi 9.2 (GitHub Actions) e 9.8 (k3s) si fondono: si va direttamente su Kubernetes.
+| Voce | Costo |
+|---|---|
+| Workers Paid (Worker, Cron, Queues, D1, Workflows) | 5 $/mese, con margine ampio per centinaia di fonti |
+| Browser Rendering | solo se servirà, a consumo |
+| VPS per fonti che bloccano Cloudflare | solo se servirà, ~5 €/mese |
 
 ## Roadmap (fase 9 della roadmap principale)
 
-Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:live`.
+Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:live` (CPU il più bassa possibile).
 
-- [ ] **9.1 Contratto e database**
-  - `packages/event-contract/`: schema JSON dell'evento (versione 1) e tipi TypeScript generati dallo schema.
-  - Migrazione D1 con le tabelle `event` e `import_run`, con gli indici.
-  - `POST /api/import/<fonte>`: token per fonte (segreti del Worker), controllo con lo schema, salvataggio a blocchi,
-    pulizia degli eventi spariti con la protezione del punto 7.3, riga in `import_run`. Rate limit: un import alla
-    volta per fonte.
-  - Test: schema, endpoint (token sbagliato, dati non validi, import parziale), pulizia.
-- [ ] **9.2 Primo importatore: Emilia-Romagna Turismo**
-  - `importers/emilia-romagna-tourism/`: TypeScript, Dockerfile. Legge l'API in italiano e in inglese, trasforma gli
-    eventi con il codice di oggi (mapper, date, foto, traduzioni), li manda all'endpoint.
-  - Prova in locale: `docker run` verso `localhost:5173`.
-  - GitHub Actions: costruisce l'immagine (su GHCR) quando cambia la cartella; la esegue ogni giorno alle 04:30 UTC
-    e si può lanciare a mano.
-- [ ] **9.3 La ricerca legge dal database**
-  - Nuovo `EventRepository` su D1 al posto del fornitore che interroga la Regione a ogni ricerca.
-  - Si toglie il fornitore "live" e il codice che legge il feed passa all'importatore. Il Worker non scarica più niente
-    durante le ricerche.
-  - Misure prima e dopo: tempo della prima ricerca su un server nuovo (da circa 3,5 s a meno di 0,3 s attesi) e CPU
-    (sotto i 10 ms).
-- [ ] **9.4 Allarmi**
-  - Controllo "fonte ferma" nel cron delle 06:00 ed email a Leo.
-  - Stato "da controllare" per gli import sospetti.
-  - Documentazione: cosa fare quando arriva un allarme (`docs/` dell'app).
-- [ ] **9.5 Cache condivisa**: con un dominio nostro, Cache API davanti alle ricerche, per città e date, per un'ora.
-  Senza dominio: KV, se le misure lo chiedono.
-- [ ] **9.6 Ticketmaster** come secondo importatore (serve la chiave API gratuita, la crea Leo). Prova che il
-  sistema regge una seconda fonte senza toccare l'app.
-- [ ] **9.7 Fonti senza API** (Pro Loco, comuni, sagre): ricerca e scelta delle fonti, con rate limit e termini d'uso
-  documentati; scraper in TypeScript o Python.
-- [ ] **9.8 Kubernetes (k3s)**, quando si verifica una delle condizioni del punto 4: cluster, CronJob per fonte con le
-  stesse immagini, segreti nel cluster, allarmi sui CronJob falliti.
-
-Prima di 9.1 conviene aver verificato online le modifiche di questa settimana.
+- [x] **9.0 CPU di oggi** (2026-12-13): misurata (costo = avvio a freddo + dettagli delle card disegnati sul server);
+  dettagli delle card solo nel browser, cache dei risultati 1 ora (memoria + Cache API).
+- [x] **9.1 Contratto e database** (2026-12-13, in locale): pacchetto del contratto, migrazione `0002`, `EventImport`
+  con controllo, salvataggio a blocchi, protezione dai crolli e `import_run`; test.
+- [x] **9.2 Repository dati e Regione** (2026-12-13, in locale): `whats-around-me-data` con Cron, Queue, tentativi,
+  dead letter e importatore della Regione (192 eventi in 4 s); test.
+- [x] **9.3 La ricerca legge dal database** (2026-12-13, in locale): `StoredEventProvider`; test e2e con eventi di prova.
+- [ ] **Pubblicazione di 9.0–9.4**: contratto su npm, code, migrazione online, importatori, app (ordine nel README
+  del repository dati). Misure online: prima ricerca su un server nuovo e CPU.
+- [ ] **9.4 Allarmi** (codice pronto: issue GitHub con email, deduplicate; controllo delle fonti ferme alle 05:00):
+  manca il token GitHub; documentazione "cosa fare quando arriva un allarme".
+- [ ] **9.5 Ticketmaster** come secondo importatore (serve la chiave API gratuita, la crea Leo). Prova che il sistema
+  regge una seconda fonte senza toccare l'app.
+- [ ] **9.6 Duplicati e luoghi**: unione degli eventi uguali da fonti diverse; tabella `venue`.
+- [ ] **9.7 Ticino**: verifica di Guidle e delle fonti ufficiali; importatori.
+- [ ] **9.8 Fonti senza API** (Pro Loco, comuni, sagre): scelta delle fonti con licenza, rate limit e termini d'uso
+  documentati; scraper per piattaforma; Browser Rendering solo dove serve.
+- [ ] **9.9 Agente di correzione**: legge le issue degli allarmi, indaga e propone la correzione in una pull request.

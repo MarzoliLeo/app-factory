@@ -1,0 +1,58 @@
+// Test events for the end-to-end tests, around Cesena, with days relative to today: the tests no longer depend
+// on what the real sources publish this week. Writes an SQL file; playwright.config.ts loads it into the test database.
+// Usage: node tests/e2e/seed-events.mjs <output.sql>
+import { writeFileSync } from "node:fs";
+
+const PICTURE = "https://d2fg1aan4gy9m1.cloudfront.net/ert/images/6764/conversions/Sant%27Agata-Feltria-%28RN%29-Mercatini-di-Natale-webp.webp";
+const CESENA = { latitude: 44.139, longitude: 12.246 };
+
+function localDay(offset) {
+  const date = new Date(Date.now() + offset * 24 * 60 * 60 * 1000);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+const events = [];
+// One event on each of the next 12 days, a little further each time, all with a picture but one (the placeholder).
+for (let offset = 0; offset < 12; offset++) {
+  events.push({
+    id: `day-${offset}`,
+    title: `Fiera del giorno ${offset}`,
+    english: `Fair of day ${offset}`,
+    firstDay: localDay(offset),
+    lastDay: localDay(offset),
+    latitude: CESENA.latitude + offset * 0.01,
+    longitude: CESENA.longitude,
+    image: offset !== 1,
+  });
+}
+// Two events already running (started before today, open every day for a month).
+for (const n of [1, 2]) {
+  events.push({
+    id: `running-${n}`,
+    title: `Mostra in corso ${n}`,
+    english: `Exhibition already on ${n}`,
+    firstDay: localDay(-10),
+    lastDay: localDay(30),
+    latitude: CESENA.latitude - n * 0.01,
+    longitude: CESENA.longitude,
+    image: false,
+  });
+}
+
+const quote = (value) => (value === null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
+const image = { url: PICTURE, width: 1920, height: 1080, credit: "Archivio di prova", licence: "CC BY-NC-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-nc-sa/3.0/" };
+const rows = events.map((event) => {
+  const translations = { en: { title: event.english, description: null, url: null, openingHours: null } };
+  const values = [
+    `e2e:${event.id}`, "e2e", null, event.title, "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
+    null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
+    event.image ? JSON.stringify(image) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
+  ];
+  return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
+});
+
+const sql = `INSERT INTO event (id, source, group_id, title, description, category, first_day, last_day, days, opening_hours,
+venue_name, address, latitude, longitude, edition, suggested_company, image, url, translations, content_hash, updated_at) VALUES
+${rows.join(",\n")};
+`;
+writeFileSync(process.argv[2], sql);

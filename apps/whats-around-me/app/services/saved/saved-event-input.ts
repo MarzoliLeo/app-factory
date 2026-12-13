@@ -12,7 +12,7 @@ const webUrl = z.url({ protocol: /^https?$/ }).max(2000);
  * and its title ends up in their reminder email: so every field is checked and capped before it is kept.
  */
 const eventSchema = z.object({
-  id: text(200).regex(/^[a-z-]+:.+$/),
+  id: text(200).regex(/^[a-z0-9-]+:.+$/),
   title: text(300).min(1),
   description: text(2000).nullable(),
   category: z.enum(EVENT_CATEGORIES),

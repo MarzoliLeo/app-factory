@@ -1,7 +1,7 @@
 import type { DayRange } from "../models/day-range";
 import type { EventListing } from "../models/event-listing";
 import type { Location } from "../models/location";
-import type { EventSearchService } from "./events/event-search-service";
+import type { EventFinder } from "./events/event-finder";
 import { GeocodingUnavailableError } from "./geo/fallback-geocoder";
 import type { Geocoder, GeocodingLanguage } from "./geo/geocoder";
 
@@ -36,7 +36,7 @@ export class FindEventsUseCase {
 
   constructor(
     private readonly geocoder: Geocoder,
-    private readonly events: EventSearchService,
+    private readonly events: EventFinder,
   ) {}
 
   async execute(

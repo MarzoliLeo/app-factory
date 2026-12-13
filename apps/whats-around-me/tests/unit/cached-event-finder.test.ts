@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+
+import { CachedEventFinder, type SearchResultStore } from "../../app/services/events/cached-event-finder";
+import type { EventFinder } from "../../app/services/events/event-finder";
+import type { EventSearchResult } from "../../app/services/events/event-search-service";
+
+const CESENA = { name: "Cesena", latitude: 44.1391, longitude: 12.2464 };
+const RANGE = { from: "2026-12-13", to: "2026-12-14" };
+
+function counting(result: EventSearchResult): EventFinder & { calls: number } {
+  const finder: EventFinder & { calls: number } = {
+    calls: 0,
+    findNear: async () => {
+      finder.calls++;
+      return result;
+    },
+  };
+  return finder;
+}
+
+describe("CachedEventFinder", () => {
+  it("answers the same search from memory until it expires", async () => {
+    let now = 0;
+    const inner = counting({ listings: [], failedProviders: [] });
+    const finder = new CachedEventFinder(inner, 3600, new Map() as SearchResultStore, undefined, () => now);
+
+    await finder.findNear(CESENA, RANGE, "en");
+    await finder.findNear({ ...CESENA, latitude: 44.13912 }, RANGE, "en");
+    expect(inner.calls).toBe(1);
+
+    await finder.findNear(CESENA, RANGE, "it");
+    expect(inner.calls).toBe(2);
+
+    now = 3601 * 1000;
+    await finder.findNear(CESENA, RANGE, "en");
+    expect(inner.calls).toBe(3);
+  });
+
+  it("never keeps a result where a source failed", async () => {
+    const inner = counting({ listings: [], failedProviders: ["emilia-romagna-tourism"] });
+    const finder = new CachedEventFinder(inner, 3600, new Map() as SearchResultStore, undefined);
+    await finder.findNear(CESENA, RANGE, "en");
+    await finder.findNear(CESENA, RANGE, "en");
+    expect(inner.calls).toBe(2);
+  });
+});

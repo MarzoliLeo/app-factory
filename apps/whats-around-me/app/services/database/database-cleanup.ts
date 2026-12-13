@@ -1,11 +1,17 @@
 import { and, eq, lt } from "drizzle-orm";
 
 import type { Database } from "./database";
-import { rateLimit, session, user, verification } from "./schema";
+import { dayOf } from "../../models/day-range";
+import { event, importRun, rateLimit, session, user, verification } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Time given to confirm the email before an unconfirmed sign-up is removed. */
 const UNVERIFIED_GRACE_DAYS = 7;
+/**
+ * The importer log is kept this long. Every source writes one row a day, so it stays tiny; a month is enough to see,
+ * when an alert arrives, whether the problem is new or has been growing (fewer events each day, failures every Monday).
+ */
+const IMPORT_LOG_DAYS = 30;
 
 /**
  * Removes data that has no further use, so the database holds only live information.
@@ -17,6 +23,7 @@ export class DatabaseCleanup {
   async run(now: Date = new Date()): Promise<void> {
     const oneDayAgo = new Date(now.getTime() - DAY_MS);
     const graceLimit = new Date(now.getTime() - UNVERIFIED_GRACE_DAYS * DAY_MS);
+    const importLogLimit = new Date(now.getTime() - IMPORT_LOG_DAYS * DAY_MS);
 
     await this.db.batch([
       // Devices that have not been used for a year.
@@ -27,6 +34,11 @@ export class DatabaseCleanup {
       this.db.delete(rateLimit).where(lt(rateLimit.lastRequest, oneDayAgo.getTime())),
       // Sign-ups never confirmed within a week (their accounts and sessions go with them, ON DELETE CASCADE).
       this.db.delete(user).where(and(eq(user.emailVerified, false), lt(user.createdAt, graceLimit))),
+      // Events that ended before yesterday. Yesterday's stay one more day: somewhere in the world it is still yesterday.
+      // Usually the importer has already removed them (sources stop publishing past events): this is the safety net
+      // for a source that keeps them, or an importer that stopped. Saved events are copies and are not touched.
+      this.db.delete(event).where(lt(event.lastDay, dayOf(oneDayAgo))),
+      this.db.delete(importRun).where(lt(importRun.startedAt, importLogLimit)),
     ]);
   }
 }

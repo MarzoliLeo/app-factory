@@ -125,19 +125,13 @@ MICROSOFT_CLIENT_SECRET=...
 I pulsanti compaiono da soli quando le chiavi ci sono. Chi accede con Google o Microsoft è protetto dalla verifica
 in due passaggi del proprio account; non serve confermare l'email perché la confermano loro.
 
-## Online: perché non c'è ancora e cosa serve
+## Online
 
-Il sito online è la versione di `main`. Gli account sono su `dev`.
-Stato dei passi (dettagli e date in [todo.md](todo.md)):
-1. ✅ database D1 online creato (`whats-around-me`) e id scritto in `wrangler.json`;
-2. ✅ migrazioni applicate al database online (`pnpm db:migrate:remote`);
-3. ✅ segreti caricati: `BETTER_AUTH_SECRET` e quelli di Gmail, Google e Microsoft (2026-12-09);
-4. ✅ `dev` portato su `main` il 2026-12-09: Cloudflare pubblica da solo. Le prove online sono in [todo.md](todo.md).
+Online funziona tutto dal 2026-12-09 (database, migrazioni, segreti). L'elenco dei segreti caricati è nella tabella
+delle configurazioni in [todo.md](todo.md).
 
 **Locale e online restano separati**: `pnpm dev` usa sempre il database locale in `.wrangler/state`, quello online lo
 usa solo il sito pubblicato. I comandi che toccano l'online hanno sempre `--remote` scritto esplicitamente.
-
-Se `dev` andasse su `main` prima di questi passi, il sito online si romperebbe (manca il database). Lo facciamo insieme quando decidi.
 
 Gli stessi valori vanno caricati come segreti del Worker, senza mai metterli nel repository:
 

@@ -13,6 +13,9 @@ import { DatabaseCleanup } from "../app/services/database/database-cleanup";
 import { canonicalRedirect } from "./canonical-address";
 import { cloudflareContext } from "./cloudflare-context";
 
+// Entrypoint for the importers (service binding): see event-import-entrypoint.ts.
+export { EventImport } from "./event-import-entrypoint";
+
 // The app is loaded when the server starts, not inside the first request: Cloudflare gives startup its own time
 // budget, while code loaded during a request counts against the 10 ms of CPU each request is allowed.
 const handleRequest = createRequestHandler(serverBuild, import.meta.env.MODE);

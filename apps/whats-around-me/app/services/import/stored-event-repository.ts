@@ -1,0 +1,89 @@
+import { and, between, eq, gte, inArray, lte } from "drizzle-orm";
+import type { ImportedEvent } from "whats-around-me-event-contract";
+
+import type { Database } from "../database/database";
+import { event } from "../database/schema";
+
+export type StoredEventRow = typeof event.$inferSelect;
+
+/** An imported event ready to be written, with the fingerprint of its content. */
+export interface EventToWrite {
+  imported: ImportedEvent;
+  contentHash: string;
+}
+
+/**
+ * D1 accepts at most 100 values in one statement: a row has ~20, so each row is its own statement, sent 100 at a time
+ * in one batch (one round trip); deletions list at most 100 ids per statement.
+ */
+const PER_ROUND_TRIP = 100;
+
+/** Reads and writes the "event" table. Knows SQL, not the import rules (those are in EventImportService). */
+export class StoredEventRepository {
+  constructor(private readonly db: Database) {}
+
+  /** id → content hash of every stored event of a source. */
+  async fingerprintsOf(source: string): Promise<Map<string, string>> {
+    const rows = await this.db
+      .select({ id: event.id, contentHash: event.contentHash })
+      .from(event)
+      .where(eq(event.source, source));
+    return new Map(rows.map((row) => [row.id, row.contentHash]));
+  }
+
+  /** Inserts new events and rewrites changed ones. */
+  async write(source: string, events: EventToWrite[], now: Date): Promise<void> {
+    const statements = events.map(({ imported, contentHash }) => {
+      const row = toRow(source, imported, contentHash, now);
+      const { id: _id, ...changes } = row;
+      return this.db.insert(event).values(row).onConflictDoUpdate({ target: event.id, set: changes });
+    });
+    for (const chunk of chunks(statements)) {
+      await this.db.batch(chunk as [(typeof chunk)[number], ...typeof chunk]);
+    }
+  }
+
+  async remove(ids: string[]): Promise<void> {
+    for (const chunk of chunks(ids)) {
+      await this.db.delete(event).where(inArray(event.id, chunk));
+    }
+  }
+
+  /** Events whose position is inside the box and whose days overlap [fromDay, toDay]. */
+  async inBox(box: CoordinateBox, fromDay: string, toDay: string): Promise<StoredEventRow[]> {
+    return this.db
+      .select()
+      .from(event)
+      .where(
+        and(
+          between(event.latitude, box.south, box.north),
+          between(event.longitude, box.west, box.east),
+          gte(event.lastDay, fromDay),
+          lte(event.firstDay, toDay),
+        ),
+      );
+  }
+}
+
+export interface CoordinateBox {
+  south: number;
+  north: number;
+  west: number;
+  east: number;
+}
+
+/** "<source>:<id at the source>": the same event from the same source always gets the same id. */
+export function storedEventId(source: string, sourceId: string): string {
+  return `${source}:${sourceId}`;
+}
+
+function toRow(source: string, imported: ImportedEvent, contentHash: string, now: Date): typeof event.$inferInsert {
+  const { sourceId, ...fields } = imported;
+  return { id: storedEventId(source, sourceId), source, ...fields, contentHash, updatedAt: now };
+}
+
+function chunks<T>(items: T[]): T[][] {
+  const result: T[][] = [];
+  for (let start = 0; start < items.length; start += PER_ROUND_TRIP) result.push(items.slice(start, start + PER_ROUND_TRIP));
+  return result;
+}

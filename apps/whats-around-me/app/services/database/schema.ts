@@ -5,7 +5,8 @@
 // Passwords never live in "user": Better Auth stores only their hash, in "account".
 
 import { sql } from "drizzle-orm";
-import { foreignKey, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
 import type { Event } from "../../models/event";
 
@@ -127,3 +128,65 @@ export const reminder = sqliteTable(
     index("reminder_send_on_idx").on(table.sendOn),
   ],
 );
+
+/**
+ * Events written by the importers (repository whats-around-me-data), one row per event and place.
+ * Searches read only from here: a box of coordinates around the place, then the chosen days.
+ */
+export const event = sqliteTable(
+  "event",
+  {
+    /** "<source>:<id at the source>", stable across imports. */
+    id: text("id").primaryKey(),
+    source: text("source").notNull(),
+    /** Same event in several places: the search keeps only the nearest of a group. */
+    groupId: text("group_id"),
+    title: text("title").notNull(),
+    description: text("description"),
+    category: text("category").notNull(),
+    firstDay: text("first_day").notNull(),
+    lastDay: text("last_day").notNull(),
+    /** Specific days (YYYY-MM-DD); empty = every day from first to last. */
+    days: text("days", { mode: "json" }).$type<string[]>().notNull(),
+    openingHours: text("opening_hours"),
+    venueName: text("venue_name"),
+    address: text("address"),
+    latitude: real("latitude").notNull(),
+    longitude: real("longitude").notNull(),
+    edition: integer("edition"),
+    suggestedCompany: text("suggested_company", { mode: "json" }).$type<SuggestedCompany[]>().notNull(),
+    image: text("image", { mode: "json" }).$type<EventImage | null>(),
+    url: text("url").notNull(),
+    translations: text("translations", { mode: "json" }).$type<Partial<Record<TranslationLanguage, TranslatedTexts>>>().notNull(),
+    /** SHA-256 of the event as imported: the next import rewrites the row only if this changes. */
+    contentHash: text("content_hash").notNull(),
+    /** When the row was last written (added or changed). */
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("event_position_idx").on(table.latitude, table.longitude),
+    index("event_source_idx").on(table.source),
+    index("event_last_day_idx").on(table.lastDay),
+  ],
+);
+
+/** One row per importer run: what happened, so failures, suspicious drops and stale sources can raise alerts. */
+export const importRun = sqliteTable(
+  "import_run",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    source: text("source").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }).notNull(),
+    /** ok; suspicious (far fewer events than before: nothing removed); rejected (invalid data); failed (importer error). */
+    status: text("status", { enum: ["ok", "suspicious", "rejected", "failed"] }).notNull(),
+    received: integer("received").notNull(),
+    added: integer("added").notNull(),
+    updated: integer("updated").notNull(),
+    unchanged: integer("unchanged").notNull(),
+    removed: integer("removed").notNull(),
+    message: text("message"),
+  },
+  (table) => [index("import_run_source_idx").on(table.source, table.startedAt)],
+);
+
