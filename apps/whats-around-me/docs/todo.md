@@ -5,15 +5,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Pubblicare importatori e ricerca da D1** (9.0–9.3 pronti in locale il 2026-12-13, niente ancora committato).
-  Ordine: 1) Leo pubblica il contratto su npm; 2) code `event-import` e `event-import-failed`; 3) migrazione `0002`
-  online; 4) app (deve esistere `EventImport` prima del binding); 5) importatori, primo import a mano; 6) verifica con
-  `pnpm logs:live` in entrambi.
-- [ ] **Leo: token GitHub per gli allarmi** (fine-grained, solo `whats-around-me-data`, "Issues: read and write"),
-  caricato come segreto `GITHUB_TOKEN` del Worker `whats-around-me-importers`.
-- [x] **DNSSEC**: attivato da Leo su Cloudflare il 2026-12-12, in attesa. Inserire su Swizzonic il record DS che
-  Cloudflare mostra (DNS → Settings → DS Record); se Swizzonic non ha i campi, il registro dei .ch dovrebbe attivarlo
-  da solo in qualche giorno. Se dopo 3 giorni è ancora "pending", chiedere all'assistenza Swizzonic.
+- [ ] **Leo: email degli allarmi**: GitHub → Settings → Notifications → spuntare *Include your own updates* (le issue
+  le apre il tuo token, e GitHub non manda email per le azioni tue). Poi rifare la prova con la coda `event-import-failed`.
 
 ## Prove di Leo (quando vuole)
 
@@ -43,18 +36,22 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13) |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
 | Cloudflare | Cron Trigger | `0 6 * * *` (06:00 UTC) pulizia del database e promemoria via email; in `wrangler.json`, online dal 2026-12-11 |
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |
 | Swizzonic | Dominio `app-factory.ch` | registrato da Leo il 2026-12-12 (cliente LM2194-CH), offerta gratis 1 anno, **scade il 12/12/2027** con rinnovo automatico a prezzo pieno: prima della scadenza decidere se rinnovare o trasferire (codice di trasferimento). Nameserver da puntare su Cloudflare. Hosting, caselle email e WordPress dell'offerta: non usati |
-| Cloudflare | Zona DNS `app-factory.ch` | piano gratuito, **attiva dal 2026-12-12**; nameserver `igor.ns.cloudflare.com` e `jen.ns.cloudflare.com` (impostati su Swizzonic). DNSSEC attivato su Cloudflare il 2026-12-12, in attesa del record DS (vedi sopra). Record di `whatsaroundme` creato dalla pubblicazione (dominio personalizzato del Worker): non aggiungere record a mano. SSL/TLS → **Always Use HTTPS** attivo |
+| Cloudflare | Zona DNS `app-factory.ch` | piano gratuito, **attiva dal 2026-12-12**; nameserver `igor.ns.cloudflare.com` e `jen.ns.cloudflare.com` (impostati su Swizzonic). **DNSSEC attivo** (configurato da Leo, confermato il 2026-12-13). Record di `whatsaroundme` creato dalla pubblicazione (dominio personalizzato del Worker): non aggiungere record a mano. SSL/TLS → **Always Use HTTPS** attivo |
 | Google | Account Gmail dell'app | `whatsaroundme.app@gmail.com`, verifica in due passaggi attiva, password per le app `whats-around-me` (usata per l'SMTP) |
 | Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`; `https://whatsaroundme.app-factory.ch/api/auth/callback/google` (aggiunto il 2026-12-12) |
 | Microsoft | Account dell'app | account Microsoft dedicato a What's around me?, verifica in due passaggi attiva |
 | Microsoft Azure / Entra | Tenant e app | Azure gratuito (nessun pagamento a consumo); app `whats-around-me`, account supportati: qualsiasi tenant Entra ID + account Microsoft personali; indirizzi di ritorno `localhost:5173` e `whats-around-me.marzolileo.workers.dev` (`/api/auth/callback/microsoft`) e `whatsaroundme.app-factory.ch` (aggiunto il 2026-12-12); **segreto client in scadenza l'8 dicembre 2028** (rinnovo: Certificati e segreti → nuovo segreto → aggiornare `MICROSOFT_CLIENT_SECRET` in `.dev.vars` e su Cloudflare) |
 | Cloudflare | Piano | **Workers Paid** ($5/mese) attivo dal 2026-12-13 |
-| PC di sviluppo | Repository dati | `C:/Users/Admin/dev/whats-around-me-data`, accanto a `app-factory` (il contratto è collegato con `link:` finché non è su npm); repository GitHub da creare |
+| GitHub | Repository dati | `MarzoliLeo/whats-around-me-data` (cartella `C:/Users/Admin/dev/whats-around-me-data`); Actions: typecheck e test a ogni push |
+| npm | Pacchetto del contratto | `whats-around-me-event-contract`, pubblico, account npm `app-factory` (email dell'app, verifica in due passaggi); 1.0.0 pubblicata il 2026-12-13 |
+| Cloudflare | Worker degli importatori | `whats-around-me-importers`, senza indirizzo web, pubblicato a mano con `pnpm run deploy` dal repository dati; Cron `0 3 * * *` (import) e `0 5 * * *` (controllo fonti ferme); service binding `APP` → `whats-around-me` entrypoint `EventImport` |
+| GitHub | Token degli allarmi | `whats-around-me-alerts`, fine-grained, solo `whats-around-me-data`, *Issues: Read and write*, **senza scadenza** (scelta di Leo, 2026-12-13): se trapela, revocarlo da Settings → Developer settings. Caricato come segreto `GITHUB_TOKEN` del Worker `whats-around-me-importers` |
+| Cloudflare | Queues | `event-import` (lavoro: 3 tentativi a 5 minuti) e `event-import-failed` (dead letter), create il 2026-12-13 |
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
 | PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |

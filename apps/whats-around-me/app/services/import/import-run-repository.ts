@@ -1,4 +1,4 @@
-import { desc, sql } from "drizzle-orm";
+import { desc, gt, max, sql } from "drizzle-orm";
 
 import type { Database } from "../database/database";
 import { importRun } from "../database/schema";
@@ -12,6 +12,15 @@ export class ImportRunRepository {
 
   async record(run: NewImportRun): Promise<void> {
     await this.db.insert(importRun).values(run);
+  }
+
+  /** When the last run that added, changed or removed events finished; null if none in the kept log. */
+  async latestChange(): Promise<Date | null> {
+    const [row] = await this.db
+      .select({ at: max(importRun.finishedAt) })
+      .from(importRun)
+      .where(gt(sql`${importRun.added} + ${importRun.updated} + ${importRun.removed}`, 0));
+    return row?.at ?? null;
   }
 
   /** The most recent run of every source that ever ran. */

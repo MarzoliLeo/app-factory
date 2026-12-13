@@ -13,4 +13,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-12 — Foto degli eventi, testi in inglese dalla fonte, ricerca tenuta cambiando scheda, cuore sulla card chiusa, "Ricordamelo", tooltip "i", una sola porta per `pnpm dev`.
 - 2026-12-12 — Online su **https://whatsaroundme.app-factory.ch**; il vecchio `*.workers.dev` rimanda lì.
 - 2026-12-12 — Importatori: tutto su Cloudflare con Workers Paid, repository separato (ADR 0008, [event-import.md](event-import.md)).
-- 2026-12-13 — Workers Paid. Ricerca dal database D1 con cache di 1 ora; importatori nel repository `whats-around-me-data` (Cron + Queue, Regione; si scrivono solo eventi nuovi o cambiati), contratto in `packages/event-contract`. Solo in locale.
+- 2026-12-13 — Workers Paid. Ricerca dal database D1 con cache di 1 ora; importatori nel repository `whats-around-me-data` (Cron + Queue, Regione; si scrivono solo eventi nuovi o cambiati), contratto in `packages/event-contract`.
+- 2026-12-13 — Online: importatori, ricerca da D1, allarmi su GitHub. La cache delle ricerche ora segue la versione dei dati.

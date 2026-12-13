@@ -5,6 +5,7 @@
 import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
 import { CachedEventFinder, type SearchResultStore } from "./events/cached-event-finder";
+import { EventDataVersion, type DataVersionState } from "./events/event-data-version";
 import { EventSearchService } from "./events/event-search-service";
 import { StoredEventProvider } from "./events/stored-event-provider";
 import type { EventProvider } from "./events/event-provider";
@@ -33,7 +34,7 @@ import { SmtpMailer } from "./mail/smtp-mailer";
 import { enabledSocialProviders, socialProvidersFromEnv, type SocialProvider } from "./auth/social-providers";
 
 const USER_AGENT = "whats-around-me/0.1";
-/** Events change once a day: the same search is answered from the cache for an hour. */
+/** The same search is answered from the cache for an hour, unless an import changes the events first. */
 const ONE_HOUR = 60 * 60;
 /** Places do not move: cache geocoding for a long time, as the free services ask. */
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
@@ -42,6 +43,7 @@ const THIRTY_DAYS = 30 * 24 * 60 * 60;
 const memoryCache: MemoryCacheStore = new Map();
 const geocoderCircuits: CircuitBreakerState = new Map();
 const searchResults: SearchResultStore = new Map();
+const eventDataVersion: DataVersionState = {};
 const errorLogger = new ErrorLogger();
 
 export function createErrorLogger(): ErrorLogger {
@@ -109,7 +111,8 @@ export function createReminderSender(env: Env): ReminderSender {
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
   const search = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
-  const events = new CachedEventFinder(search, ONE_HOUR, searchResults, workersCache());
+  const version = new EventDataVersion(new ImportRunRepository(createDatabase(env.DB)), eventDataVersion);
+  const events = new CachedEventFinder(search, ONE_HOUR, searchResults, workersCache(), version);
   return new FindEventsUseCase(createGeocoder(http), events);
 }
 

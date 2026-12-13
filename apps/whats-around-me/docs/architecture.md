@@ -204,7 +204,10 @@ l'entrypoint `EventImport` (`server/event-import-entrypoint.ts`, service binding
 
 Ogni cache ha due livelli, uno dentro l'altro (`app/services/container.ts`): la **memoria del server** (veloce, ma
 ogni server ha la sua e la perde quando si spegne) e la **Cache di Cloudflare** (condivisa nello stesso data center,
-attiva solo sul nostro dominio). Una ricerca in cui una fonte non ha risposto non viene mai tenuta.
+attiva solo sul nostro dominio). Una ricerca in cui una fonte non ha risposto non viene mai tenuta. La chiave dei
+risultati contiene la **versione dei dati** (`EventDataVersion`: ora dell'ultimo import che ha cambiato qualcosa,
+letta al massimo una volta al minuto): dopo un import le ricerche leggono subito gli eventi nuovi, senza aspettare
+l'ora. Senza, il 2026-12-13 una ricerca fatta prima del primo import ha mostrato "nessun evento" per un'ora.
 
 ## Limiti della piattaforma
 

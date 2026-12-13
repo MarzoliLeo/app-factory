@@ -1,6 +1,7 @@
 import type { DayRange } from "../../models/day-range";
 import type { Location } from "../../models/location";
 import type { Locale } from "../../i18n/messages";
+import type { EventDataVersion } from "./event-data-version";
 import type { EventFinder } from "./event-finder";
 import type { EventSearchResult } from "./event-search-service";
 
@@ -10,7 +11,8 @@ export type SearchResultStore = Map<string, { expiresAt: number; result: EventSe
 /**
  * Decorator: the same search (place, days, language) is answered from a cache for an hour, so popular searches
  * cost almost no CPU. Two layers: this server's memory, then the Cloudflare cache shared by the data centre.
- * Events change once a day, so an hour-old list is still right. A result where a source failed is never kept.
+ * The key includes the data version (event-data-version.ts): after an import that changed the events the old entries
+ * are no longer used. A result where a source failed is never kept.
  * The list is the same for everyone: the limit for anonymous visitors and the saved hearts are applied after.
  */
 export class CachedEventFinder implements EventFinder {
@@ -23,11 +25,12 @@ export class CachedEventFinder implements EventFinder {
     private readonly ttlSeconds: number,
     private readonly memory: SearchResultStore,
     private readonly shared: Cache | undefined,
+    private readonly version: Pick<EventDataVersion, "current">,
     private readonly now: () => number = Date.now,
   ) {}
 
   async findNear(location: Location, range: DayRange, language: Locale): Promise<EventSearchResult> {
-    const key = this.key(location, range, language);
+    const key = this.key(location, range, language, await this.version.current());
     const remembered = this.memory.get(key);
     if (remembered && remembered.expiresAt > this.now()) return remembered.result;
 
@@ -55,7 +58,7 @@ export class CachedEventFinder implements EventFinder {
   }
 
   /** The Cloudflare cache is keyed by URL: this one is never fetched, it only names the entry. */
-  private key(location: Location, range: DayRange, language: Locale): string {
+  private key(location: Location, range: DayRange, language: Locale, version: string): string {
     const decimals = CachedEventFinder.COORDINATE_DECIMALS;
     const params = new URLSearchParams({
       lat: location.latitude.toFixed(decimals),
@@ -63,6 +66,7 @@ export class CachedEventFinder implements EventFinder {
       from: range.from,
       to: range.to,
       lang: language,
+      v: version,
     });
     return `https://search-cache.internal/events?${params}`;
   }

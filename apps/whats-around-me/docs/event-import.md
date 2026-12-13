@@ -161,15 +161,13 @@ Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:l
 
 - [x] **9.0 CPU di oggi** (2026-12-13): misurata (costo = avvio a freddo + dettagli delle card disegnati sul server);
   dettagli delle card solo nel browser, cache dei risultati 1 ora (memoria + Cache API).
-- [x] **9.1 Contratto e database** (2026-12-13, in locale): pacchetto del contratto, migrazione `0002`, `EventImport`
-  con controllo, salvataggio a blocchi, protezione dai crolli e `import_run`; test.
-- [x] **9.2 Repository dati e Regione** (2026-12-13, in locale): `whats-around-me-data` con Cron, Queue, tentativi,
-  dead letter e importatore della Regione (192 eventi in 4 s); test.
-- [x] **9.3 La ricerca legge dal database** (2026-12-13, in locale): `StoredEventProvider`; test e2e con eventi di prova.
-- [ ] **Pubblicazione di 9.0–9.4**: contratto su npm, code, migrazione online, importatori, app (ordine nel README
-  del repository dati). Misure online: prima ricerca su un server nuovo e CPU.
-- [ ] **9.4 Allarmi** (codice pronto: issue GitHub con email, deduplicate; controllo delle fonti ferme alle 05:00):
-  manca il token GitHub; documentazione "cosa fare quando arriva un allarme".
+- [x] **9.1 Contratto e database** (online 2026-12-13): pacchetto npm del contratto, migrazione `0002`, `EventImport`
+  con controllo, scrittura dei soli eventi nuovi o cambiati, protezione dai crolli e `import_run`.
+- [x] **9.2 Repository dati e Regione** (online 2026-12-13): `whats-around-me-data` con Cron, Queue, tentativi,
+  dead letter e importatore della Regione (192 eventi in 4 s).
+- [x] **9.3 La ricerca legge dal database** (online 2026-12-13): `StoredEventProvider`, cache con versione dei dati.
+- [ ] **9.4 Allarmi** (issue GitHub online dal 2026-12-13): manca l'email (impostazione GitHub di Leo) e una pagina
+  breve "cosa fare quando arriva un allarme". Misure online: prima ricerca su un server nuovo e CPU.
 - [ ] **9.5 Ticketmaster** come secondo importatore (serve la chiave API gratuita, la crea Leo). Prova che il sistema
   regge una seconda fonte senza toccare l'app.
 - [ ] **9.6 Duplicati e luoghi**: unione degli eventi uguali da fonti diverse; tabella `venue`.
