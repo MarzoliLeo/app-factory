@@ -1,12 +1,21 @@
 import { addDays } from "./day-range";
+import { dayIn, momentAt } from "./time-zone";
 
-/** Reminder emails go out once a day at this hour (UTC): the Cron Trigger in wrangler.json. */
-export const REMINDER_HOUR_UTC = 6;
+/**
+ * Reminder emails go out at this hour of each person's own clock (their time zone, saved with the reminder).
+ * The Cron Trigger in wrangler.json runs every hour, so 07:00 arrives on the hour in every zone.
+ */
+export const REMINDER_HOUR = 7;
 
-/** The day of the next run that can still send an email: today before 06:00 UTC, otherwise tomorrow. */
-export function nextSendDay(now: Date): string {
-  const today = now.toISOString().slice(0, 10);
-  return now.getUTCHours() < REMINDER_HOUR_UTC ? today : addDays(today, 1);
+/** The day of the next 07:00 in the zone: today before 07:00, otherwise tomorrow. */
+export function nextSendDay(now: Date, timeZone: string): string {
+  const today = dayIn(now, timeZone);
+  return now < reminderMoment(today, timeZone) ? today : addDays(today, 1);
+}
+
+/** The moment the email for that send day goes out: 07:00 there (06:00 UTC in Rome in winter, 05:00 in summer). */
+export function reminderMoment(sendDay: string, timeZone: string): Date {
+  return momentAt(sendDay, REMINDER_HOUR, timeZone);
 }
 
 /**

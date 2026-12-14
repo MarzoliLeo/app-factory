@@ -18,15 +18,13 @@ export function isDay(value: unknown): value is string {
   return new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 }
 
-/** The calendar day of a moment, in the local time of where the code runs (UTC on the server). */
-export function dayOf(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 export function addDays(day: string, days: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Day of the week of a calendar day: 0 Sunday … 6 Saturday. */
+export function weekdayOf(day: string): number {
+  return new Date(`${day}T00:00:00Z`).getUTCDay();
 }
 
 /** Every day of the range, in order. */

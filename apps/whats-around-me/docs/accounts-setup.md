@@ -39,7 +39,7 @@ pnpm exec wrangler d1 execute DB --local --command "SELECT email, email_verified
 
 Per ripartire da zero cancella la cartella `.wrangler/state` e rilancia `pnpm db:migrate:local`.
 
-**Pulizia automatica**: ogni notte alle 03:00 UTC il server cancella sessioni scadute, codici scaduti, contatori dei
+**Pulizia automatica**: ogni giorno alle 06:00 UTC il server cancella sessioni scadute, codici scaduti, contatori dei
 tentativi più vecchi di un giorno e registrazioni mai confermate dopo 7 giorni
 ([database-cleanup.ts](../app/services/database/database-cleanup.ts)). Così nel database restano solo dati vivi.
 

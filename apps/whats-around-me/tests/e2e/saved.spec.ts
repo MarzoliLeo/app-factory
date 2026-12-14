@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { localDay } from "./local-day";
+import { localDay } from "./local-day.mjs";
 
 // Saving needs a real search, so these tests reach the event sources too (internet connection needed).
 const email = "saver@example.com";
@@ -93,7 +93,56 @@ test("the map shows every event of the search, on the same place as the Events t
   const count = Number((await page.getByRole("status").textContent())?.match(/\d+/)?.[0]);
   expect(count).toBeGreaterThanOrEqual(listed);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+
+  // The two shows in one theatre never split: their pin lists them, and a row opens that event's card.
+  await page.getByRole("button", { name: "2 events at the same place" }).click();
+  await expect(page.locator(".event-sheet h2")).toHaveText("2 events at the same place");
+  await page.locator(".event-sheet").getByRole("button", { name: /Theatre show 1/ }).click();
+  await expect(page.locator(".event-sheet h3")).toHaveText("Theatre show 1");
+  await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();
+
+  // Pins never overlap: events too close at this zoom are one group pin. Tapping a group zooms in and splits it.
+  const firstPins = await page.locator(".event-pin").count();
+  expect(firstPins).toBeLessThan(count);
+  await page.getByRole("button", { name: /events close together/ }).first().click();
+  await expect.poll(() => page.locator(".event-pin").count()).toBeGreaterThan(firstPins);
+
+  // A single event's pin opens its card with directions.
+  const pin = await pinInView(page);
+  const title = await pin.getAttribute("aria-label");
+  await pin.click();
+  await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
+  await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
+  await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".event-sheet")).toHaveCount(0);
+
+  // The distance filter keeps only the nearer events (the test events are ~1 km apart from Cesena outwards).
+  await page.getByRole("group", { name: "Distance" }).getByRole("button", { name: "5 km" }).click();
+  await expect(page.getByRole("status")).toHaveText(/events? within 5 km/);
+  const within = Number((await page.getByRole("status").textContent())?.match(/\d+/)?.[0]);
+  expect(within).toBeGreaterThan(0);
+  expect(within).toBeLessThan(count);
+  await expect.poll(() => eventsOnPins(page)).toBe(within);
+  await page.getByRole("button", { name: "40 km" }).click();
+  await expect.poll(() => eventsOnPins(page)).toBe(count);
 });
+
+/** A single event's pin inside the visible part of the map (the others are drawn, but clipped by its frame). */
+async function pinInView(page: Page) {
+  const frame = (await page.locator(".map-frame").boundingBox())!;
+  for (const pin of await page.locator(".event-pin:not([aria-label*='events'])").all()) {
+    const box = await pin.boundingBox();
+    if (box && box.y > frame.y && box.y + box.height < frame.y + frame.height && box.x > frame.x && box.x + box.width < frame.x + frame.width) return pin;
+  }
+  throw new Error("No single pin in view");
+}
+
+/** How many events the pins stand for: one per single pin, the badge's number for a group. */
+async function eventsOnPins(page: Page) {
+  const pins = await page.locator(".event-pin").all();
+  const counts = await Promise.all(pins.map(async (pin) => Number((await pin.textContent())?.match(/\d+/)?.[0] ?? 1)));
+  return counts.reduce((sum, n) => sum + n, 0);
+}
 
 async function signUp(page: Page) {
   await page.goto("/sign-up");

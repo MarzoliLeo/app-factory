@@ -3,13 +3,10 @@
 // Usage: node tests/e2e/seed-events.mjs <output.sql>
 import { writeFileSync } from "node:fs";
 
+import { localDay } from "./local-day.mjs";
+
 const PICTURE = "https://d2fg1aan4gy9m1.cloudfront.net/ert/images/6764/conversions/Sant%27Agata-Feltria-%28RN%29-Mercatini-di-Natale-webp.webp";
 const CESENA = { latitude: 44.139, longitude: 12.246 };
-
-function localDay(offset) {
-  const date = new Date(Date.now() + offset * 24 * 60 * 60 * 1000);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
 
 const events = [];
 // One event on each of the next 12 days, a little further each time, all with a picture but one (the placeholder).
@@ -36,6 +33,19 @@ for (const n of [1, 2]) {
     latitude: CESENA.latitude - n * 0.01,
     longitude: CESENA.longitude,
     image: false,
+  });
+}
+// Two shows in the same theatre, ~3 km east: same coordinates, so no zoom can separate their pins.
+for (const n of [1, 2]) {
+  events.push({
+    id: `theatre-${n}`,
+    title: `Spettacolo a teatro ${n}`,
+    english: `Theatre show ${n}`,
+    firstDay: localDay(n),
+    lastDay: localDay(n),
+    latitude: CESENA.latitude,
+    longitude: CESENA.longitude + 0.04,
+    image: true,
   });
 }
 

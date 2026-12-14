@@ -14,6 +14,8 @@ import { reportedPath } from "../models/error-report";
 import { createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
 import { FindEventsUseCase } from "../services/find-events-use-case";
 import { readSearchRequest } from "../services/search-request";
+import { visitorTimeZone } from "../services/visitor-time-zone";
+import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import { searchResults } from "../services/search/search-result-cache";
 
@@ -29,11 +31,13 @@ export function meta({}: Route.MetaArgs) {
  * see readSearchRequest for the accepted forms.
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const search = readSearchRequest(new URL(request.url), await localeFromRequest(request));
+  const cloudflare = context.get(cloudflareContext);
+  const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
+  const search = readSearchRequest(new URL(request.url), await localeFromRequest(request), today);
   const chosenRange = search.datesChosen ? search.range : null;
   if (!search.place) return { status: "idle" as const, query: "", chosenRange };
 
-  const env = context.get(cloudflareContext).env;
+  const env = cloudflare.env;
   const user = await getCurrentUser(createAuthService(env, request), request);
   // Signed-in people see every event; anonymous visitors see the first ones (limit applied on the server).
   const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;

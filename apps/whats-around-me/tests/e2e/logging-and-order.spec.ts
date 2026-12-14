@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { localDay } from "./local-day";
+import { localDay } from "./local-day.mjs";
 
 // Browsers report their errors to /log: the endpoint accepts well-formed reports and quietly ignores the rest.
 

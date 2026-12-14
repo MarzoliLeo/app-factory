@@ -41,19 +41,19 @@ describe("normaliseRange", () => {
 
 describe("presetRange", () => {
   it("today is a single day", () => {
-    expect(presetRange("today", TODAY, 3)).toEqual({ from: TODAY, to: TODAY });
+    expect(presetRange("today", TODAY)).toEqual({ from: TODAY, to: TODAY });
   });
 
   it("this weekend on a weekday is the coming Saturday and Sunday", () => {
-    expect(presetRange("weekend", TODAY, 3)).toEqual({ from: "2026-12-12", to: "2026-12-13" });
+    expect(presetRange("weekend", TODAY)).toEqual({ from: "2026-12-12", to: "2026-12-13" });
   });
 
   it("this weekend on a Saturday starts today, on a Sunday is just today", () => {
-    expect(presetRange("weekend", "2026-12-12", 6)).toEqual({ from: "2026-12-12", to: "2026-12-13" });
-    expect(presetRange("weekend", "2026-12-13", 0)).toEqual({ from: "2026-12-13", to: "2026-12-13" });
+    expect(presetRange("weekend", "2026-12-12")).toEqual({ from: "2026-12-12", to: "2026-12-13" });
+    expect(presetRange("weekend", "2026-12-13")).toEqual({ from: "2026-12-13", to: "2026-12-13" });
   });
 
   it("next 7 days includes today", () => {
-    expect(presetRange("nextWeek", TODAY, 3)).toEqual({ from: TODAY, to: "2026-12-15" });
+    expect(presetRange("nextWeek", TODAY)).toEqual({ from: TODAY, to: "2026-12-15" });
   });
 });

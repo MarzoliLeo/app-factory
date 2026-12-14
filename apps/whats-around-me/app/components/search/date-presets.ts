@@ -1,12 +1,13 @@
-import { addDays, type DayRange } from "../../models/day-range";
+import { addDays, weekdayOf, type DayRange } from "../../models/day-range";
 
 export type DatePreset = "today" | "weekend" | "nextWeek";
 
 const SATURDAY = 6;
 const SUNDAY = 0;
 
-/** The quick choices in the date panel, computed from the visitor's own today. */
-export function presetRange(preset: DatePreset, today: string, weekday: number): DayRange {
+/** The quick choices in the date panel, computed from the visitor's own today (see useToday). */
+export function presetRange(preset: DatePreset, today: string): DayRange {
+  const weekday = weekdayOf(today);
   switch (preset) {
     case "today":
       return { from: today, to: today };

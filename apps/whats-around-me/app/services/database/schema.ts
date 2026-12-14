@@ -115,8 +115,10 @@ export const reminder = sqliteTable(
   {
     userId: text("user_id").notNull(),
     eventId: text("event_id").notNull(),
-    /** The day the email goes out, YYYY-MM-DD (the day before the event). */
-    sendOn: text("send_on").notNull(),
+    /** The moment the email goes out: 07:00 on the day before the event, in the user's time zone. */
+    sendAt: integer("send_at", { mode: "timestamp_ms" }).notNull(),
+    /** The user's time zone when turning the reminder on ("Europe/Rome"): for "today" or "tomorrow" in the email. */
+    timeZone: text("time_zone").notNull(),
     /** Language of the email: the one the user had when turning the reminder on. */
     locale: text("locale", { enum: ["en", "it"] }).notNull(),
   },
@@ -125,7 +127,7 @@ export const reminder = sqliteTable(
     foreignKey({ columns: [table.userId, table.eventId], foreignColumns: [savedEvent.userId, savedEvent.eventId] }).onDelete(
       "cascade",
     ),
-    index("reminder_send_on_idx").on(table.sendOn),
+    index("reminder_send_at_idx").on(table.sendAt),
   ],
 );
 

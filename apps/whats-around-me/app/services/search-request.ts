@@ -1,4 +1,4 @@
-import { dayOf, defaultRange, normaliseRange, type DayRange } from "../models/day-range";
+import { defaultRange, normaliseRange, type DayRange } from "../models/day-range";
 import type { GeocodingLanguage } from "./geo/geocoder";
 import type { PlaceRequest } from "./find-events-use-case";
 
@@ -17,10 +17,10 @@ export interface SearchRequest {
  *   /?q=Cesena                          typed place
  *   /?lat=44.14&lon=12.24               device position
  *   …&from=2026-12-12&to=2026-12-14     optional dates (both ends included)
+ * `today` is the visitor's own (see visitorTimeZone): past days and the default window start from it.
  */
-export function readSearchRequest(url: URL, language: GeocodingLanguage, now: Date = new Date()): SearchRequest {
+export function readSearchRequest(url: URL, language: GeocodingLanguage, today: string): SearchRequest {
   const params = url.searchParams;
-  const today = dayOf(now);
   const datesChosen = params.has("from") || params.has("to");
   const range = datesChosen ? normaliseRange(params.get("from"), params.get("to"), today) : defaultRange(today);
   const query = params.get("q")?.trim() ?? "";

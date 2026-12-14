@@ -8,6 +8,8 @@ import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
 import { createAuthService } from "./services/container";
+import { visitorTimeZone } from "./services/visitor-time-zone";
+import { dayIn, TIME_ZONE_UNKNOWN } from "./models/time-zone";
 import { listenForBrowserErrors, reportBrowserError } from "./services/logging/browser-error-reporter";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
 import "./app.css";
@@ -18,11 +20,15 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" },
 ];
 
-/** Shared by every page: the language, and whether someone is signed in (for the header). */
+/**
+ * Shared by every page: the language, whether someone is signed in (for the header) and the visitor's today
+ * (for the date panel: useToday). Without the visitor's time zone every page stops on the error below.
+ */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const auth = createAuthService(context.get(cloudflareContext).env, request);
-  const user = await getCurrentUser(auth, request);
-  return { locale: await localeFromRequest(request), signedIn: user !== null };
+  const cloudflare = context.get(cloudflareContext);
+  const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
+  const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
+  return { locale: await localeFromRequest(request), signedIn: user !== null, today };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -61,7 +67,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const expected = isRouteErrorResponse(error) && error.status < 500;
   const code = useReportedError(error, expected);
 
-  if (isRouteErrorResponse(error)) {
+  if (isRouteErrorResponse(error) && error.data?.reason === TIME_ZONE_UNKNOWN) {
+    title = t.timeZoneTitle;
+    details = t.timeZoneBody;
+  } else if (isRouteErrorResponse(error)) {
     title = error.status === 404 ? t.notFoundTitle : title;
     details = error.status === 404 ? t.notFoundBody : error.statusText || details;
   } else if (import.meta.env.DEV && error instanceof Error) {

@@ -61,7 +61,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
-- [x] **11. Mappa**: ogni evento un punto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
+- [x] **11. Mappa**: ogni evento un segnaposto con la sua foto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.

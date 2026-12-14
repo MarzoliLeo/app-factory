@@ -6,29 +6,32 @@ import { SignInRequired } from "../components/auth/sign-in-required";
 import { SavedList } from "../components/saved/saved-list";
 import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
-import { dayOf } from "../models/day-range";
+import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createSavedEventRepository } from "../services/container";
-import { nextSendDay, reminderDay } from "../models/reminder-day";
+import { nextSendDay, reminderDay, reminderMoment } from "../models/reminder-day";
 import { parseSaveRequest } from "../services/saved/saved-event-input";
+import { visitorTimeZone } from "../services/visitor-time-zone";
 
 /** Signed-in people get their saved events; anonymous visitors get nothing but the explanation. */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const env = context.get(cloudflareContext).env;
-  const user = await getCurrentUser(createAuthService(env, request), request);
+  const cloudflare = context.get(cloudflareContext);
+  const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
   if (!user) return { signedIn: false as const };
+  const timeZone = visitorTimeZone(cloudflare, request);
   const now = new Date();
   return {
     signedIn: true as const,
-    saved: await createSavedEventRepository(env).list(user.id),
-    today: dayOf(now),
-    firstSendDay: nextSendDay(now),
+    saved: await createSavedEventRepository(cloudflare.env).list(user.id),
+    today: dayIn(now, timeZone),
+    firstSendDay: nextSendDay(now, timeZone),
   };
 }
 
 /** Save, remove, reminder on / off. Every request is checked against the session on the server. */
 export async function action({ request, context }: Route.ActionArgs) {
-  const env = context.get(cloudflareContext).env;
+  const cloudflare = context.get(cloudflareContext);
+  const env = cloudflare.env;
   const user = await requireUserOrRefuse(createAuthService(env, request), request);
   const saved = createSavedEventRepository(env);
   const form = await request.formData();
@@ -47,9 +50,12 @@ export async function action({ request, context }: Route.ActionArgs) {
     case "remind": {
       const item = await saved.find(user.id, eventId);
       if (!item) return data({ error: "notFound" }, { status: 404 });
-      const sendOn = reminderDay(item.day, nextSendDay(new Date()));
+      // The reminder keeps the zone it was turned on in: the email arrives at 07:00 there.
+      const timeZone = visitorTimeZone(cloudflare, request);
+      const sendOn = reminderDay(item.day, nextSendDay(new Date(), timeZone));
       if (!sendOn) return data({ error: "tooLate" }, { status: 400 });
-      await saved.setReminder(user.id, eventId, sendOn, await localeFromRequest(request));
+      const locale = await localeFromRequest(request);
+      await saved.setReminder(user.id, eventId, { sendAt: reminderMoment(sendOn, timeZone), timeZone, locale });
       return { ok: true };
     }
     case "forget":

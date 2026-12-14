@@ -3,6 +3,7 @@ import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
 import { daysWithin, firstDayWithin, startedBefore } from "../../models/event-schedule";
 import type { Location } from "../../models/location";
+import { SEARCH_RADIUS_KM } from "../../models/search-area";
 import { distanceKm } from "../geo/distance";
 import type { TravelTimeEstimator } from "../geo/travel-time-estimator";
 import type { EventFinder } from "./event-finder";
@@ -17,8 +18,6 @@ export interface EventSearchResult {
 
 /** Asks every provider for events near a location in a range of days, and turns them into one sorted list. */
 export class EventSearchService implements EventFinder {
-  private static readonly RADIUS_KM = 40;
-
   constructor(
     private readonly providers: EventProvider[],
     private readonly travelTime: TravelTimeEstimator,
@@ -27,7 +26,7 @@ export class EventSearchService implements EventFinder {
   async findNear(location: Location, range: DayRange, language: Locale): Promise<EventSearchResult> {
     const query: EventQuery = {
       location,
-      radiusKm: EventSearchService.RADIUS_KM,
+      radiusKm: SEARCH_RADIUS_KM,
       fromDay: range.from,
       toDay: range.to,
       language,

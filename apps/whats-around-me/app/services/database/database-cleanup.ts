@@ -1,7 +1,7 @@
 import { and, eq, lt } from "drizzle-orm";
 
 import type { Database } from "./database";
-import { dayOf } from "../../models/day-range";
+import { dayIn } from "../../models/time-zone";
 import { event, importRun, rateLimit, session, user, verification } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export class DatabaseCleanup {
       // Events that ended before yesterday. Yesterday's stay one more day: somewhere in the world it is still yesterday.
       // Usually the importer has already removed them (sources stop publishing past events): this is the safety net
       // for a source that keeps them, or an importer that stopped. Saved events are copies and are not touched.
-      this.db.delete(event).where(lt(event.lastDay, dayOf(oneDayAgo))),
+      this.db.delete(event).where(lt(event.lastDay, dayIn(oneDayAgo, "UTC"))),
       this.db.delete(importRun).where(lt(importRun.startedAt, importLogLimit)),
     ]);
   }

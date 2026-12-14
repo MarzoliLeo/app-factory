@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { calendarEntry, outlookLink } from "../../app/models/calendar-entry";
 import type { Event } from "../../app/models/event";
 import { icsFile } from "../../app/services/calendar/ics-file";
-import { nextSendDay, reminderDay } from "../../app/models/reminder-day";
+import { nextSendDay, reminderDay, reminderMoment } from "../../app/models/reminder-day";
 import { parseSaveRequest } from "../../app/services/saved/saved-event-input";
 
 const event: Event = {
@@ -44,9 +44,15 @@ describe("reminders", () => {
     expect(reminderDay("2026-12-13", "2026-12-13")).toBe("2026-12-13");
   });
   it("cannot be set when no run comes before the event ends", () => expect(reminderDay("2026-12-13", "2026-12-14")).toBeNull());
-  it("next run is today before 06:00 UTC, tomorrow after", () => {
-    expect(nextSendDay(new Date("2026-12-11T05:59:00Z"))).toBe("2026-12-11");
-    expect(nextSendDay(new Date("2026-12-11T06:00:00Z"))).toBe("2026-12-12");
+  it("next run is today before 07:00 in the user's zone, tomorrow after", () => {
+    expect(nextSendDay(new Date("2026-12-11T05:59:00Z"), "Europe/Rome")).toBe("2026-12-11"); // 06:59 in Rome
+    expect(nextSendDay(new Date("2026-12-11T06:00:00Z"), "Europe/Rome")).toBe("2026-12-12"); // 07:00 in Rome
+    expect(nextSendDay(new Date("2026-12-11T06:00:00Z"), "America/New_York")).toBe("2026-12-11"); // 01:00 in New York
+  });
+  it("go out at 07:00 local, winter and summer", () => {
+    expect(reminderMoment("2026-12-12", "Europe/Rome").toISOString()).toBe("2026-12-12T06:00:00.000Z");
+    expect(reminderMoment("2026-07-12", "Europe/Rome").toISOString()).toBe("2026-07-12T05:00:00.000Z");
+    expect(reminderMoment("2026-12-12", "America/New_York").toISOString()).toBe("2026-12-12T12:00:00.000Z");
   });
 });
 

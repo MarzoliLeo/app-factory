@@ -1,12 +1,11 @@
 // Entry point of the server. On Cloudflare, a "Worker" is a small program that receives every HTTP request
 // to the site and returns the response. This one hands each request to React Router, which runs the matching
-// route's loader and renders the page to HTML. Every morning it also cleans the database and sends the
-// reminder emails (scheduled).
+// route's loader and renders the page to HTML. Every hour it also sends the reminder emails that are due, and
+// once a day it cleans the database (scheduled).
 
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import * as serverBuild from "virtual:react-router/server-build";
 
-import { dayOf } from "../app/models/day-range";
 import { createReminderSender } from "../app/services/container";
 import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
@@ -20,6 +19,9 @@ export { EventImport } from "./event-import-entrypoint";
 // budget, while code loaded during a request counts against the 10 ms of CPU each request is allowed.
 const handleRequest = createRequestHandler(serverBuild, import.meta.env.MODE);
 
+/** The database is cleaned once a day, at the run of this hour (UTC). */
+const CLEANUP_HOUR_UTC = 6;
+
 /** Header in which Cloudflare puts the visitor's IP address (used to limit sign-in attempts per person). */
 const CLIENT_IP_HEADER = "cf-connecting-ip";
 
@@ -28,14 +30,18 @@ export default {
     const redirect = canonicalRedirect(request, env.SITE_URL);
     if (redirect) return redirect;
     const context = new RouterContextProvider();
-    context.set(cloudflareContext, { env, ctx });
+    context.set(cloudflareContext, { env, ctx, timeZone: request.cf?.timezone ?? null });
     return handleRequest(withLocalClientIp(request), context);
   },
 
-  /** Cron Trigger from wrangler.json ("triggers"): every morning at 06:00 UTC (7:00 in Italy, 8:00 in summer). */
-  scheduled(_controller, env, ctx) {
-    ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run());
-    ctx.waitUntil(createReminderSender(env).run(dayOf(new Date())));
+  /**
+   * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
+   * has come (07:00 in each person's own time zone); the run at CLEANUP_HOUR_UTC also cleans the database.
+   */
+  scheduled(controller, env, ctx) {
+    const now = new Date(controller.scheduledTime);
+    if (now.getUTCHours() === CLEANUP_HOUR_UTC) ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run(now));
+    ctx.waitUntil(createReminderSender(env).run(now));
   },
 } satisfies ExportedHandler<Env>;
 

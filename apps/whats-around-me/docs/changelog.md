@@ -17,3 +17,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-13 — Online: importatori, ricerca da D1, allarmi su GitHub. La cache delle ricerche ora segue la versione dei dati.
 - 2026-12-13 — Ricerca più veloce: Nominatim prima di Photon (Photon rifiuta i server Cloudflare), sessione tenuta nel cookie per 5 minuti. Allarmi (9.4) chiusi: issue + email.
 - 2026-12-14 — Recupero password dall'accesso (link di un'ora, chiude tutte le sessioni). Mappa con MapLibre e OpenFreeMap: ogni evento un punto, la tua posizione, pannello con la card.
+- 2026-12-14 — Mappa: ogni evento ha un segnaposto con la sua foto; il pannello mostra la card intera senza scorrere, con le Indicazioni.
+- 2026-12-14 — Fuso orario: "oggi" e i promemoria (alle 7:00) seguono il fuso del visitatore, ricavato da Cloudflare dall'IP; se manca, errore. Cron ogni ora.
+- 2026-12-14 — Mappa: filtro "Entro 5 / 10 / 20 / 40 km", la mappa inquadra la zona scelta.
+- 2026-12-14 — Mappa: i segnaposto non si sovrappongono più: gli eventi vicini diventano un gruppo con il numero, che si apre avvicinando; quelli nello stesso posto si aprono come elenco.

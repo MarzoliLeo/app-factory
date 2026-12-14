@@ -207,7 +207,19 @@
   animation-delay: calc(0.25s + var(--index, 0) * 0.05s);
 }
 
-/* 9. Map: the event panel rises from the bottom when a dot is tapped. */
+/* 9. Map: the pins drop in place one after the other; the event panel rises from the bottom when a pin is tapped. */
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.6);
+  }
+}
+
+.event-pin {
+  transform-origin: bottom center;
+  animation: pin-in 0.35s var(--ease-out-soft) both;
+}
+
 @keyframes sheet-in {
   from {
     opacity: 0;

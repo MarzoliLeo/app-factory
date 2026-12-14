@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { useMessages } from "../../hooks/use-messages";
-import { dayOf, type DayRange } from "../../models/day-range";
+import { useToday } from "../../hooks/use-today";
+import type { DayRange } from "../../models/day-range";
 import { presetRange, type DatePreset } from "./date-presets";
 
 type Props = {
@@ -16,8 +17,7 @@ const PRESETS: DatePreset[] = ["today", "weekend", "nextWeek"];
 /** "When?": quick choices, or two dates. Past days cannot be picked. */
 export function DateRangePanel({ current, onApply, onClose }: Props) {
   const t = useMessages();
-  const now = new Date();
-  const today = dayOf(now);
+  const today = useToday();
   const [from, setFrom] = useState(current?.from ?? today);
   const [to, setTo] = useState(current?.to ?? today);
 
@@ -35,7 +35,7 @@ export function DateRangePanel({ current, onApply, onClose }: Props) {
           <button
             key={preset}
             type="button"
-            onClick={() => onApply(presetRange(preset, today, now.getDay()))}
+            onClick={() => onApply(presetRange(preset, today))}
             className="rounded-full border border-line-strong px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
           >
             {t.dates[preset]}

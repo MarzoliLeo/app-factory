@@ -4,7 +4,7 @@ import { NavigateIcon } from "../../icons";
 
 type Props = { event: EventListing };
 
-/** Directions, at the bottom of an open card. Saving is the heart on the card; the event's page is under its title. */
+/** Directions, at the bottom of an open card and under the card in the map panel. Saving is the heart on the card. */
 export function EventActions({ event }: Props) {
   const t = useMessages();
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;

@@ -5,18 +5,19 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Fuso orario**: oggi "oggi" è il giorno UTC del server. Regola decisa da Leo (2026-12-13): istanti sempre in UTC,
-  giorno e ore mostrati nel fuso del visitatore (dal browser), Europe/Zurich se non si sa.
 - [ ] **Grafica con HeroUI** (scelta di Leo, 2026-12-13): card, calendario a intervallo, pulsanti e campi rifatti con
   HeroUI v3, tenendo i nostri token (colori, font) e le animazioni; poi gli stessi token per l'app Swift.
 - [ ] **Verifica in due passaggi**: in pausa (decisione di Leo, 2026-12-13).
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
+- [ ] **Immagini nostre al posto di quelle delle fonti** (decisione di Leo, 2026-12-14): le foto delle fonti non si
+  possono usare per scopi commerciali. Basta cambiare da dove arriva `event.image`: lista, card e mappa la leggono già
+  tutte da lì (`EventPhoto`).
 
 ## Prove di Leo (quando vuole)
 
 - [ ] Dal telefono: Salvati, "Ricordamelo" (calendario dell'iPhone, Outlook, email la mattina prima alle 7) ed eventi
   per giorno (con 3–5 giorni scelti, toccare le date nel titolo).
-- [ ] Accesso online con **Google** e **Microsoft**. Se Google blocca, aggiungere i tester tra i *Test users*.
+- [ ] Accesso online con **Microsoft** (Google provato da Leo il 2026-12-14: funziona).
 
 ## Da tenere d'occhio
 
@@ -34,15 +35,15 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13); **da applicare prima di pubblicare il fuso orario**: `0003_reminder_moment_columns`, `0004_reminder_drop_send_on` |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
-| Cloudflare | Cron Trigger | `0 6 * * *` (06:00 UTC) pulizia del database e promemoria via email; in `wrangler.json`, online dal 2026-12-11 |
+| Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso, pulizia del database alle 06:00 UTC; in `wrangler.json`. Online c'è ancora `0 6 * * *` finché il fuso orario non è pubblicato |
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |
 | Swizzonic | Dominio `app-factory.ch` | registrato da Leo il 2026-12-12 (cliente LM2194-CH), offerta gratis 1 anno, **scade il 12/12/2027** con rinnovo automatico a prezzo pieno: prima della scadenza decidere se rinnovare o trasferire (codice di trasferimento). Nameserver da puntare su Cloudflare. Hosting, caselle email e WordPress dell'offerta: non usati |
 | Cloudflare | Zona DNS `app-factory.ch` | piano gratuito, **attiva dal 2026-12-12**; nameserver `igor.ns.cloudflare.com` e `jen.ns.cloudflare.com` (impostati su Swizzonic). **DNSSEC attivo** (configurato da Leo, confermato il 2026-12-13). Record di `whatsaroundme` creato dalla pubblicazione (dominio personalizzato del Worker): non aggiungere record a mano. SSL/TLS → **Always Use HTTPS** attivo |
 | Google | Account Gmail dell'app | `whatsaroundme.app@gmail.com`, verifica in due passaggi attiva, password per le app `whats-around-me` (usata per l'SMTP) |
-| Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`; `https://whatsaroundme.app-factory.ch/api/auth/callback/google` (aggiunto il 2026-12-12) |
+| Google Cloud | Client OAuth | tipo "applicazione web"; indirizzi di ritorno `http://localhost:5173/api/auth/callback/google` e `https://whats-around-me.marzolileo.workers.dev/api/auth/callback/google`; `https://whatsaroundme.app-factory.ch/api/auth/callback/google` (aggiunto da Leo il 2026-12-14, verificato) |
 | Microsoft | Account dell'app | account Microsoft dedicato a What's around me?, verifica in due passaggi attiva |
 | Microsoft Azure / Entra | Tenant e app | Azure gratuito (nessun pagamento a consumo); app `whats-around-me`, account supportati: qualsiasi tenant Entra ID + account Microsoft personali; indirizzi di ritorno `localhost:5173` e `whats-around-me.marzolileo.workers.dev` (`/api/auth/callback/microsoft`) e `whatsaroundme.app-factory.ch` (aggiunto il 2026-12-12); **segreto client in scadenza l'8 dicembre 2028** (rinnovo: Certificati e segreti → nuovo segreto → aggiornare `MICROSOFT_CLIENT_SECRET` in `.dev.vars` e su Cloudflare) |
 | Cloudflare | Piano | **Workers Paid** ($5/mese) attivo dal 2026-12-13 |

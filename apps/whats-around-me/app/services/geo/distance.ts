@@ -28,4 +28,5 @@ export function boxAround(center: Coordinates, radiusKm: number) {
   };
 }
 
-const KM_PER_DEGREE_OF_LATITUDE = 111.32;
+/** Kilometres in one degree of latitude (a degree of longitude is this × cos(latitude)). */
+export const KM_PER_DEGREE_OF_LATITUDE = 111.32;

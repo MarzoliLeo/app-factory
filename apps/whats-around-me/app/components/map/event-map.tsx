@@ -2,12 +2,17 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // The worker decodes map tiles off the main thread. Vite serves it as its own file: MapLibre is told where.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
-import { useEffect, useRef } from "react";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 
 import type { Coordinates } from "../../models/location";
 import type { EventListing } from "../../models/event-listing";
-import { eventPoints, firstViewBounds } from "./event-points";
+import { firstViewBounds } from "./event-points";
+import { EventGroupPin } from "./event-group-pin";
+import { EventPin } from "./event-pin";
+import { MapGroups, MAX_MAP_ZOOM, type MapMark } from "./map-groups";
+import { zoneBounds, zoneCircle, type MapDistance } from "./map-distance";
 
 /**
  * Free vector maps from OpenFreeMap (OpenStreetMap data, no key, no request limit): light and dark styles.
@@ -18,26 +23,52 @@ const MAP_STYLES = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 
+/**
+ * Room around the first view, in pixels. A pin stands above its spot (picture, point and number: ~60 px), so the
+ * top needs the most room, or the northernmost pin would be cut by the edge.
+ */
+const PINS_PADDING = { top: 76, bottom: 32, left: 40, right: 40 };
+/** The zone's circle can go right to the edges: it is a line, not a pin. */
+const ZONE_PADDING = 24;
+
+/** How far above the centre the chosen pin goes, as a share of the map's height: the panel covers the lower half. */
+const PIN_ABOVE_PANEL = 0.3;
+
 export type EventMapProps = {
   center: Coordinates;
+  /** The events to show: already filtered by the distance, if one is chosen. */
   events: EventListing[];
+  /** The zone chosen with the distance filter, or null before any choice (the map opens on the nearest events). */
+  distance: MapDistance | null;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** A group of events at one spot was tapped: the page lists them. */
+  onOpenGroup: (events: EventListing[]) => void;
 };
+
+/** What is drawn on the map (an event or a group), the MapLibre marker and the element React draws it into. */
+type Pin = { mark: MapMark; element: HTMLElement; marker: Marker };
 
 /**
  * The map, drawn with MapLibre GL (WebGL) only in the browser: the library is loaded when the map is first shown,
- * so the other pages do not download it. Every event is a dot (a GeoJSON layer, fast with thousands of points);
- * the searched place is a ring; the button in the corner shows where the visitor is, as a blue dot.
+ * so the other pages do not download it. Every event is a round pin with its own picture (a MapLibre marker whose
+ * content React draws through a portal), so each one can be recognised at a glance. Pins never cover each other:
+ * events too close at the current zoom become one group pin (map-groups.ts), which splits as the map comes closer.
+ * The searched place is a ring; the button in the corner shows where the visitor is, as a blue dot.
  */
-export function EventMap({ center, events, selectedId, onSelect }: EventMapProps) {
+export function EventMap({ center, events, distance, selectedId, onSelect, onOpenGroup }: EventMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const createMarker = useRef<((element: HTMLElement) => Marker) | null>(null);
+  const [ready, setReady] = useState(false);
+  const [pins, setPins] = useState<Pin[]>([]);
   // The map's own event handlers live as long as the map: they read the latest values through these refs.
   const select = useRef(onSelect);
   select.current = onSelect;
-  const latest = useRef({ center, events });
-  latest.current = { center, events };
+  const openGroup = useRef(onOpenGroup);
+  openGroup.current = onOpenGroup;
+  const latestCenter = useRef(center);
+  latestCenter.current = center;
 
   useEffect(() => {
     let cancelled = false;
@@ -45,15 +76,16 @@ export function EventMap({ center, events, selectedId, onSelect }: EventMapProps
       if (cancelled || !container.current) return;
       maplibre.setWorkerUrl(workerUrl);
       const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const colors = themeColors();
       const instance = new maplibre.Map({
         container: container.current,
         style: dark ? MAP_STYLES.dark : MAP_STYLES.light,
-        center: [latest.current.center.longitude, latest.current.center.latitude],
+        center: [latestCenter.current.longitude, latestCenter.current.latitude],
         zoom: 11,
+        maxZoom: MAX_MAP_ZOOM,
         attributionControl: { compact: true },
       });
       map.current = instance;
+      createMarker.current = (element) => new maplibre.Marker({ element, anchor: "bottom" });
       instance.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       instance.addControl(
         new maplibre.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }),
@@ -61,83 +93,142 @@ export function EventMap({ center, events, selectedId, onSelect }: EventMapProps
       );
 
       instance.on("load", () => {
-        instance.addSource("center", { type: "geojson", data: point(latest.current.center) });
+        // The chosen zone: a soft disc with a dashed edge, under everything else. Its opacity fades in and out.
+        const accent = themeColor("--accent");
+        instance.addSource("zone", { type: "geojson", data: NOTHING });
+        instance.addLayer({
+          id: "zone-fill",
+          type: "fill",
+          source: "zone",
+          paint: { "fill-color": accent, "fill-opacity": 0.08, "fill-opacity-transition": { duration: 400 } },
+        });
+        instance.addLayer({
+          id: "zone-edge",
+          type: "line",
+          source: "zone",
+          paint: { "line-color": accent, "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.7 },
+        });
+        instance.addSource("center", { type: "geojson", data: point(latestCenter.current) });
         instance.addLayer({
           id: "center",
           type: "circle",
           source: "center",
-          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": colors.ink },
+          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": themeColor("--ink") },
         });
-        instance.addSource("events", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        instance.addLayer({
-          id: "events",
-          type: "circle",
-          source: "events",
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 4, 13, 7, 16, 9],
-            "circle-color": colors.accent,
-            "circle-stroke-width": 2,
-            "circle-stroke-color": colors.surface,
-          },
-        });
-        instance.addLayer({
-          id: "event-selected",
-          type: "circle",
-          source: "events",
-          filter: ["==", ["get", "id"], ""],
-          paint: { "circle-radius": 12, "circle-color": colors.accent, "circle-stroke-width": 4, "circle-stroke-color": colors.surface },
-        });
-        showEvents(instance, latest.current.center, latest.current.events);
+        setReady(true);
       });
-
+      // A tap on the map itself (not on a pin, which handles its own tap) closes the event panel.
       instance.on("click", (click) => {
-        const [hit] = instance.queryRenderedFeatures(click.point, { layers: ["events"] });
-        select.current(hit ? String(hit.properties.id) : null);
+        if (!(click.originalEvent.target as Element).closest(".event-pin")) select.current(null);
       });
-      instance.on("mouseenter", "events", () => (instance.getCanvas().style.cursor = "pointer"));
-      instance.on("mouseleave", "events", () => (instance.getCanvas().style.cursor = ""));
     });
     return () => {
       cancelled = true;
       map.current?.remove();
       map.current = null;
     };
-    // The map is created once; new searches update its layers below.
+    // The map is created once; new searches update the pins below.
   }, []);
 
-  // A new search moves the map; the same events again (e.g. after saving one) leave it where the visitor put it.
+  // A new search or another distance regroups the events; the same events again (e.g. after saving one) change
+  // nothing, so the map stays where the visitor put it. After each zoom the pins are redrawn for the new zoom:
+  // a pin that is still there keeps its element (no flicker), only the new ones drop in.
   const eventIds = events.map((event) => event.id).join(",");
   useEffect(() => {
     const instance = map.current;
-    if (!instance?.getSource("events")) return;
-    (instance.getSource("center") as GeoJSONSource).setData(point(center));
-    showEvents(instance, center, events);
-  }, [center.latitude, center.longitude, eventIds]);
+    const makeMarker = createMarker.current;
+    if (!ready || !instance || !makeMarker) return;
 
+    const groups = new MapGroups(events);
+    let drawn = new Map<string, Pin>();
+    const redraw = () => {
+      const next = new Map<string, Pin>();
+      for (const mark of groups.marksAt(instance.getZoom())) {
+        const kept = drawn.get(mark.key);
+        if (kept) kept.marker.setLngLat([mark.at.longitude, mark.at.latitude]);
+        const element = kept?.element ?? document.createElement("div");
+        const marker = kept?.marker ?? makeMarker(element).setLngLat([mark.at.longitude, mark.at.latitude]).addTo(instance);
+        next.set(mark.key, { mark, element, marker });
+      }
+      for (const [key, pin] of drawn) if (!next.has(key)) pin.marker.remove();
+      drawn = next;
+      setPins([...next.values()]);
+    };
+    redraw();
+    instance.on("zoomend", redraw);
+    return () => {
+      instance.off("zoomend", redraw);
+      drawn.forEach((pin) => pin.marker.remove());
+    };
+  }, [ready, eventIds]);
+
+  // A group opens by zooming in to where it splits; events at one spot never split, so they are listed instead.
+  const openMark = (mark: Extract<MapMark, { kind: "group" }>) => {
+    const instance = map.current;
+    if (!instance) return;
+    if (mark.splitsAtZoom > MAX_MAP_ZOOM) return openGroup.current(mark.events);
+    onSelect(null);
+    instance.easeTo({ center: [mark.at.longitude, mark.at.latitude], zoom: mark.splitsAtZoom, duration: 500 });
+  };
+
+  // The view: the whole chosen zone, or (before any choice) the searched place and its nearest events.
+  // It moves on a new search or a new distance, not when the same events come back.
   useEffect(() => {
-    map.current?.getLayer("event-selected") && map.current.setFilter("event-selected", ["==", ["get", "id"], selectedId ?? ""]);
+    const instance = map.current;
+    if (!ready || !instance) return;
+    (instance.getSource("center") as GeoJSONSource).setData(point(center));
+    (instance.getSource("zone") as GeoJSONSource).setData(distance ? zoneCircle(center, distance) : NOTHING);
+    const bounds = distance ? zoneBounds(center, distance) : firstViewBounds(center, events);
+    instance.fitBounds(bounds, { padding: distance ? ZONE_PADDING : PINS_PADDING, maxZoom: 15, duration: 600 });
+  }, [ready, center.latitude, center.longitude, distance, distance ? "" : eventIds]);
+
+  // The chosen event's pin (or the group it is in) comes in front, and the map glides to put the event in the
+  // upper part, above the panel. It runs when the choice changes, not on every zoom.
+  useEffect(() => {
+    for (const pin of pins) pin.element.style.zIndex = holds(pin.mark, selectedId) ? "1" : "";
+  }, [pins, selectedId]);
+  useEffect(() => {
+    const chosen = events.find((event) => event.id === selectedId);
+    const instance = map.current;
+    if (!chosen || !instance) return;
+    const height = instance.getContainer().clientHeight;
+    instance.easeTo({ center: [chosen.longitude, chosen.latitude], offset: [0, -height * PIN_ABOVE_PANEL], duration: 400 });
   }, [selectedId]);
 
-  return <div ref={container} className="size-full" />;
+  return (
+    <>
+      <div ref={container} className="size-full" />
+      {pins.map(({ mark, element }) =>
+        createPortal(
+          mark.kind === "event" ? (
+            <EventPin event={mark.event} selected={mark.event.id === selectedId} onSelect={() => onSelect(mark.event.id)} />
+          ) : (
+            <EventGroupPin
+              events={mark.events}
+              samePlace={mark.splitsAtZoom > MAX_MAP_ZOOM}
+              selected={holds(mark, selectedId)} onOpen={() => openMark(mark)} />
+          ),
+          element,
+          mark.key,
+        ),
+      )}
+    </>
+  );
 }
 
-function showEvents(instance: MapLibreMap, center: Coordinates, events: EventListing[]) {
-  const features = eventPoints(events).map(({ id, latitude, longitude }) => ({
-    type: "Feature" as const,
-    properties: { id },
-    geometry: { type: "Point" as const, coordinates: [longitude, latitude] },
-  }));
-  (instance.getSource("events") as GeoJSONSource).setData({ type: "FeatureCollection", features });
-  instance.fitBounds(firstViewBounds(center, events), { padding: 56, maxZoom: 15, duration: 600 });
+/** Whether this pin shows the chosen event, on its own or inside a group. */
+function holds(mark: MapMark, id: string | null): boolean {
+  return mark.kind === "event" ? mark.event.id === id : mark.events.some((event) => event.id === id);
 }
 
 function point({ latitude, longitude }: Coordinates) {
   return { type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: [longitude, latitude] } };
 }
 
-/** The map uses the app's own colours (app/styles/tokens.css), so it changes with the theme. */
-function themeColors() {
-  const style = getComputedStyle(document.documentElement);
-  const read = (name: string) => style.getPropertyValue(name).trim();
-  return { accent: read("--accent"), surface: read("--surface"), ink: read("--ink") };
+/** An empty layer: no zone chosen. */
+const NOTHING = { type: "FeatureCollection" as const, features: [] };
+
+/** A colour of the app's theme (app/styles/tokens.css), so the map's drawings follow light and dark mode. */
+function themeColor(token: "--ink" | "--accent"): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 }

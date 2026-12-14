@@ -96,15 +96,15 @@ app/                        codice dell'app (React)
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (data, fatti, azioni)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
-│   ├── map/                mappa (MapLibre), punti degli eventi, pannello con la card dell'evento
+│   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello con la card
 │   ├── forms/              campi, pulsante d'invio, messaggi di errore dei form
 │   ├── layout/             link account, selettore lingua, pannello Sources
 │   ├── icons.tsx           tutte le icone
 │   └── spinner.tsx         rotellina di caricamento
-├── hooks/                  logica riutilizzabile dei componenti (lingua, account, posizione del telefono)
+├── hooks/                  logica riutilizzabile dei componenti (lingua, account, oggi del visitatore, posizione del telefono)
 ├── i18n/                   testi IT/EN, formattazione di date e distanze, cookie della lingua
 ├── styles/                 token di design (colori, font, raggi) e animazioni
-├── models/                 MODELLI DEI DATI e regole pure: evento, quando è in corso, luogo, intervallo di date, fonti dei dati, evento salvato, voce di calendario
+├── models/                 MODELLI DEI DATI e regole pure: evento, quando è in corso, luogo, intervallo di date, fuso orario, fonti dei dati, evento salvato, voce di calendario
 ├── services/               LOGICA E INTEGRAZIONI, girano solo sul server
 │   ├── container.ts                crea e collega tutte le classi (unico punto che usa `new`)
 │   ├── search-request.ts           legge dall'URL luogo e date della ricerca
@@ -155,7 +155,8 @@ tests/                      TEST, separati dall'app
 1. L'utente scrive "Cesena", sceglie "This weekend" e cerca → `GET /?q=Cesena&from=2026-12-12&to=2026-12-13`.
    Nel frattempo la pagina mostra "Looking for events…" con card segnaposto (`SearchingState`).
 2. `pages/events.tsx` → `loader` usa `readSearchRequest`: luogo, e date controllate (niente giorni passati,
-   inizio non dopo la fine, al massimo un anno; senza date: oggi + 60 giorni).
+   inizio non dopo la fine, al massimo un anno; senza date: oggi + 60 giorni). "Oggi" è quello del visitatore:
+   vedi [Fuso orario](#fuso-orario).
 3. `FindEventsUseCase` chiede al geocoder le coordinate di Cesena.
 4. `CachedEventFinder` risponde dalla cache se la stessa ricerca (coordinate arrotondate a ~100 m, date, lingua) è
    stata fatta nell'ultima ora. Altrimenti `EventSearchService` chiede gli eventi a tutte le fonti in parallelo: il
@@ -185,6 +186,28 @@ tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clie
 chiedere di nuovo la ricerca al server. Non tiene le ricerche in cui una fonte non ha risposto, e si svuota a ogni form
 inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`), così cuori e limiti restano giusti.
 
+## Fuso orario
+
+Il server gira in UTC, chi guarda no: alle 00:30 in Italia è già domani, in UTC è ancora oggi. Per questo "oggi"
+(giorni passati, finestra di default, scorciatoie del calendario, eventi passati nei Salvati, promemoria) si calcola
+sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, nessun ripiego.
+
+- **Da dove arriva**: Cloudflare, per ogni richiesta, ricava dall'indirizzo IP il fuso probabile del visitatore e lo
+  mette in `request.cf.timezone` (es. `Europe/Rome`). C'è già alla prima visita, senza cookie e senza richieste in
+  più. Con una VPN è il fuso della VPN: è una scelta di chi la usa.
+- **Se manca**: la pagina si ferma con un errore chiaro ("Non riusciamo a capire il tuo fuso orario") e il server lo
+  scrive nel log (`time-zone-unknown`). Mai un fuso indovinato: un giorno sbagliato mostrerebbe eventi e promemoria
+  sbagliati.
+- **Il percorso**: `server/worker.ts` legge `request.cf.timezone` e lo mette nel contesto della richiesta;
+  `services/visitor-time-zone.ts` lo controlla (o ferma la pagina); `models/time-zone.ts` converte un istante nel
+  giorno di quel fuso (`dayIn`) e un'ora locale nell'istante UTC (`momentAt`), ora legale compresa, con
+  `Intl.DateTimeFormat`. Il browser non calcola mai il suo "oggi": lo riceve dal server (loader di `root.tsx`,
+  hook `useToday`), così pagina e server sono sempre d'accordo.
+- **In locale**: davanti al server di sviluppo non c'è Cloudflare, ma Miniflare (dentro il server di sviluppo)
+  passa a ogni richiesta i dati `cf` della connessione di questo computer, salvati in `node_modules/.mf/cf.json`.
+  I test end-to-end calcolano i giorni nello stesso fuso (`tests/e2e/local-day.mjs`).
+- **Cosa non cambia**: i giorni degli eventi sono quelli del luogo dell'evento e non si convertono mai.
+
 ## Grafica e animazioni
 
 - [app/styles/tokens.css](../app/styles/tokens.css): **unico posto** con colori, font e raggi, per tema chiaro e scuro.
@@ -192,7 +215,7 @@ inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`),
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
   - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
   - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso;
-  - sulla mappa il pannello dell'evento sale dal basso e la mappa si sposta con un'animazione sugli eventi trovati.
+  - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso e la mappa scivola sugli eventi trovati e sull'evento scelto.
 
 ## Da dove arrivano i dati
 
@@ -267,7 +290,8 @@ Con Google o Microsoft i passi 1-3 li fa il loro servizio: l'email arriva già c
 Le form non chiamano Better Auth direttamente ma i suoi endpoint HTTP (`callAuthEndpoint`), così limiti ai tentativi e
 controllo dell'origine valgono anche per loro.
 
-**Pulizia**: ogni notte (Cron Trigger in `wrangler.json`, funzione `scheduled` in `server/worker.ts`) `DatabaseCleanup`
+**Pulizia**: una volta al giorno, all'esecuzione delle 06:00 UTC del Cron Trigger (`wrangler.json`, funzione
+`scheduled` in `server/worker.ts`), `DatabaseCleanup`
 cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai confermate dopo 7 giorni.
 
 ## Pagine riservate e eventi salvati
@@ -283,22 +307,25 @@ Nascondere un pulsante non è mai la protezione. Lo verificano i test end-to-end
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
 | `saved_event` | utente + evento | il giorno in cui la persona vuole andare e una **copia** dell'evento presa al salvataggio (JSON): le fonti si leggono dal vivo e possono cambiare o togliere un evento, la lista dei salvati non dipende da loro. Quando ci sarà il database degli eventi (fase 9) la copia potrà diventare un riferimento |
-| `reminder` | utente + evento (legata a `saved_event`) | giorno d'invio e lingua dell'email. La riga esiste solo finché il promemoria aspetta di partire: inviato, si cancella |
+| `reminder` | utente + evento (legata a `saved_event`) | istante d'invio (le 7:00 del giorno prima dell'evento, nel fuso della persona), fuso e lingua dell'email. La riga esiste solo finché il promemoria aspetta di partire: inviato, si cancella |
 
-Un evento salvato è "passato" quando il giorno salvato è prima di oggi (data del server). La ricerca dei Salvati lavora nel browser: la lista di una persona è piccola, quindi è istantanea e non fa
+Un evento salvato è "passato" quando il giorno salvato è prima dell'oggi del visitatore ([Fuso orario](#fuso-orario)). La ricerca dei Salvati lavora nel browser: la lista di una persona è piccola, quindi è istantanea e non fa
 richieste. L'evento mandato dal browser al salvataggio viene controllato campo per campo (`saved-event-input.ts`).
 
 **Dove gira il cron**: è un *Cron Trigger* di Cloudflare, dichiarato in `wrangler.json` (`triggers.crons`). Non c'è
 un server a parte: all'orario indicato Cloudflare chiama la funzione `scheduled` dello stesso Worker
 (`server/worker.ts`). Si pubblica insieme al codice a ogni push su `main` e si vede nella dashboard
-(Worker → Settings → Triggers). Gratis: il piano free ne permette 5 per account, ne usiamo 1. In locale non parte da solo.
+(Worker → Settings → Triggers). Ne usiamo 1, `0 * * * *`: ogni ora allo scoccare. Ogni esecuzione è una sola query
+sull'indice di `send_at` quando non c'è niente da mandare: 24 al giorno costano pochissima CPU. In locale non parte da
+solo: con il server di sviluppo acceso si lancia aprendo `/cdn-cgi/handler/scheduled`.
 
-**Promemoria**: ogni mattina alle 06:00 UTC (le 7 in Italia, le 8 con l'ora legale) il Cron Trigger pulisce il
-database e manda le email del giorno: un'email la mattina prima dell'evento, o la mattina stessa se quella
-del giorno prima è già passata. Se nessun invio cade prima della fine dell'evento (es. evento di oggi, dopo le
-06:00 UTC) il promemoria non si può attivare e la pagina lo dice (`models/reminder-day.ts`). Al massimo 40 email per esecuzione: un'esecuzione schedulata sul piano gratuito apre circa 50
-connessioni in uscita e il Gmail dell'app ne manda circa 500 al giorno. Quelle non partite restano in coda finché
-l'evento non è passato.
+**Promemoria**: l'email parte alle **7:00 del fuso della persona** la mattina prima dell'evento, o la mattina stessa
+se quella del giorno prima è già passata. Quando la persona attiva il promemoria, il server calcola l'istante d'invio
+nel suo fuso ([Fuso orario](#fuso-orario)) e lo salva con il fuso stesso (`models/reminder-day.ts`); ogni ora il
+Cron Trigger manda le email il cui istante è arrivato, scrivendo "Oggi" o "Domani" secondo l'orologio della persona.
+Se nessun invio cade prima della fine dell'evento (es. evento di oggi, dopo le 7:00) il promemoria non si può attivare
+e la pagina lo dice. Al massimo 20 email per esecuzione (20 × 24 = 480): il Gmail dell'app ne manda circa 500 al
+giorno. Quelle non partite riprovano all'ora dopo; quando l'evento è passato si cancellano senza email.
 
 **Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
 link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
@@ -316,11 +343,30 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   limite dichiarato di richieste (si regge su donazioni: niente uso fuori misura, nessuna richiesta dai nostri server,
   le mappe le chiede il browser di chi guarda). Stile chiaro `positron`, scuro `dark`. Il riquadro dei crediti
   "© OpenStreetMap" è obbligatorio e resta sempre visibile.
-- **Ogni evento è un punto** (un layer GeoJSON, veloce anche con migliaia di punti), senza gruppi con il numero:
-  una zona piena di eventi si vede piena. Gli eventi nello stesso luogo sono sparsi su un piccolo cerchio
-  (`event-points.ts`). La mappa si apre sul luogo cercato e i 12 eventi più vicini; gli altri sono a un trascinamento.
-- Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un punto sale un
-  pannello con **la stessa card della lista**, già aperta: cuore per salvare e pulsante Indicazioni.
+- **Ogni evento è un segnaposto con la sua foto** (o l'icona segnaposto se non ne ha). Tecnicamente è un *Marker*
+  di MapLibre (un elemento HTML che la mappa tiene sulle coordinate) in cui React disegna `EventPin` con un *portal*;
+  la foto è lo stesso file della lista, quindi di solito il browser ce l'ha già.
+- **I segnaposto non si coprono mai.** Gli eventi che a quello zoom finirebbero a meno di 64 px l'uno dall'altro
+  (la foto è larga 44 px) diventano **un gruppo**: la foto dell'evento più vicino, il bordo di una pila dietro e il
+  numero di eventi (`EventGroupPin`). Toccando il gruppo la mappa si avvicina fino al livello in cui si divide;
+  avvicinando o allontanando a mano, i gruppi si dividono e si riformano da soli (a ogni fine zoom). Il calcolo lo fa
+  **Supercluster** (`map-groups.ts`), la stessa libreria che MapLibre usa al suo interno: indicizza gli eventi una
+  volta e risponde in pochi millisecondi quali gruppi esistono a ogni zoom, nel browser, senza richieste al server.
+  Un segnaposto che resta uguale tiene il suo elemento (nessuno sfarfallio); solo i nuovi cadono al loro posto.
+- **Eventi nello stesso posto** (un teatro, più spettacoli) hanno le stesse coordinate: nessuno zoom li separa. Il
+  loro gruppo dice "N eventi nello stesso posto" e, toccato, apre un pannello con l'elenco (`EventGroupSheet`);
+  toccando una riga si apre la card di quell'evento.
+- La mappa si apre sul luogo cercato e i 12 eventi più vicini (`event-points.ts`), con più spazio in alto perché il
+  segnaposto sta sopra il suo punto: con più eventi la vista si allargherebbe e quasi tutto diventerebbe gruppi.
+- **Filtro della distanza** (solo sulla mappa; la lista Eventi mostra sempre tutta la ricerca): "Entro 5 / 10 / 20 /
+  40 km". Scelta una distanza, restano solo gli eventi entro quella distanza dal luogo cercato (la stessa distanza in
+  linea d'aria delle card), la zona compare come un cerchio tratteggiato e la mappa si sposta per inquadrarla tutta.
+  Lavora nel browser sugli eventi già trovati: nessuna richiesta in più al server. Il massimo è il raggio della
+  ricerca, `SEARCH_RADIUS_KM` in `models/search-area.ts` (40 km), così la mappa non promette più di quanto la ricerca
+  abbia trovato. La distanza scelta resta anche cambiando ricerca (`map-distance.ts`, `map-distance-filter.tsx`).
+- Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un segnaposto questo si
+  ingrandisce, la mappa scivola per tenerlo sopra il pannello e sale un pannello con **la stessa card della lista,
+  chiusa** (si vede tutta subito: foto, data, titolo, distanza, cuore per salvare) e il pulsante Indicazioni.
 
 ## Errori e log
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { localDay } from "./local-day";
+import { localDay } from "./local-day.mjs";
 
 // These tests reach the real event sources and geocoders, so they need an internet connection.
 
@@ -27,7 +27,6 @@ test("removing the dates searches again over the default window", async ({ page 
 });
 
 test("the dates in the heading open the events per day, and a day shows only its events", async ({ page }) => {
-  const to = new Date(Date.now() + 6 * 24 * 60 * 60 * 1000);
   await page.goto(`/?q=Cesena&from=${localDay(0)}&to=${localDay(6)}`);
 
   const panel = page.getByRole("dialog", { name: "Events by day" });
@@ -42,7 +41,7 @@ test("the dates in the heading open the events per day, and a day shows only its
 
   await lastDay.click();
   await expect(panel).toBeHidden();
-  const dayOfMonth = String(to.getDate());
+  const dayOfMonth = String(Number(localDay(6).slice(8)));
   const signs = page.locator(".event-card summary > div:first-child > span:first-child");
   await expect(signs.first()).toHaveText(dayOfMonth);
   for (const sign of await signs.all()) await expect(sign).toHaveText(dayOfMonth);
