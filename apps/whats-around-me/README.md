@@ -146,6 +146,11 @@ git checkout dev
 ```
 
 Se il rilascio aggiunge una migrazione del database, prima del push va applicata online con `pnpm db:migrate:remote`.
+Per qualche minuto il database nuovo convive con il codice vecchio, ancora online finché Workers Builds non finisce.
+Quindi ogni migrazione deve andare bene **anche al codice vecchio**: si aggiunge soltanto (tabelle, colonne che possono
+restare vuote, indici). Togliere o rinominare richiede due rilasci:
+1. Migrazione che aggiunge il nuovo e codice che usa il nuovo.
+2. Nel rilascio successivo, quando nessun codice online usa più il vecchio, migrazione che toglie il vecchio.
 
 ## Tutti i comandi
 

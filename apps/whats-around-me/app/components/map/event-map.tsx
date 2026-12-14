@@ -115,6 +115,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
           source: "center",
           paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": themeColor("--ink") },
         });
+        collapseCredits(instance);
         setReady(true);
       });
       // A tap on the map itself (not on a pin, which handles its own tap) closes the event panel.
@@ -219,6 +220,16 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
 /** Whether this pin shows the chosen event, on its own or inside a group. */
 function holds(mark: MapMark, id: string | null): boolean {
   return mark.kind === "event" ? mark.event.id === id : mark.events.some((event) => event.id === id);
+}
+
+/**
+ * MapLibre opens the credits (OpenStreetMap licence) on small maps and closes them only at the first drag: here they
+ * start closed, as the round (i) button that opens them. Closed or open, they stay on the map, as the licence asks.
+ */
+function collapseCredits(instance: MapLibreMap) {
+  const credits = instance.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+  credits?.classList.remove("maplibregl-compact-show");
+  credits?.removeAttribute("open");
 }
 
 function point({ latitude, longitude }: Coordinates) {

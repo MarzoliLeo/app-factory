@@ -2,6 +2,7 @@ import type { EventListing } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
 import { EventActions } from "../events/event-card/event-actions";
 import { EventCard } from "../events/event-card/event-card";
+import { SaveButton } from "../saved/save-button";
 import { CloseIcon } from "../icons";
 
 type Props = {
@@ -12,7 +13,8 @@ type Props = {
 
 /**
  * The panel that rises from the bottom of the map when a pin is tapped: the same card as the list, closed, so it is
- * seen whole at once (picture, date, title, distance, heart to save), with the directions button under it.
+ * seen whole at once (picture, date, title, distance), with Directions under it and the heart to save beside it,
+ * away from the Close button.
  * Tapping the card opens its details, exactly as in the list.
  */
 export function EventSheet({ event, saved, onClose }: Props) {
@@ -28,8 +30,13 @@ export function EventSheet({ event, saved, onClose }: Props) {
         <CloseIcon className="size-4" />
         {t.map.close}
       </button>
-      <EventCard key={event.id} event={event} day={event.nextDay} index={0} saved={saved} showEnd={event.ongoing} />
-      <EventActions event={event} />
+      <EventCard key={event.id} event={event} day={event.nextDay} index={0} saved={saved} showEnd={event.ongoing} showSave={false} />
+      <div className="flex gap-2">
+        <EventActions event={event} className="flex-1" />
+        <div className="rounded-control border border-line-strong bg-surface">
+          <SaveButton event={event} day={event.nextDay} saved={saved} />
+        </div>
+      </div>
     </div>
   );
 }

@@ -113,6 +113,8 @@ test("the map shows every event of the search, on the same place as the Events t
   await pin.click();
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
+  // The heart is next to Directions, away from Close.
+  await expect(page.locator(".event-sheet").getByRole("button", { name: "Save" })).toBeVisible();
   await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();
   await expect(page.locator(".event-sheet")).toHaveCount(0);
 
@@ -125,6 +127,11 @@ test("the map shows every event of the search, on the same place as the Events t
   await expect.poll(() => eventsOnPins(page)).toBe(within);
   await page.getByRole("button", { name: "40 km" }).click();
   await expect.poll(() => eventsOnPins(page)).toBe(count);
+  // Tapping the chosen distance again removes the filter.
+  await expect(page.getByRole("button", { name: "40 km" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "40 km" }).click();
+  await expect(page.getByRole("button", { name: "40 km" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("status")).toHaveText(`${count} events on the map`);
 });
 
 /** A single event's pin inside the visible part of the map (the others are drawn, but clipped by its frame). */

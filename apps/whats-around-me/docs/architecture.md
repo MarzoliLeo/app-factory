@@ -342,7 +342,7 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
 - **OpenFreeMap** (`tiles.openfreemap.org`) fornisce le mappe: dati OpenStreetMap, gratis, senza chiave e senza
   limite dichiarato di richieste (si regge su donazioni: niente uso fuori misura, nessuna richiesta dai nostri server,
   le mappe le chiede il browser di chi guarda). Stile chiaro `positron`, scuro `dark`. Il riquadro dei crediti
-  "© OpenStreetMap" è obbligatorio e resta sempre visibile.
+  "© OpenStreetMap" è obbligatorio e resta sempre sulla mappa: parte chiuso, come pulsante (i), e si apre toccandolo.
 - **Ogni evento è un segnaposto con la sua foto** (o l'icona segnaposto se non ne ha). Tecnicamente è un *Marker*
   di MapLibre (un elemento HTML che la mappa tiene sulle coordinate) in cui React disegna `EventPin` con un *portal*;
   la foto è lo stesso file della lista, quindi di solito il browser ce l'ha già.
@@ -363,10 +363,12 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   linea d'aria delle card), la zona compare come un cerchio tratteggiato e la mappa si sposta per inquadrarla tutta.
   Lavora nel browser sugli eventi già trovati: nessuna richiesta in più al server. Il massimo è il raggio della
   ricerca, `SEARCH_RADIUS_KM` in `models/search-area.ts` (40 km), così la mappa non promette più di quanto la ricerca
-  abbia trovato. La distanza scelta resta anche cambiando ricerca (`map-distance.ts`, `map-distance-filter.tsx`).
+  abbia trovato. Toccando di nuovo la distanza scelta il filtro si toglie e la mappa torna alla vista iniziale.
+  La distanza scelta resta anche cambiando ricerca (`map-distance.ts`, `map-distance-filter.tsx`).
 - Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un segnaposto questo si
   ingrandisce, la mappa scivola per tenerlo sopra il pannello e sale un pannello con **la stessa card della lista,
-  chiusa** (si vede tutta subito: foto, data, titolo, distanza, cuore per salvare) e il pulsante Indicazioni.
+  chiusa** (si vede tutta subito: foto, data, titolo, distanza) e sotto il pulsante Indicazioni con accanto il cuore
+  per salvare, lontano dal pulsante Chiudi.
 
 ## Errori e log
 

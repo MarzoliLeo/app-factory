@@ -21,3 +21,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-14 — Fuso orario: "oggi" e i promemoria (alle 7:00) seguono il fuso del visitatore, ricavato da Cloudflare dall'IP; se manca, errore. Cron ogni ora.
 - 2026-12-14 — Mappa: filtro "Entro 5 / 10 / 20 / 40 km", la mappa inquadra la zona scelta.
 - 2026-12-14 — Mappa: i segnaposto non si sovrappongono più: gli eventi vicini diventano un gruppo con il numero, che si apre avvicinando; quelli nello stesso posto si aprono come elenco.
+- 2026-12-14 — Mappa: la distanza scelta si toglie toccandola di nuovo; crediti della mappa chiusi all'apertura; nel pannello il cuore sta accanto a Indicazioni.
