@@ -1,9 +1,9 @@
 import type { EventListing } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
 import { EventActions } from "../events/event-card/event-actions";
-import { EventCard } from "../events/event-card/event-card";
 import { SaveButton } from "../saved/save-button";
 import { CloseIcon } from "../icons";
+import { EventSheetCard } from "./event-sheet-card";
 
 type Props = {
   event: EventListing;
@@ -12,16 +12,15 @@ type Props = {
 };
 
 /**
- * The panel that rises from the bottom of the map when a pin is tapped: the same card as the list, closed, so it is
- * seen whole at once (picture, date, title, distance), with Directions under it and the heart to save beside it,
- * away from the Close button.
- * Tapping the card opens its details, exactly as in the list.
+ * The panel that rises from the bottom of the map when a pin is tapped, in three rows:
+ * Close on top, the whole event in the middle (it scrolls when the text is long), and Directions with the heart to
+ * save at the bottom, always in reach and away from Close.
  */
 export function EventSheet({ event, saved, onClose }: Props) {
   const t = useMessages();
   return (
     // Above the map's controls; the map credits (OpenStreetMap licence) stay visible under the panel.
-    <div className="event-sheet absolute inset-x-2 bottom-18 z-10 grid max-h-[calc(100%-5.5rem)] gap-2 overflow-y-auto rounded-card bg-background p-2 shadow-lg">
+    <div className="event-sheet absolute inset-x-2 bottom-18 z-10 grid max-h-[calc(100%-5.5rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-2 rounded-card bg-background p-2 shadow-lg">
       <button
         type="button"
         onClick={onClose}
@@ -30,7 +29,9 @@ export function EventSheet({ event, saved, onClose }: Props) {
         <CloseIcon className="size-4" />
         {t.map.close}
       </button>
-      <EventCard key={event.id} event={event} day={event.nextDay} index={0} saved={saved} showEnd={event.ongoing} showSave={false} />
+      <div className="min-h-0 overflow-y-auto overscroll-contain rounded-card [scrollbar-width:thin]">
+        <EventSheetCard key={event.id} event={event} />
+      </div>
       <div className="flex gap-2">
         <EventActions event={event} className="flex-1" />
         <div className="rounded-control border border-line-strong bg-surface">

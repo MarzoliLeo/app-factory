@@ -366,9 +366,11 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   abbia trovato. Toccando di nuovo la distanza scelta il filtro si toglie e la mappa torna alla vista iniziale.
   La distanza scelta resta anche cambiando ricerca (`map-distance.ts`, `map-distance-filter.tsx`).
 - Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un segnaposto questo si
-  ingrandisce, la mappa scivola per tenerlo sopra il pannello e sale un pannello con **la stessa card della lista,
-  chiusa** (si vede tutta subito: foto, data, titolo, distanza) e sotto il pulsante Indicazioni con accanto il cuore
-  per salvare, lontano dal pulsante Chiudi.
+  ingrandisce, la mappa scivola per tenerlo sopra il pannello e sale un pannello con **l'evento intero**
+  (`EventSheetCard`): le stesse informazioni di una card aperta nella lista (descrizione completa, pagina dell'evento,
+  come arrivarci, quando, orari, con chi, credito della foto) senza doverla aprire, con la foto piccola per lasciare
+  spazio alla mappa. Se il testo è lungo scorre solo la card; sotto restano fissi il pulsante Indicazioni e accanto il
+  cuore per salvare, lontano dal pulsante Chiudi.
 
 ## Errori e log
 

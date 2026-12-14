@@ -22,3 +22,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-14 — Mappa: filtro "Entro 5 / 10 / 20 / 40 km", la mappa inquadra la zona scelta.
 - 2026-12-14 — Mappa: i segnaposto non si sovrappongono più: gli eventi vicini diventano un gruppo con il numero, che si apre avvicinando; quelli nello stesso posto si aprono come elenco.
 - 2026-12-14 — Mappa: la distanza scelta si toglie toccandola di nuovo; crediti della mappa chiusi all'apertura; nel pannello il cuore sta accanto a Indicazioni.
+- 2026-12-14 — Mappa: il pannello dell'evento mostra tutte le informazioni (descrizione intera, orari, con chi, pagina dell'evento), come la card aperta.

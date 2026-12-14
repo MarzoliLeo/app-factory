@@ -113,6 +113,9 @@ test("the map shows every event of the search, on the same place as the Events t
   await pin.click();
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
+  // The panel shows the whole event, as an open card in the list: the event page and the facts, without tapping.
+  await expect(page.locator(".event-sheet").getByRole("link", { name: /Event page/ })).toBeVisible();
+  await expect(page.locator(".event-sheet li").first()).toContainText("from where you are");
   // The heart is next to Directions, away from Close.
   await expect(page.locator(".event-sheet").getByRole("button", { name: "Save" })).toBeVisible();
   await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();

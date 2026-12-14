@@ -21,8 +21,6 @@ type Props = {
   saved: boolean;
   /** Show the day it ends instead of the day it is on (events already running). */
   showEnd?: boolean;
-  /** The heart in the corner; the map panel puts it next to Directions instead, away from its Close button. */
-  showSave?: boolean;
 };
 
 /**
@@ -32,7 +30,7 @@ type Props = {
  * The open part is hidden until tapped, so the server does not render it: it was more than half of each card's HTML
  * and of the server's CPU for a search (measured 2026-12-13). The browser adds it right after the page loads.
  */
-export function EventCard({ event, day, index, saved, showEnd = false, showSave = true }: Props) {
+export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
@@ -70,11 +68,9 @@ export function EventCard({ event, day, index, saved, showEnd = false, showSave 
           </div>
         )}
       </details>
-      {showSave && (
-        <div className="absolute top-1 right-1 rounded-full bg-surface/85 shadow-sm backdrop-blur-sm">
-          <SaveButton event={event} day={day} saved={saved} />
-        </div>
-      )}
+      <div className="absolute top-1 right-1 rounded-full bg-surface/85 shadow-sm backdrop-blur-sm">
+        <SaveButton event={event} day={day} saved={saved} />
+      </div>
     </div>
   );
 }
