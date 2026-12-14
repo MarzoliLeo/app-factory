@@ -230,3 +230,15 @@
 .event-sheet {
   animation: sheet-in 0.3s var(--ease-out-soft) both;
 }
+
+/* The event inside the map panel: only a fade. A slide would push it past the panel's scrolling area for a moment
+   and flash a scrollbar; the panel itself already rises. Plays again when another pin is chosen. */
+@keyframes sheet-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.sheet-card {
+  animation: sheet-card-in 0.25s var(--ease-out-soft) both;
+}

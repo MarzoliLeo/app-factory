@@ -215,7 +215,7 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
   - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
   - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso;
-  - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso e la mappa scivola sugli eventi trovati e sull'evento scelto.
+  - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso (l'evento dentro compare solo in dissolvenza: uno scorrimento lo farebbe uscire per un attimo dall'area che scorre, con una barra di scorrimento che lampeggia) e la mappa scivola sugli eventi trovati e sull'evento scelto.
 
 ## Da dove arrivano i dati
 

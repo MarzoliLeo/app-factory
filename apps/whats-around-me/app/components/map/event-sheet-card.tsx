@@ -14,7 +14,7 @@ import { SourceLink } from "../events/event-card/source-link";
 export function EventSheetCard({ event }: { event: EventListing }) {
   const t = useMessages();
   return (
-    <article className="event-card grid gap-3 rounded-card border border-line-strong bg-surface p-3">
+    <article className="sheet-card grid gap-3 rounded-card border border-line-strong bg-surface p-3">
       <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] gap-3">
         {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
         <div className="grid min-w-0 content-start gap-1">
