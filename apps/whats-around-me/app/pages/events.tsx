@@ -7,6 +7,7 @@ import { EventList } from "../components/events/event-list";
 import { SearchingState } from "../components/events/searching-state";
 import { LocationSearch } from "../components/search/location-search";
 import { useLocale, useMessages } from "../hooks/use-messages";
+import { onlyOpensEvent } from "../hooks/use-open-event";
 import { formatDayRange } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser } from "../services/auth/current-user";
@@ -85,9 +86,9 @@ function reportDegradedSearch(
   createErrorLogger().report({ ...report, userAgent: request.headers.get("user-agent") });
 }
 
-/** Saving an event changes only its button: no need to run the whole search again. */
-export function shouldRevalidate({ formAction, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
-  return formAction === "/saved" ? false : defaultShouldRevalidate;
+/** Saving an event changes only its heart, opening one only the address: no need to run the whole search again. */
+export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
+  return args.formAction === "/saved" || onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
 }
 
 /** What the search bar shows: the typed text, or the place name found from the device position. */
@@ -110,7 +111,7 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   const idle = data.status === "idle";
 
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? "min-h-[62dvh] content-center" : ""}`}>
+    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? "mx-auto min-h-[62dvh] w-full max-w-2xl content-center" : ""}`}>
       <h1 className="sr-only">{t.appName}</h1>
       <LocationSearch defaultValue={searchText(data)} chosenRange={data.chosenRange} />
 

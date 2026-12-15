@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Button, Popover, RangeCalendar } from "@heroui/react";
 import { parseDate } from "@internationalized/date";
 
-import { useMessages } from "../../hooks/use-messages";
+import { useLocale, useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
+import { formatDayRange } from "../../i18n/format";
 import { addDays, MAX_RANGE_DAYS, type DayRange } from "../../models/day-range";
 import { CalendarIcon } from "../icons";
 import { presetRange, type DatePreset } from "./date-presets";
@@ -12,17 +13,30 @@ type Props = {
   current: DayRange | null;
   /** A range to search, or null for "any date" (the default two months). */
   onApply: (range: DayRange | null) => void;
+  /**
+   * "plain": a pill with the calendar icon. "chosen": the pill filled, with the dates picked in the calendar.
+   * "in-bar": the bare icon, for the map's search bar.
+   */
+  look: "plain" | "chosen" | "in-bar";
+};
+
+const LOOKS: Record<Props["look"], string> = {
+  plain: "h-10 min-w-11.5 rounded-full bg-default px-3 md:h-10",
+  chosen: "h-10 rounded-full bg-foreground px-3.5 text-[0.9375rem] font-semibold text-background hover:bg-foreground md:h-10",
+  "in-bar": "size-11 min-w-11 px-0 md:h-11",
 };
 
 const PRESETS: DatePreset[] = ["today", "weekend", "nextWeek"];
 
 /**
- * "When?": the calendar icon of the search bar and the panel that opens right at it, with quick choices (each
+ * The calendar button and the panel that opens right at it, with quick choices (each
  * searches at once) and a calendar for any two dates. Past days cannot be picked, nor ranges longer than the search
  * allows. Dates travel as YYYY-MM-DD strings; the calendar works with @internationalized/date values, converted only here.
  */
-export function DateRangePopover({ current, onApply }: Props) {
+export function DateRangePopover({ current, onApply, look }: Props) {
   const t = useMessages();
+  const locale = useLocale();
+  const dates = current && formatDayRange(current.from, current.to, locale);
   const today = useToday();
   const [isOpen, setIsOpen] = useState(false);
   const [picked, setPicked] = useState(current);
@@ -40,13 +54,11 @@ export function DateRangePopover({ current, onApply }: Props) {
   return (
     <Popover isOpen={isOpen} onOpenChange={changeOpen}>
       <Button
-        isIconOnly
-        size="sm"
-        variant={current ? "secondary" : "ghost"}
-        aria-label={t.dates.open}
-        className={current ? "text-accent-soft-foreground" : "text-muted"}
+        variant="ghost"
+        aria-label={dates ? `${t.dates.open}: ${dates}` : t.dates.open}
+        className={`${LOOKS[look]} ${look === "in-bar" && current ? "text-accent-soft-foreground" : ""}`}
       >
-        <CalendarIcon className="size-5" />
+        {look === "chosen" && dates ? dates : <CalendarIcon className="size-5" />}
       </Button>
       <Popover.Content placement="bottom end" className="w-80 max-w-[calc(100vw-1.5rem)]">
         <Popover.Dialog className="grid gap-4 p-4">

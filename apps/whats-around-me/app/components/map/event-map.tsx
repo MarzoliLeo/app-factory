@@ -19,20 +19,21 @@ import { zoneBounds, zoneCircle, type MapDistance } from "./map-distance";
  * Their attribution is shown by MapLibre in the corner of the map, as the licence asks.
  */
 const MAP_STYLES = {
-  light: "https://tiles.openfreemap.org/styles/positron",
+  light: "https://tiles.openfreemap.org/styles/bright",
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 
-/**
- * Room around the first view, in pixels. A pin stands above its spot (picture, point and number: ~60 px), so the
- * top needs the most room, or the northernmost pin would be cut by the edge.
- */
-const PINS_PADDING = { top: 76, bottom: 32, left: 40, right: 40 };
-/** The zone's circle can go right to the edges: it is a line, not a pin. */
-const ZONE_PADDING = 24;
+/** The search bar and the distances lie over the top of the map: the views below stay clear of them, in pixels. */
+const CONTROLS_HEIGHT = 150;
+/** A pin stands above its spot (picture, point and number: ~60 px): the northernmost one needs that much more room. */
+const PINS_PADDING = { top: CONTROLS_HEIGHT + 60, bottom: 40, left: 40, right: 40 };
+/** The zone's circle can go closer to the edges: it is a line, not a pin. */
+const ZONE_PADDING = { top: CONTROLS_HEIGHT, bottom: 28, left: 20, right: 20 };
 
-/** How far above the centre the chosen pin goes, as a share of the map's height: the panel covers the lower half. */
-const PIN_ABOVE_PANEL = 0.3;
+/** From this width the event panel stands on the left of the map instead of at the bottom (Tailwind's "md"). */
+const WIDE_MAP = 768;
+/** Where the chosen pin goes, from the centre of the map: in the part the panel leaves free. */
+const PIN_OFFSET = { narrow: [0, -50] as [number, number], wide: [190, 0] as [number, number] };
 
 export type EventMapProps = {
   center: Coordinates;
@@ -113,7 +114,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
           id: "center",
           type: "circle",
           source: "center",
-          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": themeColor("--ink") },
+          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": themeColor("--foreground") },
         });
         collapseCredits(instance);
         setReady(true);
@@ -184,7 +185,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
   }, [ready, center.latitude, center.longitude, distance, distance ? "" : eventIds]);
 
   // The chosen event's pin (or the group it is in) comes in front, and the map glides to put the event in the
-  // upper part, above the panel. It runs when the choice changes, not on every zoom.
+  // part the panel leaves free. It runs when the choice changes, not on every zoom.
   useEffect(() => {
     for (const pin of pins) pin.element.style.zIndex = holds(pin.mark, selectedId) ? "1" : "";
   }, [pins, selectedId]);
@@ -192,8 +193,8 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
     const chosen = events.find((event) => event.id === selectedId);
     const instance = map.current;
     if (!chosen || !instance) return;
-    const height = instance.getContainer().clientHeight;
-    instance.easeTo({ center: [chosen.longitude, chosen.latitude], offset: [0, -height * PIN_ABOVE_PANEL], duration: 400 });
+    const offset = instance.getContainer().clientWidth < WIDE_MAP ? PIN_OFFSET.narrow : PIN_OFFSET.wide;
+    instance.easeTo({ center: [chosen.longitude, chosen.latitude], offset, duration: 400 });
   }, [selectedId]);
 
   return (
@@ -240,6 +241,6 @@ function point({ latitude, longitude }: Coordinates) {
 const NOTHING = { type: "FeatureCollection" as const, features: [] };
 
 /** A colour of the app's theme (app/styles/tokens.css), so the map's drawings follow light and dark mode. */
-function themeColor(token: "--ink" | "--accent"): string {
+function themeColor(token: "--foreground" | "--accent"): string {
   return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 }

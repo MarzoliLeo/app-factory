@@ -11,7 +11,7 @@ type Props = {
   /** The day shown on the card: the one saved, for the calendar and the reminder. */
   day: string;
   saved: boolean;
-  /** Drawn over a picture: a small frosted circle, so the heart reads on any photo. */
+  /** Drawn over a picture: a small white circle in a finger-sized button, so the heart reads on any photo. */
   onPhoto?: boolean;
 };
 
@@ -22,9 +22,15 @@ type Props = {
 export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   const t = useMessages();
   const signedIn = useSignedIn();
-  const fetcher = useFetcher<{ saved?: boolean }>();
+  // One request per event, shared by every heart of that event on the page (the card and the open event).
+  const fetcher = useFetcher<{ saved?: boolean }>({ key: `save:${event.id}` });
   const location = useLocation();
-  const look = `${onPhoto ? "size-8 min-w-8 bg-surface/85 shadow-surface backdrop-blur-sm" : ""}`;
+  const look = onPhoto ? "size-11 min-w-11 bg-transparent hover:bg-transparent" : "size-12.5 min-w-12.5 rounded-control border border-border";
+  const heart = (className: string) => (
+    <span className={onPhoto ? "grid size-8.5 place-items-center rounded-full bg-white/95 text-[#171412]" : "contents"}>
+      <HeartIcon className={className} />
+    </span>
+  );
 
   if (!signedIn) {
     const back = encodeURIComponent(location.pathname + location.search);
@@ -32,9 +38,9 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
       <Link
         to={`/sign-in?redirectTo=${back}&reason=save`}
         aria-label={t.save}
-        className={buttonVariants({ variant: "ghost", size: "sm", isIconOnly: true, className: `text-muted ${look}` })}
+        className={buttonVariants({ variant: "ghost", isIconOnly: true, className: look })}
       >
-        <HeartIcon className="size-4" />
+        {heart("size-5")}
       </Link>
     );
   }
@@ -53,13 +59,12 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
       <Button
         type="submit"
         isIconOnly
-        size="sm"
         variant="ghost"
         aria-pressed={isSaved}
         aria-label={isSaved ? t.savedTab.saved : t.save}
-        className={`${isSaved ? "text-accent" : "text-muted"} ${look}`}
+        className={look}
       >
-        <HeartIcon className={`size-4 ${isSaved ? "save-pop fill-current" : ""}`} />
+        {heart(isSaved ? `save-pop size-5 fill-current ${onPhoto ? "text-sign" : "text-accent"}` : "size-5")}
       </Button>
     </fetcher.Form>
   );

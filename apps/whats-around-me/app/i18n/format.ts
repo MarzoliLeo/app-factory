@@ -1,3 +1,4 @@
+import { daysBetween } from "../models/day-range";
 import type { Locale } from "./messages";
 
 // Source dates are calendar days ("2026-11-29"), not instants: format them in UTC so the day never shifts.
@@ -8,9 +9,9 @@ function asDate(day: string): Date {
 
 // Creating an Intl formatter costs about 0.15 ms of CPU; a page of results needs dozens of them, and the free
 // Cloudflare plan allows 10 ms per request. So each formatter is made once per server instance and reused.
-const formatters = new Map<string, Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat>();
+const formatters = new Map<string, Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat | Intl.RelativeTimeFormat>();
 
-function reused<T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat>(key: string, create: () => T): T {
+function reused<T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.ListFormat | Intl.RelativeTimeFormat>(key: string, create: () => T): T {
   let formatter = formatters.get(key);
   if (!formatter) {
     formatter = create();
@@ -38,6 +39,12 @@ export function formatDay(day: string, locale: Locale): string {
 /** "sabato 12 dicembre" / "Saturday, December 12". */
 export function formatWeekdayDay(day: string, locale: Locale): string {
   return dateFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(asDate(day));
+}
+
+/** "domani", "tra 16 giorni": how far a day is from the visitor's today. */
+export function formatDaysAway(day: string, today: string, locale: Locale): string {
+  const days = daysBetween(today, day);
+  return reused(`away:${locale}`, () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" })).format(days, "day");
 }
 
 /** "12 dic", "12–14 dic", "30 dic – 2 gen". */

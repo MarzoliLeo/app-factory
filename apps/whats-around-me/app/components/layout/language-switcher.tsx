@@ -20,7 +20,7 @@ export function LanguageSwitcher() {
           name="locale"
           value={locale}
           aria-pressed={locale === current}
-          className={`px-2 py-0.5 text-[0.7rem] font-semibold uppercase ${segmentedItem(locale === current)}`}
+          className={`min-w-11 px-3 py-1.5 text-sm font-semibold uppercase ${segmentedItem(locale === current)}`}
         >
           {locale}
         </button>

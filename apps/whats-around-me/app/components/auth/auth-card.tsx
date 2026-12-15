@@ -50,7 +50,7 @@ export function AuthCard({ mode, children }: Props) {
         </Link>
       )}
 
-      <Card className="gap-5 p-6">
+      <Card className="gap-5 bg-transparent px-0 py-2 shadow-none">
         <Card.Header className="gap-3">
           <BrandMark className="size-10" />
           <div className="grid gap-1">

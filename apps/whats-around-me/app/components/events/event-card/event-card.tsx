@@ -1,16 +1,12 @@
-import { Card } from "@heroui/react";
+import { Link } from "react-router";
 
 import type { EventListing } from "../../../models/event-listing";
-import { useHydrated } from "../../../hooks/use-hydrated";
+import { useEventLink } from "../../../hooks/use-open-event";
 import { useLocale, useMessages } from "../../../hooks/use-messages";
 import { formatKm } from "../../../i18n/format";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
-import { EventActions } from "./event-actions";
-import { EventFacts } from "./event-facts";
-import { EventPhoto } from "./event-photo";
-import { PhotoCredit } from "./photo-credit";
-import { SourceLink } from "./source-link";
+import { besideSign, EventCover } from "./event-cover";
 import { useTravelText } from "./travel";
 
 type Props = {
@@ -26,54 +22,33 @@ type Props = {
 };
 
 /**
- * One event. Closed: date sign, category, title, source excerpt, distance, a small picture with the heart to save it.
- * Open: the link to the event's page, the picture in large with its credit, facts and directions.
- * The heart sits outside <details>, so tapping it saves without opening or closing the card.
- * The open part is hidden until tapped, so the server does not render it: it was more than half of each card's HTML
- * and of the server's CPU for a search (measured 2026-12-13). The browser adds it right after the page loads.
+ * One event in the list: the picture with the date sign and the heart, then title, category, distance and time.
+ * The whole card opens the event (EventDetails): the title's link covers it, and the heart sits above that link,
+ * so tapping the heart saves without opening.
  */
 export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const travelText = useTravelText(event.travel);
-  const hydrated = useHydrated();
+  const link = useEventLink(event.id);
 
   return (
-    <Card className="event-card gap-0 p-0" style={{ "--index": index } as React.CSSProperties}>
-      <details className="event-details group">
-        <summary className="grid cursor-pointer grid-cols-[3rem_minmax(0,1fr)_5rem] gap-3 p-3.5 group-open:grid-cols-[3rem_minmax(0,1fr)] group-open:pr-14">
-          {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
-          <div className="grid min-w-0 gap-1">
-            <span className="text-xs font-semibold text-accent-soft-foreground">{t.category[event.category]}</span>
-            <h3 className="text-base leading-snug font-bold tracking-tight text-balance">{event.title}</h3>
-            {event.description && (
-              <p className="line-clamp-2 text-sm leading-snug text-muted group-open:line-clamp-none">{event.description}</p>
-            )}
-            <span className="text-xs text-muted group-open:hidden">
-              {t.distanceShort(formatKm(event.distanceKm, locale), travelText)}
-            </span>
-          </div>
-          <EventPhoto image={event.image} className="size-20 rounded-xl group-open:hidden" />
-        </summary>
-
-        {hydrated && (
-          <div className="grid gap-3 px-3.5 pb-3.5">
-            <SourceLink source={event.source} />
-            {event.image && (
-              <figure className="grid gap-1">
-                <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-xl" />
-                <PhotoCredit image={event.image} />
-              </figure>
-            )}
-            <EventFacts event={event} />
-            <EventActions event={event} />
-          </div>
-        )}
-      </details>
-      {/* On the corner of the small picture (closed) or of the card (open). */}
-      <div className="absolute top-5 right-5">
-        <SaveButton event={event} day={day} saved={saved} onPhoto />
+    <article className="event-card relative content-start" style={{ "--index": index } as React.CSSProperties}>
+      <EventCover image={event.image} sign={showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}>
+        <div className="absolute top-1 right-1 z-10">
+          <SaveButton event={event} day={day} saved={saved} onPhoto />
+        </div>
+      </EventCover>
+      <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
+        <h3 className="text-lg leading-snug font-bold tracking-tight text-pretty">
+          <Link {...link} className="after:absolute after:inset-0 after:rounded-card">
+            {event.title}
+          </Link>
+        </h3>
+        <p className="text-sm text-muted">
+          {t.category[event.category]}, {formatKm(event.distanceKm, locale)}, {travelText}
+        </p>
       </div>
-    </Card>
+    </article>
   );
 }

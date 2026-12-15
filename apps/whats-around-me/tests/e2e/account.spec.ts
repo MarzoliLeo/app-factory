@@ -19,6 +19,7 @@ test("a visitor signs up, confirms the email and is signed in", async ({ page })
 
   await expect(page).toHaveURL(/\/account\?welcome=1/);
   await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole("button", { name: "Account and language" }).click();
   await expect(page.getByRole("link", { name: "Account" })).toBeVisible();
 });
 
@@ -43,6 +44,8 @@ test("signing in brings the visitor back, and signing out closes the session", a
   await expect(page).toHaveURL(/\/account$/);
 
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: "Account and language" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 

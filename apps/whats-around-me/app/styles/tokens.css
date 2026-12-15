@@ -1,6 +1,6 @@
 /*
- * Design tokens: the colours, radii and font of the app, on top of HeroUI's theme (direction "Segnaletica",
- * approved 2026-11-28, carried over to HeroUI on 2026-12-14).
+ * Design tokens: the colours, radii and font of the app, on top of HeroUI's theme (direction "Vetrina",
+ * chosen 2026-12-15: white page, large pictures, and the brown road sign with the date as the one strong mark).
  *
  * HeroUI reads these variables (--background, --foreground, --surface, --accent, --border, …) for every component,
  * and Tailwind exposes them as utilities (bg-surface, text-muted, border-border, …). Components never hard-code
@@ -15,30 +15,34 @@
 :root {
   --font-sans: "Overpass", ui-sans-serif, system-ui, sans-serif;
 
-  /* Corners: HeroUI derives every radius from this one (fields 12 px, buttons and cards 24 px). */
+  /* Corners: HeroUI derives every radius from this one (small buttons, popovers). */
   --radius: 0.5rem;
-  --radius-card: min(32px, var(--radius-3xl));
+  --radius-card: 18px;
+  /* Search bar, fields and full-width buttons. Small buttons and quick choices are pills. */
+  --radius-control: 14px;
+  --field-radius: var(--radius-control);
 
   /* Light */
-  --background: #f6f5f3;
-  --foreground: #1f1a16;
+  --background: #ffffff;
+  --foreground: #171412;
   --surface: #ffffff;
-  --surface-secondary: #f1eeea;
-  --surface-tertiary: #ebe7e2;
+  --surface-secondary: #f3f1ee;
+  --surface-tertiary: #ebe8e4;
   --overlay: #ffffff;
-  --muted: #655c55;
-  --default: #eeeae5;
-  --default-foreground: #1f1a16;
-  --border: #e5e1dc;
-  --separator: #ece8e3;
+  --muted: #625b55;
+  --default: #f3f1ee;
+  --default-foreground: #171412;
+  --segment: #ffffff;
+  --border: #e8e5e1;
+  --separator: #e8e5e1;
   --border-strong: #cdc6be;
-  --field-background: #ffffff;
-  --field-foreground: #1f1a16;
+  --field-background: #f3f1ee;
+  --field-foreground: #171412;
 
   /* Brown of Italian and Swiss tourist-attraction road signs */
   --accent: #7a4421;
   --accent-foreground: #ffffff;
-  --accent-soft: #f1e6dc;
+  --accent-soft: #f5efe9;
   --accent-soft-foreground: #7a4421;
   --sign: #7a4421;
   --on-sign: #ffffff;
@@ -53,25 +57,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #181512;
-    --foreground: #f1ece6;
-    --surface: #221d19;
-    --surface-secondary: #2a241f;
-    --surface-tertiary: #312a24;
-    --overlay: #2a241f;
-    --muted: #b0a59b;
-    --default: #2f2823;
-    --default-foreground: #f1ece6;
-    --border: #332c26;
-    --separator: #2e2722;
+    --background: #121010;
+    --foreground: #f6f3f0;
+    --surface: #1c1917;
+    --surface-secondary: #26221f;
+    --surface-tertiary: #302b27;
+    --overlay: #1c1917;
+    --muted: #b3aba4;
+    --default: #26221f;
+    --default-foreground: #f6f3f0;
+  --segment: #453d37;
+    --border: #322d29;
+    --separator: #322d29;
     --border-strong: #463d35;
-    --field-background: #221d19;
-    --field-foreground: #f1ece6;
-    --accent: #c98552;
-    --accent-foreground: #1b120b;
-    --accent-soft: #3a2a1e;
-    --accent-soft-foreground: #dc9e6e;
-    --sign: #8f532b;
+    --field-background: #26221f;
+    --field-foreground: #f6f3f0;
+    --accent: #d39a6d;
+    --accent-foreground: #1e1108;
+    --accent-soft: #33261c;
+    --accent-soft-foreground: #e5b48e;
+    --sign: #7a4421;
     --warning-soft: #3a2f14;
     --warning-soft-foreground: #f3d68a;
     --focus: #8db4ff;
@@ -86,25 +91,26 @@
 }
 
 :root[data-theme="dark"] {
-  --background: #181512;
-  --foreground: #f1ece6;
-  --surface: #221d19;
-  --surface-secondary: #2a241f;
-  --surface-tertiary: #312a24;
-  --overlay: #2a241f;
-  --muted: #b0a59b;
-  --default: #2f2823;
-  --default-foreground: #f1ece6;
-  --border: #332c26;
-  --separator: #2e2722;
+  --background: #121010;
+  --foreground: #f6f3f0;
+  --surface: #1c1917;
+  --surface-secondary: #26221f;
+  --surface-tertiary: #302b27;
+  --overlay: #1c1917;
+  --muted: #b3aba4;
+  --default: #26221f;
+  --default-foreground: #f6f3f0;
+  --segment: #453d37;
+  --border: #322d29;
+  --separator: #322d29;
   --border-strong: #463d35;
-  --field-background: #221d19;
-  --field-foreground: #f1ece6;
-  --accent: #c98552;
-  --accent-foreground: #1b120b;
-  --accent-soft: #3a2a1e;
-  --accent-soft-foreground: #dc9e6e;
-  --sign: #8f532b;
+  --field-background: #26221f;
+  --field-foreground: #f6f3f0;
+  --accent: #d39a6d;
+  --accent-foreground: #1e1108;
+  --accent-soft: #33261c;
+  --accent-soft-foreground: #e5b48e;
+  --sign: #7a4421;
   --warning-soft: #3a2f14;
   --warning-soft-foreground: #f3d68a;
   --focus: #8db4ff;

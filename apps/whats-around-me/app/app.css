@@ -12,6 +12,7 @@
   --color-on-sign: var(--on-sign);
   --color-on-sign-muted: var(--on-sign-muted);
   --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
 }
 
 html,
@@ -31,6 +32,14 @@ body {
   }
 }
 
+/* Large and full-width buttons share the corners of the fields they stand next to. */
+@layer components {
+  .button--lg,
+  .button--full-width {
+    border-radius: var(--radius-control);
+  }
+}
+
 /* The browser's own clear button (a blue X in Chrome) is replaced by ours, in the palette. */
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration {
@@ -43,6 +52,22 @@ summary {
 }
 summary::-webkit-details-marker {
   display: none;
+}
+
+/* The zoom and position buttons stand below the search laid over the map on a phone. Touch screens zoom with two
+   fingers, so there the zoom buttons are left out. */
+.map-frame .maplibregl-ctrl-top-right {
+  top: 11.5rem;
+}
+@media (min-width: 768px) {
+  .map-frame .maplibregl-ctrl-top-right {
+    top: 0.5rem;
+  }
+}
+@media (pointer: coarse) {
+  .map-frame .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) {
+    display: none;
+  }
 }
 
 /* Map controls and credits in the app's colours, light and dark (MapLibre draws them white by default). */

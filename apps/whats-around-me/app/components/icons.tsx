@@ -26,13 +26,6 @@ export const SearchIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const CrosshairIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-    <circle cx="12" cy="12" r="6" />
-  </Svg>
-);
-
 export const WalkIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="5" r="2" />
@@ -170,6 +163,20 @@ export const TrashIcon = (p: IconProps) => (
 export const CloseIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+);
+
+export const ShareIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 15V4M8 7.5 12 4l4 3.5M5 12v7.5h14V12" />
+  </Svg>
+);
+
+/** A shield with a tick: where the information comes from. */
+export const ShieldIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3l7.5 3v5.5c0 5-3.5 8-7.5 9.5-4-1.5-7.5-4.5-7.5-9.5V6z" />
+    <path d="m9 11.8 2.2 2.2 4-4.2" />
   </Svg>
 );
 

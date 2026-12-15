@@ -36,7 +36,7 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await page.goto(search);
   const card = page.locator(".event-card").first();
   const title = (await card.locator("h3").textContent()) ?? "";
-  // The heart is on the closed card: saving does not need to open it.
+  // The heart is on the card: saving does not open the event.
   const answered = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
   await card.getByRole("button", { name: "Save" }).click();
   await answered;
@@ -116,9 +116,12 @@ test("the map shows every event of the search, on the same place as the Events t
   await pin.click();
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
-  // The panel shows the whole event, as an open card in the list: the event page and the facts, without tapping.
-  await expect(page.locator(".event-sheet").getByRole("link", { name: /Event page/ })).toBeVisible();
-  await expect(page.locator(".event-sheet li").first()).toContainText("from where you are");
+  // Tapping the event in the panel opens it whole, as in the list; closing it goes back to the map and its panel.
+  await page.locator(".event-sheet").getByRole("link", { name: title ?? "" }).click();
+  const event = page.getByRole("dialog", { name: title ?? "" });
+  await expect(event.getByText(/^Information from/)).toBeVisible();
+  await event.getByRole("button", { name: "Back to events" }).click();
+  await expect(event).toBeHidden();
   // The heart is next to Directions, away from Close.
   await expect(page.locator(".event-sheet").getByRole("button", { name: "Save" })).toBeVisible();
   await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@heroui/react";
 import { I18nProvider } from "react-aria-components";
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/root";
 import { useForgetSearchesOnSubmit } from "./hooks/use-forget-searches-on-submit";
 import { useMessages } from "./hooks/use-messages";
+import { onlyOpensEvent } from "./hooks/use-open-event";
 import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
@@ -33,6 +34,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { locale: await localeFromRequest(request), signedIn: user !== null, today };
 }
 
+/** Opening an event changes only the address: the shared data stays the same. */
+export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
+  return onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
+}
+
 /** The full locale for React Aria: Italian as in Italy; English with Monday-first weeks and day/month dates. */
 const ARIA_LOCALES: Record<Locale, string> = { it: "it-IT", en: "en-GB" };
 
@@ -44,7 +50,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#7a4421" />
+        {/* The browser's bar takes the page's own background (--background in styles/tokens.css). */}
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#121010" media="(prefers-color-scheme: dark)" />
         <Meta />
         <Links />
       </head>

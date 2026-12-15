@@ -6,6 +6,6 @@ export const segmentedTrack = "grid auto-cols-fr grid-flow-col gap-1 rounded-fie
 
 export function segmentedItem(active: boolean) {
   return `rounded-[calc(var(--radius-field)-4px)] text-center transition-colors ${
-    active ? "bg-surface text-foreground shadow-surface" : "text-muted hover:text-foreground"
+    active ? "bg-segment text-foreground shadow-surface" : "text-muted hover:text-foreground"
   }`;
 }

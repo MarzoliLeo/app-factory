@@ -5,6 +5,7 @@ import type { SavedEvent } from "../../models/saved-event";
 import { SearchField } from "@heroui/react";
 
 import { ChevronDownIcon } from "../icons";
+import { cardGrid } from "../ui/card-grid";
 import { SavedEventCard } from "./saved-event-card";
 
 type Props = {
@@ -28,8 +29,8 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
   const past = found.filter((item) => item.day < today).reverse();
 
   return (
-    <section aria-labelledby="saved-heading" className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <h1 id="saved-heading" className="animate-fade-in text-2xl font-extrabold tracking-tight">
+    <section aria-labelledby="saved-heading" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <h1 id="saved-heading" className="animate-fade-in text-[1.625rem] font-extrabold tracking-tight md:text-[2rem]">
         {t.tabs.saved}
       </h1>
 
@@ -38,7 +39,7 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
       ) : (
         <>
           <SearchField value={query} onChange={setQuery} aria-label={t.savedTab.search} fullWidth>
-            <SearchField.Group className="shadow-surface">
+            <SearchField.Group className="h-13 shadow-none md:max-w-md">
               <SearchField.SearchIcon />
               <SearchField.Input placeholder={t.savedTab.search} className="text-base" />
               <SearchField.ClearButton aria-label={t.clearSearch} />
@@ -47,9 +48,13 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
 
           {found.length === 0 && <p className="text-muted">{t.savedTab.noMatch}</p>}
           {found.length > 0 && upcoming.length === 0 && <p className="text-muted">{t.savedTab.noUpcoming}</p>}
-          {upcoming.map((item, index) => (
-            <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
-          ))}
+          {upcoming.length > 0 && (
+            <div className={cardGrid}>
+              {upcoming.map((item, index) => (
+                <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
+              ))}
+            </div>
+          )}
 
           {past.length > 0 && (
             <details className="group grid gap-3">
@@ -57,7 +62,7 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
                 {t.savedTab.past(past.length)}
                 <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" />
               </summary>
-              <div className="grid gap-3">
+              <div className={`pt-2 ${cardGrid}`}>
                 {past.map((item, index) => (
                   <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
                 ))}

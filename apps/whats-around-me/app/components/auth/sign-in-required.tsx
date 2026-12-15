@@ -17,7 +17,7 @@ export function SignInRequired({ title, body }: Props) {
   const back = `redirectTo=${encodeURIComponent(pathname)}`;
 
   return (
-    <Card className="auth-card items-center gap-5 px-6 py-10 text-center">
+    <Card className="auth-card mx-auto w-full max-w-md items-center gap-5 bg-transparent px-2 py-10 text-center shadow-none md:py-20">
       <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent-soft-foreground">
         <LockIcon className="size-6" />
       </span>

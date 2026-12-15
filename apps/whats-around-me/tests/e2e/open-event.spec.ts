@@ -1,0 +1,57 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// An event opens over the list, in a window of its own. The address remembers it, so Back closes it.
+
+test("tapping a card opens the whole event, without searching again, and Back closes it", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  const title = await firstTitle(page);
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes(".data")) requests.push(request.url());
+  });
+
+  await page.getByRole("link", { name: title }).click();
+  const event = page.getByRole("dialog", { name: title });
+  await expect(event).toBeVisible();
+  await expect(event.getByRole("link", { name: "Directions" })).toBeVisible();
+  await expect(event.getByText("from where you are")).toBeVisible();
+  await expect(event.getByText(/^Information from/)).toBeVisible();
+
+  await page.goBack();
+  await expect(event).toBeHidden();
+  await expect(page).toHaveURL(/\/\?q=Cesena$/);
+  expect(requests).toEqual([]);
+});
+
+test("an open event survives a reload, and its own button closes it", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  const title = await firstTitle(page);
+  await page.getByRole("link", { name: title }).click();
+  const event = page.getByRole("dialog", { name: title });
+  await expect(event).toBeVisible();
+
+  await page.reload();
+  await expect(event).toBeVisible();
+  await event.getByRole("button", { name: "Back to events" }).click();
+  await expect(event).toBeHidden();
+  await expect(page).toHaveURL(/\/\?q=Cesena$/);
+});
+
+test("an event opened from a pasted address closes on the list", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  const title = await firstTitle(page);
+  await page.getByRole("link", { name: title }).click();
+  await expect(page).toHaveURL(/#event\//);
+  const address = page.url();
+
+  const other = await page.context().newPage();
+  await other.goto(address);
+  const event = other.getByRole("dialog", { name: title });
+  await event.getByRole("button", { name: "Back to events" }).click();
+  await expect(event).toBeHidden();
+  await expect(other).toHaveURL(/\/\?q=Cesena$/);
+});
+
+async function firstTitle(page: Page): Promise<string> {
+  return (await page.locator(".event-card h3").first().textContent()) ?? "";
+}

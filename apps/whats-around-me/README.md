@@ -69,7 +69,7 @@ La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nom
 | Comando | Cosa prova | Note |
 |---|---|---|
 | `pnpm test:unit` | logica pura: date e giorni degli eventi, regole dell'import (contratto, crolli, pulizia), ricerca nel database, ordine della lista, eventi salvati, promemoria, cache delle ricerche, rimando dal vecchio indirizzo | Vitest, `tests/unit/`, in pochi secondi, senza rete |
-| `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: account, ricerca con date, foto, salvati e "Remind me", ricerca tenuta cambiando scheda | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; il database parte con eventi di prova intorno a Cesena (`tests/e2e/seed-events.mjs`); serve internet solo per il geocoder. La prima volta: `pnpm exec playwright install chromium` |
+| `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: account, ricerca con date, foto, evento aperto, salvati e "Remind me", ricerca tenuta cambiando scheda | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; il database parte con eventi di prova intorno a Cesena (`tests/e2e/seed-events.mjs`); serve internet solo per il geocoder. La prima volta: `pnpm exec playwright install chromium` |
 | `pnpm test` | entrambi | |
 | `pnpm typecheck` | che tutto il TypeScript sia corretto | lo fa anche GitHub a ogni push |
 
@@ -77,16 +77,16 @@ La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nom
 
 Con `pnpm dev` avviato, su http://localhost:5173:
 
-- [ ] **Ricerca**: scrivi "Cesena" e premi la freccia → messaggio "Looking for events…", poi la barra sale e compaiono le card.
-- [ ] **Posizione**: il pulsante con il mirino chiede la posizione e scrive il luogo nella barra.
-- [ ] **Date**: icona calendario → "This weekend" → sotto la barra compare il chip con le date e la lista si restringe; la × lo toglie.
-- [ ] **Card**: foto piccola a destra (o l'icona segnaposto); toccala per aprirla: link alla pagina dell'evento, foto grande
-  con autore e licenza, informazioni, "Directions" (apre Google Maps).
+- [ ] **Ricerca**: scrivi "Cesena" e premi Invio (o la lente) → messaggio "Looking for events…", poi la barra sale e compaiono le card.
+- [ ] **Posizione**: la freccia di navigazione nella barra chiede la posizione e scrive il luogo nella barra.
+- [ ] **Date**: "Weekend" sotto la barra restringe la lista; dall'icona calendario si scelgono altri giorni, che compaiono sul pulsante; "Any date" toglie tutto.
+- [ ] **Card**: foto grande (o l'icona segnaposto) con la data; toccala per aprire l'evento: informazioni, autore e licenza della
+  foto, link alla fonte, condivisione, "Directions" (apre Google Maps). Indietro lo chiude.
 - [ ] **"Already on during these days"**: la piccola "i" accanto al titolo spiega cosa vuol dire.
-- [ ] **Lingua**: EN / IT in alto a destra; in inglese anche titoli e descrizioni degli eventi, quando la fonte li traduce.
+- [ ] **Lingua**: EN / IT nel menu account, in alto a destra; in inglese anche titoli e descrizioni degli eventi, quando la fonte li traduce.
 - [ ] **Cambio scheda**: cerca, vai su Saved e torna su Events → la ricerca è ancora lì, senza ricaricare.
-- [ ] **Registrazione**: *Sign in → Create an account*. L'email di conferma arriva dal Gmail dell'app se l'SMTP è configurato,
-  altrimenti è in http://localhost:5173/dev/mailbox. Dopo la conferma: icona account in alto e tutte le card, non solo 10.
+- [ ] **Registrazione**: menu account → *Create an account*. L'email di conferma arriva dal Gmail dell'app se l'SMTP è configurato,
+  altrimenti è in http://localhost:5173/dev/mailbox. Dopo la conferma: nel menu c'è "Account" e compaiono tutte le card, non solo 10.
 - [ ] **Google / Microsoft**: "Continue with…" nella pagina di accesso (compaiono solo se le chiavi sono in `.dev.vars`).
 - [ ] **Salvati**: con un account, il cuore sull'angolo della card salva l'evento; nella pagina Saved c'è con la foto, e
   "Remind me" offre calendario del telefono, Outlook e promemoria email.

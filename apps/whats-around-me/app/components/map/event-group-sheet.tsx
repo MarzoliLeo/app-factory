@@ -5,6 +5,7 @@ import { useLocale, useMessages } from "../../hooks/use-messages";
 import { formatDay } from "../../i18n/format";
 import { EventPhoto } from "../events/event-card/event-photo";
 import { ChevronRightIcon } from "../icons";
+import { MapPanel } from "./map-panel";
 
 type Props = {
   /** Events at the very same spot (one venue, several events): no zoom can separate their pins. */
@@ -21,9 +22,10 @@ export function EventGroupSheet({ events, onChoose, onClose }: Props) {
   const t = useMessages();
   const locale = useLocale();
   return (
-    <div className="event-sheet absolute inset-x-2 bottom-12 z-10 grid max-h-[calc(100%-4.5rem)] content-start gap-2 overflow-y-auto rounded-[1.25rem] bg-overlay p-3 shadow-overlay">
+    <MapPanel>
+      <div className="grid gap-2 p-3">
       <div className="flex items-center justify-between gap-2 pl-1">
-        <h2 className="text-sm font-bold">{t.map.samePlace(events.length)}</h2>
+        <h2 className="text-base font-bold">{t.map.samePlace(events.length)}</h2>
         <CloseButton onPress={onClose} aria-label={t.map.close} />
       </div>
       <ul className="grid divide-y divide-separator">
@@ -37,7 +39,7 @@ export function EventGroupSheet({ events, onChoose, onClose }: Props) {
               <EventPhoto image={event.image} className="size-12 rounded-xl" />
               <span className="grid min-w-0 gap-0.5">
                 <span className="truncate text-xs font-semibold text-accent-soft-foreground">
-                  {t.category[event.category]} · {formatDay(event.nextDay, locale)}
+                  {t.category[event.category]}, {formatDay(event.nextDay, locale)}
                 </span>
                 <span className="truncate text-sm font-bold">{event.title}</span>
               </span>
@@ -46,6 +48,7 @@ export function EventGroupSheet({ events, onChoose, onClose }: Props) {
           </li>
         ))}
       </ul>
-    </div>
+      </div>
+    </MapPanel>
   );
 }

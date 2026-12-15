@@ -32,7 +32,7 @@ export function DayFilter({ days, countOn, selected, onSelect, onClose }: Props)
       role="dialog"
       aria-label={t.dayFilter.label}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="date-panel grid gap-3 rounded-2xl bg-overlay p-4 shadow-overlay"
+      className="date-panel grid gap-3 rounded-card bg-overlay p-4 shadow-overlay md:max-w-md"
     >
       <h3 className="text-sm font-bold">{t.dayFilter.label}</h3>
 

@@ -15,23 +15,25 @@ test("picking dates before a place keeps them for the search", async ({ page }) 
 
   // The first search of a fresh server also asks the geocoder where Cesena is: more than the default 5 seconds.
   await expect(page).toHaveURL(/q=Cesena&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/, { timeout: 10_000 });
-  await expect(page.getByRole("heading", { name: /^Near Cesena · / })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /near Cesena$/ })).toBeVisible();
+  // The dates picked in the calendar are written on its button.
+  await expect(page.getByRole("button", { name: "Choose dates" })).toHaveText(/\d/);
 });
 
 test("removing the dates searches again over the default window", async ({ page }) => {
   await page.goto("/?q=Cesena&from=2099-01-01&to=2099-01-02");
-  await page.getByRole("button", { name: "Choose dates" }).click();
   await page.getByRole("button", { name: "Any date" }).click();
   await expect(page).toHaveURL(/\/\?q=Cesena$/);
-  await expect(page.getByRole("heading", { name: "Near Cesena", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /near Cesena$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Any date" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the dates in the heading open the events per day, and a day shows only its events", async ({ page }) => {
+test("the dates beside the heading open the events per day, and a day shows only its events", async ({ page }) => {
   await page.goto(`/?q=Cesena&from=${localDay(0)}&to=${localDay(6)}`);
 
   const panel = page.getByRole("dialog", { name: "Events by day" });
   await expect(panel).toBeHidden();
-  const datesButton = page.getByRole("heading", { level: 2 }).getByRole("button");
+  const datesButton = page.getByRole("button", { name: /^Events by day/ });
   await datesButton.click();
   await expect(panel).toBeVisible();
 
@@ -42,7 +44,7 @@ test("the dates in the heading open the events per day, and a day shows only its
   await lastDay.click();
   await expect(panel).toBeHidden();
   const dayOfMonth = String(Number(localDay(6).slice(8)));
-  const signs = page.locator(".event-card summary .date-sign-day");
+  const signs = page.locator(".event-card .date-sign-day");
   await expect(signs.first()).toHaveText(dayOfMonth);
   for (const sign of await signs.all()) await expect(sign).toHaveText(dayOfMonth);
 

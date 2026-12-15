@@ -19,9 +19,9 @@ export function EventActions({ event, className = "" }: Props) {
       href={directionsUrl(event)}
       target="_blank"
       rel="noopener noreferrer"
-      className={buttonVariants({ variant: "primary", fullWidth: true, className })}
+      className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true, className: `h-12.5 text-[1.0625rem] font-bold ${className}` })}
     >
-      <NavigateIcon className="size-4" />
+      <NavigateIcon className="size-4.5" />
       {t.directions}
     </a>
   );

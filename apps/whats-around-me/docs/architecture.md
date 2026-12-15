@@ -48,7 +48,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 ```
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
-layout          pages/app-shell.tsx    cornice comune: logo, lingua, account in alto; 3 schede in basso; "Sources"
+layout          pages/app-shell.tsx    cornice comune: logo e menu account (con la lingua) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
 ├── /saved        pages/saved.tsx        Salvati (solo con account)
@@ -61,7 +61,7 @@ layout          pages/app-shell.tsx    cornice comune: logo, lingua, account in 
 └── *             pages/not-found.tsx    qualsiasi altro indirizzo: pagina 404
 ```
 
-La lingua è l'inglese finché il visitatore non sceglie IT con il selettore in alto a destra. La scelta sta nel cookie
+La lingua è l'inglese finché il visitatore non sceglie IT con il selettore nel menu account, in alto a destra. La scelta sta nel cookie
 `locale` (un anno), letto da [app/i18n/locale-cookie.ts](../app/i18n/locale-cookie.ts).
 
 La ricerca è un normale form HTML con `method="get"`: luogo e date finiscono nell'URL (`/?q=Cesena&from=…&to=…`),
@@ -92,14 +92,14 @@ Il codice è diviso in strati: le pagine usano componenti e servizi, i servizi u
 app/                        codice dell'app (React)
 ├── pages/                  PAGINE: leggono l'URL, chiamano un servizio, passano i dati ai componenti
 ├── components/             INTERFACCIA, raggruppata per argomento
-│   ├── search/             barra di ricerca, pannello delle date, scorciatoie, indirizzo della ricerca
-│   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (data, fatti, azioni)
+│   ├── search/             barra di ricerca, scelte rapide delle date, calendario, indirizzo della ricerca
+│   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (`event-card/`), l'evento aperto (`event-details/`)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
-│   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello con la card
+│   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello dell'evento toccato
 │   ├── forms/              campi email e password, pulsante d'invio
-│   ├── layout/             link account, selettore lingua, pannello Fonti
-│   ├── ui/                 piccoli aiuti sopra HeroUI: link con l'aspetto di un pulsante, avvisi, selettore a segmenti
+│   ├── layout/             menu account, selettore lingua, pannello Fonti
+│   ├── ui/                 piccoli aiuti sopra HeroUI: link con l'aspetto di un pulsante, avvisi, scelte rapide, griglia delle card, selettore a segmenti
 │   └── icons.tsx           tutte le icone
 ├── hooks/                  logica riutilizzabile dei componenti (lingua, account, oggi del visitatore, posizione del telefono)
 ├── i18n/                   testi IT/EN, formattazione di date e distanze, cookie della lingua
@@ -170,15 +170,20 @@ tests/                      TEST, separati dall'app
    data di fine ("fino al 6 gen"). Senza questa regola le decine di eventi natalizi in corso riempivano la lista
    tutti con la data di oggi (`startedBefore` in `models/event-schedule.ts`).
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
-7. La pagina disegna la barra in alto, il titolo con luogo e date (le date aprono gli eventi per giorno) e le card; le animazioni partono.
-   Il cuore per salvare sta sulla card chiusa, fuori da `<details>`. Ogni card ha la foto della fonte (`EventPhoto`,
-   con autore e licenza nella card aperta, icona segnaposto se manca); le foto arrivano dal sito della fonte, non dal
+7. La pagina disegna la barra in alto, il titolo con quanti eventi e dove (con più giorni scelti, le date accanto
+   aprono gli eventi per giorno) e le card; le animazioni partono. Ogni card ha la foto della fonte (`EventPhoto`,
+   con autore e licenza nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto arrivano dal sito della fonte, non dal
    nostro server.
 
 **Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). Ogni evento
 in D1 ha i testi della fonte più le traduzioni che la fonte offre (`translations.en`): per chi usa l'inglese titolo,
 descrizione, orari e link inglesi sostituiscono quelli italiani quando ci sono. Un evento salvato resta nella lingua in
 cui è stato salvato.
+
+**Un evento si apre sopra la lista, senza chiedere nulla al server.** La card è un link a `#event/<id>`: cambia solo
+l'ultima parte dell'indirizzo, quella che il browser non manda mai al server (`hooks/use-open-event.ts`). Così il tasto
+Indietro chiude l'evento, un ricaricamento lo riapre, e `shouldRevalidate` evita di rifare la ricerca. La finestra
+(`EventDetails`) occupa tutto lo schermo sul telefono ed è la stessa per lista e mappa.
 
 **Cambiare scheda non perde la ricerca.** La scheda Eventi porta all'ultima ricerca fatta (`services/search/last-search.ts`,
 tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clientLoader` di `pages/events.tsx` tiene per
@@ -211,25 +216,28 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
 ## Grafica e animazioni
 
 - **HeroUI v3** (`@heroui/react` + `@heroui/styles`, gratuito, licenza MIT) dà i componenti: pulsanti, campi, card,
-  avvisi, chip, interruttori, calendario a intervallo, pannelli dal basso (*Sheet*), popover, scheletri di caricamento.
+  avvisi, chip, interruttori, calendario a intervallo, finestre (*Modal*), pannelli dal basso (*Sheet*), popover, scheletri di caricamento.
   - È costruito su **React Aria** (Adobe): tastiera, lettori di schermo e focus sono già gestiti; per questo i pulsanti
     usano `onPress` invece di `onClick`. Il calendario prende la lingua da `I18nProvider` in `root.tsx`.
   - Lo stile arriva da file CSS divisi in *layer* (livelli): le nostre regole stanno fuori dai layer e quindi vincono.
     [app/styles/heroui.css](../app/styles/heroui.css) importa solo il CSS dei componenti usati: **usando un
     componente nuovo, va aggiunto lì**, altrimenti appare senza stile.
   - I link di React Router con l'aspetto di un pulsante usano `buttonVariants` (`components/ui/button-link.tsx`).
-  - Il calendario è un *popover*: un pannello ancorato all'icona che lo apre (`date-range-popover.tsx`).
+  - Il calendario è un *popover*: un pannello ancorato al pulsante che lo apre (`date-range-popover.tsx`).
   - Nell'interruttore (`Switch`) reagisce ai tocchi solo `Switch.Content`: il disegno del bottone va messo lì dentro.
   - Il pannello dell'evento sulla mappa **non** è uno Sheet: lo Sheet copre la pagina, e la mappa deve restare usabile.
   - La grafica di prima ("Segnaletica", senza HeroUI) è salvata nel tag git `whats-around-me/ui-segnaletica-v1`:
     `git checkout whats-around-me/ui-segnaletica-v1 -- apps/whats-around-me` la riporta identica.
 - [app/styles/tokens.css](../app/styles/tokens.css): **unico posto** con colori, font e raggi, per tema chiaro e scuro.
+  Direzione "Vetrina": pagina bianca, foto grandi, e il cartello marrone con la data come unico segno forte; il marrone
+  resta per le azioni principali e la scheda attiva.
   Usa i nomi delle variabili di HeroUI (`--background`, `--surface`, `--accent`, `--muted`, `--border`…), così i
   componenti prendono i nostri colori. Il tema scuro segue il sistema: HeroUI lo cambia solo con la classe `.dark`,
   quindi i valori scuri sono ripetuti sotto `prefers-color-scheme: dark`.
 - [app/styles/animations.css](../app/styles/animations.css): tutte le animazioni, spente per chi chiede al sistema di ridurle.
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
-  - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
+  - le card entrano una dopo l'altra; passandoci sopra col mouse la foto si avvicina appena; l'evento aperto usa
+    l'animazione della finestra di HeroUI, con la foto che si muove lentamente;
   - la scheda di accesso cambia con una dissolvenza; date, Fonti, popover e interruttori usano le animazioni di HeroUI;
   - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso (l'evento dentro compare solo in dissolvenza: uno scorrimento lo farebbe uscire per un attimo dall'area che scorre, con una barra di scorrimento che lampeggia) e la mappa scivola sugli eventi trovati e sull'evento scelto.
 
@@ -357,7 +365,8 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   (decodifica delle mappe fuori dal thread principale) è un file a parte, indicato con `setWorkerUrl`.
 - **OpenFreeMap** (`tiles.openfreemap.org`) fornisce le mappe: dati OpenStreetMap, gratis, senza chiave e senza
   limite dichiarato di richieste (si regge su donazioni: niente uso fuori misura, nessuna richiesta dai nostri server,
-  le mappe le chiede il browser di chi guarda). Stile chiaro `positron`, scuro `dark`. Il riquadro dei crediti
+  le mappe le chiede il browser di chi guarda). Stile chiaro `bright`, scuro `dark`. La mappa riempie lo schermo, con
+  ricerca e distanze appoggiate sopra. Il riquadro dei crediti
   "© OpenStreetMap" è obbligatorio e resta sempre sulla mappa: parte chiuso, come pulsante (i), e si apre toccandolo.
 - **Ogni evento è un segnaposto con la sua foto** (o l'icona segnaposto se non ne ha). Tecnicamente è un *Marker*
   di MapLibre (un elemento HTML che la mappa tiene sulle coordinate) in cui React disegna `EventPin` con un *portal*;
@@ -371,9 +380,9 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   Un segnaposto che resta uguale tiene il suo elemento (nessuno sfarfallio); solo i nuovi cadono al loro posto.
 - **Eventi nello stesso posto** (un teatro, più spettacoli) hanno le stesse coordinate: nessuno zoom li separa. Il
   loro gruppo dice "N eventi nello stesso posto" e, toccato, apre un pannello con l'elenco (`EventGroupSheet`);
-  toccando una riga si apre la card di quell'evento.
-- La mappa si apre sul luogo cercato e i 12 eventi più vicini (`event-points.ts`), con più spazio in alto perché il
-  segnaposto sta sopra il suo punto: con più eventi la vista si allargherebbe e quasi tutto diventerebbe gruppi.
+  toccando una riga si apre il pannello di quell'evento.
+- La mappa si apre sul luogo cercato e i 12 eventi più vicini (`event-points.ts`), con più spazio in alto perché lì
+  ci sono i comandi e il segnaposto sta sopra il suo punto: con più eventi la vista si allargherebbe e quasi tutto diventerebbe gruppi.
 - **Filtro della distanza** (solo sulla mappa; la lista Eventi mostra sempre tutta la ricerca): "Entro 5 / 10 / 20 /
   40 km". Scelta una distanza, restano solo gli eventi entro quella distanza dal luogo cercato (la stessa distanza in
   linea d'aria delle card), la zona compare come un cerchio tratteggiato e la mappa si sposta per inquadrarla tutta.
@@ -382,11 +391,9 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   abbia trovato. Toccando di nuovo la distanza scelta il filtro si toglie e la mappa torna alla vista iniziale.
   La distanza scelta resta anche cambiando ricerca (`map-distance.ts`, `map-distance-filter.tsx`).
 - Il pulsante con il mirino mostra **dove sei** (punto blu, segue gli spostamenti). Toccando un segnaposto questo si
-  ingrandisce, la mappa scivola per tenerlo sopra il pannello e sale un pannello con **l'evento intero**
-  (`EventSheetCard`): le stesse informazioni di una card aperta nella lista (descrizione completa, pagina dell'evento,
-  come arrivarci, quando, orari, con chi, credito della foto) senza doverla aprire, con la foto piccola per lasciare
-  spazio alla mappa. Se il testo è lungo scorre solo la card; sotto restano fissi il pulsante Indicazioni e accanto il
-  cuore per salvare, lontano dal pulsante Chiudi.
+  ingrandisce, la mappa scivola per tenerlo nella parte libera e compare il **pannello dell'evento** (`EventSheet`, in
+  basso sul telefono, a sinistra sul computer): foto, titolo, giorno, distanza, Indicazioni e cuore. Toccandolo si apre
+  l'evento intero, la stessa finestra della lista.
 
 ## Errori e log
 

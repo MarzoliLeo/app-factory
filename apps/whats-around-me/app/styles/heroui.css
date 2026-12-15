@@ -37,6 +37,7 @@
 @import "@heroui/styles/components/surface.css" layer(components);
 /* Overlays */
 @import "@heroui/styles/components/sheet.css" layer(components);
+@import "@heroui/styles/components/modal.css" layer(components);
 @import "@heroui/styles/components/popover.css" layer(components);
 
 @import "@heroui/styles/themes/default" layer(theme);

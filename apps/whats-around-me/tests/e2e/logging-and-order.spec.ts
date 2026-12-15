@@ -19,7 +19,7 @@ test("events already running are listed after the dated ones, with their last da
   // Two days only: few events start in them, so the ones already running fit in the anonymous list.
   const day = localDay;
   await page.goto(`/?q=Cesena&from=${day(0)}&to=${day(1)}`);
-  await expect(page.getByRole("heading", { name: /Near Cesena/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
   const ongoing = page.getByRole("heading", { name: /^Already on during these days/ });
   await expect(page.locator(".event-card").filter({ hasText: /^until/i }).first()).toBeVisible();
 
@@ -32,7 +32,7 @@ test("events already running are listed after the dated ones, with their last da
 
 test("the Events tab brings back the last search after visiting Map and Saved", async ({ page }) => {
   await page.goto("/?q=Cesena");
-  await expect(page.getByRole("heading", { name: /Near Cesena/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
 
   const tabs = page.getByRole("navigation");
   await tabs.getByRole("link", { name: "Map" }).click();
@@ -48,6 +48,6 @@ test("the Events tab brings back the last search after visiting Map and Saved", 
   });
   await tabs.getByRole("link", { name: "Events" }).click();
   await expect(page).toHaveURL(/\/\?q=Cesena$/);
-  await expect(page.getByRole("heading", { name: /Near Cesena/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
   expect(searchedAgain).toBe(false);
 });

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Button, Card, Chip } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
 import type { SavedEvent } from "../../models/saved-event";
 import { reminderDay } from "../../models/reminder-day";
 import { DateSign } from "../events/event-card/date-sign";
-import { EventPhoto } from "../events/event-card/event-photo";
+import { besideSign, EventCover } from "../events/event-card/event-cover";
 import { EventActions } from "../events/event-card/event-actions";
 import { BellIcon, ChevronDownIcon, MailIcon, TrashIcon } from "../icons";
 import { AddToCalendar } from "./add-to-calendar";
@@ -34,18 +34,13 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   if (remover.formData) return null;
 
   return (
-    <Card
-      render={(props) => <article {...props} />}
-      className={`event-card gap-3 p-3.5 ${past ? "opacity-70" : ""}`}
-      style={{ "--index": index } as React.CSSProperties}
-    >
-      <div className="grid grid-cols-[3rem_minmax(0,1fr)_5rem] gap-3">
-        <DateSign day={saved.day} />
-        <div className="grid min-w-0 content-start gap-1">
-          <span className="text-xs font-semibold text-accent-soft-foreground">{t.category[event.category]}</span>
-          <h2 className="text-base leading-snug font-bold tracking-tight text-balance">{event.title}</h2>
-          {place && <p className="text-sm leading-snug text-muted">{place}</p>}
-          {event.openingHours && <p className="text-xs text-muted">{event.openingHours}</p>}
+    <article className={`event-card grid content-start gap-3 ${past ? "opacity-70" : ""}`} style={{ "--index": index } as React.CSSProperties}>
+      <div>
+        <EventCover image={event.image} sign={<DateSign day={saved.day} />} />
+        <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
+          <h2 className="text-lg leading-snug font-bold tracking-tight text-pretty">{event.title}</h2>
+          <p className="text-sm leading-snug text-muted">{place || t.category[event.category]}</p>
+          {event.openingHours && <p className="text-sm text-muted">{event.openingHours}</p>}
           {saved.reminder && reminderDay(saved.day, firstSendDay) !== null && (
             <Chip size="sm" variant="soft" color="accent" className="mt-1 justify-self-start">
               <MailIcon className="size-3.5" />
@@ -53,7 +48,6 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
             </Chip>
           )}
         </div>
-        <EventPhoto image={event.image} className="size-20 rounded-xl" />
       </div>
 
       <div className="flex gap-2">
@@ -61,20 +55,20 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
         <remover.Form method="post" action="/saved">
           <input type="hidden" name="intent" value="remove" />
           <input type="hidden" name="eventId" value={event.id} />
-          <Button type="submit" isIconOnly variant="tertiary" aria-label={t.savedTab.remove} className="text-muted">
-            <TrashIcon className="size-4" />
+          <Button type="submit" isIconOnly variant="ghost" aria-label={t.savedTab.remove} className="size-12.5 min-w-12.5 rounded-control border border-border text-muted">
+            <TrashIcon className="size-5" />
           </Button>
         </remover.Form>
       </div>
 
       {!past && (
-        <Button variant="secondary" fullWidth onPress={() => setCalendarOpen((open) => !open)} aria-expanded={calendarOpen}>
+        <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setCalendarOpen((open) => !open)} aria-expanded={calendarOpen}>
           <BellIcon className="size-4" />
           {t.savedTab.remindMe}
           <ChevronDownIcon className={`size-4 transition-transform ${calendarOpen ? "rotate-180" : ""}`} />
         </Button>
       )}
       {calendarOpen && !past && <AddToCalendar saved={saved} firstSendDay={firstSendDay} />}
-    </Card>
+    </article>
   );
 }

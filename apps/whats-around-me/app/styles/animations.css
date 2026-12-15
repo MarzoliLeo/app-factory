@@ -47,17 +47,11 @@
   animation-delay: calc(0.18s + var(--index, 0) * 0.05s);
 }
 
-/* 3. Opening a card: the content unfolds instead of jumping. */
-.event-details::details-content {
-  block-size: 0;
-  overflow: clip;
-  transition:
-    block-size 0.3s var(--ease-out-soft),
-    content-visibility 0.3s allow-discrete;
-}
-
-.event-details[open]::details-content {
-  block-size: auto;
+/* 3. Pointing at a card brings its picture a little closer; the open event's window moves with HeroUI's own motion. */
+@media (hover: hover) {
+  .event-card:hover .photo-frame[data-state="loaded"] .event-photo {
+    transform: scale(1.03);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,7 +109,7 @@
 }
 
 /* 8. Event pictures: the frame shimmers while downloading, then the picture comes into focus.
-   In an open card the picture is slowly drawn closer. */
+   In an open event the picture is slowly drawn closer. */
 @keyframes photo-shimmer {
   from {
     background-position: 150% 0;
@@ -153,7 +147,7 @@
   }
 }
 
-.event-details[open] .photo-frame[data-state="loaded"] .event-photo {
+.event-details .photo-frame[data-state="loaded"] .event-photo {
   animation: photo-drift 9s ease-out 0.5s both;
 }
 

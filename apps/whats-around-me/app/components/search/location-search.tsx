@@ -5,7 +5,8 @@ import { Form, useNavigate, useNavigation, useSearchParams } from "react-router"
 import { useDeviceLocation } from "../../hooks/use-device-location";
 import { useMessages } from "../../hooks/use-messages";
 import type { DayRange } from "../../models/day-range";
-import { ArrowRightIcon, CloseIcon, CrosshairIcon, SearchIcon } from "../icons";
+import { CloseIcon, NavigateIcon, SearchIcon } from "../icons";
+import { DateChoices } from "./date-choices";
 import { DateRangePopover } from "./date-range-popover";
 import { searchUrl, type SearchPlace } from "./search-url";
 import { Notice } from "../ui/notice";
@@ -16,13 +17,16 @@ type Props = {
   chosenRange: DayRange | null;
   /** The page that shows the results: the list ("/", default) or the map ("/map"). */
   page?: "/" | "/map";
+  /** Laid over the map: a white bar with the calendar inside it, instead of the row of dates below. */
+  onMap?: boolean;
 };
 
 /**
- * The search bar: where (typed place or device position) and, optionally, when (calendar icon).
+ * The search: where (typed place or device position) and, optionally, when (DateChoices under the bar, or the calendar
+ * inside it on the map). The magnifying glass is the submit button; on a phone, the keyboard's own "search" key too.
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
-export function LocationSearch({ defaultValue = "", chosenRange, page = "/" }: Props) {
+export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false }: Props) {
   const t = useMessages();
   const navigate = useNavigate();
   const navigation = useNavigation();
@@ -61,13 +65,15 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/" }: P
   }
 
   return (
-    <div className="location-search grid grid-cols-[minmax(0,1fr)] gap-2">
+    <div className={`location-search grid grid-cols-[minmax(0,1fr)] gap-3 ${onMap ? "" : "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6"}`}>
       <Form method="get" role="search" viewTransition>
         <TextField type="search" name="q" value={text} onChange={setText} fullWidth>
           <Label className="sr-only">{t.searchLabel}</Label>
-          <InputGroup fullWidth className="h-13 shadow-surface">
-            <InputGroup.Prefix className="pl-3.5 text-muted">
-              <SearchIcon className="size-5" />
+          <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"}`}>
+            <InputGroup.Prefix className="pr-0 pl-1">
+              <Button type="submit" isIconOnly variant="ghost" isPending={navigation.state !== "idle"} isDisabled={busy} aria-label={t.searchSubmit} className="size-11 min-w-11 text-muted">
+                {navigation.state !== "idle" ? <Spinner color="current" size="sm" /> : <SearchIcon className="size-5" />}
+              </Button>
             </InputGroup.Prefix>
             <InputGroup.Input
               ref={input}
@@ -75,23 +81,26 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/" }: P
               placeholder={t.searchLabel}
               autoComplete="address-level2"
               enterKeyHint="search"
-              className="text-base font-semibold placeholder:font-normal"
+              className="pl-1 text-[1.0625rem] font-semibold placeholder:font-normal"
             />
             {/* HeroUI moves the cursor into the text at any tap in the bar, even in the calendar panel: on a phone the
                 keyboard would open over it. These buttons keep their taps to themselves. */}
-            <InputGroup.Suffix className="gap-1 pr-1.5" onClick={(event) => event.stopPropagation()}>
+            <InputGroup.Suffix className="gap-0 pr-1 pl-0" onClick={(event) => event.stopPropagation()}>
               {text !== "" && (
-                <Button isIconOnly size="sm" variant="ghost" onPress={clearText} aria-label={t.clearSearch} className="animate-fade-in text-muted">
+                <Button isIconOnly variant="ghost" onPress={clearText} aria-label={t.clearSearch} className="animate-fade-in size-11 min-w-9 w-9 text-muted">
                   <CloseIcon className="size-4" />
                 </Button>
               )}
-              <DateRangePopover current={range} onApply={applyDates} />
-              <Button size="sm" variant="secondary" onPress={requestLocation} isDisabled={busy} aria-label={t.useMyLocation} className="text-accent-soft-foreground">
-                <CrosshairIcon className={`size-4 ${state === "locating" ? "animate-spin" : ""}`} />
-                <span className="hidden sm:inline">{state === "locating" ? t.locating : t.useMyLocation}</span>
-              </Button>
-              <Button type="submit" isIconOnly size="sm" isPending={navigation.state !== "idle"} isDisabled={busy} aria-label={t.searchSubmit}>
-                {navigation.state !== "idle" ? <Spinner color="current" size="sm" /> : <ArrowRightIcon className="size-5" />}
+              {onMap && <DateRangePopover current={range} onApply={applyDates} look="in-bar" />}
+              <Button
+                isIconOnly
+                variant="ghost"
+                onPress={requestLocation}
+                isDisabled={busy}
+                aria-label={state === "locating" ? t.locating : t.useMyLocation}
+                className="size-11 min-w-11 text-accent-soft-foreground"
+              >
+                {state === "locating" ? <Spinner color="current" size="sm" /> : <NavigateIcon className="size-5" />}
               </Button>
             </InputGroup.Suffix>
           </InputGroup>
@@ -104,10 +113,14 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/" }: P
         )}
       </Form>
 
+      {!onMap && <DateChoices current={range} onApply={applyDates} />}
+
       {state === "denied" && (
-        <Notice tone="warning" role="alert">
-          {t.locationDenied}
-        </Notice>
+        <div className="md:col-span-full">
+          <Notice tone="warning" role="alert">
+            {t.locationDenied}
+          </Notice>
+        </div>
       )}
     </div>
   );

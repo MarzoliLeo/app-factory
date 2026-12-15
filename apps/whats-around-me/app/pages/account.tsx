@@ -29,7 +29,7 @@ export default function AccountPage({ loaderData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams();
 
   return (
-    <section className="animate-fade-in grid gap-5">
+    <section className="animate-fade-in mx-auto grid w-full max-w-md gap-5">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
       {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
       <Card className="gap-4 p-5">

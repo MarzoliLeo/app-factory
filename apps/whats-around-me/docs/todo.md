@@ -5,10 +5,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Grafica con HeroUI**: fatta in locale (2026-12-14), non ancora approvata: troppo marrone, sul desktop sembra
-  un telefono ingrandito. Da scegliere tra tre proposte
-  che tengono lo stile attuale: [A, B, C](https://claude.ai/artifact/WTPKUaJ2h6GsqbuCmSRfX6). Poi gli
-  stessi token per l'app Swift.
+- [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
 - [ ] **Verifica in due passaggi**: in pausa (decisione di Leo, 2026-12-13).
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 - [ ] **Immagini nostre al posto di quelle delle fonti** (decisione di Leo, 2026-12-14): le foto delle fonti non si

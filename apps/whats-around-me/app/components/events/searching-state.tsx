@@ -1,6 +1,8 @@
-import { Card, Skeleton, Spinner } from "@heroui/react";
+import { Skeleton, Spinner } from "@heroui/react";
 
 import { useMessages } from "../../hooks/use-messages";
+import { cardGrid } from "../ui/card-grid";
+import { besideSign } from "./event-card/event-cover";
 
 const PLACEHOLDER_CARDS = 3;
 
@@ -11,22 +13,22 @@ const PLACEHOLDER_CARDS = 3;
 export function SearchingState({ place }: { place: string }) {
   const t = useMessages();
   return (
-    <section aria-live="polite" aria-busy="true" className="animate-fade-in grid gap-3">
-      <p className="flex items-center gap-2 text-sm font-semibold text-accent-soft-foreground">
+    <section aria-live="polite" aria-busy="true" className="animate-fade-in grid gap-4">
+      <p className="flex min-h-10 items-center gap-2 font-semibold text-accent-soft-foreground">
         <Spinner color="current" size="sm" />
         {t.searching(place)}
       </p>
-      {Array.from({ length: PLACEHOLDER_CARDS }, (_, index) => (
-        <Card key={index} className="grid grid-cols-[3rem_minmax(0,1fr)_5rem] gap-3 p-3.5">
-          <Skeleton className="h-15 rounded-xl" />
-          <div className="grid content-start gap-2 pt-1">
-            <Skeleton className="h-3 w-16 rounded-full" />
-            <Skeleton className="h-4 w-3/4 rounded-full" />
-            <Skeleton className="h-3 w-full rounded-full" />
+      <div className={cardGrid}>
+        {Array.from({ length: PLACEHOLDER_CARDS }, (_, index) => (
+          <div key={index}>
+            <Skeleton className="aspect-[5/3] rounded-card" />
+            <div className={`grid min-h-16 content-start gap-2.5 ${besideSign}`}>
+              <Skeleton className="h-4 w-4/5 rounded-full" />
+              <Skeleton className="h-3 w-3/5 rounded-full" />
+            </div>
           </div>
-          <Skeleton className="size-20 rounded-xl" />
-        </Card>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }

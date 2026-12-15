@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { useLocation, useNavigation } from "react-router";
+import { useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/map";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -11,6 +11,8 @@ import { EventSheet } from "../components/map/event-sheet";
 import { eventsWithin, type MapDistance } from "../components/map/map-distance";
 import { MapDistanceFilter } from "../components/map/map-distance-filter";
 import { Spinner } from "@heroui/react";
+import { EventDetails } from "../components/events/event-details/event-details";
+import { onlyOpensEvent, useOpenEvent } from "../hooks/use-open-event";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
@@ -53,6 +55,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { signedIn: true as const, ...result, query: search.query, chosenRange, savedIds };
 }
 
+/** Opening an event over the map changes only the address: no need to run the search again. */
+export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
+  return onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
+}
+
 export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const t = useMessages();
   const hydrated = useHydrated();
@@ -69,69 +76,74 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const [distance, setDistance] = useState<MapDistance | null>(null);
   useEffect(() => rememberSearch(search), [search]);
   useEffect(() => choose(null), [search]);
+  const found = data.signedIn && data.status === "found" ? data : null;
+  const { openEvent, closeEvent } = useOpenEvent(found?.visible ?? []);
 
   if (!data.signedIn) return <SignInRequired title={t.gate.mapTitle} body={t.gate.mapBody} />;
 
-  const found = data.status === "found" ? data : null;
   const shown = found ? (distance ? eventsWithin(found.visible, distance) : found.visible) : [];
   const selected = shown.find((event) => event.id === selectedId) ?? null;
   const searching = navigation.state === "loading" && navigation.location.pathname === "/map";
-  const placeName = found ? found.location.name : data.query;
+  const placeName = data.query || (found?.location.name ?? "");
+
+  if (!found) {
+    return (
+      <div className="mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4">
+        <h1 className="sr-only">{t.tabs.map}</h1>
+        <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" />
+        {data.status === "place-not-found" && (
+          <Notice tone="warning" role="alert">
+            {t.locationNotFound(data.query)}
+          </Notice>
+        )}
+        {data.status === "location-service-unavailable" && (
+          <Notice tone="warning" role="alert">
+            {t.locationServiceDown}
+          </Notice>
+        )}
+        {data.status === "idle" && <p className="animate-fade-in text-center text-muted">{t.map.hint}</p>}
+      </div>
+    );
+  }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+    // The map fills the screen between the header (a phone has none here: see AppShell) and the tabs.
+    <div className="map-page fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:top-19 md:bottom-0">
       <h1 className="sr-only">{t.tabs.map}</h1>
-      <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" />
+      <div className="map-frame absolute inset-0 overflow-hidden bg-default">
+        {hydrated && (
+          <Suspense fallback={<MapLoading />}>
+            <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} />
+          </Suspense>
+        )}
+        {(!hydrated || searching) && <MapLoading />}
+        {selected && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
+        {!selected && group && <EventGroupSheet events={group} onChoose={choose} onClose={() => choose(null)} />}
+      </div>
 
-      {data.status === "place-not-found" && (
-        <Notice tone="warning" role="alert">
-          {t.locationNotFound(data.query)}
-        </Notice>
-      )}
-      {data.status === "location-service-unavailable" && (
-        <Notice tone="warning" role="alert">
-          {t.locationServiceDown}
-        </Notice>
-      )}
-      {data.status === "idle" && <p className="animate-fade-in text-center text-muted">{t.map.hint}</p>}
+      {/* Laid over the map; the empty space between its parts lets taps through. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)] gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] *:pointer-events-auto md:max-w-md">
+        <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" onMap />
+        {found.visible.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
+        <p role="status" className="animate-fade-in justify-self-start rounded-full bg-overlay px-3 py-1 text-sm font-semibold shadow-md">
+          {found.visible.length === 0
+            ? t.map.none
+            : !distance
+              ? t.map.count(found.visible.length)
+              : shown.length > 0
+                ? t.map.countWithin(shown.length, distance)
+                : t.map.noneWithin(distance)}
+        </p>
+      </div>
 
-      {found && (
-        <>
-          {found.visible.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
-          <p role="status" className="animate-fade-in text-sm text-muted">
-            {found.visible.length === 0
-              ? t.map.none
-              : !distance
-                ? t.map.count(found.visible.length)
-                : shown.length > 0
-                  ? t.map.countWithin(shown.length, distance)
-                  : t.map.noneWithin(distance)}
-          </p>
-          <div className="map-frame relative h-[calc(100dvh-18.5rem)] min-h-80 overflow-hidden rounded-card bg-surface shadow-surface">
-            {hydrated && (
-              <Suspense fallback={<MapLoading />}>
-                <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} />
-              </Suspense>
-            )}
-            {(!hydrated || searching) && <MapLoading />}
-            {selected && (
-              <EventSheet
-                event={selected}
-                saved={found.savedIds.includes(selected.id)}
-                onClose={() => choose(null)}
-              />
-            )}
-            {!selected && group && <EventGroupSheet events={group} onChoose={choose} onClose={() => choose(null)} />}
-          </div>
-        </>
-      )}
+      <EventDetails event={openEvent} saved={openEvent !== null && found.savedIds.includes(openEvent.id)} onClose={closeEvent} />
     </div>
   );
 }
 
 function MapLoading() {
   return (
-    <div className="absolute inset-0 grid place-items-center bg-surface/70">
+    <div className="absolute inset-0 grid place-items-center bg-background/70">
       <Spinner color="current" />
     </div>
   );

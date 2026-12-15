@@ -42,7 +42,7 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
   }
 
   return (
-    <div className="date-panel grid divide-y divide-separator overflow-hidden rounded-2xl bg-surface-secondary">
+    <div className="date-panel grid divide-y divide-separator overflow-hidden rounded-control border border-border">
       <a href={`/saved/${encodeURIComponent(saved.event.id)}/calendar.ics`} className={rowClass}>
         <PhoneCalendarIcon day={saved.day} />
         <RowText title={isIphone ? t.savedTab.iphoneCalendar : t.savedTab.phoneCalendar} hint={t.savedTab.phoneCalendarHint} />
@@ -63,7 +63,7 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
         isSelected={reminderOn}
         onChange={toggleReminder}
         isDisabled={tooLate && !reminderOn}
-        className="relative grid w-full grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-3 py-3 data-[disabled=true]:opacity-75"
+        className="relative grid w-full [--switch-control-bg:var(--border-strong)] grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-3 py-3 data-[disabled=true]:opacity-75"
       >
         <span aria-hidden className="row-span-2 grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-soft-foreground">
           <MailIcon className="size-5" />
@@ -74,13 +74,13 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
             <Switch.Thumb />
           </Switch.Control>
         </Switch.Content>
-        <Description className="text-xs leading-snug">{reminderHint}</Description>
+        <Description className="ps-0! text-xs leading-snug">{reminderHint}</Description>
       </Switch>
     </div>
   );
 }
 
-const rowClass = "flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-tertiary";
+const rowClass = "flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-secondary";
 
 function RowText({ title, hint }: { title: string; hint: string }) {
   return (
