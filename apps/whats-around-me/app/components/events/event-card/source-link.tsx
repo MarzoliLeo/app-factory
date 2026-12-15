@@ -11,7 +11,7 @@ export function SourceLink({ source }: { source: EventSource }) {
       href={source.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-1.5 justify-self-start text-sm font-semibold text-accent-ink underline underline-offset-4"
+      className="flex items-center gap-1.5 justify-self-start text-sm font-semibold text-accent-soft-foreground underline underline-offset-4"
     >
       {t.sourcePage}: {host}
       <ExternalIcon className="size-3.5 shrink-0" />

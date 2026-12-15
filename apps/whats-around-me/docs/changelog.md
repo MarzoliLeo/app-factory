@@ -23,3 +23,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-14 — Mappa: i segnaposto non si sovrappongono più: gli eventi vicini diventano un gruppo con il numero, che si apre avvicinando; quelli nello stesso posto si aprono come elenco.
 - 2026-12-14 — Mappa: la distanza scelta si toglie toccandola di nuovo; crediti della mappa chiusi all'apertura; nel pannello il cuore sta accanto a Indicazioni.
 - 2026-12-14 — Mappa: il pannello dell'evento mostra tutte le informazioni (descrizione intera, orari, con chi, pagina dell'evento), come la card aperta.
+- 2026-12-14 — Grafica rifatta con HeroUI v3 (pulsanti, campi, card, calendario a intervallo, pannelli, interruttori), stessi colori e animazioni. La grafica di prima è nel tag `whats-around-me/ui-segnaletica-v1`.

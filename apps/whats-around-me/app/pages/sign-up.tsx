@@ -5,7 +5,7 @@ import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
 import { CheckEmailPanel } from "../components/auth/check-email-panel";
 import { SocialButtons } from "../components/auth/social-buttons";
-import { FormAlert } from "../components/forms/form-alert";
+import { Notice } from "../components/ui/notice";
 import { PasswordField } from "../components/forms/password-field";
 import { SubmitButton } from "../components/forms/submit-button";
 import { TextField } from "../components/forms/text-field";
@@ -68,13 +68,12 @@ export default function SignUpPage({ loaderData, actionData }: Route.ComponentPr
     <AuthCard mode="sign-up">
       <SocialButtons providers={loaderData.providers} />
       <Form method="post" className="grid gap-4" noValidate>
-        {result?.status === "error" && <FormAlert>{t.auth.errors[result.error]}</FormAlert>}
+        {result?.status === "error" && <Notice tone="warning" role="alert">{t.auth.errors[result.error]}</Notice>}
         <TextField
-          id="email"
           name="email"
           type="email"
           label={t.auth.email}
-          icon={<MailIcon className="size-[1.1em]" />}
+          icon={<MailIcon className="size-4" />}
           required
           autoComplete="email"
           defaultValue={result?.email}

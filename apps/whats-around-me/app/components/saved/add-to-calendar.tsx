@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Description, Label, Switch } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useLocale, useMessages } from "../../hooks/use-messages";
@@ -29,7 +30,6 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
   const pending = reminder.formData?.get("intent");
   const reminderOn = pending ? pending === "remind" : saved.reminder;
   const sendOn = reminderDay(saved.day, firstSendDay);
-  // Too late: it can only be turned off (if it was on), never on.
   const tooLate = sendOn === null;
   const reminderHint = tooLate
     ? t.savedTab.emailReminderTooLate
@@ -37,67 +37,56 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
       ? t.savedTab.emailReminderOn(formatWeekdayDay(sendOn, locale))
       : t.savedTab.emailReminderHint;
 
+  function toggleReminder(on: boolean) {
+    reminder.submit({ intent: on ? "remind" : "forget", eventId: saved.event.id }, { method: "post", action: "/saved" });
+  }
+
   return (
-    <div className="date-panel grid divide-y divide-line overflow-hidden rounded-card border border-line bg-background">
+    <div className="date-panel grid divide-y divide-separator overflow-hidden rounded-2xl bg-surface-secondary">
       <a href={`/saved/${encodeURIComponent(saved.event.id)}/calendar.ics`} className={rowClass}>
         <PhoneCalendarIcon day={saved.day} />
         <RowText title={isIphone ? t.savedTab.iphoneCalendar : t.savedTab.phoneCalendar} hint={t.savedTab.phoneCalendarHint} />
-        <ArrowRightIcon className="size-4 shrink-0 text-ink-muted" />
+        <ArrowRightIcon className="size-4 shrink-0 text-muted" />
       </a>
 
       <a href={outlookLink(calendarEntry(saved))} target="_blank" rel="noopener noreferrer" className={rowClass}>
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-white shadow-sm">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-white shadow-surface">
           <OutlookCalendarLogo className="size-7" />
         </span>
         <RowText title={t.savedTab.outlook} hint={t.savedTab.outlookHint} />
-        <ExternalIcon className="size-4 shrink-0 text-ink-muted" />
+        <ExternalIcon className="size-4 shrink-0 text-muted" />
       </a>
 
-      <reminder.Form method="post" action="/saved">
-        <input type="hidden" name="intent" value={reminderOn ? "forget" : "remind"} />
-        <input type="hidden" name="eventId" value={saved.event.id} />
-        <button
-          type="submit"
-          role="switch"
-          aria-checked={reminderOn}
-          disabled={tooLate && !reminderOn}
-          className={`${rowClass} w-full text-left disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent`}
-        >
-          <Tile active={reminderOn}>
-            <MailIcon className="size-5" />
-          </Tile>
-          <RowText title={t.savedTab.emailReminder} hint={reminderHint} />
-          <span aria-hidden className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${reminderOn ? "bg-accent" : "bg-line-strong"}`}>
-            <span
-              className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-sm transition-transform ${reminderOn ? "translate-x-4" : ""}`}
-            />
-          </span>
-        </button>
-      </reminder.Form>
+      {/* Too late: the reminder can only be turned off (if it was on), never on.
+          Only Switch.Content reacts to taps, so the drawn switch is inside it, and its ::after covers the whole row. */}
+      <Switch
+        isSelected={reminderOn}
+        onChange={toggleReminder}
+        isDisabled={tooLate && !reminderOn}
+        className="relative grid w-full grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-3 py-3 data-[disabled=true]:opacity-75"
+      >
+        <span aria-hidden className="row-span-2 grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-soft-foreground">
+          <MailIcon className="size-5" />
+        </span>
+        <Switch.Content className="static flex items-center justify-between gap-3 after:absolute after:inset-0">
+          <Label className="text-sm font-semibold">{t.savedTab.emailReminder}</Label>
+          <Switch.Control className="z-10">
+            <Switch.Thumb />
+          </Switch.Control>
+        </Switch.Content>
+        <Description className="text-xs leading-snug">{reminderHint}</Description>
+      </Switch>
     </div>
   );
 }
 
-const rowClass = "flex items-center gap-3 px-3 py-3 transition-colors hover:bg-accent-soft/60";
-
-function Tile({ active = false, children }: { active?: boolean; children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className={`grid size-10 shrink-0 place-items-center rounded-control transition-colors ${
-        active ? "bg-accent text-on-accent" : "bg-accent-soft text-accent-ink"
-      }`}
-    >
-      {children}
-    </span>
-  );
-}
+const rowClass = "flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-tertiary";
 
 function RowText({ title, hint }: { title: string; hint: string }) {
   return (
     <span className="grid min-w-0 flex-1 gap-0.5">
-      <span className="text-sm font-bold">{title}</span>
-      <span className="text-xs leading-snug text-ink-muted">{hint}</span>
+      <span className="text-sm font-semibold">{title}</span>
+      <span className="text-xs leading-snug text-muted">{hint}</span>
     </span>
   );
 }

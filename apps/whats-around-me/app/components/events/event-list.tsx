@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Card } from "@heroui/react";
 
 import { daysOf, type DayRange } from "../../models/day-range";
 import type { EventListing } from "../../models/event-listing";
@@ -9,6 +9,7 @@ import { dayParts, formatDayRange } from "../../i18n/format";
 import type { Locale } from "../../i18n/messages";
 import { ChevronDownIcon } from "../icons";
 import { InfoTip } from "../info-tip";
+import { ButtonLink } from "../ui/button-link";
 import { DayFilter } from "./day-filter";
 import { EventCard } from "./event-card/event-card";
 
@@ -44,18 +45,18 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
 
   return (
     <section aria-labelledby="results-heading" className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <h2 id="results-heading" className="animate-fade-in text-base font-extrabold">
+      <h2 id="results-heading" className="animate-fade-in text-base font-bold tracking-tight">
         {t.nearHeading(placeName)}
-        {datesLabel && <span className="font-semibold text-ink-muted"> · </span>}
-        {datesLabel && !canPickDay && <span className="font-semibold text-ink-muted">{datesLabel}</span>}
+        {datesLabel && <span className="font-semibold text-muted"> · </span>}
+        {datesLabel && !canPickDay && <span className="font-semibold text-muted">{datesLabel}</span>}
         {canPickDay && (
           <button
             type="button"
             onClick={() => setPanelOpen((open) => !open)}
             aria-expanded={panelOpen}
             aria-controls="day-filter"
-            className={`inline-flex items-center gap-0.5 rounded-control px-1 font-semibold underline decoration-dotted underline-offset-4 transition-colors ${
-              day || panelOpen ? "bg-accent-soft text-accent-ink" : "text-ink-muted hover:text-accent-ink"
+            className={`inline-flex items-center gap-0.5 rounded-field px-1 font-semibold underline decoration-dotted underline-offset-4 transition-colors ${
+              day || panelOpen ? "bg-accent-soft text-accent-soft-foreground" : "text-muted hover:text-accent-soft-foreground"
             }`}
           >
             {day ? dayLabel(day, locale) : datesLabel}
@@ -72,8 +73,8 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
           onClose={() => setPanelOpen(false)}
         />
       )}
-      {incomplete && <p className="text-sm text-warning-ink">{t.someSourcesFailed}</p>}
-      {events.length === 0 && <p className="text-ink-muted">{datesLabel ? t.noEventsInRange : t.noEvents}</p>}
+      {incomplete && <p className="text-sm text-warning-soft-foreground">{t.someSourcesFailed}</p>}
+      {events.length === 0 && <p className="text-muted">{datesLabel ? t.noEventsInRange : t.noEvents}</p>}
       {shown.map((event, index) => (
         <EventCard
           key={`${day ?? "all"}:${event.id}`}
@@ -84,7 +85,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
         />
       ))}
       {ongoing.length > 0 && (
-        <h3 className="animate-fade-in relative z-10 mt-2 flex items-center gap-1 text-sm font-extrabold text-ink-muted">
+        <h3 className="animate-fade-in mt-2 flex items-center gap-1 text-sm font-semibold text-muted">
           {t.ongoingHeading}
           <InfoTip label={t.ongoingInfoLabel}>{t.ongoingInfo}</InfoTip>
         </h3>
@@ -116,15 +117,14 @@ function byDistance(a: EventListing, b: EventListing): number {
 function SignUpTeaser({ hiddenCount, index }: { hiddenCount: number; index: number }) {
   const t = useMessages();
   return (
-    <aside
-      className="event-card grid gap-2 rounded-card border border-dashed border-line-strong p-4"
-      style={{ "--index": index } as React.CSSProperties}
-    >
-      <h3 className="font-extrabold">{t.showMoreTitle(hiddenCount)}</h3>
-      <p className="text-sm text-ink-muted">{t.showMoreBody}</p>
-      <Link to="/sign-up" className="justify-self-start rounded-control bg-accent px-4 py-2 text-sm font-bold text-on-accent">
+    <Card variant="secondary" className="event-card gap-3 p-5" style={{ "--index": index } as React.CSSProperties}>
+      <Card.Header className="gap-1">
+        <Card.Title className="font-bold tracking-tight">{t.showMoreTitle(hiddenCount)}</Card.Title>
+        <Card.Description>{t.showMoreBody}</Card.Description>
+      </Card.Header>
+      <ButtonLink to="/sign-up" className="justify-self-start">
         {t.showMoreCta}
-      </Link>
-    </aside>
+      </ButtonLink>
+    </Card>
   );
 }

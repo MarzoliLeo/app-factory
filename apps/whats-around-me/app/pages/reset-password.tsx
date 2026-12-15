@@ -3,7 +3,7 @@ import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/reset-password";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
-import { FormAlert } from "../components/forms/form-alert";
+import { Notice } from "../components/ui/notice";
 import { PasswordField } from "../components/forms/password-field";
 import { SubmitButton } from "../components/forms/submit-button";
 import { useMessages } from "../hooks/use-messages";
@@ -41,7 +41,7 @@ export default function ResetPasswordPage({ loaderData, actionData }: Route.Comp
 
   return (
     <AuthCard mode="reset">
-      {error && <FormAlert>{t.auth.errors[error]}</FormAlert>}
+      {error && <Notice tone="warning" role="alert">{t.auth.errors[error]}</Notice>}
       {loaderData.token && error !== "invalidResetLink" ? (
         <Form method="post" className="grid gap-4" noValidate>
           <input type="hidden" name="token" value={loaderData.token} />
@@ -49,7 +49,7 @@ export default function ResetPasswordPage({ loaderData, actionData }: Route.Comp
           <SubmitButton>{t.auth.resetSubmit}</SubmitButton>
         </Form>
       ) : (
-        <Link to="/forgot-password" viewTransition className="text-sm font-bold text-accent-ink hover:text-ink">
+        <Link to="/forgot-password" viewTransition className="text-sm font-bold text-accent-soft-foreground hover:text-foreground">
           {t.auth.recoverSubmit}
         </Link>
       )}

@@ -18,6 +18,7 @@ import { visitorTimeZone } from "../services/visitor-time-zone";
 import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import { searchResults } from "../services/search/search-result-cache";
+import { Notice } from "../components/ui/notice";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -117,18 +118,18 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
         <SearchingState place={new URLSearchParams(navigation.location.search).get("q") ?? ""} />
       ) : (
         <>
-          {idle && <p className="animate-fade-in text-center text-ink-muted">{t.emptyHint}</p>}
+          {idle && <p className="animate-fade-in text-center text-muted">{t.emptyHint}</p>}
 
           {data.status === "place-not-found" && (
-            <p role="alert" className="animate-fade-in rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+            <Notice tone="warning" role="alert">
               {t.locationNotFound(data.query)}
-            </p>
+            </Notice>
           )}
 
           {data.status === "location-service-unavailable" && (
-            <p role="alert" className="animate-fade-in rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+            <Notice tone="warning" role="alert">
               {t.locationServiceDown}
-            </p>
+            </Notice>
           )}
 
           {data.status === "found" && (

@@ -10,7 +10,7 @@ import { EventGroupSheet } from "../components/map/event-group-sheet";
 import { EventSheet } from "../components/map/event-sheet";
 import { eventsWithin, type MapDistance } from "../components/map/map-distance";
 import { MapDistanceFilter } from "../components/map/map-distance-filter";
-import { Spinner } from "../components/spinner";
+import { Spinner } from "@heroui/react";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
@@ -21,6 +21,7 @@ import { visitorTimeZone } from "../services/visitor-time-zone";
 import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import type { EventListing } from "../models/event-listing";
+import { Notice } from "../components/ui/notice";
 
 // MapLibre (~310 KB compressed) is downloaded only when someone opens the map, and only by the browser:
 // on the server the map is never drawn, so the build leaves it out of the Worker (import.meta.env.SSR is fixed at build).
@@ -83,21 +84,21 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
       <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" />
 
       {data.status === "place-not-found" && (
-        <p role="alert" className="animate-fade-in rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+        <Notice tone="warning" role="alert">
           {t.locationNotFound(data.query)}
-        </p>
+        </Notice>
       )}
       {data.status === "location-service-unavailable" && (
-        <p role="alert" className="animate-fade-in rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+        <Notice tone="warning" role="alert">
           {t.locationServiceDown}
-        </p>
+        </Notice>
       )}
-      {data.status === "idle" && <p className="animate-fade-in text-center text-ink-muted">{t.map.hint}</p>}
+      {data.status === "idle" && <p className="animate-fade-in text-center text-muted">{t.map.hint}</p>}
 
       {found && (
         <>
           {found.visible.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
-          <p role="status" className="animate-fade-in text-sm font-semibold text-ink-muted">
+          <p role="status" className="animate-fade-in text-sm text-muted">
             {found.visible.length === 0
               ? t.map.none
               : !distance
@@ -106,7 +107,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
                   ? t.map.countWithin(shown.length, distance)
                   : t.map.noneWithin(distance)}
           </p>
-          <div className="map-frame relative h-[calc(100dvh-18.5rem)] min-h-80 overflow-hidden rounded-card border border-line-strong bg-surface">
+          <div className="map-frame relative h-[calc(100dvh-18.5rem)] min-h-80 overflow-hidden rounded-card bg-surface shadow-surface">
             {hydrated && (
               <Suspense fallback={<MapLoading />}>
                 <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} />
@@ -131,7 +132,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
 function MapLoading() {
   return (
     <div className="absolute inset-0 grid place-items-center bg-surface/70">
-      <Spinner />
+      <Spinner color="current" />
     </div>
   );
 }

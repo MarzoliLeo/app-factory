@@ -42,7 +42,7 @@ test("the dates in the heading open the events per day, and a day shows only its
   await lastDay.click();
   await expect(panel).toBeHidden();
   const dayOfMonth = String(Number(localDay(6).slice(8)));
-  const signs = page.locator(".event-card summary > div:first-child > span:first-child");
+  const signs = page.locator(".event-card summary .date-sign-day");
   await expect(signs.first()).toHaveText(dayOfMonth);
   for (const sign of await signs.all()) await expect(sign).toHaveText(dayOfMonth);
 

@@ -1,3 +1,5 @@
+import { Button } from "@heroui/react";
+
 import { useLocale, useMessages } from "../../hooks/use-messages";
 import { dayParts } from "../../i18n/format";
 import { addDays } from "../../models/day-range";
@@ -30,13 +32,13 @@ export function DayFilter({ days, countOn, selected, onSelect, onClose }: Props)
       role="dialog"
       aria-label={t.dayFilter.label}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="date-panel grid gap-3 rounded-card border border-line-strong bg-surface p-4 shadow-sm"
+      className="date-panel grid gap-3 rounded-2xl bg-overlay p-4 shadow-overlay"
     >
-      <h3 className="text-sm font-extrabold">{t.dayFilter.label}</h3>
+      <h3 className="text-sm font-bold">{t.dayFilter.label}</h3>
 
       <div className="grid grid-cols-7 gap-1 text-center">
         {week.map((weekday) => (
-          <span key={weekday} aria-hidden className="text-[0.65rem] font-bold text-ink-muted uppercase">
+          <span key={weekday} aria-hidden className="text-[0.68rem] font-medium text-muted">
             {weekday}
           </span>
         ))}
@@ -53,11 +55,11 @@ export function DayFilter({ days, countOn, selected, onSelect, onClose }: Props)
               aria-label={t.dayFilter.dayLabel(`${dayOfMonth} ${monthShort}`, count)}
               disabled={count === 0}
               onClick={() => onSelect(day)}
-              className={`grid justify-items-center gap-0.5 rounded-control py-1.5 leading-none transition-colors disabled:opacity-35 ${
-                active ? "bg-accent text-on-accent" : "hover:bg-accent-soft hover:text-accent-ink"
+              className={`grid justify-items-center gap-1 rounded-xl py-1.5 leading-none transition-colors disabled:opacity-35 ${
+                active ? "bg-accent text-accent-foreground" : "hover:bg-default"
               }`}
             >
-              <span className="text-base font-extrabold">{dayOfMonth}</span>
+              <span className="text-base font-bold tabular-nums">{dayOfMonth}</span>
               <CountBadge count={count} inverted={active} />
             </button>
           );
@@ -65,13 +67,9 @@ export function DayFilter({ days, countOn, selected, onSelect, onClose }: Props)
       </div>
 
       {selected && (
-        <button
-          type="button"
-          onClick={() => onSelect(null)}
-          className="justify-self-start text-sm font-bold text-ink-muted underline underline-offset-4"
-        >
+        <Button variant="tertiary" size="sm" onPress={() => onSelect(null)} className="justify-self-start">
           {t.dayFilter.allDays}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -83,7 +81,7 @@ function CountBadge({ count, inverted = false }: { count: number; inverted?: boo
     <span
       aria-hidden
       className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[0.65rem] leading-none font-bold tabular-nums ${
-        inverted ? "bg-surface text-accent-ink" : "bg-accent-soft text-accent-ink"
+        inverted ? "bg-surface text-accent-soft-foreground" : "bg-accent-soft text-accent-soft-foreground"
       }`}
     >
       {count}

@@ -68,9 +68,10 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   expect(await ics.text()).toContain("BEGIN:VEVENT");
   await expect(saved.getByRole("link", { name: /^Outlook/ })).toHaveAttribute("href", /outlook\.live\.com/);
 
+  // Tapped on the drawn switch itself (the real checkbox is invisible), not on the text beside it.
   const reminder = saved.getByRole("switch", { name: /Email reminder/ });
-  await reminder.click();
-  await expect(reminder).toHaveAttribute("aria-checked", "true");
+  await saved.locator(".switch__control").click();
+  await expect(reminder).toBeChecked();
   await page.reload();
   await expect(page.locator("article", { hasText: title }).getByText("Email reminder on")).toBeVisible();
 
@@ -89,8 +90,10 @@ test("the map shows every event of the search, on the same place as the Events t
   const listed = await page.locator(".event-card").count();
   await page.getByRole("navigation").getByRole("link", { name: "Map" }).click();
   await expect(page).toHaveURL(/\/map\?q=Cesena$/);
+  // The count of events; the spinner while the map loads is a status too.
+  const mapCount = page.getByRole("status").filter({ hasText: /event/ });
   // Signed in, the map has no limit: at least as many events as the list.
-  const count = Number((await page.getByRole("status").textContent())?.match(/\d+/)?.[0]);
+  const count = Number((await mapCount.textContent())?.match(/\d+/)?.[0]);
   expect(count).toBeGreaterThanOrEqual(listed);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 
@@ -123,8 +126,8 @@ test("the map shows every event of the search, on the same place as the Events t
 
   // The distance filter keeps only the nearer events (the test events are ~1 km apart from Cesena outwards).
   await page.getByRole("group", { name: "Distance" }).getByRole("button", { name: "5 km" }).click();
-  await expect(page.getByRole("status")).toHaveText(/events? within 5 km/);
-  const within = Number((await page.getByRole("status").textContent())?.match(/\d+/)?.[0]);
+  await expect(mapCount).toHaveText(/events? within 5 km/);
+  const within = Number((await mapCount.textContent())?.match(/\d+/)?.[0]);
   expect(within).toBeGreaterThan(0);
   expect(within).toBeLessThan(count);
   await expect.poll(() => eventsOnPins(page)).toBe(within);
@@ -134,7 +137,7 @@ test("the map shows every event of the search, on the same place as the Events t
   await expect(page.getByRole("button", { name: "40 km" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "40 km" }).click();
   await expect(page.getByRole("button", { name: "40 km" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("status")).toHaveText(`${count} events on the map`);
+  await expect(mapCount).toHaveText(`${count} events on the map`);
 });
 
 /** A single event's pin inside the visible part of the map (the others are drawn, but clipped by its frame). */

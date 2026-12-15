@@ -1,3 +1,4 @@
+import { Button, Separator } from "@heroui/react";
 import { Form } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
@@ -21,23 +22,17 @@ export function SocialButtons({ providers }: { providers: SocialProvider[] }) {
         {providers.map((provider) => {
           const { label, Logo } = PROVIDERS[provider];
           return (
-            <button
-              key={provider}
-              type="submit"
-              name="provider"
-              value={provider}
-              className="flex items-center justify-center gap-3 rounded-control border border-line-strong bg-surface py-3 text-sm font-bold transition-colors hover:bg-background active:scale-[0.99]"
-            >
+            <Button key={provider} type="submit" name="provider" value={provider} variant="outline" size="lg" fullWidth>
               <Logo />
               {t.auth.continueWith(label)}
-            </button>
+            </Button>
           );
         })}
       </Form>
-      <div className="flex items-center gap-3 text-xs font-semibold tracking-wider text-ink-muted uppercase">
-        <span className="h-px flex-1 bg-line" />
+      <div className="flex items-center gap-3 text-xs text-muted">
+        <Separator className="flex-1" />
         {t.auth.orWithEmail}
-        <span className="h-px flex-1 bg-line" />
+        <Separator className="flex-1" />
       </div>
     </>
   );

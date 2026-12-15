@@ -2,7 +2,9 @@ import { useState } from "react";
 
 import { useMessages } from "../../hooks/use-messages";
 import type { SavedEvent } from "../../models/saved-event";
-import { ChevronDownIcon, CloseIcon, SearchIcon } from "../icons";
+import { SearchField } from "@heroui/react";
+
+import { ChevronDownIcon } from "../icons";
 import { SavedEventCard } from "./saved-event-card";
 
 type Props = {
@@ -27,46 +29,31 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
 
   return (
     <section aria-labelledby="saved-heading" className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <h1 id="saved-heading" className="animate-fade-in text-xl font-extrabold">
+      <h1 id="saved-heading" className="animate-fade-in text-2xl font-extrabold tracking-tight">
         {t.tabs.saved}
       </h1>
 
       {saved.length === 0 ? (
-        <p className="animate-fade-in text-ink-muted">{t.savedTab.empty}</p>
+        <p className="animate-fade-in text-muted">{t.savedTab.empty}</p>
       ) : (
         <>
-          <label className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3 shadow-sm transition-colors focus-within:border-accent">
-            <SearchIcon className="size-5 shrink-0 text-ink-muted" />
-            <span className="sr-only">{t.savedTab.search}</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t.savedTab.search}
-              size={1}
-              className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-semibold placeholder:font-normal placeholder:text-ink-muted focus-visible:outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label={t.clearSearch}
-                className="animate-fade-in grid size-7 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-accent-soft hover:text-accent-ink"
-              >
-                <CloseIcon className="size-4" />
-              </button>
-            )}
-          </label>
+          <SearchField value={query} onChange={setQuery} aria-label={t.savedTab.search} fullWidth>
+            <SearchField.Group className="shadow-surface">
+              <SearchField.SearchIcon />
+              <SearchField.Input placeholder={t.savedTab.search} className="text-base" />
+              <SearchField.ClearButton aria-label={t.clearSearch} />
+            </SearchField.Group>
+          </SearchField>
 
-          {found.length === 0 && <p className="text-ink-muted">{t.savedTab.noMatch}</p>}
-          {found.length > 0 && upcoming.length === 0 && <p className="text-ink-muted">{t.savedTab.noUpcoming}</p>}
+          {found.length === 0 && <p className="text-muted">{t.savedTab.noMatch}</p>}
+          {found.length > 0 && upcoming.length === 0 && <p className="text-muted">{t.savedTab.noUpcoming}</p>}
           {upcoming.map((item, index) => (
             <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
           ))}
 
           {past.length > 0 && (
             <details className="group grid gap-3">
-              <summary className="flex cursor-pointer items-center gap-1 py-2 text-sm font-bold text-ink-muted">
+              <summary className="flex cursor-pointer items-center gap-1 py-2 text-sm font-semibold text-muted transition-colors hover:text-foreground">
                 {t.savedTab.past(past.length)}
                 <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" />
               </summary>

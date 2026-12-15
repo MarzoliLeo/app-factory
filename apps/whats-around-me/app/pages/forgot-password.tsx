@@ -4,7 +4,7 @@ import type { Route } from "./+types/forgot-password";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
 import { CheckEmailPanel } from "../components/auth/check-email-panel";
-import { FormAlert } from "../components/forms/form-alert";
+import { Notice } from "../components/ui/notice";
 import { SubmitButton } from "../components/forms/submit-button";
 import { TextField } from "../components/forms/text-field";
 import { MailIcon } from "../components/icons";
@@ -40,7 +40,7 @@ export default function ForgotPasswordPage({ actionData }: Route.ComponentProps)
   if (result?.status === "sent") {
     return (
       <CheckEmailPanel title={t.auth.checkEmailTitle} body={t.auth.recoverSentBody(result.email)}>
-        <Link to="/sign-in" viewTransition className="text-sm font-bold text-accent-ink hover:text-ink">
+        <Link to="/sign-in" viewTransition className="text-sm font-bold text-accent-soft-foreground hover:text-foreground">
           {t.auth.backToSignIn}
         </Link>
       </CheckEmailPanel>
@@ -50,13 +50,12 @@ export default function ForgotPasswordPage({ actionData }: Route.ComponentProps)
   return (
     <AuthCard mode="recover">
       <Form method="post" className="grid gap-4" noValidate>
-        {result?.status === "error" && <FormAlert>{t.auth.errors[result.error]}</FormAlert>}
+        {result?.status === "error" && <Notice tone="warning" role="alert">{t.auth.errors[result.error]}</Notice>}
         <TextField
-          id="email"
           name="email"
           type="email"
           label={t.auth.email}
-          icon={<MailIcon className="size-[1.1em]" />}
+          icon={<MailIcon className="size-4" />}
           required
           autoComplete="email"
           defaultValue={result?.email}

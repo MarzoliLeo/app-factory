@@ -4,7 +4,7 @@ import type { Route } from "./+types/sign-in";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
 import { SocialButtons } from "../components/auth/social-buttons";
-import { FormAlert } from "../components/forms/form-alert";
+import { Notice } from "../components/ui/notice";
 import { PasswordField } from "../components/forms/password-field";
 import { SubmitButton } from "../components/forms/submit-button";
 import { TextField } from "../components/forms/text-field";
@@ -62,30 +62,27 @@ export default function SignInPage({ loaderData, actionData }: Route.ComponentPr
   return (
     <AuthCard mode="sign-in">
       {searchParams.get("reason") === "save" && !error && (
-        <p className="rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{t.gate.saveNotice}</p>
+        <Notice>{t.gate.saveNotice}</Notice>
       )}
       {searchParams.get("reset") === "done" && !error && (
-        <p role="status" className="rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">
-          {t.auth.resetDone}
-        </p>
+        <Notice role="status">{t.auth.resetDone}</Notice>
       )}
-      {error && <FormAlert>{t.auth.errors[error]}</FormAlert>}
+      {error && <Notice tone="warning" role="alert">{t.auth.errors[error]}</Notice>}
       <SocialButtons providers={loaderData.providers} />
       <Form method="post" className="grid gap-4" noValidate>
         <input type="hidden" name="redirectTo" value={searchParams.get("redirectTo") ?? "/"} />
         <TextField
-          id="email"
           name="email"
           type="email"
           label={t.auth.email}
-          icon={<MailIcon className="size-[1.1em]" />}
+          icon={<MailIcon className="size-4" />}
           required
           autoComplete="email"
           defaultValue={actionData?.email}
         />
         <div className="grid gap-1.5">
           <PasswordField autoComplete="current-password" />
-          <Link to="/forgot-password" viewTransition className="justify-self-end text-sm font-semibold text-accent-ink hover:text-ink">
+          <Link to="/forgot-password" viewTransition className="justify-self-end text-sm font-semibold text-accent-soft-foreground hover:text-foreground">
             {t.auth.forgotPassword}
           </Link>
         </div>

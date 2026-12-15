@@ -1,4 +1,5 @@
 import { formatDay } from "../../i18n/format";
+import { directionsUrl } from "../../models/directions-url";
 import type { Locale } from "../../i18n/messages";
 import type { DueReminder } from "../saved/saved-event-repository";
 import type { Email } from "./mailer";
@@ -9,7 +10,7 @@ export function reminderEmail({ email, locale, event, day }: DueReminder, today:
   const place = [event.venueName, event.address].filter(Boolean).join(", ");
   const hours = event.openingHours ? `\n${event.openingHours}` : "";
   const where = place ? `\n${place}` : "";
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
+  const directions = directionsUrl(event);
 
   if (locale === "it") {
     return {

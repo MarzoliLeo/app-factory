@@ -1,3 +1,5 @@
+import { Card } from "@heroui/react";
+
 import { MailIcon } from "../icons";
 
 type Props = {
@@ -9,13 +11,15 @@ type Props = {
 /** "We sent you an email": shown after sign-up and after asking for a new-password link. */
 export function CheckEmailPanel({ title, body, children }: Props) {
   return (
-    <section className="auth-card grid justify-items-center gap-3 rounded-card border border-line-strong bg-surface p-8 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent-ink">
+    <Card className="auth-card mx-auto w-full max-w-md items-center gap-4 px-6 py-10 text-center">
+      <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent-soft-foreground">
         <MailIcon className="size-7" />
       </span>
-      <h1 className="text-2xl font-extrabold">{title}</h1>
-      <p className="text-ink-muted">{body}</p>
+      <Card.Header className="items-center gap-2">
+        <Card.Title className="text-2xl font-extrabold tracking-tight">{title}</Card.Title>
+        <Card.Description className="text-balance">{body}</Card.Description>
+      </Card.Header>
       {children}
-    </section>
+    </Card>
   );
 }

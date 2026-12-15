@@ -12,7 +12,7 @@ export function PhotoCredit({ image, as: Tag = "figcaption" }: Props) {
   const t = useMessages();
   if (!image.credit && !image.licence) return null;
   return (
-    <Tag className="text-[0.7rem] leading-snug text-ink-muted">
+    <Tag className="text-[0.7rem] leading-snug text-muted">
       {t.photoCredit}: {image.credit}
       {image.credit && image.licence && " · "}
       {image.licence &&

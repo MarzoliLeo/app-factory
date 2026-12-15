@@ -15,10 +15,10 @@ export default function DevMailboxPage({ loaderData }: Route.ComponentProps) {
   return (
     <section className="grid gap-4">
       <h1 className="text-xl font-extrabold">{t.devMailboxTitle}</h1>
-      {loaderData.messages.length === 0 && <p className="text-ink-muted">{t.devMailboxEmpty}</p>}
+      {loaderData.messages.length === 0 && <p className="text-muted">{t.devMailboxEmpty}</p>}
       {loaderData.messages.map((message) => (
-        <article key={message.sentAt} className="grid gap-2 rounded-card border border-line bg-surface p-4 text-sm">
-          <p className="text-xs text-ink-muted">
+        <article key={message.sentAt} className="grid gap-2 rounded-card border border-border bg-surface p-4 text-sm">
+          <p className="text-xs text-muted">
             {message.sentAt} · {message.to}
           </p>
           <h2 className="font-extrabold">{message.subject}</h2>
@@ -33,7 +33,7 @@ export default function DevMailboxPage({ loaderData }: Route.ComponentProps) {
 function withLinks(text: string) {
   return text.split(/(https?:\/\/\S+)/g).map((part, index) =>
     /^https?:\/\//.test(part) ? (
-      <a key={index} href={part} className="font-semibold text-accent-ink underline underline-offset-4">
+      <a key={index} href={part} className="font-semibold text-accent-soft-foreground underline underline-offset-4">
         {part}
       </a>
     ) : (

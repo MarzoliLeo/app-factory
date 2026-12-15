@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Button, buttonVariants } from "@heroui/react";
+import { I18nProvider } from "react-aria-components";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -31,6 +33,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { locale: await localeFromRequest(request), signedIn: user !== null, today };
 }
 
+/** The full locale for React Aria: Italian as in Italy; English with Monday-first weeks and day/month dates. */
+const ARIA_LOCALES: Record<Locale, string> = { it: "it-IT", en: "en-GB" };
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
   const locale: Locale = data?.locale ?? DEFAULT_LOCALE;
@@ -44,7 +49,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        {/* HeroUI (React Aria) formats dates and labels its controls in this language, the same on the server and in
+            the browser, so calendars never switch language while the page loads. */}
+        <I18nProvider locale={ARIA_LOCALES[locale]}>{children}</I18nProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -80,24 +87,19 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="mx-auto max-w-xl p-6">
-      <p className="text-sm font-bold text-accent-ink">{t.appName}</p>
-      <h1 className="mt-2 text-2xl font-extrabold">{title}</h1>
-      <p className="mt-2 text-ink-muted">{details}</p>
+      <p className="text-sm font-bold text-accent-soft-foreground">{t.appName}</p>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight">{title}</h1>
+      <p className="mt-2 text-muted">{details}</p>
       {!expected && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="rounded-control bg-accent px-4 py-2 text-sm font-bold text-on-accent"
-          >
-            {t.errorRetry}
-          </button>
-          <a href="/" className="rounded-control border border-line-strong px-4 py-2 text-sm font-bold">
+          <Button onPress={() => window.location.reload()}>{t.errorRetry}</Button>
+          {/* A full page load: after an error the app's state may be broken, so it starts again from scratch. */}
+          <a href="/" className={buttonVariants({ variant: "secondary" })}>
             {t.errorHome}
           </a>
         </div>
       )}
-      {code && <p className="mt-4 text-xs text-ink-muted">{t.errorCode(code)}</p>}
+      {code && <p className="mt-4 text-xs text-muted">{t.errorCode(code)}</p>}
       {stack && (
         <pre className="mt-4 overflow-x-auto rounded-card bg-surface p-4 text-xs">
           <code>{stack}</code>

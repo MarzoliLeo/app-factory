@@ -36,12 +36,12 @@ export function EventGroupPin({ events, samePlace, selected, onOpen }: Props) {
         {BEHIND.slice(0, rest.length)
           .reverse()
           .map((place) => (
-            <span key={place} className={`absolute inset-0 rounded-full border border-line-strong bg-surface shadow-sm ${place}`} />
+            <span key={place} className={`absolute inset-0 rounded-full border border-border-strong bg-surface shadow-sm ${place}`} />
           ))}
         <span className="relative grid size-full place-items-center rounded-full border-[3px] border-surface bg-surface shadow-md transition-colors group-data-[selected=true]:border-accent">
           <EventPhoto image={first.image} className="size-full rounded-full" />
         </span>
-        <span className="absolute -top-1.5 -right-3 grid h-5.5 min-w-5.5 place-items-center rounded-full border-2 border-surface bg-accent px-1 text-xs leading-none font-extrabold text-on-accent tabular-nums shadow-sm">
+        <span className="absolute -top-1.5 -right-3 grid h-5.5 min-w-5.5 place-items-center rounded-full border-2 border-surface bg-accent px-1 text-xs leading-none font-extrabold text-accent-foreground tabular-nums shadow-sm">
           {events.length}
         </span>
       </span>

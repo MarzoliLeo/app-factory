@@ -1,32 +1,38 @@
-type Props = React.InputHTMLAttributes<HTMLInputElement> & {
-  id: string;
+import { Description, InputGroup, Label, TextField as HeroTextField } from "@heroui/react";
+
+type Props = {
+  name: string;
   label: string;
+  type?: "text" | "email";
   hint?: string;
   /** Small icon inside the field, on the left. */
   icon?: React.ReactNode;
+  required?: boolean;
+  autoComplete?: string;
+  defaultValue?: string;
 };
 
-/** A labelled input in the Segnaletica style. The border turns brown on focus instead of a blue ring. */
-export function TextField({ id, label, hint, icon, ...input }: Props) {
+/**
+ * A labelled input (HeroUI TextField). Forms are checked on the server and use noValidate, so the field only marks
+ * itself as required for screen readers ("aria" validation) and never blocks the submit with a browser bubble.
+ */
+export function TextField({ name, label, type = "text", hint, icon, required = false, autoComplete, defaultValue }: Props) {
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold">
-        {label}
-      </label>
-      <div className="flex items-center gap-2 rounded-control border border-line-strong bg-background px-3 transition-colors focus-within:border-accent focus-within:bg-surface">
-        {icon && <span className="text-ink-muted">{icon}</span>}
-        <input
-          id={id}
-          aria-describedby={hint ? `${id}-hint` : undefined}
-          className="min-w-0 flex-1 bg-transparent py-3 text-base focus-visible:outline-none"
-          {...input}
-        />
-      </div>
-      {hint && (
-        <p id={`${id}-hint`} className="text-xs text-ink-muted">
-          {hint}
-        </p>
-      )}
-    </div>
+    <HeroTextField
+      name={name}
+      type={type}
+      isRequired={required}
+      autoComplete={autoComplete}
+      defaultValue={defaultValue}
+      validationBehavior="aria"
+      fullWidth
+    >
+      <Label>{label}</Label>
+      <InputGroup fullWidth>
+        {icon && <InputGroup.Prefix className="text-muted">{icon}</InputGroup.Prefix>}
+        <InputGroup.Input />
+      </InputGroup>
+      {hint && <Description>{hint}</Description>}
+    </HeroTextField>
   );
 }

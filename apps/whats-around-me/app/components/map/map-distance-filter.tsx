@@ -1,3 +1,5 @@
+import { ToggleButton } from "@heroui/react";
+
 import { useMessages } from "../../hooks/use-messages";
 import { MAP_DISTANCES_KM, type MapDistance } from "./map-distance";
 
@@ -8,25 +10,22 @@ type Props = {
 };
 
 /**
- * "How far?": one chip per distance. Choosing one keeps only the events in that zone and moves the map onto it;
- * tapping the chosen one again removes the filter and the map goes back to its first view.
- * The filter works in the browser on the events already found: no new request to the server.
+ * "How far?": one HeroUI ToggleButton per distance. Choosing one keeps only the events in that zone and moves the map
+ * onto it; tapping the chosen one again removes the filter and the map goes back to its first view.
+ * Separate toggles rather than a ToggleButtonGroup: a group of one choice is a radio group to screen readers,
+ * and a radio button cannot be switched off again. The filter works in the browser: no new request to the server.
  */
 export function MapDistanceFilter({ value, onChange }: Props) {
   const t = useMessages();
   return (
-    <div role="group" aria-label={t.map.distanceLabel} className="map-distance animate-fade-in flex items-center gap-1.5">
-      <span aria-hidden className="mr-0.5 text-xs font-bold tracking-wider text-ink-muted uppercase">{t.map.within}</span>
+    <div role="group" aria-label={t.map.distanceLabel} className="map-distance animate-fade-in flex items-center gap-1.5 overflow-x-auto">
+      <span aria-hidden className="mr-0.5 text-xs text-muted">
+        {t.map.within}
+      </span>
       {MAP_DISTANCES_KM.map((km) => (
-        <button
-          key={km}
-          type="button"
-          aria-pressed={value === km}
-          onClick={() => onChange(value === km ? null : km)}
-          className="rounded-full border border-line-strong px-2.5 py-1 text-sm whitespace-nowrap font-semibold transition-[background-color,border-color,color,transform] hover:border-accent active:scale-95 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
-        >
+        <ToggleButton key={km} size="sm" isSelected={value === km} onChange={(on) => onChange(on ? km : null)} className="shrink-0">
           {t.map.withinKm(km)}
-        </button>
+        </ToggleButton>
       ))}
     </div>
   );

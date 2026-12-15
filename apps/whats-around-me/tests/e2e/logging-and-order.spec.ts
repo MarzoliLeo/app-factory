@@ -23,11 +23,11 @@ test("events already running are listed after the dated ones, with their last da
   const ongoing = page.getByRole("heading", { name: /^Already on during these days/ });
   await expect(page.locator(".event-card").filter({ hasText: /^until/i }).first()).toBeVisible();
 
-  // The "i" explains the heading, and a tap anywhere else closes it.
+  // The "i" explains the heading in a popover, and a tap anywhere else closes it.
   await ongoing.getByRole("button", { name: "What does this mean?" }).click();
-  await expect(page.getByRole("note")).toContainText("started before your dates");
-  await page.getByRole("heading", { name: /Near Cesena/ }).click();
-  await expect(page.getByRole("note")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toContainText("started before your dates");
+  await page.mouse.click(5, 5);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("the Events tab brings back the last search after visiting Map and Saved", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { Button, buttonVariants } from "@heroui/react";
 import { Link, useFetcher, useLocation } from "react-router";
 
 import { useMessages, useSignedIn } from "../../hooks/use-messages";
@@ -10,19 +11,20 @@ type Props = {
   /** The day shown on the card: the one saved, for the calendar and the reminder. */
   day: string;
   saved: boolean;
+  /** Drawn over a picture: a small frosted circle, so the heart reads on any photo. */
+  onPhoto?: boolean;
 };
 
 /**
- * The heart in the corner of a card. Switches at once (the request runs in the background) and stays on the page.
+ * The heart that saves an event. Switches at once (the request runs in the background) and stays on the page.
  * Anonymous visitors are taken to sign in and brought back here.
  */
-export function SaveButton({ event, day, saved }: Props) {
+export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   const t = useMessages();
   const signedIn = useSignedIn();
   const fetcher = useFetcher<{ saved?: boolean }>();
   const location = useLocation();
-  const className =
-    "grid size-10 place-items-center rounded-full transition-[transform,background-color,color] active:scale-90";
+  const look = `${onPhoto ? "size-8 min-w-8 bg-surface/85 shadow-surface backdrop-blur-sm" : ""}`;
 
   if (!signedIn) {
     const back = encodeURIComponent(location.pathname + location.search);
@@ -30,9 +32,9 @@ export function SaveButton({ event, day, saved }: Props) {
       <Link
         to={`/sign-in?redirectTo=${back}&reason=save`}
         aria-label={t.save}
-        className={`${className} text-ink-muted hover:bg-accent-soft hover:text-accent-ink`}
+        className={buttonVariants({ variant: "ghost", size: "sm", isIconOnly: true, className: `text-muted ${look}` })}
       >
-        <HeartIcon className="size-5" />
+        <HeartIcon className="size-4" />
       </Link>
     );
   }
@@ -48,14 +50,17 @@ export function SaveButton({ event, day, saved }: Props) {
       <input type="hidden" name="eventId" value={event.id} />
       <input type="hidden" name="event" value={JSON.stringify(eventOnly(event))} />
       <input type="hidden" name="day" value={day} />
-      <button
+      <Button
         type="submit"
+        isIconOnly
+        size="sm"
+        variant="ghost"
         aria-pressed={isSaved}
         aria-label={isSaved ? t.savedTab.saved : t.save}
-        className={`${className} ${isSaved ? "text-accent-ink" : "text-ink-muted hover:bg-accent-soft hover:text-accent-ink"}`}
+        className={`${isSaved ? "text-accent" : "text-muted"} ${look}`}
       >
-        <HeartIcon className={`size-5 ${isSaved ? "save-pop fill-current" : ""}`} />
-      </button>
+        <HeartIcon className={`size-4 ${isSaved ? "save-pop fill-current" : ""}`} />
+      </Button>
     </fetcher.Form>
   );
 }

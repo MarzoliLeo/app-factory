@@ -1,8 +1,10 @@
+import { CloseButton } from "@heroui/react";
+
 import type { EventListing } from "../../models/event-listing";
 import { useLocale, useMessages } from "../../hooks/use-messages";
 import { formatDay } from "../../i18n/format";
 import { EventPhoto } from "../events/event-card/event-photo";
-import { CloseIcon } from "../icons";
+import { ChevronRightIcon } from "../icons";
 
 type Props = {
   /** Events at the very same spot (one venue, several events): no zoom can separate their pins. */
@@ -19,33 +21,27 @@ export function EventGroupSheet({ events, onChoose, onClose }: Props) {
   const t = useMessages();
   const locale = useLocale();
   return (
-    <div className="event-sheet absolute inset-x-2 bottom-18 z-10 grid max-h-[calc(100%-5.5rem)] content-start gap-2 overflow-y-auto rounded-card bg-background p-2 shadow-lg">
+    <div className="event-sheet absolute inset-x-2 bottom-12 z-10 grid max-h-[calc(100%-4.5rem)] content-start gap-2 overflow-y-auto rounded-[1.25rem] bg-overlay p-3 shadow-overlay">
       <div className="flex items-center justify-between gap-2 pl-1">
-        <h2 className="text-sm font-extrabold">{t.map.samePlace(events.length)}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex items-center gap-1 rounded-full px-2 text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
-        >
-          <CloseIcon className="size-4" />
-          {t.map.close}
-        </button>
+        <h2 className="text-sm font-bold">{t.map.samePlace(events.length)}</h2>
+        <CloseButton onPress={onClose} aria-label={t.map.close} />
       </div>
-      <ul className="grid gap-1.5">
+      <ul className="grid divide-y divide-separator">
         {events.map((event, index) => (
           <li key={event.id} className="event-card" style={{ "--index": index } as React.CSSProperties}>
             <button
               type="button"
               onClick={() => onChoose(event.id)}
-              className="grid w-full cursor-pointer grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 rounded-control border border-line bg-surface p-2 text-left transition-colors hover:border-line-strong"
+              className="grid w-full cursor-pointer grid-cols-[3rem_minmax(0,1fr)_1rem] items-center gap-3 rounded-xl px-1 py-2 text-left transition-colors hover:bg-surface-secondary"
             >
-              <EventPhoto image={event.image} className="size-12 rounded-control" />
+              <EventPhoto image={event.image} className="size-12 rounded-xl" />
               <span className="grid min-w-0 gap-0.5">
-                <span className="truncate text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">
+                <span className="truncate text-xs font-semibold text-accent-soft-foreground">
                   {t.category[event.category]} · {formatDay(event.nextDay, locale)}
                 </span>
-                <span className="truncate text-sm font-extrabold">{event.title}</span>
+                <span className="truncate text-sm font-bold">{event.title}</span>
               </span>
+              <ChevronRightIcon className="size-4 text-muted" />
             </button>
           </li>
         ))}

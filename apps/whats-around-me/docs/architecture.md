@@ -73,7 +73,7 @@ JavaScript e l'indirizzo si può condividere.
 | File | A cosa serve |
 |---|---|
 | `package.json` | dipendenze e comandi (`pnpm dev`, `pnpm test`…) |
-| `vite.config.ts` | Vite compila e serve il codice: plugin di Cloudflare, React Router e Tailwind; database separato per i test (`--mode e2e`) |
+| `vite.config.ts` | Vite compila e serve il codice: plugin di Cloudflare, React Router e Tailwind; database separato per i test (`--mode e2e`; con la variabile `E2E_STATE_DIR` in un'altra cartella, per lanciare i test mentre quel server è aperto) |
 | `react-router.config.ts` | opzioni di React Router: rendering sul server, comportamenti della prossima versione già attivi |
 | `wrangler.json` | configurazione per Cloudflare: nome, punto d'ingresso, database D1 `DB`, pulizia notturna (`triggers`) |
 | `drizzle.config.ts` | da dove Drizzle legge lo schema e dove scrive le migrazioni |
@@ -97,13 +97,13 @@ app/                        codice dell'app (React)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello con la card
-│   ├── forms/              campi, pulsante d'invio, messaggi di errore dei form
-│   ├── layout/             link account, selettore lingua, pannello Sources
-│   ├── icons.tsx           tutte le icone
-│   └── spinner.tsx         rotellina di caricamento
+│   ├── forms/              campi email e password, pulsante d'invio
+│   ├── layout/             link account, selettore lingua, pannello Fonti
+│   ├── ui/                 piccoli aiuti sopra HeroUI: link con l'aspetto di un pulsante, avvisi, selettore a segmenti
+│   └── icons.tsx           tutte le icone
 ├── hooks/                  logica riutilizzabile dei componenti (lingua, account, oggi del visitatore, posizione del telefono)
 ├── i18n/                   testi IT/EN, formattazione di date e distanze, cookie della lingua
-├── styles/                 token di design (colori, font, raggi) e animazioni
+├── styles/                 token di design (colori, font, raggi), animazioni, CSS dei componenti HeroUI usati
 ├── models/                 MODELLI DEI DATI e regole pure: evento, quando è in corso, luogo, intervallo di date, fuso orario, fonti dei dati, evento salvato, voce di calendario
 ├── services/               LOGICA E INTEGRAZIONI, girano solo sul server
 │   ├── container.ts                crea e collega tutte le classi (unico punto che usa `new`)
@@ -210,11 +210,27 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
 
 ## Grafica e animazioni
 
+- **HeroUI v3** (`@heroui/react` + `@heroui/styles`, gratuito, licenza MIT) dà i componenti: pulsanti, campi, card,
+  avvisi, chip, interruttori, calendario a intervallo, pannelli dal basso (*Sheet*), popover, scheletri di caricamento.
+  - È costruito su **React Aria** (Adobe): tastiera, lettori di schermo e focus sono già gestiti; per questo i pulsanti
+    usano `onPress` invece di `onClick`. Il calendario prende la lingua da `I18nProvider` in `root.tsx`.
+  - Lo stile arriva da file CSS divisi in *layer* (livelli): le nostre regole stanno fuori dai layer e quindi vincono.
+    [app/styles/heroui.css](../app/styles/heroui.css) importa solo il CSS dei componenti usati: **usando un
+    componente nuovo, va aggiunto lì**, altrimenti appare senza stile.
+  - I link di React Router con l'aspetto di un pulsante usano `buttonVariants` (`components/ui/button-link.tsx`).
+  - Il calendario è un *popover*: un pannello ancorato all'icona che lo apre (`date-range-popover.tsx`).
+  - Nell'interruttore (`Switch`) reagisce ai tocchi solo `Switch.Content`: il disegno del bottone va messo lì dentro.
+  - Il pannello dell'evento sulla mappa **non** è uno Sheet: lo Sheet copre la pagina, e la mappa deve restare usabile.
+  - La grafica di prima ("Segnaletica", senza HeroUI) è salvata nel tag git `whats-around-me/ui-segnaletica-v1`:
+    `git checkout whats-around-me/ui-segnaletica-v1 -- apps/whats-around-me` la riporta identica.
 - [app/styles/tokens.css](../app/styles/tokens.css): **unico posto** con colori, font e raggi, per tema chiaro e scuro.
+  Usa i nomi delle variabili di HeroUI (`--background`, `--surface`, `--accent`, `--muted`, `--border`…), così i
+  componenti prendono i nostri colori. Il tema scuro segue il sistema: HeroUI lo cambia solo con la classe `.dark`,
+  quindi i valori scuri sono ripetuti sotto `prefers-color-scheme: dark`.
 - [app/styles/animations.css](../app/styles/animations.css): tutte le animazioni, spente per chi chiede al sistema di ridurle.
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
   - le card entrano una dopo l'altra; aprendo una card il contenuto si allarga gradualmente;
-  - il pannello delle date scende sotto la barra; la scheda di accesso cambia con una dissolvenza; il pannello Sources sale dal basso;
+  - la scheda di accesso cambia con una dissolvenza; date, Fonti, popover e interruttori usano le animazioni di HeroUI;
   - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso (l'evento dentro compare solo in dissolvenza: uno scorrimento lo farebbe uscire per un attimo dall'area che scorre, con una barra di scorrimento che lampeggia) e la mappa scivola sugli eventi trovati e sull'evento scelto.
 
 ## Da dove arrivano i dati

@@ -1,33 +1,23 @@
 @import "tailwindcss" source(".");
+@import "./styles/heroui.css";
 @import "./styles/tokens.css";
 @import "./styles/animations.css";
 
-/* Expose the design tokens as Tailwind utilities (bg-surface, text-ink-muted, rounded-card, …). */
+/* HeroUI exposes its theme as utilities (bg-surface, text-muted, border-border, bg-accent-soft, …).
+   These are the app's own extra tokens, from styles/tokens.css. */
 @theme inline {
   --font-sans: var(--font-sans);
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
+  --color-border-strong: var(--border-strong);
   --color-sign: var(--sign);
   --color-on-sign: var(--on-sign);
   --color-on-sign-muted: var(--on-sign-muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-on-accent: var(--on-accent);
-  --color-warning-soft: var(--warning-soft);
-  --color-warning-ink: var(--warning-ink);
-  --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
 }
 
 html,
 body {
   background: var(--background);
-  color: var(--ink);
+  color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -60,15 +50,15 @@ summary::-webkit-details-marker {
 .map-frame .maplibregl-ctrl-attrib,
 .map-frame .maplibregl-ctrl-attrib.maplibregl-compact {
   background: var(--surface);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .map-frame .maplibregl-ctrl-attrib a {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .map-frame .maplibregl-ctrl-group button + button {
-  border-top-color: var(--line);
+  border-top-color: var(--border);
 }
 
 .map-frame .maplibregl-ctrl button .maplibregl-ctrl-icon,

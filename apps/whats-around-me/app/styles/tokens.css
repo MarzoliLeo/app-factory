@@ -1,34 +1,52 @@
 /*
- * Design tokens, direction "Segnaletica" (approved 2026-11-28).
- * The single source of visual values: components use these through Tailwind utilities
- * (bg-surface, text-ink, …) and never hard-code colors, fonts or radii.
- * Re-skinning the app means editing this file and the assets, not the components.
+ * Design tokens: the colours, radii and font of the app, on top of HeroUI's theme (direction "Segnaletica",
+ * approved 2026-11-28, carried over to HeroUI on 2026-12-14).
+ *
+ * HeroUI reads these variables (--background, --foreground, --surface, --accent, --border, …) for every component,
+ * and Tailwind exposes them as utilities (bg-surface, text-muted, border-border, …). Components never hard-code
+ * colours, fonts or radii: re-skinning the app means editing this file.
+ *
+ * Only the base colours are set here; HeroUI derives hover, soft and field colours from them.
+ * Unlayered on purpose, so they win over HeroUI's defaults (which live in a cascade layer).
+ * HeroUI switches to dark with a class on <html>; this app follows the system setting instead, so the dark values
+ * are repeated under prefers-color-scheme (and under data-theme="dark", to force it).
  */
 
 :root {
   --font-sans: "Overpass", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-control: 4px;
-  --radius-card: 4px;
+  /* Corners: HeroUI derives every radius from this one (fields 12 px, buttons and cards 24 px). */
+  --radius: 0.5rem;
+  --radius-card: min(32px, var(--radius-3xl));
 
   /* Light */
   --background: #f6f5f3;
+  --foreground: #1f1a16;
   --surface: #ffffff;
-  --ink: #1f1a16;
-  --ink-muted: #655c55;
-  --line: #e5e1dc;
-  --line-strong: #cdc6be;
+  --surface-secondary: #f1eeea;
+  --surface-tertiary: #ebe7e2;
+  --overlay: #ffffff;
+  --muted: #655c55;
+  --default: #eeeae5;
+  --default-foreground: #1f1a16;
+  --border: #e5e1dc;
+  --separator: #ece8e3;
+  --border-strong: #cdc6be;
+  --field-background: #ffffff;
+  --field-foreground: #1f1a16;
+
   /* Brown of Italian and Swiss tourist-attraction road signs */
+  --accent: #7a4421;
+  --accent-foreground: #ffffff;
+  --accent-soft: #f1e6dc;
+  --accent-soft-foreground: #7a4421;
   --sign: #7a4421;
   --on-sign: #ffffff;
   --on-sign-muted: #f1e1d2;
-  --accent: #7a4421;
-  --accent-ink: #7a4421;
-  --accent-soft: #f1e6dc;
-  --on-accent: #ffffff;
-  --focus: #1d5fd6;
+
   --warning-soft: #fdf2d8;
-  --warning-ink: #6b4a00;
+  --warning-soft-foreground: #6b4a00;
+  --focus: #1d5fd6;
 
   color-scheme: light;
 }
@@ -36,44 +54,64 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --background: #181512;
+    --foreground: #f1ece6;
     --surface: #221d19;
+    --surface-secondary: #2a241f;
+    --surface-tertiary: #312a24;
+    --overlay: #2a241f;
+    --muted: #b0a59b;
+    --default: #2f2823;
+    --default-foreground: #f1ece6;
+    --border: #332c26;
+    --separator: #2e2722;
+    --border-strong: #463d35;
+    --field-background: #221d19;
+    --field-foreground: #f1ece6;
+    --accent: #c98552;
+    --accent-foreground: #1b120b;
+    --accent-soft: #3a2a1e;
+    --accent-soft-foreground: #dc9e6e;
+    --sign: #8f532b;
+    --warning-soft: #3a2f14;
+    --warning-soft-foreground: #f3d68a;
+    --focus: #8db4ff;
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 12px 32px rgba(0, 0, 0, 0.5);
+    --field-shadow: none;
     /* MapLibre's control icons are dark drawings: turned light on dark backgrounds. */
     --map-icon-filter: invert(0.9);
-    --ink: #f1ece6;
-    --ink-muted: #b0a59b;
-    --line: #332c26;
-    --line-strong: #463d35;
-    --sign: #8f532b;
-    --on-sign: #ffffff;
-    --on-sign-muted: #f1e1d2;
-    --accent: #c98552;
-    --accent-ink: #dc9e6e;
-    --accent-soft: #3a2a1e;
-    --on-accent: #1b120b;
-    --focus: #8db4ff;
-    --warning-soft: #3a2f14;
-    --warning-ink: #f3d68a;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
   --background: #181512;
+  --foreground: #f1ece6;
   --surface: #221d19;
-  --map-icon-filter: invert(0.9);
-  --ink: #f1ece6;
-  --ink-muted: #b0a59b;
-  --line: #332c26;
-  --line-strong: #463d35;
-  --sign: #8f532b;
-  --on-sign: #ffffff;
-  --on-sign-muted: #f1e1d2;
+  --surface-secondary: #2a241f;
+  --surface-tertiary: #312a24;
+  --overlay: #2a241f;
+  --muted: #b0a59b;
+  --default: #2f2823;
+  --default-foreground: #f1ece6;
+  --border: #332c26;
+  --separator: #2e2722;
+  --border-strong: #463d35;
+  --field-background: #221d19;
+  --field-foreground: #f1ece6;
   --accent: #c98552;
-  --accent-ink: #dc9e6e;
+  --accent-foreground: #1b120b;
   --accent-soft: #3a2a1e;
-  --on-accent: #1b120b;
-  --focus: #8db4ff;
+  --accent-soft-foreground: #dc9e6e;
+  --sign: #8f532b;
   --warning-soft: #3a2f14;
-  --warning-ink: #f3d68a;
+  --warning-soft-foreground: #f3d68a;
+  --focus: #8db4ff;
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 12px 32px rgba(0, 0, 0, 0.5);
+  --field-shadow: none;
+  --map-icon-filter: invert(0.9);
   color-scheme: dark;
 }

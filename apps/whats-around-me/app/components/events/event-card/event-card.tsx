@@ -1,3 +1,5 @@
+import { Card } from "@heroui/react";
+
 import type { EventListing } from "../../../models/event-listing";
 import { useHydrated } from "../../../hooks/use-hydrated";
 import { useLocale, useMessages } from "../../../hooks/use-messages";
@@ -37,29 +39,29 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
   const hydrated = useHydrated();
 
   return (
-    <div className="event-card relative" style={{ "--index": index } as React.CSSProperties}>
-      <details className="event-details group rounded-card border border-line bg-surface transition-colors open:border-line-strong">
-        <summary className="grid cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] gap-3 p-3 group-open:grid-cols-[3.25rem_minmax(0,1fr)] group-open:pr-12">
+    <Card className="event-card gap-0 p-0" style={{ "--index": index } as React.CSSProperties}>
+      <details className="event-details group">
+        <summary className="grid cursor-pointer grid-cols-[3rem_minmax(0,1fr)_5rem] gap-3 p-3.5 group-open:grid-cols-[3rem_minmax(0,1fr)] group-open:pr-14">
           {showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}
           <div className="grid min-w-0 gap-1">
-            <span className="text-[0.68rem] font-bold tracking-wider text-accent-ink uppercase">{t.category[event.category]}</span>
-            <h3 className="text-base leading-snug font-extrabold text-balance">{event.title}</h3>
+            <span className="text-xs font-semibold text-accent-soft-foreground">{t.category[event.category]}</span>
+            <h3 className="text-base leading-snug font-bold tracking-tight text-balance">{event.title}</h3>
             {event.description && (
-              <p className="line-clamp-2 text-sm leading-snug text-ink-muted group-open:line-clamp-none">{event.description}</p>
+              <p className="line-clamp-2 text-sm leading-snug text-muted group-open:line-clamp-none">{event.description}</p>
             )}
-            <span className="text-xs font-semibold text-ink-muted group-open:hidden">
+            <span className="text-xs text-muted group-open:hidden">
               {t.distanceShort(formatKm(event.distanceKm, locale), travelText)}
             </span>
           </div>
-          <EventPhoto image={event.image} className="size-18 rounded-control group-open:hidden" />
+          <EventPhoto image={event.image} className="size-20 rounded-xl group-open:hidden" />
         </summary>
 
         {hydrated && (
-          <div className="grid gap-3 px-3 pb-3">
+          <div className="grid gap-3 px-3.5 pb-3.5">
             <SourceLink source={event.source} />
             {event.image && (
               <figure className="grid gap-1">
-                <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-control" />
+                <EventPhoto image={event.image} className="aspect-[2/1] w-full rounded-xl" />
                 <PhotoCredit image={event.image} />
               </figure>
             )}
@@ -68,9 +70,10 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           </div>
         )}
       </details>
-      <div className="absolute top-1 right-1 rounded-full bg-surface/85 shadow-sm backdrop-blur-sm">
-        <SaveButton event={event} day={day} saved={saved} />
+      {/* On the corner of the small picture (closed) or of the card (open). */}
+      <div className="absolute top-5 right-5">
+        <SaveButton event={event} day={day} saved={saved} onPhoto />
       </div>
-    </div>
+    </Card>
   );
 }

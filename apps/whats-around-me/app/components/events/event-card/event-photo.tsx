@@ -5,7 +5,7 @@ import { EventPlaceholderIcon } from "../../icons";
 
 type Props = {
   image: EventImage | null;
-  /** Size and shape of the frame, e.g. "size-18 rounded-control". */
+  /** Size and shape of the frame, e.g. "size-18 rounded-field". */
   className: string;
 };
 
@@ -44,14 +44,14 @@ function Photo({ image, className }: Props) {
 
   if (!image || state === "failed") {
     return (
-      <div className={`photo-placeholder grid place-items-center bg-accent-soft text-accent-ink ${className}`}>
+      <div className={`photo-placeholder grid place-items-center bg-accent-soft text-accent-soft-foreground ${className}`}>
         <EventPlaceholderIcon className="size-7" />
       </div>
     );
   }
 
   return (
-    <div className={`photo-frame overflow-hidden bg-line ${className}`} data-state={state}>
+    <div className={`photo-frame overflow-hidden bg-border ${className}`} data-state={state}>
       <img
         ref={picture}
         src={image.url}

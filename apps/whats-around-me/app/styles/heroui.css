@@ -1,0 +1,44 @@
+/* HeroUI styles: the same files as `@heroui/styles` (its dist/index.css), but only the components the app uses.
+   - Smaller CSS for visitors.
+   - Leaves out ScrollShadow, whose `@property` rules are not allowed inside a CSS layer and warn at build time.
+   - Tailwind is imported once, in app.css.
+   Using a new HeroUI component? Add its file here, in the order of HeroUI's components/index.css
+   (node_modules/@heroui/styles/dist/components/index.css): the order decides which rule wins. */
+@layer theme, base, components, utilities;
+
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+
+/* Shared pieces */
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/description.css" layer(components);
+@import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+/* Buttons */
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/toggle-button.css" layer(components);
+/* Controls and feedback */
+@import "@heroui/styles/components/switch.css" layer(components);
+@import "@heroui/styles/components/chip.css" layer(components);
+@import "@heroui/styles/components/alert.css" layer(components);
+@import "@heroui/styles/components/skeleton.css" layer(components);
+@import "@heroui/styles/components/spinner.css" layer(components);
+/* Forms */
+@import "@heroui/styles/components/input.css" layer(components);
+@import "@heroui/styles/components/input-group.css" layer(components);
+@import "@heroui/styles/components/textfield.css" layer(components);
+@import "@heroui/styles/components/search-field.css" layer(components);
+/* Dates */
+@import "@heroui/styles/components/calendar.css" layer(components);
+@import "@heroui/styles/components/range-calendar.css" layer(components);
+/* Layout */
+@import "@heroui/styles/components/card.css" layer(components);
+@import "@heroui/styles/components/separator.css" layer(components);
+@import "@heroui/styles/components/surface.css" layer(components);
+/* Overlays */
+@import "@heroui/styles/components/sheet.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
+
+@import "@heroui/styles/themes/default" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";

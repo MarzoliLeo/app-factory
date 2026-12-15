@@ -72,53 +72,15 @@
   }
 }
 
-/* 4. Sources panel: slides up from the bottom over a dimmed page, and back down when closed. */
-.sources-sheet {
-  max-height: 80dvh;
-  transform: translateY(100%);
-  transition:
-    transform 0.35s var(--ease-out-soft),
-    overlay 0.35s allow-discrete,
-    display 0.35s allow-discrete;
-}
+/* 4. Sheets (dates, sources), popovers and switches animate with HeroUI's own motion (@heroui/styles). */
 
-.sources-sheet[open] {
-  transform: translateY(0);
-}
-
-.sources-sheet::backdrop {
-  background: rgb(0 0 0 / 0);
-  transition:
-    background 0.35s var(--ease-out-soft),
-    overlay 0.35s allow-discrete,
-    display 0.35s allow-discrete;
-}
-
-.sources-sheet[open]::backdrop {
-  background: rgb(0 0 0 / 0.4);
-}
-
-@starting-style {
-  .sources-sheet[open] {
-    transform: translateY(100%);
-  }
-  .sources-sheet[open]::backdrop {
-    background: rgb(0 0 0 / 0);
-  }
-}
-
-/* 5. Sign-in / sign-up card: rises in; switching tab slides the underline and cross-fades the card. */
+/* 5. Sign-in / sign-up card: rises in; switching between the two cross-fades the card. */
 .auth-card {
   animation: card-in 0.45s var(--ease-out-soft) both;
   view-transition-name: auth-card;
 }
 
-.auth-tab-indicator {
-  view-transition-name: auth-tab-indicator;
-}
-
-::view-transition-group(auth-card),
-::view-transition-group(auth-tab-indicator) {
+::view-transition-group(auth-card) {
   animation-duration: 0.35s;
   animation-timing-function: var(--ease-out-soft);
 }

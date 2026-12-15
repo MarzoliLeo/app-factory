@@ -1,7 +1,10 @@
+import { Button, Card, Chip } from "@heroui/react";
 import { Form, redirect, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/account";
 import { cloudflareContext } from "../../server/cloudflare-context";
+import { CheckIcon, LogOutIcon, UserIcon } from "../components/icons";
+import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { callAuthEndpoint, cookieHeaders } from "../services/auth/auth-endpoint";
 import { requireUser } from "../services/auth/current-user";
@@ -27,19 +30,28 @@ export default function AccountPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <section className="animate-fade-in grid gap-5">
-      <h1 className="text-2xl font-extrabold">{t.auth.accountTitle}</h1>
-      {searchParams.has("welcome") && (
-        <p className="rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{t.auth.welcome}</p>
-      )}
-      <dl className="grid gap-1 rounded-card border border-line bg-surface p-4">
-        <dt className="text-xs font-bold tracking-wider text-ink-muted uppercase">{t.auth.email}</dt>
-        <dd className="font-semibold break-all">{loaderData.email}</dd>
-        <dd className="text-sm text-accent-ink">{t.auth.emailConfirmed}</dd>
-      </dl>
+      <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
+      {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
+      <Card className="gap-4 p-5">
+        <Card.Header className="flex-row items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-soft-foreground">
+            <UserIcon className="size-5" />
+          </span>
+          <dl className="grid min-w-0 gap-0.5">
+            <dt className="text-xs text-muted">{t.auth.email}</dt>
+            <dd className="font-semibold break-all">{loaderData.email}</dd>
+          </dl>
+        </Card.Header>
+        <Chip color="success" variant="soft" size="sm" className="justify-self-start">
+          <CheckIcon className="size-3.5" />
+          {t.auth.emailConfirmed}
+        </Chip>
+      </Card>
       <Form method="post">
-        <button type="submit" className="text-sm font-bold text-ink-muted underline underline-offset-4">
+        <Button type="submit" variant="danger-soft" fullWidth>
+          <LogOutIcon className="size-4" />
           {t.auth.signOut}
-        </button>
+        </Button>
       </Form>
     </section>
   );

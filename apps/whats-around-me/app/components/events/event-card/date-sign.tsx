@@ -7,15 +7,15 @@ type Props = {
   until?: boolean;
 };
 
-/** The brown "tourist sign" with the next day the event is on, or the day it ends. */
+/** The date tile of a card, like a page of a desk calendar: month on top, the day large. Or the day an event ends. */
 export function DateSign({ day, until = false }: Props) {
   const t = useMessages();
   const { dayOfMonth, monthShort } = dayParts(day, useLocale());
   return (
-    <div className="flex flex-col items-center self-start rounded-control bg-sign py-1.5 leading-none text-on-sign">
-      {until && <span className="mb-1 text-[0.55rem] font-bold tracking-wider text-on-sign-muted uppercase">{t.until}</span>}
-      <span className="text-2xl font-extrabold">{dayOfMonth}</span>
-      <span className="mt-0.5 text-[0.65rem] font-bold tracking-wider text-on-sign-muted uppercase">{monthShort}</span>
+    <div className="flex flex-col items-center self-start rounded-xl bg-accent-soft px-1 py-2 leading-none text-accent-soft-foreground">
+      {until && <span className="mb-1 text-[0.6rem] font-semibold">{t.until}</span>}
+      <span className="text-[0.68rem] font-bold tracking-wide uppercase">{monthShort}</span>
+      <span className="date-sign-day mt-1 text-2xl font-extrabold tabular-nums">{dayOfMonth}</span>
     </div>
   );
 }

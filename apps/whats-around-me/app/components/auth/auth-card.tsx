@@ -1,7 +1,9 @@
+import { Card, Separator } from "@heroui/react";
 import { Link } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
-import { BrandMark, CheckIcon } from "../icons";
+import { ArrowLeftIcon, BrandMark, CheckIcon } from "../icons";
+import { segmentedItem, segmentedTrack } from "../ui/segmented";
 
 type Mode = "sign-in" | "sign-up" | "recover" | "reset";
 
@@ -11,9 +13,9 @@ type Props = {
 };
 
 /**
- * The frame shared by the account pages: a brown "tourist sign" header, then the form.
- * Sign-in and sign-up have the two tabs; sign-up also lists what an account gives, so the two pages feel different.
- * The forgotten-password pages ("recover": ask for the link, "reset": choose the new password) have a link back instead.
+ * The frame shared by the account pages: the brand, a heading, then the form, in one HeroUI Card.
+ * Sign-in and sign-up have a two-way switch on top (links, so each has its own address and works without JavaScript);
+ * sign-up also lists what an account gives. The forgotten-password pages have a link back to sign-in instead.
  */
 export function AuthCard({ mode, children }: Props) {
   const t = useMessages();
@@ -27,25 +29,9 @@ export function AuthCard({ mode, children }: Props) {
   const [heading, subheading] = headings[mode];
 
   return (
-    <section className="auth-card overflow-hidden rounded-card border border-line-strong bg-surface shadow-sm">
-      <header className="relative grid gap-1 bg-sign px-5 pt-6 pb-5 text-on-sign">
-        <BrandMark className="absolute top-5 right-5 size-9 opacity-90" />
-        <h1 className="text-2xl font-extrabold">{heading}</h1>
-        <p className="text-sm text-on-sign-muted">{subheading}</p>
-        {signUp && (
-          <ul className="mt-3 grid gap-1.5 text-sm">
-            {t.auth.benefits.map((benefit) => (
-              <li key={benefit} className="flex items-start gap-2">
-                <CheckIcon className="mt-0.5 size-4 shrink-0" />
-                {benefit}
-              </li>
-            ))}
-          </ul>
-        )}
-      </header>
-
+    <div className="auth-card mx-auto grid w-full max-w-md gap-4">
       {mode === "sign-in" || signUp ? (
-        <nav aria-label={t.auth.account} className="grid grid-cols-2 border-b border-line text-sm font-bold">
+        <nav aria-label={t.auth.account} className={`${segmentedTrack} text-sm font-semibold`}>
           <Tab to="/sign-in" active={!signUp}>
             {t.auth.signIn}
           </Tab>
@@ -57,27 +43,48 @@ export function AuthCard({ mode, children }: Props) {
         <Link
           to="/sign-in"
           viewTransition
-          className="border-b border-line px-5 py-3 text-sm font-bold text-accent-ink transition-colors hover:text-ink"
+          className="flex items-center gap-1.5 justify-self-start text-sm font-semibold text-muted transition-colors hover:text-foreground"
         >
-          ← {t.auth.backToSignIn}
+          <ArrowLeftIcon className="size-4" />
+          {t.auth.backToSignIn}
         </Link>
       )}
 
-      <div className="grid gap-4 p-5">{children}</div>
-    </section>
+      <Card className="gap-5 p-6">
+        <Card.Header className="gap-3">
+          <BrandMark className="size-10" />
+          <div className="grid gap-1">
+            <Card.Title className="text-2xl font-extrabold tracking-tight">{heading}</Card.Title>
+            <Card.Description>{subheading}</Card.Description>
+          </div>
+          {signUp && (
+            <ul className="grid gap-2 pt-1 text-sm">
+              {t.auth.benefits.map((benefit) => (
+                <li key={benefit} className="flex items-start gap-2">
+                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-accent" />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card.Header>
+        <Separator />
+        <Card.Content className="grid gap-4">{children}</Card.Content>
+      </Card>
+    </div>
   );
 }
 
+/** One side of the sign-in / sign-up switch: the current page sits raised on a surface, like a segmented control. */
 function Tab({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       to={to}
       viewTransition
       aria-current={active ? "page" : undefined}
-      className={`relative py-3 text-center transition-colors ${active ? "text-accent-ink" : "text-ink-muted hover:text-ink"}`}
+      className={`py-2 ${segmentedItem(active)}`}
     >
       {children}
-      {active && <span className="auth-tab-indicator absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-accent" />}
     </Link>
   );
 }

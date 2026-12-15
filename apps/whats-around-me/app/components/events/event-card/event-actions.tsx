@@ -1,24 +1,25 @@
+import { buttonVariants } from "@heroui/react";
+
 import type { EventListing } from "../../../models/event-listing";
 import { useMessages } from "../../../hooks/use-messages";
 import { NavigateIcon } from "../../icons";
+import { directionsUrl } from "../../../models/directions-url";
 
 type Props = {
-  event: EventListing;
+  event: Pick<EventListing, "latitude" | "longitude">;
   /** Extra layout classes, e.g. "flex-1" when the heart stands next to it. */
   className?: string;
 };
 
-/** Directions, at the bottom of an open card and under the card in the map panel. Saving is the heart on the card. */
+/** Directions (Google Maps, in a new tab), styled as the primary HeroUI button. */
 export function EventActions({ event, className = "" }: Props) {
   const t = useMessages();
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
-
   return (
     <a
-      href={directionsUrl}
+      href={directionsUrl(event)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex items-center justify-center gap-1.5 rounded-control bg-accent py-2.5 text-sm font-bold text-on-accent transition-transform active:scale-[0.98] ${className}`}
+      className={buttonVariants({ variant: "primary", fullWidth: true, className })}
     >
       <NavigateIcon className="size-4" />
       {t.directions}

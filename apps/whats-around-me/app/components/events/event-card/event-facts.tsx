@@ -20,7 +20,7 @@ export function EventFacts({ event }: { event: EventListing }) {
   );
 
   return (
-    <ul className="grid gap-2 border-t border-line pt-3 text-sm leading-snug">
+    <ul className="grid gap-2 border-t border-border pt-3 text-sm leading-snug">
       <Fact icon={<TravelIcon mode={event.travel.mode} />}>
         <strong>{travelText}</strong> {t.fromYou} ({formatKm(event.distanceKm, locale)})
       </Fact>
@@ -35,7 +35,7 @@ export function EventFacts({ event }: { event: EventListing }) {
 function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <li className="grid grid-cols-[1.25rem_1fr] gap-2">
-      <span className="mt-0.5 text-accent-ink">{icon}</span>
+      <span className="mt-0.5 text-accent-soft-foreground">{icon}</span>
       <span>{children}</span>
     </li>
   );
