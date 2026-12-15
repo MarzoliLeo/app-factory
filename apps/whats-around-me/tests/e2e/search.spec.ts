@@ -54,3 +54,18 @@ test("the dates beside the heading open the events per day, and a day shows only
   await panel.getByRole("button", { name: "All days" }).click();
   await expect(panel).toBeHidden();
 });
+
+test("a refused position is explained once: the warning closes, and does not follow the next search", async ({ page }) => {
+  await page.goto("/");
+  const warning = page.getByRole("alert").filter({ hasText: "Can't read your location" });
+  const position = page.getByRole("button", { name: "Location" });
+  await tapUntil(position, warning);
+  await warning.getByRole("button", { name: "Close" }).click();
+  await expect(warning).toBeHidden();
+
+  await tapUntil(position, warning);
+  await page.getByRole("searchbox").fill("Cesena");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { name: /near Cesena$/ })).toBeVisible({ timeout: 10_000 });
+  await expect(warning).toBeHidden();
+});

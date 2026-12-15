@@ -75,8 +75,11 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
 
   // Tapped on the drawn switch itself (the real checkbox is invisible), not on the text beside it.
   const reminder = saved.getByRole("switch", { name: /Email reminder/ });
+  // The switch moves at once: the reload must wait for the server to have kept it.
+  const kept = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
   await saved.locator(".switch__control").click();
   await expect(reminder).toBeChecked();
+  await kept;
   await page.reload();
   await expect(page.locator("article", { hasText: title }).getByText("Email reminder on")).toBeVisible();
 

@@ -18,15 +18,22 @@ export class EarlyTyping {
     }
     // React takes a moment to start: people may go on typing meanwhile.
     document.addEventListener("input", this.note, true);
+    // A form sent in that moment would leave with the fields React has just emptied.
+    document.addEventListener("submit", this.putBack, true);
   }
 
   restore(): void {
     document.removeEventListener("input", this.note, true);
+    document.removeEventListener("submit", this.putBack, true);
+    this.putBack();
+    this.typed.clear();
+  }
+
+  private readonly putBack = (): void => {
     for (const [box, text] of this.typed) {
       if (box.isConnected && box.value !== text) typeInto(box, text);
     }
-    this.typed.clear();
-  }
+  };
 
   private readonly note = ({ target }: globalThis.Event): void => {
     if (target instanceof Element && target.matches(TEXT_BOXES)) this.typed.set(target as TextBox, (target as TextBox).value);

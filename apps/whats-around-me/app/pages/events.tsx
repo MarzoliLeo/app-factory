@@ -1,12 +1,14 @@
 import { useEffect } from "react";
-import { useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
+import { useLocation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/events";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { EventList } from "../components/events/event-list";
 import { SearchingState } from "../components/events/searching-state";
 import { LocationSearch } from "../components/search/location-search";
+import { SearchProblem } from "../components/search/search-problem";
 import { useLocale, useMessages } from "../hooks/use-messages";
+import { usePageLoading } from "../hooks/use-page-loading";
 import { onlyOpensEvent } from "../hooks/use-open-event";
 import { formatDayRange } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
@@ -20,7 +22,6 @@ import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import { searchResults } from "../services/search/search-result-cache";
 import { centredPage } from "../components/ui/centred-page";
-import { Notice } from "../components/ui/notice";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -105,34 +106,24 @@ function searchText(data: Route.ComponentProps["loaderData"]): string {
 export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   const t = useMessages();
   const locale = useLocale();
-  const navigation = useNavigation();
+  const next = usePageLoading();
   const { search } = useLocation();
   useEffect(() => rememberSearch(search), [search]);
-  const searching = navigation.state === "loading" && navigation.location.pathname === "/" && navigation.location.search !== "";
+  const searching = next !== null && next.pathname === "/" && next.search !== "";
   const idle = data.status === "idle";
 
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? `mx-auto min-h-[62dvh] w-full max-w-2xl content-center md:max-w-3xl md:gap-6 ${centredPage}` : ""}`}>
+    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? `mx-auto min-h-[62dvh] w-full max-w-2xl content-center md:max-w-4xl md:gap-6 ${centredPage}` : ""}`}>
       <h1 className="sr-only">{t.appName}</h1>
       <LocationSearch defaultValue={searchText(data)} chosenRange={data.chosenRange} alone={idle} />
 
       {searching ? (
-        <SearchingState place={new URLSearchParams(navigation.location.search).get("q") ?? ""} />
+        <SearchingState place={new URLSearchParams(next.search).get("q") ?? ""} />
       ) : (
         <>
           {idle && <p className="animate-fade-in text-center text-muted md:text-lg">{t.emptyHint}</p>}
 
-          {data.status === "place-not-found" && (
-            <Notice tone="warning" role="alert">
-              {t.locationNotFound(data.query)}
-            </Notice>
-          )}
-
-          {data.status === "location-service-unavailable" && (
-            <Notice tone="warning" role="alert">
-              {t.locationServiceDown}
-            </Notice>
-          )}
+          <SearchProblem status={data.status} query={data.query} />
 
           {data.status === "found" && (
             <EventList

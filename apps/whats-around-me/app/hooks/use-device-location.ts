@@ -22,5 +22,8 @@ export function useDeviceLocation(onLocated: (latitude: number, longitude: numbe
     );
   }
 
-  return { state, requestLocation };
+  /** Forgets a refusal, once the visitor has read it or moved on. */
+  const forgetRefusal = () => setState((now) => (now === "denied" ? "idle" : now));
+
+  return { state, requestLocation, forgetRefusal };
 }

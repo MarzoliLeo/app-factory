@@ -9,15 +9,15 @@ type Props = {
   current: DayRange | null;
   /** A range to search, or null for "any date" (the default two months). */
   onApply: (range: DayRange | null) => void;
-  /** Larger and centred on a computer, under the search bar that stands alone on the page. */
+  /** A little larger on a computer, beside the search bar that stands alone on the page. */
   large?: boolean;
 };
 
-const LARGE = "md:justify-center md:gap-3 md:[&_button]:h-12 md:[&_button]:px-5 md:[&_button]:text-lg md:[&_svg]:size-6";
+const LARGE = "md:[&_button]:h-11 md:[&_button]:px-4 md:[&_button]:text-base";
 
 const QUICK: DatePreset[] = ["today", "weekend"];
 
-/** "When?", under the search bar: the usual answers one tap away, and the calendar for any other dates. */
+/** "When?", under the search bar on a phone and beside it on a computer: the usual answers one tap away, and the calendar for any other dates. */
 export function DateChoices({ current, onApply, large = false }: Props) {
   const t = useMessages();
   const today = useToday();
@@ -34,7 +34,7 @@ export function DateChoices({ current, onApply, large = false }: Props) {
           {t.dates[preset]}
         </ChoiceChip>
       ))}
-      <div className={`ml-auto shrink-0 ${large ? "md:ml-0" : ""}`}>
+      <div className="ml-auto shrink-0">
         <DateRangePopover current={current} onApply={onApply} look={current && !chosen ? "chosen" : "plain"} />
       </div>
     </div>

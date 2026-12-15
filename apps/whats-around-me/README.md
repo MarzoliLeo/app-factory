@@ -77,8 +77,8 @@ La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nom
 
 Con `pnpm dev` avviato, su http://localhost:5173:
 
-- [ ] **Ricerca**: scrivi "Cesena" e premi Invio (o la lente) → messaggio "Looking for events…", poi la barra sale e compaiono le card.
-- [ ] **Posizione**: la freccia di navigazione nella barra chiede la posizione e scrive il luogo nella barra.
+- [ ] **Ricerca**: scrivi "Cesena" e premi Invio (o la lente, a destra nella barra) → messaggio "Looking for events…", poi la barra sale e compaiono le card.
+- [ ] **Posizione**: la freccia di navigazione a sinistra nella barra chiede la posizione e scrive il luogo nella barra.
 - [ ] **Date**: "Weekend" sotto la barra restringe la lista; dall'icona calendario si scelgono altri giorni, che compaiono sul pulsante; "Any date" toglie tutto.
 - [ ] **Card**: foto grande (o l'icona segnaposto) con la data; toccala per aprire l'evento: informazioni, autore e licenza della
   foto, link alla fonte, condivisione, "Directions" (apre Google Maps). Indietro lo chiude.

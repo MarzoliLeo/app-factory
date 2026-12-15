@@ -34,6 +34,16 @@
   animation-duration: 0.25s;
 }
 
+/* Opening or closing an event leaves the page under it still (see use-quiet-event-changes.ts). */
+[data-only-event-changes]::view-transition-group(*),
+[data-only-event-changes]::view-transition-new(*) {
+  animation: none;
+}
+
+[data-only-event-changes]::view-transition-old(*) {
+  display: none;
+}
+
 /* 2. Cards: rise in one after the other, after the bar has moved. */
 @keyframes card-in {
   from {

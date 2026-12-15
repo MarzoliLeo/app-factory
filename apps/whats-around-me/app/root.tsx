@@ -7,6 +7,7 @@ import type { Route } from "./+types/root";
 import { useForgetSearchesOnSubmit } from "./hooks/use-forget-searches-on-submit";
 import { useMessages } from "./hooks/use-messages";
 import { onlyOpensEvent } from "./hooks/use-open-event";
+import { useQuietEventChanges } from "./hooks/use-quiet-event-changes";
 import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
@@ -70,6 +71,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   useEffect(listenForBrowserErrors, []);
   useForgetSearchesOnSubmit();
+  useQuietEventChanges();
   return <Outlet />;
 }
 

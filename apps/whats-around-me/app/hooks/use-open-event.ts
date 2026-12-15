@@ -1,15 +1,8 @@
 import { useLocation, useNavigate, type LinkProps, type ShouldRevalidateFunctionArgs } from "react-router";
 
+import { eventHash, onlyEventChanges } from "../models/event-address";
 import type { EventListing } from "../models/event-listing";
 import { useHydrated } from "./use-hydrated";
-
-/**
- * The open event lives in the address, after "#": /?q=Cesena#event/ert%3A123. So the phone's Back button closes it,
- * and a reload keeps it open. The part after "#" never reaches the server: only the browser opens events.
- */
-function eventHash(id: string): string {
-  return `#event/${encodeURIComponent(id)}`;
-}
 
 /** What a <Link> needs to open an event over the page, which stays where it is. */
 export function useEventLink(id: string): Pick<LinkProps, "to" | "state" | "preventScrollReset"> {
@@ -34,6 +27,5 @@ export function useOpenEvent(events: EventListing[]): { openEvent: EventListing 
 
 /** True when a navigation only opens or closes an event: nothing to load again. For the routes' shouldRevalidate. */
 export function onlyOpensEvent({ currentUrl, nextUrl, formMethod }: ShouldRevalidateFunctionArgs): boolean {
-  const samePage = currentUrl.pathname === nextUrl.pathname && currentUrl.search === nextUrl.search;
-  return !formMethod && samePage && currentUrl.hash !== nextUrl.hash;
+  return !formMethod && onlyEventChanges(currentUrl, nextUrl);
 }

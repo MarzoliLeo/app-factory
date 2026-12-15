@@ -52,6 +52,29 @@ test("an event opened from a pasted address closes on the list", async ({ page }
   await expect(other).toHaveURL(/\/\?q=Cesena$/);
 });
 
+test("closing an event leaves the list as it was, without drawing it again", async ({ page }) => {
+  // Searched by hand: the bar moves with a view transition, which must not play again when the event closes.
+  await page.goto("/");
+  const search = page.getByRole("searchbox");
+  await search.fill("Cesena");
+  await expect(page.getByRole("button", { name: "Clear" })).toBeVisible(); // the page is ready
+  await search.press("Enter");
+  const title = await firstTitle(page);
+  const card = await page.locator(".event-card").first().elementHandle();
+  await page.getByRole("link", { name: title }).click();
+  const event = page.getByRole("dialog", { name: title });
+  await expect(event).toBeVisible();
+
+  await page.evaluate(`addEventListener("animationstart", (started) => {
+    if (started.animationName.includes("view-transition")) document.body.dataset.pageMoved = "yes";
+  })`);
+  await event.getByRole("button", { name: "Back to events" }).click();
+  await expect(event).toBeHidden();
+  // The very same card is still on the page, and the page under the event did not fade or move.
+  expect(await card?.evaluate((element) => element.isConnected)).toBe(true);
+  await expect(page.locator("body[data-page-moved]")).toHaveCount(0);
+});
+
 async function firstTitle(page: Page): Promise<string> {
   return (await page.locator(".event-card h3").first().textContent()) ?? "";
 }

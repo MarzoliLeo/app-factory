@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from "react-router";
+import { useLocation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/map";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInRequired } from "../components/auth/sign-in-required";
 import { centredPage } from "../components/ui/centred-page";
 import { LocationSearch } from "../components/search/location-search";
+import { SearchProblem } from "../components/search/search-problem";
 import type { EventMapProps } from "../components/map/event-map";
 import { EventGroupSheet } from "../components/map/event-group-sheet";
 import { EventSheet } from "../components/map/event-sheet";
@@ -16,6 +17,7 @@ import { EventDetails } from "../components/events/event-details/event-details";
 import { onlyOpensEvent, useOpenEvent } from "../hooks/use-open-event";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
+import { usePageLoading } from "../hooks/use-page-loading";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser } from "../services/auth/current-user";
 import { createAuthService, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
@@ -24,7 +26,6 @@ import { visitorTimeZone } from "../services/visitor-time-zone";
 import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import type { EventListing } from "../models/event-listing";
-import { Notice } from "../components/ui/notice";
 
 // MapLibre (~310 KB compressed) is downloaded only when someone opens the map, and only by the browser:
 // on the server the map is never drawn, so the build leaves it out of the Worker (import.meta.env.SSR is fixed at build).
@@ -64,7 +65,7 @@ export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
 export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const t = useMessages();
   const hydrated = useHydrated();
-  const navigation = useNavigation();
+  const next = usePageLoading();
   const { search } = useLocation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Events sharing one spot, listed in a panel after their group pin is tapped.
@@ -84,24 +85,15 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
 
   const shown = found ? (distance ? eventsWithin(found.visible, distance) : found.visible) : [];
   const selected = shown.find((event) => event.id === selectedId) ?? null;
-  const searching = navigation.state === "loading" && navigation.location.pathname === "/map";
+  const searching = next?.pathname === "/map";
   const placeName = data.query || (found?.location.name ?? "");
 
   if (!found) {
     return (
-      <div className={`mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4 md:max-w-3xl md:gap-6 ${centredPage}`}>
+      <div className={`mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4 md:max-w-4xl md:gap-6 ${centredPage}`}>
         <h1 className="sr-only">{t.tabs.map}</h1>
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" alone />
-        {data.status === "place-not-found" && (
-          <Notice tone="warning" role="alert">
-            {t.locationNotFound(data.query)}
-          </Notice>
-        )}
-        {data.status === "location-service-unavailable" && (
-          <Notice tone="warning" role="alert">
-            {t.locationServiceDown}
-          </Notice>
-        )}
+        {!searching && <SearchProblem status={data.status} query={data.query} />}
         {data.status === "idle" && <p className="animate-fade-in text-center text-muted md:text-lg">{t.map.hint}</p>}
       </div>
     );
