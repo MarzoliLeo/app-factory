@@ -28,5 +28,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-15 — Da computer: pagina iniziale e invito a registrarsi (Mappa, Salvati) più grandi e al centro della finestra.
 - 2026-12-15 — Corretto "Calendario dell'iPhone": chiedeva di nuovo l'accesso invece di aprire il calendario. Ora il file ha un link firmato che non dipende dalla sessione.
 - 2026-12-15 — Corretto: con una connessione lenta, il testo scritto prima che la pagina fosse pronta (ricerca, accesso, registrazione) spariva.
-- 2026-12-15 — Barra di ricerca: la lente è un pulsante pieno a destra, la posizione passa a sinistra (chi provava l'app le scambiava).
+- 2026-12-15 — Barra di ricerca: la lente è a destra, senza sfondo, la posizione passa a sinistra (chi provava l'app le scambiava).
 - 2026-12-15 — Chiudere un evento non ridisegna più la lista (né sfuma la pagina). Gli avvisi della ricerca si chiudono e non seguono la ricerca dopo. Da computer la pagina iniziale ha di nuovo le date di fianco alla barra, un po' più grandi.
