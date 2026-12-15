@@ -4,6 +4,7 @@ import { useLocation, useNavigation, type ShouldRevalidateFunctionArgs } from "r
 import type { Route } from "./+types/map";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInRequired } from "../components/auth/sign-in-required";
+import { centredPage } from "../components/ui/centred-page";
 import { LocationSearch } from "../components/search/location-search";
 import type { EventMapProps } from "../components/map/event-map";
 import { EventGroupSheet } from "../components/map/event-group-sheet";
@@ -88,9 +89,9 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
 
   if (!found) {
     return (
-      <div className="mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4">
+      <div className={`mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4 md:max-w-3xl md:gap-6 ${centredPage}`}>
         <h1 className="sr-only">{t.tabs.map}</h1>
-        <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" />
+        <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" alone />
         {data.status === "place-not-found" && (
           <Notice tone="warning" role="alert">
             {t.locationNotFound(data.query)}
@@ -101,7 +102,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
             {t.locationServiceDown}
           </Notice>
         )}
-        {data.status === "idle" && <p className="animate-fade-in text-center text-muted">{t.map.hint}</p>}
+        {data.status === "idle" && <p className="animate-fade-in text-center text-muted md:text-lg">{t.map.hint}</p>}
       </div>
     );
   }

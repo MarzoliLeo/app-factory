@@ -19,14 +19,19 @@ type Props = {
   page?: "/" | "/map";
   /** Laid over the map: a white bar with the calendar inside it, instead of the row of dates below. */
   onMap?: boolean;
+  /** Alone on the page, before any search: on a computer it is larger, with the dates centred below the bar. */
+  alone?: boolean;
 };
+
+const ALONE_BAR = "md:h-18 md:rounded-card md:px-1.5 md:[&_button]:size-14 md:[&_input]:text-xl md:[&_svg]:size-6";
+const DATES_BESIDE_BAR = "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6";
 
 /**
  * The search: where (typed place or device position) and, optionally, when (DateChoices under the bar, or the calendar
  * inside it on the map). The magnifying glass is the submit button; on a phone, the keyboard's own "search" key too.
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
-export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false }: Props) {
+export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false, alone = false }: Props) {
   const t = useMessages();
   const navigate = useNavigate();
   const navigation = useNavigation();
@@ -65,11 +70,11 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
   }
 
   return (
-    <div className={`location-search grid grid-cols-[minmax(0,1fr)] gap-3 ${onMap ? "" : "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6"}`}>
+    <div className={`location-search grid grid-cols-[minmax(0,1fr)] gap-3 ${alone ? "md:gap-5" : onMap ? "" : DATES_BESIDE_BAR}`}>
       <Form method="get" role="search" viewTransition>
         <TextField type="search" name="q" value={text} onChange={setText} fullWidth>
           <Label className="sr-only">{t.searchLabel}</Label>
-          <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"}`}>
+          <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"} ${alone ? ALONE_BAR : ""}`}>
             <InputGroup.Prefix className="pr-0 pl-1">
               <Button type="submit" isIconOnly variant="ghost" isPending={navigation.state !== "idle"} isDisabled={busy} aria-label={t.searchSubmit} className="size-11 min-w-11 text-muted">
                 {navigation.state !== "idle" ? <Spinner color="current" size="sm" /> : <SearchIcon className="size-5" />}
@@ -113,7 +118,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
         )}
       </Form>
 
-      {!onMap && <DateChoices current={range} onApply={applyDates} />}
+      {!onMap && <DateChoices current={range} onApply={applyDates} large={alone} />}
 
       {state === "denied" && (
         <div className="md:col-span-full">

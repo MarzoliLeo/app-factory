@@ -19,6 +19,7 @@ import { visitorTimeZone } from "../services/visitor-time-zone";
 import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import { searchResults } from "../services/search/search-result-cache";
+import { centredPage } from "../components/ui/centred-page";
 import { Notice } from "../components/ui/notice";
 
 export function meta({}: Route.MetaArgs) {
@@ -111,15 +112,15 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   const idle = data.status === "idle";
 
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? "mx-auto min-h-[62dvh] w-full max-w-2xl content-center" : ""}`}>
+    <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? `mx-auto min-h-[62dvh] w-full max-w-2xl content-center md:max-w-3xl md:gap-6 ${centredPage}` : ""}`}>
       <h1 className="sr-only">{t.appName}</h1>
-      <LocationSearch defaultValue={searchText(data)} chosenRange={data.chosenRange} />
+      <LocationSearch defaultValue={searchText(data)} chosenRange={data.chosenRange} alone={idle} />
 
       {searching ? (
         <SearchingState place={new URLSearchParams(navigation.location.search).get("q") ?? ""} />
       ) : (
         <>
-          {idle && <p className="animate-fade-in text-center text-muted">{t.emptyHint}</p>}
+          {idle && <p className="animate-fade-in text-center text-muted md:text-lg">{t.emptyHint}</p>}
 
           {data.status === "place-not-found" && (
             <Notice tone="warning" role="alert">
