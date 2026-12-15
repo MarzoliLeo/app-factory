@@ -12,8 +12,6 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   possono usare per scopi commerciali. Basta cambiare da dove arriva `event.image`: lista, card e mappa la leggono già
   tutte da lì (`EventPhoto`).
 
-- [ ] **Testo che sparisce**: con una connessione lenta, quello che si scrive nella ricerca o nella registrazione prima
-  che la pagina sia pronta (idratazione di React) viene cancellato. Fa anche fallire a volte i test nel browser.
 
 ## Idee da valutare (non decise)
 

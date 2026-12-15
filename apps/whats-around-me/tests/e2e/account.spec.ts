@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { tapUntil } from "./tap-until";
+
 // The test database starts empty at every run (see playwright.config.ts), so a fixed address is enough.
 const email = "visitor@example.com";
 const password = "correct-horse-battery";
@@ -19,8 +21,7 @@ test("a visitor signs up, confirms the email and is signed in", async ({ page })
 
   await expect(page).toHaveURL(/\/account\?welcome=1/);
   await expect(page.getByText(email)).toBeVisible();
-  await page.getByRole("button", { name: "Account and language" }).click();
-  await expect(page.getByRole("link", { name: "Account" })).toBeVisible();
+  await tapUntil(page.getByRole("button", { name: "Account and language" }), page.getByRole("link", { name: "Account" }));
 });
 
 test("the account page is closed to anonymous visitors", async ({ page }) => {

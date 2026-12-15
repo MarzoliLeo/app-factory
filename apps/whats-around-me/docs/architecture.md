@@ -124,6 +124,7 @@ app/                        codice dell'app (React)
 │   └── security/           regole condivise (redirect solo verso il nostro sito)
 ├── routes.ts               quale URL apre quale pagina
 ├── root.tsx                scheletro HTML comune a tutte le pagine
+├── entry.client.tsx        come il browser avvia React; tiene il testo scritto prima che sia pronto (`services/early-typing.ts`)
 ├── entry.server.tsx        come il server trasforma React in HTML, nella versione adatta a Cloudflare
 └── env.d.ts                tipi dei segreti
 server/                     IL SERVER CLOUDFLARE

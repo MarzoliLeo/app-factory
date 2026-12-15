@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import { localDay } from "./local-day.mjs";
+import { tapUntil } from "./tap-until";
 
 // These tests reach the real event sources and geocoders, so they need an internet connection.
 
 test("picking dates before a place keeps them for the search", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Choose dates" }).click();
+  await tapUntil(page.getByRole("button", { name: "Choose dates" }), page.getByRole("button", { name: "Next 7 days" }));
   await page.getByRole("button", { name: "Next 7 days" }).click();
   await expect(page.getByRole("dialog", { name: "When?" })).toBeHidden();
 

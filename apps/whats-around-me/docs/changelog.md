@@ -27,3 +27,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-15 — Direzione visiva "Vetrina" (proposta C di [queste tre](https://claude.ai/artifact/WTPKUaJ2h6GsqbuCmSRfX6)): foto grandi, evento a tutto schermo con Indietro, date a un tocco, mappa a schermo intero, lingua nel menu account, schede in alto e griglia sul computer.
 - 2026-12-15 — Da computer: pagina iniziale e invito a registrarsi (Mappa, Salvati) più grandi e al centro della finestra.
 - 2026-12-15 — Corretto "Calendario dell'iPhone": chiedeva di nuovo l'accesso invece di aprire il calendario. Ora il file ha un link firmato che non dipende dalla sessione.
+- 2026-12-15 — Corretto: con una connessione lenta, il testo scritto prima che la pagina fosse pronta (ricerca, accesso, registrazione) spariva.
