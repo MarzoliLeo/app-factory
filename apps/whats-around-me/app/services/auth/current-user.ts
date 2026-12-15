@@ -36,7 +36,7 @@ export async function requireUser(auth: Auth, request: Request): Promise<Current
 }
 
 /**
- * For form submissions and files that need an account (save, reminder, calendar): anonymous requests are
+ * For form submissions that need an account (save, remove, reminder): anonymous requests are
  * refused with 401 on the server, whatever the page showed. Hiding a button is never the protection.
  */
 export async function requireUserOrRefuse(auth: Auth, request: Request): Promise<CurrentUser> {

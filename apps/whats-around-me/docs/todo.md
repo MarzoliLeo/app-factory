@@ -12,6 +12,18 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   possono usare per scopi commerciali. Basta cambiare da dove arriva `event.image`: lista, card e mappa la leggono già
   tutte da lì (`EventPhoto`).
 
+- [ ] **Testo che sparisce**: con una connessione lenta, quello che si scrive nella ricerca o nella registrazione prima
+  che la pagina sia pronta (idratazione di React) viene cancellato. Fa anche fallire a volte i test nel browser.
+
+## Idee da valutare (non decise)
+
+- [ ] **Programma della giornata** (idea del fratello di Leo, 2026-12-15): una *timeline* minimale con gli eventi salvati,
+  per organizzarsi e invogliare a salvare. Per ogni evento si sceglie da che ora a che ora ci si va e quando ricevere
+  il promemoria. Esempio: evento A 9:00–12:00, evento B 14:00–18:00, ognuno con il suo avviso.
+  Da decidere: pagina nuova o vista dentro Salvati; avviso via email o notifica sul telefono (fase 10 della
+  [roadmap](roadmap.md)); cosa fare se due eventi si sovrappongono. Oggi un evento salvato ha solo il giorno, senza
+  orari, e l'email parte sempre alle 7:00.
+
 ## Prove di Leo (quando vuole)
 
 - [ ] Dal telefono: Salvati, "Ricordamelo" (calendario dell'iPhone, Outlook, email la mattina prima alle 7) ed eventi

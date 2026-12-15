@@ -4,6 +4,7 @@
 
 import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
+import { CalendarLinks } from "./calendar/calendar-links";
 import { CachedEventFinder, type SearchResultStore } from "./events/cached-event-finder";
 import { EventDataVersion, type DataVersionState } from "./events/event-data-version";
 import { EventSearchService } from "./events/event-search-service";
@@ -52,16 +53,25 @@ export function createErrorLogger(): ErrorLogger {
 
 /** Accounts for this request. The site address comes from the request, so it works locally and online. */
 export function createAuthService(env: Env, request: Request): Auth {
-  if (!env.BETTER_AUTH_SECRET) {
-    throw new Error("BETTER_AUTH_SECRET is missing: see 'Avvio in locale' in the README");
-  }
   return createAuth({
     database: createDatabase(env.DB),
-    secret: env.BETTER_AUTH_SECRET,
+    secret: requireSecret(env),
     baseURL: new URL(request.url).origin,
     mailer: createMailer(env),
     socialProviders: socialProvidersFromEnv(env),
   });
+}
+
+/** Signed with the same secret as the accounts: changing it only means new links on the next visit. */
+export function createCalendarLinks(env: Env): CalendarLinks {
+  return new CalendarLinks(requireSecret(env));
+}
+
+function requireSecret(env: Env): string {
+  if (!env.BETTER_AUTH_SECRET) {
+    throw new Error("BETTER_AUTH_SECRET is missing: see 'Avvio in locale' in the README");
+  }
+  return env.BETTER_AUTH_SECRET;
 }
 
 /** Which Google / Microsoft buttons to show on the sign-in pages. */

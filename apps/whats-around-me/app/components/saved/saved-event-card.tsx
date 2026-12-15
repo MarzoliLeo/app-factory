@@ -3,7 +3,7 @@ import { Button, Chip } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
-import type { SavedEvent } from "../../models/saved-event";
+import type { ListedSavedEvent } from "../../models/saved-event";
 import { reminderDay } from "../../models/reminder-day";
 import { DateSign } from "../events/event-card/date-sign";
 import { besideSign, EventCover } from "../events/event-card/event-cover";
@@ -12,7 +12,7 @@ import { BellIcon, ChevronDownIcon, MailIcon, TrashIcon } from "../icons";
 import { AddToCalendar } from "./add-to-calendar";
 
 type Props = {
-  saved: SavedEvent;
+  saved: ListedSavedEvent;
   /** Today, YYYY-MM-DD: a past event has no calendar or reminder any more. */
   today: string;
   /** The first day a reminder email can still go out. */

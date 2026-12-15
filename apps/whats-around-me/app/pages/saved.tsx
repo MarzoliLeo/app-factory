@@ -8,7 +8,7 @@ import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createSavedEventRepository } from "../services/container";
+import { createAuthService, createCalendarLinks, createSavedEventRepository } from "../services/container";
 import { nextSendDay, reminderDay, reminderMoment } from "../models/reminder-day";
 import { parseSaveRequest } from "../services/saved/saved-event-input";
 import { visitorTimeZone } from "../services/visitor-time-zone";
@@ -20,9 +20,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (!user) return { signedIn: false as const };
   const timeZone = visitorTimeZone(cloudflare, request);
   const now = new Date();
+  const links = createCalendarLinks(cloudflare.env);
+  const saved = await createSavedEventRepository(cloudflare.env).list(user.id);
   return {
     signedIn: true as const,
-    saved: await createSavedEventRepository(cloudflare.env).list(user.id),
+    saved: await Promise.all(saved.map(async (item) => ({ ...item, calendarUrl: await links.create(user.id, item.event.id) }))),
     today: dayIn(now, timeZone),
     firstSendDay: nextSendDay(now, timeZone),
   };

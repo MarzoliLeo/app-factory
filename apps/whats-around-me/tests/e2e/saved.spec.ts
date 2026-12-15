@@ -18,16 +18,17 @@ test("Saved and Map tell anonymous visitors they need an account, and send no da
   await expect(page.getByRole("heading", { name: "The events map" })).toBeVisible();
 });
 
-test("the server refuses saving and calendar files without a session", async ({ request }) => {
+test("the server refuses saving without a session and calendar links it did not sign", async ({ request }) => {
   const save = await request.post("/saved?index", { form: { intent: "remove", eventId: "ert:1" } });
   expect(save.status()).toBe(401);
 
-  const calendar = await request.get("/saved/ert%3A1/calendar.ics", { maxRedirects: 0 });
-  expect(calendar.status()).toBe(302);
-  expect(calendar.headers().location).toContain("/sign-in");
+  for (const query of ["", `?user=someone&signature=${"0".repeat(64)}`]) {
+    const calendar = await request.get(`/saved/ert%3A1/calendar.ics${query}`, { maxRedirects: 0 });
+    expect(calendar.status()).toBe(404);
+  }
 });
 
-test("a signed-in person saves an event, finds it, adds it to the calendar and removes it", async ({ page }) => {
+test("a signed-in person saves an event, finds it, adds it to the calendar and removes it", async ({ page, playwright, baseURL }) => {
   await signUp(page);
 
   // A few days ahead, so the email reminder can still be turned on.
@@ -63,7 +64,11 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
 
   await saved.getByRole("button", { name: "Remind me" }).click();
   const icsLink = saved.getByRole("link", { name: /Phone calendar/ });
-  const ics = await page.request.get((await icsLink.getAttribute("href")) ?? "");
+  const icsPath = (await icsLink.getAttribute("href")) ?? "";
+  // As an iPhone does it: the file is opened where the person is not signed in, so without any cookie.
+  const signedOut = await playwright.request.newContext({ baseURL });
+  const ics = await signedOut.get(icsPath, { maxRedirects: 0 });
+  expect(ics.status()).toBe(200);
   expect(ics.headers()["content-type"]).toContain("text/calendar");
   expect(await ics.text()).toContain("BEGIN:VEVENT");
   await expect(saved.getByRole("link", { name: /^Outlook/ })).toHaveAttribute("href", /outlook\.live\.com/);
@@ -77,6 +82,9 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
 
   await page.locator("article", { hasText: title }).getByRole("button", { name: "Remove from saved" }).click();
   await expect(page.getByText("You haven't saved any events yet.")).toBeVisible();
+  // Removed: the link it had opens nothing any more.
+  expect((await signedOut.get(icsPath, { maxRedirects: 0 })).status()).toBe(404);
+  await signedOut.dispose();
 });
 
 test("the map shows every event of the search, on the same place as the Events tab", async ({ page }) => {

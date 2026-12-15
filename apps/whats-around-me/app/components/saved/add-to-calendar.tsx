@@ -6,12 +6,12 @@ import { useLocale, useMessages } from "../../hooks/use-messages";
 import { formatWeekdayDay } from "../../i18n/format";
 import { calendarEntry, outlookLink } from "../../models/calendar-entry";
 import { reminderDay } from "../../models/reminder-day";
-import type { SavedEvent } from "../../models/saved-event";
+import type { ListedSavedEvent } from "../../models/saved-event";
 import { ArrowRightIcon, ExternalIcon, MailIcon, OutlookCalendarLogo } from "../icons";
 import { PhoneCalendarIcon } from "./phone-calendar-icon";
 
 type Props = {
-  saved: SavedEvent;
+  saved: ListedSavedEvent;
   /** The first day a reminder email can still go out: tells when it will arrive, or that it is too late. */
   firstSendDay: string;
 };
@@ -43,7 +43,7 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
 
   return (
     <div className="date-panel grid divide-y divide-separator overflow-hidden rounded-control border border-border">
-      <a href={`/saved/${encodeURIComponent(saved.event.id)}/calendar.ics`} className={rowClass}>
+      <a href={saved.calendarUrl} className={rowClass}>
         <PhoneCalendarIcon day={saved.day} />
         <RowText title={isIphone ? t.savedTab.iphoneCalendar : t.savedTab.phoneCalendar} hint={t.savedTab.phoneCalendarHint} />
         <ArrowRightIcon className="size-4 shrink-0 text-muted" />

@@ -118,7 +118,7 @@ app/                        codice dell'app (React)
 │   ├── http/               lettura di JSON via HTTP, con due livelli di cache
 │   ├── auth/               Better Auth, utente corrente, email e password, Google e Microsoft
 │   ├── saved/              eventi salvati e promemoria in D1, controllo dei dati ricevuti, invio dei promemoria
-│   ├── calendar/           file .ics (iPhone, Mac, Outlook, Google Calendar)
+│   ├── calendar/           file .ics (iPhone, Mac, Outlook, Google Calendar) e i suoi link firmati
 │   ├── database/           schema delle tabelle (Drizzle), connessione a D1, pulizia giornaliera
 │   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, nuova password, promemoria)
 │   └── security/           regole condivise (redirect solo verso il nostro sito)
@@ -322,8 +322,8 @@ cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai conferm
 
 **Salvati** e **Mappa** sono per chi ha un account. Il controllo avviene **sul server**, nel `loader` della pagina:
 senza sessione valida il server non legge né manda nessun dato, e la pagina mostra solo la spiegazione
-("serve un account", con Crea un account / Accedi). Anche ogni azione (salva, togli, avviso email) e il file
-del calendario controllano la sessione: senza, la risposta è 401 (o il rimando all'accesso per il file).
+("serve un account", con Crea un account / Accedi). Anche ogni azione (salva, togli, avviso email)
+controlla la sessione: senza, la risposta è 401. Il file del calendario si apre invece con un link firmato (sotto).
 Nascondere un pulsante non è mai la protezione. Lo verificano i test end-to-end in `tests/e2e/saved.spec.ts`.
 
 **Tabelle** (oltre a quelle di Better Auth):
@@ -354,6 +354,12 @@ giorno. Quelle non partite riprovano all'ora dopo; quando l'evento è passato si
 **Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
 link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
 raramente danno un orario preciso, gli orari vanno nelle note.
+
+**Link firmato del file `.ics`**: un iPhone può aprire il file fuori dal browser in cui la persona ha fatto l'accesso
+(app sulla schermata Home, browser dentro un'altra app), dove il cookie di sessione non esiste. Per questo il permesso
+sta nel link: la pagina Salvati ci mette una firma HMAC-SHA256 di utente + evento, fatta con `BETTER_AUTH_SECRET`
+(`services/calendar/calendar-links.ts`). Chi ha il link apre solo quel file; una firma diversa, o un evento tolto dai
+Salvati, dà 404.
 
 ## Mappa
 

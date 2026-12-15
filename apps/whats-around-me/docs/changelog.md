@@ -25,3 +25,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-14 — Mappa: il pannello dell'evento mostra tutte le informazioni (descrizione intera, orari, con chi, pagina dell'evento), come la card aperta.
 - 2026-12-14 — Grafica rifatta con HeroUI v3 (pulsanti, campi, card, calendario a intervallo, pannelli, interruttori), stessi colori e animazioni. La grafica di prima è nel tag `whats-around-me/ui-segnaletica-v1`.
 - 2026-12-15 — Direzione visiva "Vetrina" (proposta C di [queste tre](https://claude.ai/artifact/WTPKUaJ2h6GsqbuCmSRfX6)): foto grandi, evento a tutto schermo con Indietro, date a un tocco, mappa a schermo intero, lingua nel menu account, schede in alto e griglia sul computer.
+- 2026-12-15 — Da computer: pagina iniziale e invito a registrarsi (Mappa, Salvati) più grandi e al centro della finestra.
+- 2026-12-15 — Corretto "Calendario dell'iPhone": chiedeva di nuovo l'accesso invece di aprire il calendario. Ora il file ha un link firmato che non dipende dalla sessione.

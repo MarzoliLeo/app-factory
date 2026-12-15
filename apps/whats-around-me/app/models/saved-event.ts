@@ -8,3 +8,9 @@ export interface SavedEvent {
   /** True while an email reminder is waiting to be sent. */
   reminder: boolean;
 }
+
+/** A saved event as its owner's Saved page shows it. */
+export interface ListedSavedEvent extends SavedEvent {
+  /** Address of its calendar file, signed for its owner (services/calendar/calendar-links.ts). */
+  calendarUrl: string;
+}

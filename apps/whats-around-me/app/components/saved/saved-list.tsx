@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useMessages } from "../../hooks/use-messages";
-import type { SavedEvent } from "../../models/saved-event";
+import type { ListedSavedEvent } from "../../models/saved-event";
 import { SearchField } from "@heroui/react";
 
 import { ChevronDownIcon } from "../icons";
@@ -9,7 +9,7 @@ import { cardGrid } from "../ui/card-grid";
 import { SavedEventCard } from "./saved-event-card";
 
 type Props = {
-  saved: SavedEvent[];
+  saved: ListedSavedEvent[];
   /** Today on the server, YYYY-MM-DD: an event is past when the day saved is before today. */
   today: string;
   /** The first day a reminder email can still go out (see models/reminder-day.ts). */
@@ -76,7 +76,7 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
 }
 
 /** Name or place contains the text, ignoring case and accents ("citta" finds "Città"). */
-function matches({ event }: SavedEvent, query: string): boolean {
+function matches({ event }: ListedSavedEvent, query: string): boolean {
   const wanted = plain(query.trim());
   if (!wanted) return true;
   return [event.title, event.venueName, event.address].some((text) => text && plain(text).includes(wanted));
