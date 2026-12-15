@@ -21,7 +21,11 @@ type Props = {
   index: number;
 };
 
-/** A saved event: the day the user plans to go, where, and what they can do with it. */
+/**
+ * A saved event: the day the user plans to go, where, and what they can do with it.
+ * The card takes two rows of the list's grid (subgrid): the event and its buttons. Cards side by side share those rows,
+ * so the buttons line up even when one title is longer, and opening a reminder does not move the neighbours' buttons.
+ */
 export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   const t = useMessages();
   const remover = useFetcher();
@@ -34,7 +38,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   if (remover.formData) return null;
 
   return (
-    <article className={`event-card grid content-start gap-3 ${past ? "opacity-70" : ""}`} style={{ "--index": index } as React.CSSProperties}>
+    <article className={`event-card row-span-2 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-3 ${past ? "opacity-70" : ""}`} style={{ "--index": index } as React.CSSProperties}>
       <div>
         <EventCover image={event.image} sign={<DateSign day={saved.day} />} />
         <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
@@ -50,25 +54,27 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <EventActions event={event} className="flex-1" />
-        <remover.Form method="post" action="/saved">
-          <input type="hidden" name="intent" value="remove" />
-          <input type="hidden" name="eventId" value={event.id} />
-          <Button type="submit" isIconOnly variant="ghost" aria-label={t.savedTab.remove} className="size-12.5 min-w-12.5 rounded-control border border-border text-muted">
-            <TrashIcon className="size-5" />
-          </Button>
-        </remover.Form>
-      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
+        <div className="flex gap-2">
+          <EventActions event={event} className="flex-1" />
+          <remover.Form method="post" action="/saved">
+            <input type="hidden" name="intent" value="remove" />
+            <input type="hidden" name="eventId" value={event.id} />
+            <Button type="submit" isIconOnly variant="ghost" aria-label={t.savedTab.remove} className="size-12.5 min-w-12.5 rounded-control border border-border text-muted">
+              <TrashIcon className="size-5" />
+            </Button>
+          </remover.Form>
+        </div>
 
-      {!past && (
-        <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setCalendarOpen((open) => !open)} aria-expanded={calendarOpen}>
-          <BellIcon className="size-4" />
-          {t.savedTab.remindMe}
-          <ChevronDownIcon className={`size-4 transition-transform ${calendarOpen ? "rotate-180" : ""}`} />
-        </Button>
-      )}
-      {calendarOpen && !past && <AddToCalendar saved={saved} firstSendDay={firstSendDay} />}
+        {!past && (
+          <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setCalendarOpen((open) => !open)} aria-expanded={calendarOpen}>
+            <BellIcon className="size-4" />
+            {t.savedTab.remindMe}
+            <ChevronDownIcon className={`size-4 transition-transform ${calendarOpen ? "rotate-180" : ""}`} />
+          </Button>
+        )}
+        {calendarOpen && !past && <AddToCalendar saved={saved} firstSendDay={firstSendDay} />}
+      </div>
     </article>
   );
 }

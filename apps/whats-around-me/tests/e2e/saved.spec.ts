@@ -181,3 +181,33 @@ async function signUp(page: Page) {
   await page.locator("article", { hasText: email }).getByRole("link", { name: /verify-email/ }).first().click();
   await expect(page).toHaveURL(/\/account\?welcome=1/);
 }
+
+test("on a computer, the buttons of saved events side by side line up, whatever the title and with a reminder open", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto(`/?q=Cesena&from=${localDay(3)}&to=${localDay(5)}`);
+  for (const index of [0, 1]) {
+    const answered = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
+    await page.locator(".event-card").nth(index).getByRole("button", { name: "Save" }).click();
+    await answered;
+  }
+
+  await page.goto("/saved");
+  const cards = page.locator(".event-card");
+  await expect(cards).toHaveCount(2);
+  await cards.nth(0).locator("h2").evaluate((title) => (title.textContent = "A very long title ".repeat(8)));
+  await cards.nth(0).getByRole("button", { name: "Remind me" }).click();
+  await expect(cards.nth(0).getByRole("button", { name: "Remind me" })).toHaveAttribute("aria-expanded", "true");
+
+  for (const button of [cards.getByRole("link", { name: "Directions" }), cards.getByRole("button", { name: "Remind me" })]) {
+    await expect(async () => {
+      const [first, second] = [await button.nth(0).boundingBox(), await button.nth(1).boundingBox()];
+      expect(Math.abs(first!.y - second!.y)).toBeLessThan(1);
+    }).toPass({ timeout: 5000 });
+  }
+});

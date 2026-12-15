@@ -17,9 +17,9 @@
 
   /* Corners: HeroUI derives every radius from this one (small buttons, popovers). */
   --radius: 0.5rem;
-  --radius-card: 18px;
+  --radius-card: 1.125rem;
   /* Search bar, fields and full-width buttons. Small buttons and quick choices are pills. */
-  --radius-control: 14px;
+  --radius-control: 0.875rem;
   --field-radius: var(--radius-control);
 
   /* Light */
@@ -53,6 +53,15 @@
   --focus: #1d5fd6;
 
   color-scheme: light;
+}
+
+/* Scale: on a computer (wide window, mouse) the whole app is drawn at 90%. Every size is in rem, so this one value moves
+   text, spacing and pictures together. Phones and tablets keep 100%, for fingers. A percentage, so it still follows
+   the text size chosen in the browser. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  :root {
+    font-size: 90%;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
