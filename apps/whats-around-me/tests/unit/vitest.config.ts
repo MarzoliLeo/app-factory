@@ -6,5 +6,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
+    // query-plans.test.ts uses Node's own SQLite, which still prints a notice.
+    poolOptions: { forks: { execArgv: ["--disable-warning=ExperimentalWarning"] } },
   },
 });

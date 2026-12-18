@@ -36,3 +36,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-18 — Backup prima dei Comuni: tag `whats-around-me/backup-2026-12-18` (dati: `backup-2026-12-18`), segnalibro D1 `000000bd-00000000-00005145-69ba2090c2398cfdb14f13e6f1c36a2d` (valido 30 giorni, `wrangler d1 time-travel restore`).
 - 2026-12-18 — Eventi di 35 Comuni (siti Municipium, CC BY 4.0), con i permessi ricontrollati a ogni import. Un evento pubblicato da due fonti si vede una volta sola. Licenza citata in ogni evento.
 - 2026-12-18 — Corretto: toccando Mappa prima che la pagina fosse pronta, la ricerca andava persa.
+- 2026-12-18 — Corretto l'indice dei doppioni: faceva leggere alle ricerche quasi tutta la tabella. Un test controlla ora quali indici usano le query.

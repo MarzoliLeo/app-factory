@@ -43,6 +43,13 @@
       "when": 1797600251186,
       "tag": "0005_event_duplicates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797604041600,
+      "tag": "0006_duplicate_index_only_hidden",
+      "breakpoints": true
     }
   ]
 }

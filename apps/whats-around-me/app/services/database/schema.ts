@@ -174,7 +174,9 @@ export const event = sqliteTable(
     index("event_position_idx").on(table.latitude, table.longitude),
     index("event_source_idx").on(table.source),
     index("event_last_day_idx").on(table.lastDay),
-    index("event_duplicate_of_idx").on(table.duplicateOf),
+    // Only the hidden events: with all of them in it, SQLite would pick this index for the searches ("duplicate_of
+    // is null" is nearly every row) instead of the one on the position.
+    index("event_duplicate_of_idx").on(table.duplicateOf).where(sql`${table.duplicateOf} is not null`),
   ],
 );
 
