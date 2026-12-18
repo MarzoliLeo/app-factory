@@ -21,8 +21,8 @@ continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in
 
 ## Copertura attuale
 
-Fonti attive: **solo Emilia-Romagna Turismo** (Ticketmaster si accende con la chiave).
-Misurata il 2026-11-28: eventi trovati entro 40 km nei prossimi 60 giorni.
+Fonti attive: **Emilia-Romagna Turismo** e, dal 2026-12-18, **35 Comuni su Municipium** (Ticketmaster si accende con
+la chiave). Tabella misurata il 2026-11-28, prima dei Comuni: eventi trovati entro 40 km nei prossimi 60 giorni.
 
 | Zona | Eventi | Note |
 |---|---|---|

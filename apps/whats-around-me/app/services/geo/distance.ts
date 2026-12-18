@@ -28,5 +28,16 @@ export function boxAround(center: Coordinates, radiusKm: number) {
   };
 }
 
+/** The square of coordinates that contains every point (at least one), and what is within marginKm of them. */
+export function boxContaining(points: Coordinates[], marginKm: number) {
+  const boxes = points.map((point) => boxAround(point, marginKm));
+  return boxes.reduce((whole, box) => ({
+    south: Math.min(whole.south, box.south),
+    north: Math.max(whole.north, box.north),
+    west: Math.min(whole.west, box.west),
+    east: Math.max(whole.east, box.east),
+  }));
+}
+
 /** Kilometres in one degree of latitude (a degree of longitude is this × cos(latitude)). */
 export const KM_PER_DEGREE_OF_LATITUDE = 111.32;

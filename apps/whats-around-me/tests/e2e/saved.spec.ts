@@ -130,7 +130,7 @@ test("the map shows every event of the search, on the same place as the Events t
   // Tapping the event in the panel opens it whole, as in the list; closing it goes back to the map and its panel.
   await page.locator(".event-sheet").getByRole("link", { name: title ?? "" }).click();
   const event = page.getByRole("dialog", { name: title ?? "" });
-  await expect(event.getByText(/^Information from/)).toBeVisible();
+  await expect(event.getByText(/^Information adapted from/)).toBeVisible();
   await event.getByRole("button", { name: "Back to events" }).click();
   await expect(event).toBeHidden();
   // The heart is next to Directions, away from Close.

@@ -16,7 +16,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 |---|---|---|---|---|---|
 | [Emilia-Romagna Turismo](https://www.visitemiliaromagna.com/it) | Turismo | tutta la regione | fiere, sagre, mostre, Natale | API | attiva |
 | [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 10 Comuni (Lugo e Bassa Romagna, Brescello) | eventi comunali (55 futuri su 3.155) | API | nuova |
-| [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 39 Comuni (Rimini, Forlì, Piacenza, Riccione, Cervia…) | eventi comunali, mostre, teatro | HTML | nuova |
+| [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 35 Comuni (Forlì, Piacenza, Riccione, Cento, Bellaria…) | eventi comunali, mostre, teatro | HTML | attiva |
 | [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML | nuova |
 | [Comuni su Lepida](#comuni-per-piattaforma) | Comune | 69 Comuni (Bologna, Faenza, Casalecchio…) | eventi comunali | HTML ¹ | nuova |
 | [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre con data, 174 Comuni | CC BY 4.0; robots.txt chiuso ai programmi: pagina salvata a mano o file dalla Regione | nuova |
@@ -25,7 +25,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [Visit Romagna](https://www.visitromagna.it/eventi) | Turismo | Romagna, Ferrara | feste, sagre, eventi in riviera | HTML | nuova |
 | [Ravenna Turismo](https://www.turismo.ra.it/eventi/) | Turismo | Ravenna | cultura, visite, feste | HTML | nuova |
 
-Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 36 dei 39 Municipium, 9 dei 10 OpenCity; per Lepida controllata solo su Bologna e Faenza.
+Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 9 dei 10 OpenCity e 35 dei 39 Municipium (questi letti uno per uno il 2026-12-18: fuori Castell'Arquato, Gatteo e Piozzano, senza note legali, e Rimini, sito non raggiungibile); per Lepida controllata solo su Bologna e Faenza.
 
 ¹ Pagine disegnate da JavaScript: prima va capito da dove leggono i dati.
 

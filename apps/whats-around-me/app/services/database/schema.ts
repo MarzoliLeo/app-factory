@@ -5,7 +5,7 @@
 // Passwords never live in "user": Better Auth stores only their hash, in "account".
 
 import { sql } from "drizzle-orm";
-import { foreignKey, index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
 import type { Event } from "../../models/event";
@@ -164,11 +164,17 @@ export const event = sqliteTable(
     contentHash: text("content_hash").notNull(),
     /** When the row was last written (added or changed). */
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+    /**
+     * Another source publishes the same event, better: the search shows only that one (see duplicate-finder.ts).
+     * When that one is deleted this goes back to null by itself, and the event is shown again.
+     */
+    duplicateOf: text("duplicate_of").references((): AnySQLiteColumn => event.id, { onDelete: "set null" }),
   },
   (table) => [
     index("event_position_idx").on(table.latitude, table.longitude),
     index("event_source_idx").on(table.source),
     index("event_last_day_idx").on(table.lastDay),
+    index("event_duplicate_of_idx").on(table.duplicateOf),
   ],
 );
 

@@ -140,9 +140,16 @@ Più avanti: una pagina `/admin/sources`, riservata a Leo, con lo stato di ogni 
 - **Licenze**: molte foto della Regione sono CC **non commerciale**. Prima di guadagnare con l'app (pubblicità,
   abbonamenti) vanno sostituite, con un permesso o con immagini nostre. Le descrizioni: estratto breve e link alla
   fonte, mai il testo intero di siti con tutti i diritti riservati. Termini d'uso e `robots.txt` documentati per fonte.
-- **Duplicati tra fonti** (9.6): lo stesso evento arriverà da più fonti (Regione, Comune, Ticketmaster) con id
-  diversi, quindi l'impronta non basta. Serve un passaggio che li riconosca (titolo simile, stesse date, luogo vicino)
-  e li unisca.
+- **Permessi**: una fonte si collega solo se la sua licenza permette anche l'uso commerciale e il suo `robots.txt`
+  lascia leggere i programmi. Per i Comuni l'importatore lo ricontrolla **a ogni import**, prima di leggere gli eventi:
+  se la licenza sparisce non legge niente e apre un allarme `permission`. In dubbio la fonte resta fuori.
+  Per togliere una fonte: cancellarla da `src/sources.ts` (o da `municipalities.ts`) e poi i suoi eventi con
+  `DELETE FROM event WHERE source = '<fonte>'`.
+- **Duplicati tra fonti**: dopo ogni import che ha cambiato qualcosa l'app confronta gli eventi delle diverse fonti nella
+  stessa zona (`duplicate-finder.ts`). Sono lo stesso evento solo se titolo, date e luogo (entro 3 km) concordano: la
+  regola e gli esempi veri sono in `same-event.ts` e nei suoi test. Si mostra quello più ricco (con foto, poi con
+  descrizione); l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
+  restano due: un evento ripetuto è un errore più piccolo di un evento mancante.
 - **API JSON per l'app del telefono**: la ricerca va esposta anche come API, così l'app nativa userà lo stesso backend.
 - **Svizzera**: verificare Guidle, l'hub degli eventi usato da molti enti turistici svizzeri (licenza e API), prima di
   scrivere scraper per il Ticino.
@@ -169,8 +176,10 @@ Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:l
 - [x] **9.4 Allarmi** (online 2026-12-13): issue su GitHub con email a Leo. L'agente che le analizza è il 9.9.
 - [ ] **9.5 Ticketmaster** come secondo importatore (serve la chiave API gratuita, la crea Leo). Prova che il sistema
   regge una seconda fonte senza toccare l'app.
-- [ ] **9.6 Duplicati e luoghi**: unione degli eventi uguali da fonti diverse; tabella `venue`.
+- [x] **9.6 Duplicati** (2026-12-18): un evento pubblicato da due fonti si vede una volta sola. La tabella `venue` non è
+  servita: i Comuni pubblicano le coordinate.
 - [ ] **9.7 Ticino**: verifica di Guidle e delle fonti ufficiali; importatori.
+- [x] **9.8a Comuni su Municipium** (2026-12-18): 35 siti, un importatore solo, una fonte per Comune.
 - [ ] **9.8 Fonti senza API** (Pro Loco, comuni, sagre): scelta delle fonti con licenza, rate limit e termini d'uso
   documentati; scraper per piattaforma; Browser Rendering solo dove serve.
 - [ ] **9.9 Agente di correzione**: legge le issue degli allarmi, indaga e propone la correzione in una pull request.

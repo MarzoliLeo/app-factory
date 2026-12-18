@@ -168,7 +168,7 @@ const it = {
     groupLabel: (n: number) => `${n} eventi vicini: avvicina la mappa`,
     samePlace: (n: number) => `${n} eventi nello stesso posto`,
   },
-  sourceFrom: "Informazioni da",
+  sourceFrom: "Informazioni rielaborate da",
   photoCredit: "Foto",
   category: {
     music: "Musica",
@@ -354,7 +354,7 @@ const en: Messages = {
     groupLabel: (n: number) => `${n} events close together: zoom in`,
     samePlace: (n: number) => `${n} events at the same place`,
   },
-  sourceFrom: "Information from",
+  sourceFrom: "Information adapted from",
   photoCredit: "Photo",
   category: {
     music: "Music",

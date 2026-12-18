@@ -30,8 +30,18 @@ test("events already running are listed after the dated ones, with their last da
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("the tabs keep the search even when tapped before React starts", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/?q=Cesena");
+  await expect(page.locator('nav a[href="/map?q=Cesena"]').first()).toBeAttached();
+  await context.close();
+});
+
 test("the Events tab brings back the last search after visiting Map and Saved", async ({ page }) => {
   await page.goto("/?q=Cesena");
+  // This test is about moving inside the app: before React starts a tap would load the whole page again.
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
 
   const tabs = page.getByRole("navigation");

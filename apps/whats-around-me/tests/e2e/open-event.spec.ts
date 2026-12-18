@@ -15,7 +15,7 @@ test("tapping a card opens the whole event, without searching again, and Back cl
   await expect(event).toBeVisible();
   await expect(event.getByRole("link", { name: "Directions" })).toBeVisible();
   await expect(event.getByText("from where you are")).toBeVisible();
-  await expect(event.getByText(/^Information from/)).toBeVisible();
+  await expect(event.getByText(/^Information adapted from/)).toBeVisible();
 
   await page.goBack();
   await expect(event).toBeHidden();

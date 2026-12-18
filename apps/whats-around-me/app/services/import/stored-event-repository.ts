@@ -1,8 +1,9 @@
-import { and, between, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, between, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { ImportedEvent } from "whats-around-me-event-contract";
 
 import type { Database } from "../database/database";
 import { event } from "../database/schema";
+import type { DuplicateCandidate, DuplicateMark } from "./duplicate-finder";
 
 export type StoredEventRow = typeof event.$inferSelect;
 
@@ -49,7 +50,7 @@ export class StoredEventRepository {
     }
   }
 
-  /** Events whose position is inside the box and whose days overlap [fromDay, toDay]. */
+  /** Events to show: inside the box, with days overlapping [fromDay, toDay], without the copies of other sources. */
   async inBox(box: CoordinateBox, fromDay: string, toDay: string): Promise<StoredEventRow[]> {
     return this.db
       .select()
@@ -60,8 +61,36 @@ export class StoredEventRepository {
           between(event.longitude, box.west, box.east),
           gte(event.lastDay, fromDay),
           lte(event.firstDay, toDay),
+          isNull(event.duplicateOf),
         ),
       );
+  }
+
+  /** Every event inside the box, hidden ones too, with only what the search for duplicates needs. */
+  async duplicateCandidates(box: CoordinateBox): Promise<DuplicateCandidate[]> {
+    return this.db
+      .select({
+        id: event.id,
+        source: event.source,
+        title: event.title,
+        firstDay: event.firstDay,
+        lastDay: event.lastDay,
+        days: event.days,
+        latitude: event.latitude,
+        longitude: event.longitude,
+        duplicateOf: event.duplicateOf,
+        hasImage: sql<number>`coalesce(${event.image}, 'null') <> 'null'`.mapWith(Boolean),
+        hasDescription: sql<number>`${event.description} is not null`.mapWith(Boolean),
+      })
+      .from(event)
+      .where(and(between(event.latitude, box.south, box.north), between(event.longitude, box.west, box.east)));
+  }
+
+  async markDuplicates(marks: DuplicateMark[]): Promise<void> {
+    const statements = marks.map(({ id, duplicateOf }) => this.db.update(event).set({ duplicateOf }).where(eq(event.id, id)));
+    for (const chunk of chunks(statements)) {
+      await this.db.batch(chunk as [(typeof chunk)[number], ...typeof chunk]);
+    }
   }
 }
 

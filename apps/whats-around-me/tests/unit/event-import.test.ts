@@ -3,6 +3,8 @@ import type { ImportedEvent } from "whats-around-me-event-contract";
 
 import { StoredEventProvider } from "../../app/services/events/stored-event-provider";
 import { EventImportService } from "../../app/services/import/event-import-service";
+import { boxContaining } from "../../app/services/geo/distance";
+import type { DuplicateMark } from "../../app/services/import/duplicate-finder";
 import type { ImportRunRepository, NewImportRun } from "../../app/services/import/import-run-repository";
 import type { EventToWrite, StoredEventRepository, StoredEventRow } from "../../app/services/import/stored-event-repository";
 
@@ -18,15 +20,26 @@ class MemoryEvents {
     for (const { imported, contentHash } of events) {
       const { sourceId, ...fields } = imported;
       const id = `${source}:${sourceId}`;
-      this.rows.set(id, { id, source, ...fields, contentHash, updatedAt: now });
+      const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
+      this.rows.set(id, { id, source, ...fields, contentHash, updatedAt: now, duplicateOf });
       this.writes++;
     }
   }
   async remove(ids: string[]) {
     ids.forEach((id) => this.rows.delete(id));
+    // As the database does (ON DELETE SET NULL).
+    for (const row of this.rows.values()) if (row.duplicateOf && ids.includes(row.duplicateOf)) row.duplicateOf = null;
   }
   async inBox() {
-    return [...this.rows.values()];
+    return [...this.rows.values()].filter((row) => row.duplicateOf === null);
+  }
+  async duplicateCandidates(box: ReturnType<typeof boxContaining>) {
+    return [...this.rows.values()]
+      .filter((row) => row.latitude >= box.south && row.latitude <= box.north && row.longitude >= box.west && row.longitude <= box.east)
+      .map((row) => ({ ...row, hasImage: row.image !== null, hasDescription: row.description !== null }));
+  }
+  async markDuplicates(marks: DuplicateMark[]) {
+    for (const { id, duplicateOf } of marks) this.rows.get(id)!.duplicateOf = duplicateOf;
   }
 }
 
@@ -64,7 +77,7 @@ function event(sourceId: string, overrides: Partial<ImportedEvent> = {}): Import
   };
 }
 
-const batch = (events: ImportedEvent[]) => ({ contractVersion: 1, source: "test-source", events });
+const batch = (events: ImportedEvent[], source = "test-source") => ({ contractVersion: 1, source, events });
 
 function service(events = new MemoryEvents(), runs = new MemoryRuns()) {
   let clock = 1_000;
@@ -112,6 +125,22 @@ describe("EventImportService", () => {
     expect(result.status).toBe("suspicious");
     expect(result.removed).toBe(0);
     expect(events.rows.size).toBe(12);
+  });
+
+  it("shows once an event two sources publish, and shows the other again when the first one goes", async () => {
+    const { importer, events } = service();
+    const fair = { title: "Fiera di San Giovanni", latitude: 44.14, longitude: 12.25 };
+    const shown = async () => (await events.inBox()).map((row) => row.id);
+    await importer.save(batch([event("town", fair)], "town"));
+    await importer.save(batch([event("region", { ...fair, description: "With a description" }), event("other")], "region"));
+    expect(await shown()).toEqual(["region:region", "region:other"]);
+
+    await importer.save(batch([event("other")], "region"));
+    expect(await shown()).toEqual(["town:town", "region:other"]);
+  });
+
+  it("accepts a source with no events", async () => {
+    expect(await service().importer.save(batch([]))).toMatchObject({ status: "ok", received: 0 });
   });
 
   it("logs a source the importer could not read", async () => {
