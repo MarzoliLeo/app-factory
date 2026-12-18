@@ -5,6 +5,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
+- [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
+  tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
 - [ ] **Verifica in due passaggi**: in pausa (decisione di Leo, 2026-12-13).
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
@@ -24,6 +26,10 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Deciso, senza fretta
 
+- [ ] **Recensioni** (decisione di Leo, 2026-12-18): chi è stato a un evento racconta com'era, e chi lo apre sa cosa
+  aspettarsi. Servono anche a colmare ciò che la fonte non dice (luogo esatto, orari, durata). Ogni utente ha la pagina
+  delle sue recensioni. Da decidere: nome da mostrare (oggi il profilo è anonimo), chi può scrivere e da quando,
+  controllo e segnalazione dei contenuti, come legare la recensione di un anno all'edizione dopo.
 - [ ] **Modulo "Segnala il tuo evento"** (decisione di Leo, 2026-12-15): chi organizza inserisce l'evento e ci dà il
   permesso di usare testi e foto, anche a scopo commerciale. Da decidere: controllo prima della pubblicazione.
 
@@ -49,7 +55,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` e `0006_duplicate_index_only_hidden` (2026-12-18) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
 | Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso, pulizia del database alle 06:00 UTC; in `wrangler.json`, online dal 2026-12-14 |

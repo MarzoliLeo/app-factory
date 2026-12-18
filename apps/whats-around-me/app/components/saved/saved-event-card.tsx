@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Button, Chip } from "@heroui/react";
 import { useFetcher } from "react-router";
 
-import { useMessages } from "../../hooks/use-messages";
+import { useLocale, useMessages } from "../../hooks/use-messages";
+import { formatList } from "../../i18n/format";
+import { eventGaps } from "../../models/event-gaps";
 import type { ListedSavedEvent } from "../../models/saved-event";
 import { reminderDay } from "../../models/reminder-day";
 import { DateSign } from "../events/event-card/date-sign";
@@ -28,6 +30,8 @@ type Props = {
  */
 export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   const t = useMessages();
+  const locale = useLocale();
+  const gaps = eventGaps(saved.event).map((gap) => t.gap[gap]);
   const remover = useFetcher();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const { event } = saved;
@@ -45,6 +49,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
           <h2 className="text-lg leading-snug font-bold tracking-tight text-pretty">{event.title}</h2>
           <p className="text-sm leading-snug text-muted">{place || t.category[event.category]}</p>
           {event.openingHours && <p className="text-sm text-muted">{event.openingHours}</p>}
+          {gaps.length > 0 && !past && <p className="text-sm leading-snug text-muted">{t.notStated(formatList(gaps, locale))}</p>}
           {saved.reminder && reminderDay(saved.day, firstSendDay) !== null && (
             <Chip size="sm" variant="soft" color="accent" className="mt-1 justify-self-start">
               <MailIcon className="size-3.5" />

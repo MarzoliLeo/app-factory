@@ -2,12 +2,11 @@ import { Link } from "react-router";
 
 import type { EventListing } from "../../../models/event-listing";
 import { useEventLink } from "../../../hooks/use-open-event";
-import { useLocale, useMessages } from "../../../hooks/use-messages";
-import { formatKm } from "../../../i18n/format";
+import { useMessages } from "../../../hooks/use-messages";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
 import { besideSign, EventCover } from "./event-cover";
-import { useTravelText } from "./travel";
+import { useDistanceText } from "./travel";
 
 type Props = {
   event: EventListing;
@@ -28,8 +27,7 @@ type Props = {
  */
 export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
-  const locale = useLocale();
-  const travelText = useTravelText(event.travel);
+  const distanceText = useDistanceText(event);
   const link = useEventLink(event.id);
 
   return (
@@ -46,7 +44,7 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           </Link>
         </h3>
         <p className="text-sm text-muted">
-          {t.category[event.category]}, {formatKm(event.distanceKm, locale)}, {travelText}
+          {t.category[event.category]}, {distanceText}
         </p>
       </div>
     </article>

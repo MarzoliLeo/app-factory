@@ -37,3 +37,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-18 — Eventi di 35 Comuni (siti Municipium, CC BY 4.0), con i permessi ricontrollati a ogni import. Un evento pubblicato da due fonti si vede una volta sola. Licenza citata in ogni evento.
 - 2026-12-18 — Corretto: toccando Mappa prima che la pagina fosse pronta, la ricerca andava persa.
 - 2026-12-18 — Corretto l'indice dei doppioni: faceva leggere alle ricerche quasi tutta la tabella. Un test controlla ora quali indici usano le query.
+- 2026-12-18 — Sagre e fiere del registro della Regione (404 eventi fino a dicembre 2027, CC BY 4.0), dalla pagina salvata a mano da Leo.
+- 2026-12-18 — L'app dice che cosa la fonte non indica (durata, orari, luogo esatto). Se si sa solo il Comune, distanza e indicazioni sono dichiarate approssimate, senza minuti inventati.
+- 2026-12-18 — Corretto: cercando Rimini, Piacenza, Modena o Ravenna l'app partiva dal centro della provincia, non dalla città.
+- 2026-12-18 — Tabella `manual_task`: i lavori sui dati che per ora fa una persona.

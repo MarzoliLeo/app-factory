@@ -22,6 +22,8 @@ test("events already running are listed after the dated ones, with their last da
   await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
   const ongoing = page.getByRole("heading", { name: /^Already on during these days/ });
   await expect(page.locator(".event-card").filter({ hasText: /^until/i }).first()).toBeVisible();
+  // The "i" answers only once React has started.
+  await page.waitForLoadState("networkidle");
 
   // The "i" explains the heading in a popover, and a tap anywhere else closes it.
   await ongoing.getByRole("button", { name: "What does this mean?" }).click();

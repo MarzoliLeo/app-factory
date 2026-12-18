@@ -21,7 +21,7 @@ export class NominatimGeocoder implements Geocoder {
     url.searchParams.set("limit", String(NominatimGeocoder.MAX_RESULTS));
 
     const results = await this.http.get<NominatimPlace[]>(url);
-    return results.map((place) => ({ name: shortName(place), latitude: Number(place.lat), longitude: Number(place.lon) }));
+    return townsFirst(results).map((place) => ({ name: shortName(place), latitude: Number(place.lat), longitude: Number(place.lon) }));
   }
 
   async reverse(latitude: number, longitude: number, language: GeocodingLanguage): Promise<Location> {
@@ -43,6 +43,20 @@ export class NominatimGeocoder implements Geocoder {
   }
 }
 
+/** What Nominatim calls an Italian province or a Swiss district. */
+const PROVINCE = "county";
+
+/**
+ * For "Piacenza" Nominatim answers first with the province, whose middle is in the countryside 23 km from the city.
+ * Whoever types a name that both share means the city; a province alone in the answer stays.
+ */
+function townsFirst(places: NominatimPlace[]): NominatimPlace[] {
+  const [first] = places;
+  if (first?.addresstype !== PROVINCE) return places;
+  const town = places.find((place) => place.addresstype !== PROVINCE && place.name === first.name);
+  return town ? [town, ...places.filter((place) => place !== town)] : places;
+}
+
 /** "Massagno, Ticino": the town and its region. */
 function shortName(place: NominatimPlace): string {
   const a = place.address ?? {};
@@ -55,6 +69,8 @@ interface NominatimPlace {
   lat: string;
   lon: string;
   name?: string;
+  /** "city", "town", "village", "county"… */
+  addresstype?: string;
   address?: {
     city?: string;
     town?: string;

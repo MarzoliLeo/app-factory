@@ -4,10 +4,10 @@ import { Link } from "react-router";
 import type { EventListing } from "../../models/event-listing";
 import { useEventLink } from "../../hooks/use-open-event";
 import { useLocale, useMessages } from "../../hooks/use-messages";
-import { formatDay, formatKm, formatWeekdayDay } from "../../i18n/format";
+import { formatDay, formatWeekdayDay } from "../../i18n/format";
 import { EventActions } from "../events/event-card/event-actions";
 import { EventPhoto } from "../events/event-card/event-photo";
-import { useTravelText } from "../events/event-card/travel";
+import { useDistanceText } from "../events/event-card/travel";
 import { SaveButton } from "../saved/save-button";
 import { MapPanel } from "./map-panel";
 
@@ -24,7 +24,7 @@ type Props = {
 export function EventSheet({ event, saved, onClose }: Props) {
   const t = useMessages();
   const locale = useLocale();
-  const travelText = useTravelText(event.travel);
+  const distanceText = useDistanceText(event);
   const link = useEventLink(event.id);
   return (
     <MapPanel>
@@ -41,7 +41,7 @@ export function EventSheet({ event, saved, onClose }: Props) {
               <span className="block first-letter:uppercase">
                 {event.ongoing ? `${t.until} ${formatDay(event.lastDay, locale)}` : formatWeekdayDay(event.nextDay, locale)}
               </span>
-              {formatKm(event.distanceKm, locale)}, {travelText}
+              <span className="block first-letter:uppercase">{distanceText}</span>
             </p>
           </div>
         </div>

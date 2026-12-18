@@ -200,3 +200,24 @@ export const importRun = sqliteTable(
   (table) => [index("import_run_source_idx").on(table.source, table.startedAt)],
 );
 
+/**
+ * Work on the data that only a person can do for now: a page closed to programs, a legal text to understand. One row
+ * per task, written so that whoever reads it (Leo today, an agent one day) knows why, when and exactly what to do.
+ * The app itself never reads it: `pnpm manual-tasks` lists it.
+ */
+export const manualTask = sqliteTable("manual_task", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  /** Why a program does not do it. An agent must respect this too. */
+  reason: text("reason").notNull(),
+  /** What to do, step by step. */
+  steps: text("steps").notNull(),
+  /** How to know it was done well. */
+  doneWhen: text("done_when").notNull(),
+  /** Null for something to do once. */
+  repeatEveryDays: integer("repeat_every_days"),
+  /** YYYY-MM-DD; null before the first time. */
+  lastDoneOn: text("last_done_on"),
+  /** YYYY-MM-DD; null when there is nothing left to do. */
+  nextDueOn: text("next_due_on"),
+});

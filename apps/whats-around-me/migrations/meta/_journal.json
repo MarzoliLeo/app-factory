@@ -50,6 +50,20 @@
       "when": 1797604041600,
       "tag": "0006_duplicate_index_only_hidden",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797616067636,
+      "tag": "0007_manual_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797616068433,
+      "tag": "0008_first_manual_tasks",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,8 @@ export interface DataSource {
   licenceUrl: string;
   /** What we use it for; the label is translated in app/i18n. */
   usedFor: "events" | "places";
+  /** The source gives the day an event is on the calendar, never how long it lasts. */
+  startDayOnly?: true;
 }
 
 /** Add a line here whenever a new source goes live: the search shows its licence on each event. */
@@ -28,6 +30,15 @@ export const DATA_SOURCES: DataSource[] = [
     usedFor: "events",
   },
   {
+    id: "regional-fairs",
+    name: "Regione Emilia-Romagna, fiere su aree pubbliche",
+    url: "https://wwwservizi.regione.emilia-romagna.it/sagre/",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    usedFor: "events",
+    startDayOnly: true,
+  },
+  {
     id: "openstreetmap",
     name: "© OpenStreetMap contributors (Photon, Nominatim)",
     url: "https://www.openstreetmap.org/copyright",
@@ -43,4 +54,8 @@ export const DATA_SOURCES: DataSource[] = [
  */
 export function eventDataSource(provider: string): DataSource | undefined {
   return DATA_SOURCES.find(({ id }) => provider === id || provider.startsWith(`${id}-`));
+}
+
+export function startDayOnly(provider: string): boolean {
+  return eventDataSource(provider)?.startDayOnly === true;
 }

@@ -72,3 +72,8 @@ export function formatMinutes(minutes: number): string {
 export function formatAlternatives(items: string[], locale: Locale): string {
   return reused(`or:${locale}`, () => new Intl.ListFormat(locale, { style: "long", type: "disjunction" })).format(items);
 }
+
+/** "durata, orari e luogo esatto". */
+export function formatList(items: string[], locale: Locale): string {
+  return reused(`and:${locale}`, () => new Intl.ListFormat(locale, { style: "long", type: "conjunction" })).format(items);
+}

@@ -9,6 +9,7 @@ import { DateSign } from "../event-card/date-sign";
 import { EventActions } from "../event-card/event-actions";
 import { EventPhoto } from "../event-card/event-photo";
 import { EventFacts } from "./event-facts";
+import { MissingDetails } from "./missing-details";
 import { PhotoCredit } from "./photo-credit";
 import { ShareButton } from "./share-button";
 import { SourceLine } from "./source-line";
@@ -65,6 +66,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
             </div>
           </div>
           {event.description && <p className="leading-normal text-muted">{event.description}</p>}
+          <MissingDetails event={event} />
           <EventFacts event={event} />
           <SourceLine source={event.source} />
           {event.image && <PhotoCredit image={event.image} />}

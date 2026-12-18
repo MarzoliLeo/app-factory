@@ -1,12 +1,13 @@
 import { buttonVariants } from "@heroui/react";
 
-import type { EventListing } from "../../../models/event-listing";
+import type { Event } from "../../../models/event";
+import { hasExactPlace } from "../../../models/event-gaps";
 import { useMessages } from "../../../hooks/use-messages";
 import { NavigateIcon } from "../../icons";
 import { directionsUrl } from "../../../models/directions-url";
 
 type Props = {
-  event: Pick<EventListing, "latitude" | "longitude">;
+  event: Pick<Event, "latitude" | "longitude" | "venueName" | "address">;
   /** Extra layout classes, e.g. "flex-1" when the heart stands next to it. */
   className?: string;
 };
@@ -22,7 +23,7 @@ export function EventActions({ event, className = "" }: Props) {
       className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true, className: `h-12.5 text-[1.0625rem] font-bold ${className}` })}
     >
       <NavigateIcon className="size-4.5" />
-      {t.directions}
+      {hasExactPlace(event) ? t.directions : t.directionsToCentre}
     </a>
   );
 }

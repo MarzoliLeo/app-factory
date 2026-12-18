@@ -19,7 +19,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 35 Comuni (Forlì, Piacenza, Riccione, Cento, Bellaria…) | eventi comunali, mostre, teatro | HTML | attiva |
 | [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML | nuova |
 | [Comuni su Lepida](#comuni-per-piattaforma) | Comune | 69 Comuni (Bologna, Faenza, Casalecchio…) | eventi comunali | HTML ¹ | nuova |
-| [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre con data, 174 Comuni | CC BY 4.0; robots.txt chiuso ai programmi: pagina salvata a mano o file dalla Regione | nuova |
+| [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre, 163 Comuni, solo giorno di inizio | pagina salvata a mano (robots.txt chiuso ai programmi) | attiva |
 | [Bollettino Ufficiale](https://bur.regione.emilia-romagna.it/) | Sagre | tutta la regione | calendari annuali: fiere, rievocazioni storiche, carnevali | HTML | nuova |
 | [EmiliaRomagnaCultura](https://www.emiliaromagnacultura.it/) | Cultura | tutta la regione | mostre, teatro, musica, cinema | HTML | nuova |
 | [Visit Romagna](https://www.visitromagna.it/eventi) | Turismo | Romagna, Ferrara | feste, sagre, eventi in riviera | HTML | nuova |

@@ -103,6 +103,9 @@ gli importatori; si pubblica su npm, pubblico (deciso da Leo il 2026-12-13: cont
   esito, messaggio d'errore). Serve agli allarmi (punto 7) e a capire, quando ne arriva uno, se il problema è nuovo o
   cresce da giorni. Una riga per fonte al giorno: le righe più vecchie di 30 giorni si cancellano. (Diversa dalla tabella di log scartata
   da Leo: senza di essa il monitoraggio che Leo vuole non è possibile.)
+- `manual_task`: i lavori sui dati che un programma non può o non deve fare, con motivo, passi, controllo finale e
+  scadenza. È scritta per essere letta da una persona oggi e da un agente domani (`pnpm manual-tasks`). Quando un lavoro
+  è fatto si aggiornano `last_done_on` e `next_due_on`.
 - Più avanti `venue`: luoghi già geolocalizzati, per non chiedere le coordinate a Nominatim (1 richiesta al secondo)
   per ogni evento.
 
@@ -180,6 +183,7 @@ Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:l
   servita: i Comuni pubblicano le coordinate.
 - [ ] **9.7 Ticino**: verifica di Guidle e delle fonti ufficiali; importatori.
 - [x] **9.8a Comuni su Municipium** (2026-12-18): 35 siti, un importatore solo, una fonte per Comune.
+- [x] **9.8b Fiere della Regione** (2026-12-18): elenco salvato a mano, perché il sito è chiuso ai programmi.
 - [ ] **9.8 Fonti senza API** (Pro Loco, comuni, sagre): scelta delle fonti con licenza, rate limit e termini d'uso
   documentati; scraper per piattaforma; Browser Rendering solo dove serve.
 - [ ] **9.9 Agente di correzione**: legge le issue degli allarmi, indaga e propone la correzione in una pull request.
