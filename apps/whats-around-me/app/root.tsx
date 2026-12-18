@@ -13,6 +13,7 @@ import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
 import { createAuthService } from "./services/container";
 import { visitorTimeZone } from "./services/visitor-time-zone";
+import { BROWSER_BAR_COLORS, themeFromCookies } from "./models/theme";
 import { dayIn, TIME_ZONE_UNKNOWN } from "./models/time-zone";
 import { listenForBrowserErrors, reportBrowserError } from "./services/logging/browser-error-reporter";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
@@ -25,14 +26,14 @@ export const links: Route.LinksFunction = () => [
 ];
 
 /**
- * Shared by every page: the language, whether someone is signed in (for the header) and the visitor's today
+ * Shared by every page: the language, the theme (null: the device's), whether someone is signed in (for the header) and the visitor's today
  * (for the date panel: useToday). Without the visitor's time zone every page stops on the error below.
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
   const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
   const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
-  return { locale: await localeFromRequest(request), signedIn: user !== null, today };
+  return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), signedIn: user !== null, today };
 }
 
 /** Opening an event changes only the address: the shared data stays the same. */
@@ -46,14 +47,14 @@ const ARIA_LOCALES: Record<Locale, string> = { it: "it-IT", en: "en-GB" };
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
   const locale: Locale = data?.locale ?? DEFAULT_LOCALE;
+  const theme = data?.theme ?? null;
   return (
-    <html lang={locale}>
+    <html lang={locale} data-theme={theme ?? undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        {/* The browser's bar takes the page's own background (--background in styles/tokens.css). */}
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#121010" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content={BROWSER_BAR_COLORS[theme ?? "light"]} media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content={BROWSER_BAR_COLORS[theme ?? "dark"]} media="(prefers-color-scheme: dark)" />
         <Meta />
         <Links />
       </head>

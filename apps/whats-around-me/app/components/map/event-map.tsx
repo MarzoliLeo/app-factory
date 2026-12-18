@@ -4,8 +4,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
 
+import { shownTheme, useTheme } from "../../hooks/use-theme";
 import type { Coordinates } from "../../models/location";
 import type { EventListing } from "../../models/event-listing";
 import { firstViewBounds } from "./event-points";
@@ -62,6 +63,8 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
   const map = useRef<MapLibreMap | null>(null);
   const createMarker = useRef<((element: HTMLElement) => Marker) | null>(null);
   const [ready, setReady] = useState(false);
+  const theme = useTheme();
+  const drawnTheme = useRef(theme);
   const [pins, setPins] = useState<Pin[]>([]);
   // The map's own event handlers live as long as the map: they read the latest values through these refs.
   const select = useRef(onSelect);
@@ -76,10 +79,10 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
     void import("maplibre-gl").then((maplibre) => {
       if (cancelled || !container.current) return;
       maplibre.setWorkerUrl(workerUrl);
-      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      drawnTheme.current = shownTheme();
       const instance = new maplibre.Map({
         container: container.current,
-        style: dark ? MAP_STYLES.dark : MAP_STYLES.light,
+        style: MAP_STYLES[drawnTheme.current],
         center: [latestCenter.current.longitude, latestCenter.current.latitude],
         zoom: 11,
         maxZoom: MAX_MAP_ZOOM,
@@ -95,26 +98,26 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
 
       instance.on("load", () => {
         // The chosen zone: a soft disc with a dashed edge, under everything else. Its opacity fades in and out.
-        const accent = themeColor("--accent");
+        const colors = ownLayerColors();
         instance.addSource("zone", { type: "geojson", data: NOTHING });
         instance.addLayer({
           id: "zone-fill",
           type: "fill",
           source: "zone",
-          paint: { "fill-color": accent, "fill-opacity": 0.08, "fill-opacity-transition": { duration: 400 } },
+          paint: { ...colors["zone-fill"], "fill-opacity": 0.08, "fill-opacity-transition": { duration: 400 } },
         });
         instance.addLayer({
           id: "zone-edge",
           type: "line",
           source: "zone",
-          paint: { "line-color": accent, "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.7 },
+          paint: { ...colors["zone-edge"], "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.7 },
         });
         instance.addSource("center", { type: "geojson", data: point(latestCenter.current) });
         instance.addLayer({
           id: "center",
           type: "circle",
           source: "center",
-          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": themeColor("--foreground") },
+          paint: { "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, ...colors.center },
         });
         collapseCredits(instance);
         setReady(true);
@@ -131,6 +134,13 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
     };
     // The map is created once; new searches update the pins below.
   }, []);
+
+  // Another theme: the map changes style under the pins, keeping its position, the zone and the searched place.
+  useEffect(() => {
+    if (!ready || drawnTheme.current === theme) return;
+    drawnTheme.current = theme;
+    map.current?.setStyle(MAP_STYLES[theme], { transformStyle: keepOwnLayers });
+  }, [ready, theme]);
 
   // A new search or another distance regroups the events; the same events again (e.g. after saving one) change
   // nothing, so the map stays where the visitor put it. After each zoom the pins are redrawn for the new zoom:
@@ -239,6 +249,26 @@ function point({ latitude, longitude }: Coordinates) {
 
 /** An empty layer: no zone chosen. */
 const NOTHING = { type: "FeatureCollection" as const, features: [] };
+
+/** The colours of what the app draws on the map (the zone and the searched place), by layer, in the current theme. */
+function ownLayerColors() {
+  const accent = themeColor("--accent");
+  return {
+    "zone-fill": { "fill-color": accent },
+    "zone-edge": { "line-color": accent },
+    center: { "circle-stroke-color": themeColor("--foreground") },
+  };
+}
+
+/** A new map style knows nothing of the app's own drawings: they are carried over from the old one, recoloured. */
+function keepOwnLayers(previous: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification {
+  if (!previous) return next;
+  const colors: Record<string, object> = ownLayerColors();
+  const own = previous.layers.filter((layer) => layer.id in colors);
+  const recoloured = own.map((layer) => ({ ...layer, paint: { ...layer.paint, ...colors[layer.id] } }) as typeof layer);
+  const { zone, center } = previous.sources;
+  return { ...next, sources: { ...next.sources, zone, center }, layers: [...next.layers, ...recoloured] };
+}
 
 /** A colour of the app's theme (app/styles/tokens.css), so the map's drawings follow light and dark mode. */
 function themeColor(token: "--foreground" | "--accent"): string {

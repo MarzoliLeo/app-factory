@@ -6,8 +6,9 @@ import { useLocale, useMessages, useSignedIn } from "../../hooks/use-messages";
 import { UserIcon } from "../icons";
 import { ButtonLink } from "../ui/button-link";
 import { LanguageSwitcher } from "./language-switcher";
+import { ThemeButton } from "./theme-button";
 
-/** Top right: one button that opens the account (or sign in / sign up) and the language. */
+/** Top right: one button that opens the account (or sign in / sign up), the language and the light or dark look. */
 export function AccountMenu() {
   const t = useMessages();
   const locale = useLocale();
@@ -38,8 +39,9 @@ export function AccountMenu() {
               </ButtonLink>
             </>
           )}
-          <div className="mt-1 flex items-center justify-between gap-3 border-t border-separator pt-3 pl-1 text-sm font-semibold">
-            {t.languageLabel}
+          <div className="mt-1 flex items-center gap-3 border-t border-separator pt-3 text-sm font-semibold">
+            <ThemeButton />
+            <span className="ml-auto">{t.languageLabel}</span>
             <LanguageSwitcher />
           </div>
         </Popover.Dialog>

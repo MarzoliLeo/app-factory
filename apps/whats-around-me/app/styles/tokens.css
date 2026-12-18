@@ -8,8 +8,8 @@
  *
  * Only the base colours are set here; HeroUI derives hover, soft and field colours from them.
  * Unlayered on purpose, so they win over HeroUI's defaults (which live in a cascade layer).
- * HeroUI switches to dark with a class on <html>; this app follows the system setting instead, so the dark values
- * are repeated under prefers-color-scheme (and under data-theme="dark", to force it).
+ * HeroUI switches to dark with a class on <html>; this app follows the system setting until the visitor picks a theme
+ * (data-theme on <html>), so the dark values are written twice: under prefers-color-scheme and under data-theme="dark".
  */
 
 :root {

@@ -48,7 +48,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 ```
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
-layout          pages/app-shell.tsx    cornice comune: logo e menu account (con la lingua) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
+layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
 ├── /saved        pages/saved.tsx        Salvati (solo con account)
@@ -98,7 +98,7 @@ app/                        codice dell'app (React)
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello dell'evento toccato
 │   ├── forms/              campi email e password, pulsante d'invio
-│   ├── layout/             menu account, selettore lingua, pannello Fonti
+│   ├── layout/             menu account, selettore lingua, pulsante del tema, pannello Fonti
 │   ├── ui/                 piccoli aiuti sopra HeroUI: link con l'aspetto di un pulsante, avvisi, scelte rapide, griglia delle card, selettore a segmenti
 │   └── icons.tsx           tutte le icone
 ├── hooks/                  logica riutilizzabile dei componenti (lingua, account, oggi del visitatore, posizione del telefono)
@@ -233,8 +233,10 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
   Direzione "Vetrina": pagina bianca, foto grandi, e il cartello marrone con la data come unico segno forte; il marrone
   resta per le azioni principali e la scheda attiva.
   Usa i nomi delle variabili di HeroUI (`--background`, `--surface`, `--accent`, `--muted`, `--border`…), così i
-  componenti prendono i nostri colori. Il tema scuro segue il sistema: HeroUI lo cambia solo con la classe `.dark`,
-  quindi i valori scuri sono ripetuti sotto `prefers-color-scheme: dark`.
+  componenti prendono i nostri colori. Il tema segue il sistema finché il visitatore non lo sceglie dal menu account
+  (`hooks/use-theme.ts`). La scelta sta nel cookie `theme` (un anno): la scrive il browser, senza richieste, e il server
+  la mette in `data-theme` su `<html>`, così la pagina non lampeggia nell'altro tema. HeroUI userebbe la classe `.dark`:
+  i valori scuri sono quindi ripetuti sotto `prefers-color-scheme: dark` e sotto `data-theme="dark"`.
 - [app/styles/animations.css](../app/styles/animations.css): tutte le animazioni, spente per chi chiede al sistema di ridurle.
   - la barra di ricerca passa dal centro all'alto con la **View Transitions API** del browser;
   - le card entrano una dopo l'altra; passandoci sopra col mouse la foto si avvicina appena; l'evento aperto usa

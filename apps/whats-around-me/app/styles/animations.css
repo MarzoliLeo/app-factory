@@ -118,6 +118,18 @@
   animation: save-pop 0.35s var(--ease-out-soft) both;
 }
 
+/* Switching between light and dark: the new icon turns into place (the page cross-fades, see use-theme.ts). */
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+}
+
+.theme-icon {
+  animation: theme-icon-in 0.35s var(--ease-out-soft) both;
+}
+
 /* 8. Event pictures: the frame shimmers while downloading, then the picture comes into focus.
    In an open event the picture is slowly drawn closer. */
 @keyframes photo-shimmer {

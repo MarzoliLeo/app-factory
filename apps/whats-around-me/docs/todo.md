@@ -22,6 +22,11 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   [roadmap](roadmap.md)); cosa fare se due eventi si sovrappongono. Oggi un evento salvato ha solo il giorno, senza
   orari, e l'email parte sempre alle 7:00.
 
+## Deciso, senza fretta
+
+- [ ] **Modulo "Segnala il tuo evento"** (decisione di Leo, 2026-12-15): chi organizza inserisce l'evento e ci dà il
+  permesso di usare testi e foto, anche a scopo commerciale. Da decidere: controllo prima della pubblicazione.
+
 ## Prove di Leo (quando vuole)
 
 - [ ] Dal telefono: Salvati, "Ricordamelo" (calendario dell'iPhone, Outlook, email la mattina prima alle 7) ed eventi

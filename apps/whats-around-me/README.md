@@ -12,7 +12,8 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 | [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, cartelle, classi, percorso di una ricerca, limiti della piattaforma, sicurezza |
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
 | [docs/changelog.md](docs/changelog.md) | cosa è cambiato, una riga per cambiamento |
-| [docs/event-sources.md](docs/event-sources.md) | catalogo delle fonti: copertura per zona, licenze, rate limit |
+| [docs/sources/README.md](docs/sources/README.md) | le sorgenti: lista dei siti di eventi, con permessi e stato |
+| [docs/event-sources.md](docs/event-sources.md) | come usiamo le fonti: copertura, geocoding, rate limit |
 | [docs/event-import.md](docs/event-import.md) | importatori degli eventi (fase 9): architettura su Cloudflare, database, allarmi, passi |
 | [docs/accounts-setup.md](docs/accounts-setup.md) | dove sono salvati gli account; Gmail, Google, Microsoft; segreti online |
 | [docs/design-proposals/](docs/design-proposals/) | le proposte di direzione visiva (pagine HTML da aprire nel browser) |
@@ -90,7 +91,7 @@ Con `pnpm dev` avviato, su http://localhost:5173:
 - [ ] **Google / Microsoft**: "Continue with…" nella pagina di accesso (compaiono solo se le chiavi sono in `.dev.vars`).
 - [ ] **Salvati**: con un account, il cuore sull'angolo della card salva l'evento; nella pagina Saved c'è con la foto, e
   "Remind me" offre calendario del telefono, Outlook e promemoria email.
-- [ ] **Tema scuro**: con il sistema operativo in modalità scura.
+- [ ] **Tema**: all'inizio segue il sistema operativo; la luna (o il sole) nel menu account lo cambia subito, mappa compresa, e la scelta resta ricaricando.
 
 Per vedere chi è registrato nel database locale:
 

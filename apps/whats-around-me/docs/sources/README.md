@@ -1,0 +1,225 @@
+# Sorgenti
+
+I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna** e **Ticino**. Controllati il 2026-12-15.
+
+- **Accesso**: `API` · `feed` (iCal, RSS) · `dati` (eventi già strutturati nella pagina) · `HTML` (da leggere dalla pagina).
+- **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
+- Prima di integrarne una: rileggere le condizioni, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
+
+## ✅ Permesso esplicito
+
+Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto hanno spesso una licenza a parte.
+
+### Emilia-Romagna
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Emilia-Romagna Turismo](https://www.visitemiliaromagna.com/it) | Turismo | tutta la regione | fiere, sagre, mostre, Natale | API | attiva |
+| [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 10 Comuni (Lugo e Bassa Romagna, Brescello) | eventi comunali (55 futuri su 3.155) | API | nuova |
+| [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 39 Comuni (Rimini, Forlì, Piacenza, Riccione, Cervia…) | eventi comunali, mostre, teatro | HTML | nuova |
+| [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML | nuova |
+| [Comuni su Lepida](#comuni-per-piattaforma) | Comune | 69 Comuni (Bologna, Faenza, Casalecchio…) | eventi comunali | HTML ¹ | nuova |
+| [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre con data, 174 Comuni | CC BY 4.0; robots.txt chiuso ai programmi: pagina salvata a mano o file dalla Regione | nuova |
+| [Bollettino Ufficiale](https://bur.regione.emilia-romagna.it/) | Sagre | tutta la regione | calendari annuali: fiere, rievocazioni storiche, carnevali | HTML | nuova |
+| [EmiliaRomagnaCultura](https://www.emiliaromagnacultura.it/) | Cultura | tutta la regione | mostre, teatro, musica, cinema | HTML | nuova |
+| [Visit Romagna](https://www.visitromagna.it/eventi) | Turismo | Romagna, Ferrara | feste, sagre, eventi in riviera | HTML | nuova |
+| [Ravenna Turismo](https://www.turismo.ra.it/eventi/) | Turismo | Ravenna | cultura, visite, feste | HTML | nuova |
+
+Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 36 dei 39 Municipium, 9 dei 10 OpenCity; per Lepida controllata solo su Bologna e Faenza.
+
+¹ Pagine disegnate da JavaScript: prima va capito da dove leggono i dati.
+
+### Ticino
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Agenda culturale del Cantone](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale) | Cultura | Ticino, Grigioni italiano | mostre, concerti, teatro, conferenze, laboratori | API | nuova |
+| [MySwitzerland OpenData](https://developer.myswitzerland.io/) | Turismo | Svizzera | grandi eventi, feste, sport | API (chiave) | nuova |
+| [Eventfrog](https://eventfrog.ch/) | Biglietti | Svizzera | feste, concerti, corsi, eventi privati | API (chiave) ² | nuova |
+
+² Vieta di modificare i contenuti e di passarli ad altri.
+
+## 🟡 Nessun divieto trovato
+
+Non vietano in modo chiaro, ma nemmeno autorizzano: prima di usarli conviene scrivere una mail.
+
+### Emilia-Romagna
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Comuni su Plone](#comuni-per-piattaforma) | Comune | 49 Comuni (Parma, Reggio, Imola, Sassuolo…) | eventi comunali, cultura, bambini | API | nuova ³ |
+| [Ferrara Info](https://www.ferrarainfo.com/it/vivi-gli-eventi) | Turismo | Ferrara e provincia | mostre, feste, sagre, Comacchio | API | nuova |
+| [Visit Modena](https://www.visitmodena.it/it/eventi) | Turismo | Modena e provincia | cultura, gusto, motori | API | nuova |
+| [Reggio Emilia Welcome](https://www.reggioemiliawelcome.it/it) | Turismo | Reggio Emilia e provincia | cultura, feste, Appennino | API | nuova |
+| [IF Imola Faenza](https://www.imolafaenza.it/eventi-if/) | Turismo | Imola, Faenza, colline | gusto, motori, ceramica | API | nuova |
+| [Visit Piacenza](https://visitpiacenza.it/) | Turismo | Piacenza e provincia | castelli, gusto, feste | HTML | nuova |
+| [Riviera di Rimini](https://riviera.rimini.it/it) | Turismo | provincia di Rimini | feste, spiaggia, sagre | HTML | nuova |
+| [Visit Rimini](https://www.visitrimini.com/) | Turismo | Rimini | visite, grandi eventi | HTML | nuova |
+| [Riccione](https://riccione.it/eventi-e-festival/) | Turismo | Riccione | concerti, festival, sport | HTML | nuova |
+| [Cervia Turismo](https://www.turismo.comunecervia.it/it) | Turismo | Cervia, Milano Marittima | feste, natura, sport | HTML | nuova |
+| [Turismo Forlivese](https://turismoforlivese.it/it/turismo-forlivese/) | Turismo | Forlì e colline | gusto, cultura | HTML | nuova |
+| [Bagno di Romagna](https://www.bagnodiromagnaturismo.it/) | Turismo | Alto Savio | montagna, feste, terme | HTML | nuova |
+| [Appennino Modenese](https://appenninomodenese.net/) | Turismo | montagna modenese | feste, neve, escursioni | HTML | nuova |
+| [Visit Emilia](https://www.visitemilia.com/eventi) | Turismo | Parma, Piacenza, Reggio | castelli, gusto, Natale | HTML | nuova ⁴ |
+| [Visit San Marino](https://www.visitsanmarino.com/) | Turismo | San Marino | feste medievali, concerti | HTML | nuova |
+| [Cultura Bologna](https://www.culturabologna.it/agenda) | Cultura | Bologna | tutta l'agenda culturale | HTML | nuova |
+| [Musei Bologna](https://www.museibologna.it/) | Musei | Bologna | mostre, visite, laboratori | HTML | nuova |
+| [Flashgiovani](https://www.flashgiovani.it/) | Giovani | Bologna | corsi, musica, opportunità | HTML | nuova |
+| [Ravenna Eventi](https://www.ravennaeventi.net/) | Agenda | Romagna | spettacoli, feste, sagre | HTML | nuova |
+| [Zero](https://zero.eu/it/bologna/) | Agenda | Bologna | serate, concerti, arte | HTML | nuova |
+| [Sagre in Romagna](https://www.sagreinromagna.it/) | Sagre | Romagna | sagre di paese | HTML | nuova |
+| [SoloSagre](https://www.solosagre.it/) | Sagre | Italia | sagre, street food, mercati | HTML | nuova |
+| [Itinerari nel Gusto](https://www.itinerarinelgusto.it/sagre-e-feste/emilia-romagna) | Sagre | Italia | sagre e feste, per provincia | dati | nuova |
+| [Eventi e Sagre](https://www.eventiesagre.it/) | Sagre | Italia | sagre, mercatini, fiere | feed | scartata: molte schede vecchie |
+| [Sagre Autentiche](https://sagreautentiche.it/) | Sagre | Italia | sagre | HTML | nuova |
+| [Sagritaly](https://sagritaly.com/) | Sagre | Italia | sagre | HTML | nuova |
+| [Pro Loco Emilia-Romagna](https://www.prolocoemiliaromagna.it/) | Sagre | tutta la regione | feste delle Pro Loco (pochi eventi online) | HTML | nuova |
+| [Cose di Casa, mercatini](https://www.cosedicasa.com/mercatini/regione/emilia-romagna/mese/dicembre-2026) | Mercatini | Italia | antiquariato, vintage, usato | HTML | nuova |
+| [Fiere del Fumetto](https://www.fieredelfumetto.it/) | Comics | Parma e altre città | fumetti, cosplay, giochi | dati | nuova |
+| [Nerd Show](https://www.nerdshow.it/) | Comics | Bologna | fumetti, cosplay, videogiochi | HTML | nuova |
+| [Riminicomix](https://www.riminicomix.it/) | Comics | Rimini | fumetti, cosplay | HTML | nuova |
+| [Expo Elettronica](https://www.expoelettronica.it/) | Fiere | più città | elettronica, usato, collezionismo | HTML | nuova |
+| [Cesena Fiera](https://www.cesenafiera.com/) | Fiere | Cesena | fiere, saloni | HTML | nuova |
+| [Romagna Fiere](https://www.romagnafiere.it/romagnafiere/) | Fiere | Romagna | vintage, antiquariato, animali | HTML | nuova |
+| [Piacenza Expo](https://www.piacenzaexpo.it/) | Fiere | Piacenza | fiere, collezionismo | HTML | nuova |
+| [Ferrara Expo](https://www.ferraraexpo.com/) | Fiere | Ferrara | fiere | HTML | nuova |
+| [IEG Expo](https://www.iegexpo.it/it/) | Fiere | Rimini | grandi fiere | HTML | nuova |
+| [ERT](https://emiliaromagnateatro.com/) | Teatro | Bologna, Modena, Cesena, Cervia, Vignola | prosa | HTML | nuova |
+| [ATER](https://www.ater.emr.it/it) | Teatro | tutta la regione | stagioni dei piccoli teatri | HTML | nuova |
+| [Teatri di Piacenza](https://teatripiacenza.it/) | Teatro | Piacenza | opera, prosa, concerti | API | nuova |
+| [Teatro Regio](https://teatroregioparma.it/) | Teatro | Parma | opera, concerti | HTML | nuova |
+| [Teatro Due](https://www.teatrodue.org/) | Teatro | Parma | prosa | HTML | nuova |
+| [Teatro Comunale di Modena](https://www.teatrocomunalemodena.it/) | Teatro | Modena | opera, danza, musical | HTML | nuova |
+| [I Teatri](https://www.iteatri.re.it/) | Teatro | Reggio Emilia | opera, danza, prosa | HTML | nuova |
+| [Teatro Comunale di Ferrara](https://www.teatrocomunaleferrara.it/) | Teatro | Ferrara | danza, prosa, famiglie | HTML | nuova |
+| [Teatro Comunale di Bologna](https://www.tcbo.it/) | Teatro | Bologna | opera, sinfonica | HTML | nuova |
+| [Teatro Alighieri](https://www.teatroalighieri.org/) | Teatro | Ravenna | opera, danza, prosa | HTML | nuova |
+| [Ravenna Festival](https://www.ravennafestival.org/) | Musica | Ravenna | concerti, danza | HTML | nuova |
+| [Teatro Galli](https://teatrogalli.it/) | Teatro | Rimini | opera, prosa | HTML | nuova |
+| [Accademia Perduta](https://accademiaperduta.it/) | Teatro | Romagna | prosa, famiglie | HTML | nuova |
+| [Teatro Socjale](https://www.teatrosocjale.it/eventi/) | Musica | Piangipane (RA) | concerti, cene | API | nuova |
+| [Teatro dei Fluttuanti](https://www.teatrodeifluttuanti.com/) | Teatro | Argenta (FE) | prosa, musica | feed | nuova |
+| [Estragon](https://www.estragon.it/it/) | Musica | Bologna | concerti | HTML | nuova |
+| [Unipol Arena](https://www.unipolarena.it/) | Musica | Bologna | grandi concerti, sport | HTML | nuova |
+| [Cineteca di Bologna](https://cinetecadibologna.it/) | Cinema | Bologna | film, rassegne, piazza | HTML | nuova |
+| [Fondazione MAST](https://www.mast.org/) | Cultura | Bologna | mostre, incontri | HTML | nuova |
+| [Fondazione Golinelli](https://www.fondazionegolinelli.it/) | Scienza | Bologna | laboratori, famiglie | HTML | nuova |
+| [Gallerie Estensi](https://gallerie-estensi.beniculturali.it/) | Musei | Modena, Ferrara, Sassuolo | mostre, visite | HTML | nuova |
+| [FAI](https://fondoambiente.it/eventi/) | Cultura | Italia | visite, giornate FAI | HTML | nuova |
+| [CAI Emilia-Romagna](https://organizzazione.cai.it/gr-emilia-romagna/) | Natura | tutta la regione | escursioni, corsi | feed | nuova |
+| [Foreste Casentinesi](https://www.parcoforestecasentinesi.it/it) | Natura | Appennino romagnolo | escursioni guidate | HTML | nuova |
+| [Kid Pass](https://kidpass.it/) | Famiglie | Italia | attività per bambini | HTML | nuova |
+| [Viaggiapiccoli](https://www.viaggiapiccoli.com/) | Famiglie | Emilia-Romagna | weekend con bambini | HTML | nuova |
+| [FIDAL](https://www.fidal.it/calendario.php) | Sport | Italia | corse, atletica | feed | nuova |
+| [UISP](https://www.uisp.it/emiliaromagna/) | Sport | tutta la regione | camminate, tornei, corsi | HTML | nuova |
+| [Running.life](https://running.life/calendario-camminate/italia/emilia-romagna) | Sport | Europa | camminate, corse | dati | nuova |
+| [GoTrail](https://gotrail.run/calendario-trail/italia/emilia-romagna) | Sport | Europa | trail | dati | nuova |
+| [ASI](https://asifed.it/eventi/) | Motori | Italia | raduni di auto e moto d'epoca | HTML | nuova |
+| [ART-ER](https://www.art-er.it/eventi/) | Formazione | tutta la regione | innovazione, impresa, incontri | HTML | nuova |
+
+³ L'API è aperta, ma quasi nessuno di questi Comuni dichiara la licenza: da chiedere o confermare (Imola: CC BY-SA).
+
+⁴ Due pagine che si contraddicono: le note legali dicono CC BY, la pagina copyright vieta la riproduzione.
+
+### Ticino
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [ticino.ch](https://www.ticino.ch/it/cosa-fare/eventi) | Turismo | tutto il Ticino | feste, sagre, concerti, sport | HTML | nuova |
+| [Ascona-Locarno](https://www.ascona-locarno.com/cosa-fare/eventi) | Turismo | Locarnese, valli | festival, mercati, feste | HTML | nuova |
+| [Bellinzona e Valli](https://www.bellinzonaevalli.ch/) | Turismo | Bellinzonese, Blenio, Leventina | castelli, carnevali, montagna | HTML | nuova |
+| [Mendrisiotto Turismo](https://www.mendrisiottoturismo.ch/) | Turismo | Mendrisiotto | sagre, vino, visite | HTML | nuova |
+| [Guidle](https://www.guidle.com/it/eventi) | Agenda | Svizzera | eventi di Comuni e associazioni | HTML, dati con contratto | nuova |
+| [tio.ch Agenda](https://www.tio.ch/agenda) | Agenda | tutto il Ticino | spettacoli, mostre, feste, per giorno | HTML | nuova |
+| [inagenda.ch](https://inagenda.ch) | Agenda | tutto il Ticino | eventi inseriti dagli organizzatori; alimenta tio.ch, laRegione e altre tre testate | accordo da chiedere | nuova |
+| [Ticinoperbambini](https://www.ticinoperbambini.ch/) | Famiglie | tutto il Ticino | attività per bambini e ragazzi | HTML | nuova |
+| [Comuni ticinesi, stessa piattaforma](#comuni-per-piattaforma) | Comune | 18 siti provati (Bellinzona, Ascona, Biasca…) | eventi comunali, mercati | HTML | nuova |
+| [Chiasso](https://www.chiasso.ch/) | Comune | Chiasso | eventi comunali | HTML | nuova |
+| [Centro Culturale Chiasso](https://www.centroculturalechiasso.ch/) | Teatro | Chiasso | teatro, mostre, jazz | HTML | nuova |
+| [Teatro Sociale](https://www.teatrosociale.ch/) | Teatro | Bellinzona | prosa, famiglie | HTML | nuova |
+| [Teatro di Locarno](https://www.teatrodilocarno.ch/) | Teatro | Locarno | prosa | HTML | nuova |
+| [OSI](https://www.osi.swiss/) | Musica | Lugano | concerti sinfonici | HTML | nuova |
+| [Conservatorio](https://www.conservatorio.ch/it) | Musica | Lugano | concerti, spesso gratuiti | HTML | nuova |
+| [JazzAscona](https://www.jazzascona.ch/) | Musica | Ascona | festival jazz | HTML | nuova |
+| [Rabadan](https://rabadan.ch/) | Feste | Bellinzona | carnevale | HTML | nuova |
+| [Biglietteria.ch](https://biglietteria.ch/) | Biglietti | Ticino | teatro, concerti, sport | HTML | nuova |
+| [Petzi](https://www.petzi.ch/it/) | Musica | Svizzera | concerti nei club | HTML | nuova |
+| [Fiera del Fumetto](https://www.fieradelfumetto.ch/) | Comics | Luganese | fumetti, cosplay | HTML | nuova |
+| [Fortezza di Bellinzona](https://fortezzabellinzona.ch/) | Cultura | Bellinzona | castelli, rievocazioni, mostre | dati | nuova |
+| [Monte Verità](https://www.monteverita.org/it/eventi) | Cultura | Ascona | conferenze, mostre | HTML | nuova |
+| [Museo in Erba](https://museoinerba.com/) | Famiglie | Lugano | laboratori d'arte | API | nuova |
+| [L'ideatorio](https://ideatorio.usi.ch/) | Scienza | Lugano | scienza per famiglie | HTML | nuova |
+| [SUPSI](https://www.supsi.ch/eventi) | Formazione | Ticino | conferenze, corsi | HTML | nuova |
+| [CAS Ticino](https://casticino.ch/) | Natura | Ticino | gite, montagna | HTML | nuova |
+| [Pro Natura Ticino](https://www.pronatura-ti.ch/it) | Natura | Ticino | escursioni, natura | HTML | nuova |
+| [ASTi](https://www.asti-ticino.ch/asti-new/) | Sport | Ticino | corse, staffette, orientamento | HTML | nuova |
+| [Ticinowine](https://ticinowine.ch/) | Gusto | Ticino | cantine aperte, degustazioni | HTML | nuova |
+
+## 🟠 Solo con permesso o uso non commerciale
+
+Oggi l'app non guadagna; con pubblicità o abbonamenti queste sarebbero da togliere, salvo accordi.
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Città di Lugano](https://www.lugano.ch/) | Comune | Lugano | eventi comunali | HTML, uso non commerciale | nuova |
+| [Città di Locarno](https://www.locarno.ch/) | Comune | Locarno | eventi comunali | HTML, su richiesta e non commerciale | nuova |
+| [USI](https://www.usi.ch/it/notizie-eventi/eventi) | Formazione | Lugano, Mendrisio | conferenze, incontri | HTML, uso non commerciale | nuova |
+| [Ticketmaster](https://developer.ticketmaster.com/) | Biglietti | Italia e Svizzera da provare | concerti, teatro, sport | API (chiave); il sito vieta la copia | nuova |
+
+## ⛔ Vietano l'uso
+
+Non si importano senza un accordo scritto: gli stessi eventi si prendono da chi li organizza (Comune, teatro, fiera).
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [BolognaToday, CesenaToday, RavennaToday…](https://citynews.it/termini-servizio) | Giornale | capoluoghi emiliano-romagnoli | agenda cittadina | vietati scraper e robot | scartata |
+| [Bologna Welcome](https://www.bolognawelcome.com/it/informazioni/condizioni-di-utilizzo) | Turismo | Bologna e provincia | tutti gli eventi | vietata l'estrazione non autorizzata | scartata |
+| [Virgilio](https://info.virgilio.it/note-legali/) | Agenda | Italia | eventi per città | vietata l'estrazione di dati | scartata |
+| [Il Tacco di Bacco](https://iltaccodibacco.it/condizioni/) | Agenda | Italia | spettacoli, mostre, feste | solo uso personale | scartata |
+| [AllEvents](https://allevents.in/conditions) | Agenda | mondo | eventi di ogni tipo | vietato lo scraping | scartata |
+| [2night](https://www.2night.it/o/disclaimer.html) | Agenda | Italia | serate, locali | vietata la riproduzione | scartata |
+| [Akiclub](https://www.akiclub.it/termini-di-servizio/) | Comics | Italia | fiere del fumetto, cosplay | vietata la copia | scartata |
+| [Songkick](https://www.songkick.com/info/terms) | Musica | mondo | concerti | vietata la ripubblicazione | scartata |
+| [Locomotiv Club](https://www.locomotivclub.it/) | Musica | Bologna | concerti | vietato lo scraping | scartata |
+| [TicketOne](https://www.ticketone.it/help/terms/) | Biglietti | Italia | concerti, teatro, sport | vietati gli accessi automatici | scartata |
+| [BolognaFiere, ModenaFiere](https://bolognafiere.it/disclaimer/) | Fiere | Bologna, Modena | fiere | vietata la copia | scartata |
+| [Fiere di Parma](https://www.fiereparma.it/note-legali/) | Fiere | Parma | fiere, Mercanteinfiera | vietata la copia | scartata |
+| [Autodromo di Imola](https://www.autodromoimola.it/termini-e-condizioni-di-utilizzo/) | Motori | Imola | gare, concerti | vietata la ripubblicazione | scartata |
+| [Parks.it](https://www.parks.it/), [Parchi Romagna](https://www.parchiromagna.it/), [Parchi Bologna](https://www.enteparchi.bo.it/), [Parco Appennino](https://www.parcoappennino.it/) | Natura | parchi | escursioni guidate | robots.txt chiuso ai programmi | scartata |
+| Castenaso, Pianoro, Malalbergo, Baricella, Misano Adriatico | Comune | 5 Comuni | eventi comunali | vietato lo scraping | scartata |
+| [luganoeventi.ch](https://luganoeventi.ch/it/termini-condizioni/) | Agenda | Lugano | agenda della città, LongLake | vietato senza licenza scritta | scartata |
+| [Lugano Region](https://www.luganoregion.com/it/corporate/legale) | Turismo | Luganese | feste, mercati, gite | diritti riservati, anche sulla banca dati | scartata |
+| [laRegione](https://www.laregione.ch/impressum) | Giornale | Ticino | agenda | serve consenso esplicito | scartata |
+| [Città di Mendrisio](https://mendrisio.ch/home.html) | Comune | Mendrisio | eventi comunali | serve consenso scritto | scartata |
+
+## ❔ Da verificare
+
+Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun modo ufficiale di cercare gli eventi.
+
+| Sito | Categoria | Zona | Contenuti | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Eventbrite](https://www.eventbrite.it/d/italy--bologna/events/) | Biglietti | mondo | corsi, incontri, feste | ricerca pubblica tolta dall'API | nuova |
+| [Meetup](https://www.meetup.com/it-it/) | Incontri | mondo | gruppi, hobby, lingue | condizioni da leggere | nuova |
+| [DICE](https://dice.fm/browse/bologna) | Musica | Bologna, Milano | concerti, club | condizioni da leggere | nuova |
+| [Resident Advisor](https://ra.co/events/it/bologna) | Musica | mondo | musica elettronica | rifiuta i programmi | nuova |
+| [Bandsintown](https://www.bandsintown.com/) | Musica | mondo | concerti | rifiuta i programmi | nuova |
+| [Vivaticket](https://www.vivaticket.com/it) | Biglietti | Italia | teatro, mostre, fiere | condizioni da leggere | nuova |
+| [Ticketcorner](https://www.ticketcorner.ch/) | Biglietti | Svizzera | concerti, spettacoli, sport | condizioni da leggere | nuova |
+| [AnimeClick](https://www.animeclick.it/fiere) | Comics | Italia | fiere, cosplay | rifiuta i programmi | nuova |
+| [LAC](https://www.luganolac.ch/), [MASI](https://www.masilugano.ch/) | Cultura | Lugano | teatro, concerti, mostre | rifiutano i programmi (molti eventi sono già nell'agenda del Cantone) | nuova |
+| [Locarno Film Festival](https://www.locarnofestival.ch/) | Cinema | Locarno | festival, rassegne | rifiuta i programmi | nuova |
+
+## Comuni per piattaforma
+
+I Comuni emiliano-romagnoli sono 328. Quelli sulla stessa piattaforma si leggono con lo stesso importatore.
+
+- **Plone** (49): Argelato, Bastiglia, Bentivoglio, Bibbiano, Bomporto, Borgo Tossignano, Budrio, Campegine, Camposanto, Canossa, Casalfiumanese, Castel Maggiore, Castel del Rio, Castelfranco Emilia, Castello d'Argile, Cavezzo, Cavriago, Dozza, Finale Emilia, Fiorano Modenese, Fontanelice, Formigine, Frassinoro, Galliera, Gattatico, Imola, Maranello, Medolla, Mirandola, Montecchio Emilia, Montefiorino, Mordano, Nonantola, Novellara, Palagano, Parma, Pieve di Cento, Ravarino, Reggio nell'Emilia, Rolo, Russi, San Cesario sul Panaro, San Giorgio di Piano, San Pietro in Casale, San Polo d'Enza, San Possidonio, San Prospero, Sant'Ilario d'Enza, Sassuolo.
+- **OpenCity** (10): Alfonsine, Bagnacavallo, Bagnara di Romagna, Brescello, Conselice, Cotignola, Fusignano, Lugo, Massa Lombarda, Sant'Agata sul Santerno.
+- **Municipium** (39): Alta Val Tidone, Baiso, Bellaria-Igea Marina, Borghi, Cadeo, Calendasco, Casalgrande, Castel San Giovanni, Castell'Arquato, Castellarano, Cattolica, Cento, Cervia, Comacchio, Cortemaggiore, Fontevivo, Forlì, Gambettola, Gatteo, Gossolengo, Gragnano Trebbiense, Gualtieri, Molinella, Monchio delle Corti, Piacenza, Piozzano, Reggiolo, Riccione, Rimini, Rio Saliceto, Rivergaro, Roccabianca, Rottofreno, Rubiera, San Mauro Pascoli, Sarmato, Scandiano, Tizzano Val Parma, Viano.
+- **WordPress** (59): Albinea, Alto Reno Terme, Bagno di Romagna, Bondeno, Campagnola Emilia, Campogalliano, Carpi, Carpineti, Casina, Castel di Casio, Cesena, Collecchio, Copparo, Coriano, Correggio, Fabbrico, Fanano, Felino, Fidenza, Fontanellato, Goro, Guastalla, Jolanda di Savoia, Lagosanto, Lama Mocogno, Luzzara, Masi Torello, Mercato Saraceno, Mesola, Mondaino, Montechiarugolo, Montefiore Conca, Montiano, Pavullo nel Frignano, Poggio Renatico, Pontenure, Poviglio, Quattro Castella, Ravenna, Riva del Po, Sala Baganza, Saludecio, San Clemente, San Martino in Rio, San Secondo Parmense, Sarsina, Serramazzoni, Soliera, Terre del Reno, Toano, Traversetolo, Tresignana, Ventasso, Verghereto, Verucchio, Vetto, Vezzano sul Crostolo, Villa Minozzo, Voghiera.
+- **Lepida** (69): Albareto, Anzola dell'Emilia, Bedonia, Bertinoro, Bologna, Bore, Borgo Val di Taro, Brisighella, Calderara di Reno, Calestano, Camugnano, Casalecchio di Reno, Casola Valsenio, Castel Bolognese, Castel d'Aiano, Castelnuovo Rangone, Castelvetro di Modena, Castiglione dei Pepoli, Castrocaro Terme e Terra del Sole, Civitella di Romagna, Colorno, Compiano, Corniglio, Crevalcore, Dovadola, Faenza, Forlimpopoli, Fornovo di Taro, Gaggio Montano, Galeata, Grizzana Morandi, Guiglia, Langhirano, Marano sul Panaro, Marzabotto, Meldola, Modigliana, Monte San Pietro, Montese, Monzuno, Neviano degli Arduini, Noceto, Palanzano, Pellegrino Parmense, Portico e San Benedetto, Predappio, Premilcuore, Riolo Terme, Rocca San Casciano, Sala Bolognese, Salsomaggiore Terme, San Benedetto Val di Sambro, San Giovanni in Persiceto, Sant'Agata Bolognese, Santa Sofia, Savignano sul Panaro, Sissa Trecasali, Solarolo, Spilamberto, Tornolo, Torrile, Tredozio, Valmozzola, Valsamoggia, Varsi, Vergato, Vignola, Zocca, Zola Predosa.
+- **Altre piattaforme** (62): Agazzano, Alseno, Argenta, Bagnolo in Piano, Bardi, Berceto, Besenzone, Bettola, Bobbio, Boretto, Busseto, Cadelbosco di Sopra, Caorso, Castel San Pietro Terme, Casteldelci, Castelnovo di Sotto, Cerignale, Cesenatico, Coli, Corte Brugnatella, Farini, Ferrara, Ferriere, Fiscaglia, Fiumalbo, Gazzola, Gropparello, Longiano, Medesano, Medicina, Minerbio, Monghidoro, Montecreto, Morciano di Romagna, Morfasso, Novafeltria, Ostellato, Ottone, Pianello Val Tidone, Pievepelago, Podenzano, Polesine Zibello, Polinago, Ponte dell'Olio, Portomaggiore, Riolunato, Roncofreddo, San Giorgio Piacentino, San Leo, San Pietro in Cerro, Sant'Agata Feltria, Savignano sul Rubicone, Sestola, Solignano, Soragna, Sorbolo Mezzani, Talamello, Terenzo, Travo, Vernasca, Vigolzone, Zerba.
+- **Vietano lo scraping** (5): Baricella, Castenaso, Malalbergo, Misano Adriatico, Pianoro.
+- **Da trovare o non raggiungibili** (35): Borgonovo Val Tidone, Carpaneto Piacentino, Castel Guelfo di Bologna, Castelnovo ne' Monti, Castelvetro Piacentino, Codigoro, Concordia sulla Secchia, Fiorenzuola d'Arda, Gemmano, Granarolo dell'Emilia, Lesignano de' Bagni, Lizzano in Belvedere, Loiano, Lugagnano Val d'Arda, Maiolo, Modena, Montegridolfo, Monterenzio, Montescudo-Monte Colombo, Monticelli d'Ongina, Novi di Modena, Ozzano dell'Emilia, Pennabilli, Poggio Torriana, Prignano sulla Secchia, San Felice sul Panaro, San Giovanni in Marignano, San Lazzaro di Savena, Santarcangelo di Romagna, Sasso Marconi, Sogliano al Rubicone, Varano de' Melegari, Vigarano Mainarda, Villanova sull'Arda, Ziano Piacentino.
+
+Ticino, stessa piattaforma: Agno, Arbedo-Castione, Ascona, Balerna, Bellinzona, Biasca, Bioggio, Capriasca, Collina d'Oro, Faido, Gambarogno, Losone, Massagno, Minusio, Morcote, Muralto, Tenero-Contra, Vezia. Gli altri Comuni ticinesi sono da controllare.
