@@ -127,6 +127,7 @@ test("the map shows every event of the search, on the same place as the Events t
   await pin.click();
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
+  await expect(page.locator(".event-sheet").getByText("See all details")).toBeVisible();
   // Tapping the event in the panel opens it whole, as in the list; closing it goes back to the map and its panel.
   await page.locator(".event-sheet").getByRole("link", { name: title ?? "" }).click();
   const event = page.getByRole("dialog", { name: title ?? "" });
@@ -154,6 +155,29 @@ test("the map shows every event of the search, on the same place as the Events t
   await expect(mapCount).toHaveText(`${count} events on the map`);
 });
 
+test("on a computer, a pin opens the whole event at once, and a button brings back the starting view", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await signIn(page);
+
+  await page.goto("/map?q=Cesena");
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  const startingPins = await page.locator(".event-pin").count();
+  await page.getByRole("button", { name: /events close together/ }).first().click();
+  await expect.poll(() => page.locator(".event-pin").count()).toBeGreaterThan(startingPins);
+
+  const pin = await pinInView(page);
+  const title = (await pin.getAttribute("aria-label")) ?? "";
+  await pin.click();
+  const event = page.getByRole("dialog", { name: title });
+  await expect(event.getByText(/^Information adapted from/)).toBeVisible();
+  await expect(page.locator(".event-sheet")).toHaveCount(0);
+  await event.getByRole("button", { name: "Back to events" }).click();
+  await expect(event).toBeHidden();
+
+  await page.getByRole("button", { name: "Back to the starting view" }).click();
+  await expect.poll(() => page.locator(".event-pin").count()).toBe(startingPins);
+});
+
 /** A single event's pin inside the visible part of the map (the others are drawn, but clipped by its frame). */
 async function pinInView(page: Page) {
   const frame = (await page.locator(".map-frame").boundingBox())!;
@@ -171,6 +195,22 @@ async function eventsOnPins(page: Page) {
   return counts.reduce((sum, n) => sum + n, 0);
 }
 
+/** The session of the first sign-in, reused: signing in again and again would hit the limit of attempts per minute. */
+let session: Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>> | null = null;
+
+async function signIn(page: Page) {
+  if (session) {
+    await page.context().addCookies(session);
+    return;
+  }
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  session = await page.context().cookies();
+}
+
 async function signUp(page: Page) {
   await page.goto("/sign-up");
   await page.getByLabel("Email").fill(email);
@@ -184,11 +224,7 @@ async function signUp(page: Page) {
 
 test("on a computer, the buttons of saved events side by side line up, whatever the title and with a reminder open", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 });
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await signIn(page);
 
   await page.goto(`/?q=Cesena&from=${localDay(3)}&to=${localDay(5)}`);
   for (const index of [0, 1]) {

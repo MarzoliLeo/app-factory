@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { useLocation, type ShouldRevalidateFunctionArgs } from "react-router";
+import { useLocation, useNavigate, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/map";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -26,6 +26,8 @@ import { visitorTimeZone } from "../services/visitor-time-zone";
 import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
 import type { EventListing } from "../models/event-listing";
+import { eventHash } from "../models/event-address";
+import { useWideScreen } from "../hooks/use-wide-screen";
 
 // MapLibre (~310 KB compressed) is downloaded only when someone opens the map, and only by the browser:
 // on the server the map is never drawn, so the build leaves it out of the Worker (import.meta.env.SSR is fixed at build).
@@ -66,13 +68,17 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const t = useMessages();
   const hydrated = useHydrated();
   const next = usePageLoading();
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Events sharing one spot, listed in a panel after their group pin is tapped.
   const [group, setGroup] = useState<EventListing[] | null>(null);
   const choose = (id: string | null) => {
     setSelectedId(id);
     setGroup(null);
+    // On a computer a pin opens the whole event at once; on a phone first the short panel (EventSheet).
+    if (id && wide) navigate({ pathname, search, hash: eventHash(id) }, { state: { openedHere: true }, preventScrollReset: true });
   };
   // The zone the visitor focuses on. It stays across searches: it is how far they want to go.
   const [distance, setDistance] = useState<MapDistance | null>(null);
@@ -110,7 +116,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
           </Suspense>
         )}
         {(!hydrated || searching) && <MapLoading />}
-        {selected && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
+        {selected && !wide && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
         {!selected && group && <EventGroupSheet events={group} onChoose={choose} onClose={() => choose(null)} />}
       </div>
 

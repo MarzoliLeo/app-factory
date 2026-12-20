@@ -7,6 +7,7 @@ import { useLocale, useMessages } from "../../hooks/use-messages";
 import { formatDay, formatWeekdayDay } from "../../i18n/format";
 import { EventActions } from "../events/event-card/event-actions";
 import { EventPhoto } from "../events/event-card/event-photo";
+import { ChevronRightIcon } from "../icons";
 import { useDistanceText } from "../events/event-card/travel";
 import { SaveButton } from "../saved/save-button";
 import { MapPanel } from "./map-panel";
@@ -18,8 +19,9 @@ type Props = {
 };
 
 /**
- * The event of the tapped pin, in short: picture, title, day and distance, Directions and the heart.
- * Tapping the picture or the text opens the whole event (EventDetails), the same window as in the list.
+ * On a phone, the event of the tapped pin in short: picture, title, day and distance, "Vedi tutti i dettagli",
+ * Directions and the heart. Tapping the picture or the text opens the whole event (EventDetails), as in the list.
+ * On a computer there is room for the whole event at once: the map page opens it directly.
  */
 export function EventSheet({ event, saved, onClose }: Props) {
   const t = useMessages();
@@ -43,6 +45,10 @@ export function EventSheet({ event, saved, onClose }: Props) {
               </span>
               <span className="block first-letter:uppercase">{distanceText}</span>
             </p>
+            <span className="flex items-center gap-0.5 text-sm font-semibold text-accent-soft-foreground">
+              {t.map.allDetails}
+              <ChevronRightIcon className="size-4" />
+            </span>
           </div>
         </div>
         <div className="flex gap-2.5 p-3.5">

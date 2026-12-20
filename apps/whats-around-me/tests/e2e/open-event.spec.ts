@@ -78,3 +78,39 @@ test("closing an event leaves the list as it was, without drawing it again", asy
 async function firstTitle(page: Page): Promise<string> {
   return (await page.locator(".event-card h3").first().textContent()) ?? "";
 }
+
+test("a shared event opens on this website, also for a visitor whose list stops before it", async ({ page }) => {
+  // An event already running comes after all the dated ones: beyond the ten an anonymous visitor sees.
+  await page.goto("/?q=Cesena");
+  await expect(page.locator(".event-card").first()).toBeVisible();
+  await expect(page.locator(".event-card", { hasText: "Exhibition already on 2" })).toHaveCount(0);
+
+  await page.goto("/?q=Cesena&event=e2e%3Arunning-2#event/e2e%3Arunning-2");
+  await expect(page.getByRole("dialog", { name: "Exhibition already on 2" })).toBeVisible();
+});
+
+test("the arrow in the corner brings a long list back to the search", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  const arrow = page.getByRole("button", { name: "Back to top" });
+  // Hidden it only fades out (and cannot be reached): its frame says whether it is shown.
+  const frame = page.locator(".back-to-top");
+  await expect(page.locator(".event-card").first()).toBeVisible();
+  // The arrow answers only once React has started.
+  await page.waitForLoadState("networkidle");
+  await expect(frame).toHaveAttribute("data-shown", "false");
+  await page.evaluate("window.scrollTo(0, 2500)");
+  await expect(frame).toHaveAttribute("data-shown", "true");
+  await arrow.click();
+  await expect.poll(() => page.evaluate("window.scrollY")).toBe(0);
+});
+
+test("a long description shows its first lines, and Show more opens the rest", async ({ page }) => {
+  await page.goto("/?q=Cesena&event=e2e%3Arunning-1#event/e2e%3Arunning-1");
+  const event = page.getByRole("dialog", { name: "Exhibition already on 1" });
+  const text = event.getByText(/^Una mostra di prova/);
+  const closed = (await text.boundingBox())!.height;
+  await event.getByRole("button", { name: "Show more" }).click();
+  await expect.poll(async () => (await text.boundingBox())!.height).toBeGreaterThan(closed * 2);
+  await event.getByRole("button", { name: "Show less" }).click();
+  await expect.poll(async () => (await text.boundingBox())!.height).toBeLessThan(closed + 2);
+});

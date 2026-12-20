@@ -13,3 +13,19 @@ export function eventHash(id: string): string {
 export function onlyEventChanges(from: Address, to: Address): boolean {
   return from.pathname === to.pathname && from.search === to.search && from.hash !== to.hash;
 }
+
+/** The search parameter that names a shared event, so the server includes it even beyond the visitor's limit. */
+export const SHARED_EVENT_PARAM = "event";
+
+/**
+ * The address to share an event: the Events page with the same search and dates, the event named in the search (read
+ * by the server) and in the hash (opened by the browser). From the map too: the map needs an account, the list does not.
+ */
+export function sharedEventUrl(current: { origin: string; search: string }, id: string): string {
+  const url = new URL("/", current.origin);
+  const params = new URLSearchParams(current.search);
+  params.set(SHARED_EVENT_PARAM, id);
+  url.search = params.toString();
+  url.hash = eventHash(id);
+  return url.toString();
+}

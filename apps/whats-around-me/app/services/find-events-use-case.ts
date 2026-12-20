@@ -43,6 +43,8 @@ export class FindEventsUseCase {
     request: PlaceRequest,
     range: DayRange,
     limit: number = FindEventsUseCase.ANONYMOUS_LIMIT,
+    /** A shared event: always among the visible ones, so the link opens it also beyond the limit. */
+    sharedId: string | null = null,
   ): Promise<FindEventsResult> {
     let location: Location | null;
     try {
@@ -54,11 +56,12 @@ export class FindEventsUseCase {
     if (!location) return { status: "place-not-found" };
 
     const { listings, failedProviders } = await this.events.findNear(location, range, request.language);
+    const visible = withShared(listings, limit, sharedId);
     return {
       status: "found",
       location,
-      visible: listings.slice(0, limit),
-      hiddenCount: Math.max(0, listings.length - limit),
+      visible,
+      hiddenCount: listings.length - visible.length,
       incomplete: failedProviders.length > 0,
       failedProviders,
     };
@@ -73,4 +76,12 @@ export class FindEventsUseCase {
     const { latitude, longitude, language } = request;
     return this.geocoder.reverse(latitude, longitude, language).catch(() => ({ name: "", latitude, longitude }));
   }
+}
+
+/** The first `limit` events; a shared event further down takes the last place, in its own position by date. */
+function withShared(listings: EventListing[], limit: number, sharedId: string | null): EventListing[] {
+  const first = listings.slice(0, limit);
+  const shared = sharedId ? listings.find((listing) => listing.id === sharedId) : undefined;
+  if (!shared || first.includes(shared)) return first;
+  return listings.filter((listing) => listing === shared || first.slice(0, limit - 1).includes(listing));
 }

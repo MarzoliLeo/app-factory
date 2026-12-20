@@ -12,7 +12,15 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 - [ ] **Immagini nostre al posto di quelle delle fonti** (decisione di Leo, 2026-12-14): le foto delle fonti non si
   possono usare per scopi commerciali. Basta cambiare da dove arriva `event.image`: lista, card e mappa la leggono già
-  tutte da lì (`EventPhoto`).
+  tutte da lì (`EventPhoto`). Leo, 2026-12-21: nessuna card deve restare senza immagine; ha ChatGPT Pro fino al
+  17 gennaio circa per generarne molte, divise per tipo di evento. Proposta in attesa del sì di Leo (dove salvarle,
+  come sceglierle per ogni evento).
+- [ ] **Luogo dei Comuni senza coordinate** (da decidere con Leo): alcune pagine (es. Cento, "Piazza Guercino") hanno il
+  luogo scritto ma non la mappa, e oggi l'importatore lo perde. Strade: trovare le coordinate dal nome con Nominatim
+  (1 richiesta al secondo, ricordate in KV), oppure un campo nel contratto che dica "coordinate approssimate".
+- [ ] **Prezzo d'ingresso e descrizioni più lunghe di 1000 caratteri** (da decidere con Leo): servono campi nuovi nel
+  contratto (versione 1.1, da pubblicare su npm con l'account dell'app) e nel database. Emilia-Romagna Turismo ha un
+  campo `ticketing`; i Comuni la sezione "Costo".
 
 
 ## Idee da valutare (non decise)
@@ -55,7 +63,8 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps` (2026-12-21) |
+| Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
 | Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso, pulizia del database alle 06:00 UTC; in `wrangler.json`, online dal 2026-12-14 |

@@ -12,6 +12,7 @@ import { ChevronDownIcon } from "../icons";
 import { InfoTip } from "../info-tip";
 import { ButtonLink } from "../ui/button-link";
 import { cardGrid } from "../ui/card-grid";
+import { BackToTop } from "./back-to-top";
 import { DayFilter } from "./day-filter";
 import { EventCard } from "./event-card/event-card";
 import { EventDetails } from "./event-details/event-details";
@@ -114,6 +115,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
         </div>
       )}
       {hiddenCount > 0 && <SignUpTeaser hiddenCount={hiddenCount} index={events.length} />}
+      <BackToTop />
       <EventDetails event={openEvent} saved={openEvent !== null && savedIds.includes(openEvent.id)} onClose={closeEvent} />
     </section>
   );

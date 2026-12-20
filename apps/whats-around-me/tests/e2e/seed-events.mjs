@@ -5,6 +5,8 @@ import { writeFileSync } from "node:fs";
 
 import { localDay } from "./local-day.mjs";
 
+// A description much longer than the four lines an open event shows before "Show more", in two paragraphs.
+const LONG_TEXT = `${"Una mostra di prova con un testo lungo. ".repeat(12)}\n\n${"Il secondo paragrafo racconta il resto. ".repeat(6)}`;
 const PICTURE = "https://d2fg1aan4gy9m1.cloudfront.net/ert/images/6764/conversions/Sant%27Agata-Feltria-%28RN%29-Mercatini-di-Natale-webp.webp";
 const CESENA = { latitude: 44.139, longitude: 12.246 };
 
@@ -54,7 +56,7 @@ const image = { url: PICTURE, width: 1920, height: 1080, credit: "Archivio di pr
 const rows = events.map((event) => {
   const translations = { en: { title: event.english, description: null, url: null, openingHours: null } };
   const values = [
-    `e2e:${event.id}`, "e2e", null, event.title, "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
+    `e2e:${event.id}`, "e2e", null, event.title, event.id === "running-1" ? LONG_TEXT : "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
     null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
     event.image ? JSON.stringify(image) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
   ];

@@ -6,6 +6,7 @@ import { useMessages } from "../../../hooks/use-messages";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
 import { besideSign, EventCover } from "./event-cover";
+import { PinIcon } from "../../icons";
 import { useDistanceText } from "./travel";
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
 };
 
 /**
- * One event in the list: the picture with the date sign and the heart, then title, category, distance and time.
+ * One event in the list: the picture with the date sign and the heart, then title, where it is, category and distance.
  * The whole card opens the event (EventDetails): the title's link covers it, and the heart sits above that link,
  * so tapping the heart saves without opening.
  */
@@ -29,6 +30,7 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
   const t = useMessages();
   const distanceText = useDistanceText(event);
   const link = useEventLink(event.id);
+  const place = [event.venueName, event.address].filter(Boolean).join(", ");
 
   return (
     <article className="event-card relative content-start" style={{ "--index": index } as React.CSSProperties}>
@@ -37,12 +39,18 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           <SaveButton event={event} day={day} saved={saved} onPhoto />
         </div>
       </EventCover>
-      <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
+      <div className={`grid min-h-16 min-w-0 content-start gap-1 ${besideSign}`}>
         <h3 className="text-lg leading-snug font-bold tracking-tight text-pretty">
           <Link {...link} className="after:absolute after:inset-0 after:rounded-card">
             {event.title}
           </Link>
         </h3>
+        {place && (
+          <p className="flex min-w-0 items-center gap-1 text-sm font-medium text-foreground">
+            <PinIcon className="size-3.5 shrink-0 text-accent-soft-foreground" />
+            <span className="truncate">{place}</span>
+          </p>
+        )}
         <p className="text-sm text-muted">
           {t.category[event.category]}, {distanceText}
         </p>

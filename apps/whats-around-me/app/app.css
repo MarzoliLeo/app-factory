@@ -86,6 +86,12 @@ summary::-webkit-details-marker {
   border-top-color: var(--border);
 }
 
+.map-frame .starting-view-button {
+  display: grid;
+  place-items: center;
+  color: var(--foreground);
+}
+
 .map-frame .maplibregl-ctrl button .maplibregl-ctrl-icon,
 .map-frame .maplibregl-ctrl-attrib-button {
   filter: var(--map-icon-filter, none);

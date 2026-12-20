@@ -10,6 +10,7 @@ import { SearchProblem } from "../components/search/search-problem";
 import { useLocale, useMessages } from "../hooks/use-messages";
 import { usePageLoading } from "../hooks/use-page-loading";
 import { onlyOpensEvent } from "../hooks/use-open-event";
+import { SHARED_EVENT_PARAM } from "../models/event-address";
 import { formatDayRange } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser } from "../services/auth/current-user";
@@ -47,7 +48,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;
 
   const [result, savedIds] = await Promise.all([
-    createFindEventsUseCase(env).execute(search.place, search.range, limit),
+    createFindEventsUseCase(env).execute(search.place, search.range, limit, new URL(request.url).searchParams.get(SHARED_EVENT_PARAM)),
     user ? createSavedEventRepository(env).savedIds(user.id) : [],
   ]);
   reportDegradedSearch(result, request);

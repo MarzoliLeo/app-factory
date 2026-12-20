@@ -220,3 +220,21 @@
 .sheet-card {
   animation: sheet-card-in 0.25s var(--ease-out-soft) both;
 }
+
+/* The last lines of a closed description fade out: there is more to read. */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* "Torna su": rises in once the page has scrolled far enough, sinks away near the top. */
+.back-to-top {
+  transition:
+    opacity 0.25s var(--ease-out-soft),
+    transform 0.25s var(--ease-out-soft);
+}
+
+.back-to-top[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}

@@ -2,20 +2,23 @@ import { useLocale, useMessages } from "../../../hooks/use-messages";
 import { formatList } from "../../../i18n/format";
 import type { Event } from "../../../models/event";
 import { eventGaps } from "../../../models/event-gaps";
-import { Notice } from "../../ui/notice";
+import { AlertIcon } from "../../icons";
+import { Fact } from "./fact";
 
-/** "La fonte non indica durata, orari e luogo esatto." with the page to check before going. Nothing when all is known. */
+/**
+ * The first fact when the source leaves something out: "Controlla la pagina ufficiale prima di andare", linked,
+ * over "La fonte non indica orari e luogo esatto." Nothing when all is known.
+ */
 export function MissingDetails({ event }: { event: Event }) {
   const t = useMessages();
   const locale = useLocale();
   const gaps = eventGaps(event);
   if (gaps.length === 0) return null;
   return (
-    <Notice>
-      {t.notStated(formatList(gaps.map((gap) => t.gap[gap]), locale))}{" "}
-      <a href={event.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-3">
+    <Fact icon={<AlertIcon />} note={t.notStated(formatList(gaps.map((gap) => t.gap[gap]), locale))}>
+      <a href={event.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-3">
         {t.checkBeforeGoing}
       </a>
-    </Notice>
+    </Fact>
   );
 }

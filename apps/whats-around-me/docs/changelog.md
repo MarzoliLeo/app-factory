@@ -41,3 +41,8 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-18 — L'app dice che cosa la fonte non indica (durata, orari, luogo esatto). Se si sa solo il Comune, distanza e indicazioni sono dichiarate approssimate, senza minuti inventati.
 - 2026-12-18 — Corretto: cercando Rimini, Piacenza, Modena o Ravenna l'app partiva dal centro della provincia, non dalla città.
 - 2026-12-18 — Tabella `manual_task`: i lavori sui dati che per ora fa una persona.
+- 2026-12-21 — Scheda dell'evento: l'avviso "Controlla la pagina ufficiale" diventa la prima riga dei dettagli; descrizione con "Mostra altro"; crediti della foto dietro una "i" sulla foto.
+- 2026-12-21 — Condividi manda il link della nostra pagina con l'evento aperto, non quello della fonte; il link funziona anche senza account.
+- 2026-12-21 — Lista: ogni card dice dove si trova l'evento; freccia "Torna su". Mappa: da computer un evento si apre subito intero, da telefono il riquadro invita ad aprirlo; pulsante per tornare alla vista iniziale.
+- 2026-12-21 — Emilia-Romagna Turismo: descrizione dal testo completo (fino a 1000 caratteri) invece del riassunto tagliato.
+- 2026-12-21 — Archivio delle fonti su Cloudflare R2: la pagina delle fiere salvata da Leo, le note legali lette e l'elenco che l'importatore legge. Non stanno più nel repository pubblico né nei Download.

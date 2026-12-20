@@ -6,8 +6,10 @@ import { useToday } from "../../../hooks/use-today";
 import { formatAlternatives, formatDay, formatDaysAway, formatKm, formatList, formatWeekdayDay } from "../../../i18n/format";
 import { CalendarIcon, ClockIcon, PeopleIcon, PinIcon, StarIcon } from "../../icons";
 import { TravelIcon, useApproximateDistance, useTravelText } from "../event-card/travel";
+import { Fact } from "./fact";
+import { MissingDetails } from "./missing-details";
 
-/** The facts of an open event, one row each: when, where, how to get there, with whom, how established. */
+/** The facts of an open event, one row each: what the source leaves out (if anything), when, where, how to get there, with whom, how established. */
 export function EventFacts({ event }: { event: EventListing }) {
   const t = useMessages();
   const locale = useLocale();
@@ -25,6 +27,7 @@ export function EventFacts({ event }: { event: EventListing }) {
 
   return (
     <ul className="divide-y divide-separator border-y border-separator">
+      <MissingDetails event={event} />
       <Fact icon={<CalendarIcon />} note={event.ongoing ? null : formatDaysAway(event.nextDay, today, locale)}>
         {when}
       </Fact>
@@ -56,23 +59,4 @@ function useDates({ firstDay, lastDay, days, nextDay, source }: EventListing): s
   }
   if (firstDay === lastDay) return formatWeekdayDay(firstDay, locale);
   return t.dateRange(formatDay(firstDay, locale), formatDay(lastDay, locale));
-}
-
-type FactProps = {
-  icon: React.ReactNode;
-  /** A second, quieter line. */
-  note?: string | null;
-  children: React.ReactNode;
-};
-
-function Fact({ icon, note, children }: FactProps) {
-  return (
-    <li className="flex items-center gap-3.5 py-2.5 leading-snug">
-      <span className="text-xl text-accent-soft-foreground">{icon}</span>
-      <span className="grid min-w-0">
-        <span className="font-bold first-letter:uppercase">{children}</span>
-        {note && <span className="text-sm text-muted first-letter:uppercase">{note}</span>}
-      </span>
-    </li>
-  );
 }

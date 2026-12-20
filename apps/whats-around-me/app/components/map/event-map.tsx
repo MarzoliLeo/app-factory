@@ -4,8 +4,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { GeoJSONSource, Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
+import type { GeoJSONSource, IControl, Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
 
+import { useMessages } from "../../hooks/use-messages";
 import { shownTheme, useTheme } from "../../hooks/use-theme";
 import type { Coordinates } from "../../models/location";
 import type { EventListing } from "../../models/event-listing";
@@ -34,7 +35,7 @@ const ZONE_PADDING = { top: CONTROLS_HEIGHT, bottom: 28, left: 20, right: 20 };
 /** From this width the event panel stands on the left of the map instead of at the bottom (Tailwind's "md"). */
 const WIDE_MAP = 768;
 /** Where the chosen pin goes, from the centre of the map: in the part the panel leaves free. */
-const PIN_OFFSET = { narrow: [0, -50] as [number, number], wide: [190, 0] as [number, number] };
+const PIN_OFFSET = { narrow: [0, -50] as [number, number], wide: [0, 0] as [number, number] };
 
 export type EventMapProps = {
   center: Coordinates;
@@ -73,6 +74,15 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
   openGroup.current = onOpenGroup;
   const latestCenter = useRef(center);
   latestCenter.current = center;
+  const t = useMessages();
+  // The view the map opened with for this search and distance; the button under the zoom brings it back.
+  const showStartingView = useRef(() => {});
+  showStartingView.current = () => {
+    const instance = map.current;
+    if (!instance) return;
+    const bounds = distance ? zoneBounds(center, distance) : firstViewBounds(center, events);
+    instance.fitBounds(bounds, { padding: distance ? ZONE_PADDING : PINS_PADDING, maxZoom: 15, duration: 600 });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +105,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
         new maplibre.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }),
         "top-right",
       );
+      instance.addControl(startingViewControl(t.map.startingView, () => showStartingView.current()), "top-right");
 
       instance.on("load", () => {
         // The chosen zone: a soft disc with a dashed edge, under everything else. Its opacity fades in and out.
@@ -190,8 +201,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
     if (!ready || !instance) return;
     (instance.getSource("center") as GeoJSONSource).setData(point(center));
     (instance.getSource("zone") as GeoJSONSource).setData(distance ? zoneCircle(center, distance) : NOTHING);
-    const bounds = distance ? zoneBounds(center, distance) : firstViewBounds(center, events);
-    instance.fitBounds(bounds, { padding: distance ? ZONE_PADDING : PINS_PADDING, maxZoom: 15, duration: 600 });
+    showStartingView.current();
   }, [ready, center.latitude, center.longitude, distance, distance ? "" : eventIds]);
 
   // The chosen event's pin (or the group it is in) comes in front, and the map glides to put the event in the
@@ -226,6 +236,26 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
       )}
     </>
   );
+}
+
+/**
+ * A MapLibre button under zoom and position: back to the view the map opened with, after zooming or dragging far.
+ * Built by hand because MapLibre has no such control; its look comes from the other buttons (app.css).
+ */
+function startingViewControl(label: string, onPress: () => void): IControl {
+  const group = document.createElement("div");
+  group.className = "maplibregl-ctrl maplibregl-ctrl-group";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "starting-view-button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  // Four corners of a frame: "show it all".
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
+  button.addEventListener("click", onPress);
+  group.appendChild(button);
+  return { onAdd: () => group, onRemove: () => group.remove() };
 }
 
 /** Whether this pin shows the chosen event, on its own or inside a group. */

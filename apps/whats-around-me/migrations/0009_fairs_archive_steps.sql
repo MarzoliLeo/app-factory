@@ -1,0 +1,2 @@
+-- The list of fairs is kept on Cloudflare R2 since 2026-12-21: updating it needs no commit any more.
+UPDATE `manual_task` SET `steps` = '1. Aprire https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp e salvare la pagina (Ctrl+S). 2. Nel repository whats-around-me-data: pnpm update:fairs "<pagina salvata>" (controlla ogni riga e la licenza, poi carica pagina, note legali ed elenco nell''archivio R2 whats-around-me-sources). 3. Spostare nel Cestino la pagina salvata e la sua cartella _files.' WHERE `id` = 'regional-fairs-list';

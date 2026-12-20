@@ -4,22 +4,23 @@ import { Button } from "@heroui/react";
 import { useMessages } from "../../../hooks/use-messages";
 import type { EventListing } from "../../../models/event-listing";
 import { CheckIcon, ShareIcon } from "../../icons";
+import { sharedEventUrl } from "../../../models/event-address";
 
 type Props = {
-  event: Pick<EventListing, "title" | "source">;
+  event: Pick<EventListing, "id" | "title">;
   className: string;
 };
 
 /**
- * Shares the event's page at the source (it opens for everyone, with or without an account here): the phone's own
- * share panel, or, where there is none, the link copied to the clipboard.
+ * Shares the event on this website, not the source's page: whoever opens the link lands here, on the same search, with
+ * the event open (also without an account). The phone's own share panel, or, where there is none, the link copied.
  */
 export function ShareButton({ event, className }: Props) {
   const t = useMessages();
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const { url } = event.source;
+    const url = sharedEventUrl(window.location, event.id);
     if (navigator.share) {
       await navigator.share({ title: event.title, url }).catch(ignoreCancelled);
       return;
