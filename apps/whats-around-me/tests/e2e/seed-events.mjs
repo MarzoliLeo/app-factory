@@ -58,13 +58,13 @@ const rows = events.map((event) => {
   const values = [
     `e2e:${event.id}`, "e2e", null, event.title, event.id === "running-1" ? LONG_TEXT : "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
     null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
-    event.image ? JSON.stringify(image) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
+    event.image ? JSON.stringify(image) : null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
   ];
   return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
 });
 
 const sql = `INSERT INTO event (id, source, group_id, title, description, category, first_day, last_day, days, opening_hours,
-venue_name, address, latitude, longitude, edition, suggested_company, image, url, translations, content_hash, updated_at) VALUES
+venue_name, address, latitude, longitude, edition, suggested_company, image, admission, url, translations, content_hash, updated_at) VALUES
 ${rows.join(",\n")};
 `;
 writeFileSync(process.argv[2], sql);

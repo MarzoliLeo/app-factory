@@ -127,7 +127,7 @@ test("the map shows every event of the search, on the same place as the Events t
   await pin.click();
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
-  await expect(page.locator(".event-sheet").getByText("See all details")).toBeVisible();
+  await expect(page.locator(".event-sheet").getByText("Tap to see all the details")).toBeVisible();
   // Tapping the event in the panel opens it whole, as in the list; closing it goes back to the map and its panel.
   await page.locator(".event-sheet").getByRole("link", { name: title ?? "" }).click();
   const event = page.getByRole("dialog", { name: title ?? "" });

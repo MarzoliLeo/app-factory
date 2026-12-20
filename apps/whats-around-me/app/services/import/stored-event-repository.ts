@@ -108,7 +108,8 @@ export function storedEventId(source: string, sourceId: string): string {
 
 function toRow(source: string, imported: ImportedEvent, contentHash: string, now: Date): typeof event.$inferInsert {
   const { sourceId, ...fields } = imported;
-  return { id: storedEventId(source, sourceId), source, ...fields, contentHash, updatedAt: now };
+  // Importers on contract 1.0 leave admission out: null, so a rewrite clears an old value instead of keeping it.
+  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, contentHash, updatedAt: now };
 }
 
 function chunks<T>(items: T[]): T[][] {

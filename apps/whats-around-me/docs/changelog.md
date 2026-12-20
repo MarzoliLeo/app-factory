@@ -46,3 +46,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — Lista: ogni card dice dove si trova l'evento; freccia "Torna su". Mappa: da computer un evento si apre subito intero, da telefono il riquadro invita ad aprirlo; pulsante per tornare alla vista iniziale.
 - 2026-12-21 — Emilia-Romagna Turismo: descrizione dal testo completo (fino a 1000 caratteri) invece del riassunto tagliato.
 - 2026-12-21 — Archivio delle fonti su Cloudflare R2: la pagina delle fiere salvata da Leo, le note legali lette e l'elenco che l'importatore legge. Non stanno più nel repository pubblico né nei Download.
+- 2026-12-21 — Mappa sul telefono: sotto l'evento, luogo e categoria sfocati con "Tocca per vedere tutti i dettagli", al posto del solo link.
+- 2026-12-21 — Ingresso nella scheda dell'evento ("Ingresso libero", "A pagamento" con i prezzi) quando la fonte lo dice; descrizioni fino a 4000 caratteri (contratto 1.1.0).
+- 2026-12-21 — Luogo esatto anche per i Comuni che lo scrivono senza mappa (es. Piazza Guercino a Cento): coordinate cercate su OpenStreetMap, dalla notte dopo.
+- 2026-12-21 — Prompt riutilizzabile per le immagini illustrative degli eventi (docs/event-images.md).

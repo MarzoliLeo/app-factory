@@ -22,6 +22,9 @@ export const EVENT_CATEGORIES = [
 /** Who the event suits best: from the source when it says so, otherwise estimated from the category. */
 export const SUGGESTED_COMPANIES = ["solo", "couple", "friends", "family", "large-group", "everyone"] as const;
 
+/** Whether people pay to get in: "partly-paid" = some parts of the event are paid ("Alcuni eventi a pagamento"). */
+export const ADMISSION_KINDS = ["free", "paid", "partly-paid"] as const;
+
 /** Languages an event's texts can be translated into (the original text is in the source's own language). */
 export const TRANSLATION_LANGUAGES = ["en", "it"] as const;
 
@@ -40,10 +43,17 @@ export const eventImageSchema = z.object({
   licenceUrl: z.url().nullable(),
 });
 
+/** Free or paid, as the source states it; never guessed. A source that only says "see the website" gives none. */
+export const admissionSchema = z.object({
+  kind: z.enum(ADMISSION_KINDS),
+  /** The prices as the source writes them ("Intero € 10; ridotto € 8"); null when it gives none. */
+  prices: text(500).nullable(),
+});
+
 /** The texts that change with the language. Missing fields fall back to the original ones. */
 export const translatedTextsSchema = z.object({
   title: text(300).nullable(),
-  description: text(1000).nullable(),
+  description: text(4000).nullable(),
   url: z.url().nullable(),
   openingHours: text(300).nullable(),
 });
@@ -58,8 +68,8 @@ export const importedEventSchema = z
      */
     groupId: text(200).nullable(),
     title: text(300),
-    /** Short excerpt of the source's own text, never the whole text. */
-    description: text(1000).nullable(),
+    /** The source's own text, closed at the end of a sentence when it has to be cut. */
+    description: text(4000).nullable(),
     category: z.enum(EVENT_CATEGORIES),
     firstDay: day,
     lastDay: day,
@@ -74,6 +84,8 @@ export const importedEventSchema = z
     edition: z.number().int().positive().nullable(),
     suggestedCompany: z.array(z.enum(SUGGESTED_COMPANIES)),
     image: eventImageSchema.nullable(),
+    /** Since 1.1.0. Left out or null: the source does not say. */
+    admission: admissionSchema.nullable().optional(),
     /** The event's own page at the source. */
     url: z.url(),
     translations: z.partialRecord(z.enum(TRANSLATION_LANGUAGES), translatedTextsSchema),
@@ -93,6 +105,8 @@ export const importBatchSchema = z.object({
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 export type SuggestedCompany = (typeof SUGGESTED_COMPANIES)[number];
 export type TranslationLanguage = (typeof TRANSLATION_LANGUAGES)[number];
+export type AdmissionKind = (typeof ADMISSION_KINDS)[number];
+export type Admission = z.infer<typeof admissionSchema>;
 export type EventImage = z.infer<typeof eventImageSchema>;
 export type TranslatedTexts = z.infer<typeof translatedTextsSchema>;
 export type ImportedEvent = z.infer<typeof importedEventSchema>;

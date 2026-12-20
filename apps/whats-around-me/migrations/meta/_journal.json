@@ -71,6 +71,13 @@
       "when": 1797808815384,
       "tag": "0009_fairs_archive_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797809898097,
+      "tag": "0010_event_admission",
+      "breakpoints": true
     }
   ]
 }

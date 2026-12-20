@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { isDay } from "../../models/day-range";
+import { ADMISSION_KINDS } from "whats-around-me-event-contract";
+
 import { EVENT_CATEGORIES, SUGGESTED_COMPANIES, type Event } from "../../models/event";
 
 const day = z.string().refine(isDay);
@@ -14,7 +16,7 @@ const webUrl = z.url({ protocol: /^https?$/ }).max(2000);
 const eventSchema = z.object({
   id: text(200).regex(/^[a-z0-9-]+:.+$/),
   title: text(300).min(1),
-  description: text(2000).nullable(),
+  description: text(4000).nullable(),
   category: z.enum(EVENT_CATEGORIES),
   firstDay: day,
   lastDay: day,
@@ -34,6 +36,7 @@ const eventSchema = z.object({
       licenceUrl: webUrl.nullable(),
     })
     .nullable(),
+  admission: z.object({ kind: z.enum(ADMISSION_KINDS), prices: text(500).nullable() }).nullable().optional(),
   source: z.object({ provider: text(50), url: webUrl }),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),

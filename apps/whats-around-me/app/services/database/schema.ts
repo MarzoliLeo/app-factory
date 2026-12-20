@@ -6,7 +6,7 @@
 
 import { sql } from "drizzle-orm";
 import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
-import type { EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
+import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
 import type { Event } from "../../models/event";
 
@@ -158,6 +158,8 @@ export const event = sqliteTable(
     edition: integer("edition"),
     suggestedCompany: text("suggested_company", { mode: "json" }).$type<SuggestedCompany[]>().notNull(),
     image: text("image", { mode: "json" }).$type<EventImage | null>(),
+    /** Free or paid, as the source states it (contract 1.1); null when it does not say. */
+    admission: text("admission", { mode: "json" }).$type<Admission | null>(),
     url: text("url").notNull(),
     translations: text("translations", { mode: "json" }).$type<Partial<Record<TranslationLanguage, TranslatedTexts>>>().notNull(),
     /** SHA-256 of the event as imported: the next import rewrites the row only if this changes. */

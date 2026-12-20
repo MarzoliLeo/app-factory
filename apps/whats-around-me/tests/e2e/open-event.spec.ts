@@ -114,3 +114,15 @@ test("a long description shows its first lines, and Show more opens the rest", a
   await event.getByRole("button", { name: "Show less" }).click();
   await expect.poll(async () => (await text.boundingBox())!.height).toBeLessThan(closed + 2);
 });
+
+test("an event says whether it is free or paid only when the source says so", async ({ page }) => {
+  await page.goto("/?q=Cesena&event=e2e%3Aday-0#event/e2e%3Aday-0");
+  const paid = page.getByRole("dialog", { name: "Fair of day 0" });
+  await expect(paid.getByText("Paid entry")).toBeVisible();
+  await expect(paid.getByText("Intero € 10; ridotto € 8")).toBeVisible();
+
+  await page.goto("/?q=Cesena&event=e2e%3Aday-2#event/e2e%3Aday-2");
+  const unknown = page.getByRole("dialog", { name: "Fair of day 2" });
+  await expect(unknown.getByRole("link", { name: "Directions" })).toBeVisible();
+  await expect(unknown.getByText(/entry/)).toHaveCount(0);
+});

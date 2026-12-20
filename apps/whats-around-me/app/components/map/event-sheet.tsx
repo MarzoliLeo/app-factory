@@ -19,7 +19,7 @@ type Props = {
 };
 
 /**
- * On a phone, the event of the tapped pin in short: picture, title, day and distance, "Vedi tutti i dettagli",
+ * On a phone, the event of the tapped pin in short: picture, title, day and distance, its other details blurred,
  * Directions and the heart. Tapping the picture or the text opens the whole event (EventDetails), as in the list.
  * On a computer there is room for the whole event at once: the map page opens it directly.
  */
@@ -45,10 +45,7 @@ export function EventSheet({ event, saved, onClose }: Props) {
               </span>
               <span className="block first-letter:uppercase">{distanceText}</span>
             </p>
-            <span className="flex items-center gap-0.5 text-sm font-semibold text-accent-soft-foreground">
-              {t.map.allDetails}
-              <ChevronRightIcon className="size-4" />
-            </span>
+            <DetailsTeaser event={event} />
           </div>
         </div>
         <div className="flex gap-2.5 p-3.5">
@@ -58,5 +55,29 @@ export function EventSheet({ event, saved, onClose }: Props) {
       </article>
       <CloseButton onPress={onClose} aria-label={t.map.close} className="absolute top-2.5 right-2.5 z-10 size-9 bg-white/95 text-[#171412]" />
     </MapPanel>
+  );
+}
+
+/**
+ * The rest of the event, blurred, under "Tocca per vedere tutti i dettagli": you can tell there is more, and that
+ * the card opens. The blurred lines are real (place, times, category), so what opens is what was promised.
+ */
+function DetailsTeaser({ event }: { event: EventListing }) {
+  const t = useMessages();
+  const lines = [[event.venueName, event.address].filter(Boolean).join(", "), event.openingHours, t.category[event.category]].filter(Boolean);
+  return (
+    <div className="relative mt-1 overflow-hidden rounded-field bg-default px-3 py-2">
+      <div aria-hidden="true" className="grid gap-1 text-sm blur-[3px] select-none">
+        {lines.map((line) => (
+          <span key={line} className="truncate">
+            {line}
+          </span>
+        ))}
+      </div>
+      <span className="absolute inset-0 flex items-center justify-center gap-1 text-sm font-semibold text-foreground">
+        {t.map.allDetails}
+        <ChevronRightIcon className="size-4" />
+      </span>
+    </div>
   );
 }

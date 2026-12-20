@@ -31,6 +31,17 @@ describe("importBatchSchema", () => {
     expect(batch([valid]).success).toBe(true);
   });
 
+  it("accepts the admission of 1.1.0, and still the events of 1.0.0 that do not have it", () => {
+    const paid = { ...valid, admission: { kind: "paid", prices: "Intero € 10; ridotto € 8" } };
+    expect(batch([paid, { ...valid, admission: null }, valid]).success).toBe(true);
+    expect(batch([{ ...valid, admission: { kind: "maybe", prices: null } }]).success).toBe(false);
+  });
+
+  it("accepts a description of up to 4000 characters", () => {
+    expect(batch([{ ...valid, description: "a".repeat(4000) }]).success).toBe(true);
+    expect(batch([{ ...valid, description: "a".repeat(4001) }]).success).toBe(false);
+  });
+
   it("refuses a batch written for another contract version", () => {
     expect(batch([valid], { contractVersion: CONTRACT_VERSION + 1 }).success).toBe(false);
   });

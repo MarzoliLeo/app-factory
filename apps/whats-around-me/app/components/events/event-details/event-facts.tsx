@@ -4,7 +4,7 @@ import type { EventListing } from "../../../models/event-listing";
 import { useLocale, useMessages } from "../../../hooks/use-messages";
 import { useToday } from "../../../hooks/use-today";
 import { formatAlternatives, formatDay, formatDaysAway, formatKm, formatList, formatWeekdayDay } from "../../../i18n/format";
-import { CalendarIcon, ClockIcon, PeopleIcon, PinIcon, StarIcon } from "../../icons";
+import { CalendarIcon, ClockIcon, PeopleIcon, PinIcon, StarIcon, TicketIcon } from "../../icons";
 import { TravelIcon, useApproximateDistance, useTravelText } from "../event-card/travel";
 import { Fact } from "./fact";
 import { MissingDetails } from "./missing-details";
@@ -32,6 +32,11 @@ export function EventFacts({ event }: { event: EventListing }) {
         {when}
       </Fact>
       {event.openingHours && <Fact icon={<ClockIcon />}>{event.openingHours}</Fact>}
+      {event.admission && (
+        <Fact icon={<TicketIcon />} note={event.admission.prices}>
+          {t.admission[event.admission.kind]}
+        </Fact>
+      )}
       {place && (
         <Fact icon={<PinIcon />} note={event.venueName ? event.address : null}>
           {place}

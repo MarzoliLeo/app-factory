@@ -21,7 +21,7 @@ class MemoryEvents {
       const { sourceId, ...fields } = imported;
       const id = `${source}:${sourceId}`;
       const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
-      this.rows.set(id, { id, source, ...fields, contentHash, updatedAt: now, duplicateOf });
+      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, contentHash, updatedAt: now, duplicateOf });
       this.writes++;
     }
   }

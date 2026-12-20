@@ -1,6 +1,6 @@
 {
   "name": "whats-around-me-event-contract",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The shape of an event sent by the What's around me? importers to the app (zod schema + TypeScript types).",
   "keywords": [
     "events",

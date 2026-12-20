@@ -1,13 +1,13 @@
 // What an event is for this app, independent of where it comes from.
 // Every source is translated into this shape. UI labels for these values live in app/i18n.
 
-import type { EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
+import type { Admission, EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
 
 import type { Coordinates } from "./location";
 
 // Categories and companions are part of the contract with the importers: one list for both sides.
 export { EVENT_CATEGORIES, SUGGESTED_COMPANIES } from "whats-around-me-event-contract";
-export type { EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
+export type { Admission, EventCategory, SuggestedCompany } from "whats-around-me-event-contract";
 
 export interface EventSource {
   /** Machine name of the provider, e.g. "ticketmaster". */
@@ -32,7 +32,7 @@ export interface Event extends Coordinates {
   /** "<provider>:<id at the provider>", stable across imports. */
   id: string;
   title: string;
-  /** Short excerpt of the source's own text, never rewritten by us. */
+  /** The source's own text, never rewritten by us. */
   description: string | null;
   category: EventCategory;
   /** First day, YYYY-MM-DD, local to the venue. */
@@ -48,6 +48,8 @@ export interface Event extends Coordinates {
   /** Edition number when the source states it ("51ª Fiera…"): tells how established the event is. */
   edition: number | null;
   suggestedCompany: SuggestedCompany[];
+  /** Free or paid, as the source states it. Missing or null: the source does not say, so nothing is shown. */
+  admission?: Admission | null;
   /** Null when the source has no picture: the card shows a placeholder icon. */
   image: EventImage | null;
   source: EventSource;
