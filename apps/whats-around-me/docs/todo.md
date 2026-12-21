@@ -42,14 +42,21 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   controllo e segnalazione dei contenuti, come legare la recensione di un anno all'edizione dopo.
 - [ ] **Eventi per maggiorenni** (decisione di Leo, 2026-12-21): chi pubblica un evento spunta se è per adulti; chi si
   registra dà la data di nascita. A chi non risulta maggiorenne l'evento si mostra lo stesso, ma sfocato e con scritto il
-  motivo ("per adulti"). Da definire: chi si è già registrato, chi entra con Google o Microsoft o non ha un account
-  (non sappiamo l'età), età diversa tra Italia e Svizzera, privacy della data di nascita, eventi delle fonti senza questa informazione.
+  motivo ("per adulti"). **In sospeso: Leo vuole più tempo.**
+  Come fanno gli altri (2026-12-21): X e YouTube trattano chi non ha dato l'età, o non ha fatto l'accesso, come minorenne.
+  Proposta: età sconosciuta = sfocato; la data si chiede solo quando serve (toccando un evento per adulti), uguale per
+  tutti, anche con Google e Microsoft; senza account si invita ad accedere. Da definire anche: salvare la data intera o solo
+  "maggiorenne dal", eventi delle fonti senza questa informazione, come segnare una serata
+  a tema sessuale. Deciso da Leo (2026-12-21): l'evento può esserci, segnato per adulti da chi lo pubblica, ma l'immagine
+  non può essere pornografica.
 - [ ] **Pubblicare un evento, i passi dopo** (la pagina c'è, vedi [architecture.md](architecture.md#eventi-pubblicati-dalle-persone); decisioni di Leo, 2026-12-21):
   - **pagamento** e dati di fatturazione;
   - **locandine in PDF** lette da un'AI (OCR) che compila da sola i campi del modulo: un extra, quando servirà;
   - tipo di evento **"Serata"**, da definire meglio: per ora vanno bene i tipi che ci sono;
   - **condizioni d'uso e informativa privacy** da far scrivere o controllare a un legale prima di monetizzare: la dichiarazione sui diritti nel modulo
     aiuta, ma da sola non toglie ogni responsabilità a chi gestisce il sito. Serve anche un modo per segnalare un evento.
+    Da chiedere al legale (l'app è gestita dalla Svizzera e offerta in Italia): rappresentante nell'UE per GDPR art. 27 e
+    DSA art. 13, legge svizzera sui dati, regola del "per adulti" (codice penale svizzero art. 197, AGCOM 96/25/CONS).
 
 ## Prove di Leo (quando vuole)
 

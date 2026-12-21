@@ -70,7 +70,7 @@ export const organiserIt = {
   contactHint: "Email o telefono, lo vediamo solo noi",
   rights: "Dichiaro di avere i diritti su questi testi e queste immagini, di cui rispondo io, e autorizzo What's around me? a usarli, anche a fini commerciali.",
   send: "Invia per la revisione",
-  sendHint: "Controlliamo ogni evento prima di mostrarlo.",
+  sendHint: "Controlliamo ogni evento prima di mostrarlo. Non pubblichiamo immagini pornografiche.",
   fixErrors: "Controlla i campi segnati.",
   tooManyWaiting: "Hai già 10 eventi in revisione: aspetta che ne approviamo qualcuno.",
   errors: {
@@ -178,7 +178,7 @@ export const organiserEn: OrganiserMessages = {
   contactHint: "Email or phone, only we see it",
   rights: "I declare that I have the rights to these texts and pictures, for which I am responsible, and I authorise What's around me? to use them, also for commercial purposes.",
   send: "Send for review",
-  sendHint: "We check every event before showing it.",
+  sendHint: "We check every event before showing it. We don't publish pornographic images.",
   fixErrors: "Check the marked fields.",
   tooManyWaiting: "You already have 10 events in review: wait until we approve some.",
   errors: {

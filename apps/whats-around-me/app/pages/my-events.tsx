@@ -8,14 +8,14 @@ import { ButtonLink } from "../components/ui/button-link";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions, createReviewers } from "../services/container";
+import { createAuthService, createEventSubmissions } from "../services/container";
 
 /** The events someone publishes, with where each one stands. */
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const user = await getCurrentUser(createAuthService(env, request), request);
   if (!user) return { signedIn: false as const };
-  return { signedIn: true as const, submissions: await createEventSubmissions(env).list(user.id), reviewer: createReviewers(env).includes(user) };
+  return { signedIn: true as const, submissions: await createEventSubmissions(env).list(user.id) };
 }
 
 /** Delete one. */
@@ -32,22 +32,15 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
   const t = useMessages().organiser;
   const [searchParams] = useSearchParams();
   if (!loaderData.signedIn) return <SignInRequired title={t.gateTitle} body={t.gateBody} />;
-  const { submissions, reviewer } = loaderData;
+  const { submissions } = loaderData;
   const notice = searchParams.has("sent") ? t.sentNotice : searchParams.has("deleted") ? t.deletedNotice : null;
   return (
     <section className="animate-fade-in mx-auto grid w-full max-w-2xl gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">{t.listTitle}</h1>
-        <div className="flex gap-2">
-          {reviewer && (
-            <ButtonLink to="/review" variant="secondary">
-              {t.review.title}
-            </ButtonLink>
-          )}
-          <ButtonLink to="/my-events/new" viewTransition>
-            {t.add}
-          </ButtonLink>
-        </div>
+        <ButtonLink to="/my-events/new" viewTransition>
+          {t.add}
+        </ButtonLink>
       </div>
       {notice && <Notice role="status">{notice}</Notice>}
       {submissions.length === 0 ? (

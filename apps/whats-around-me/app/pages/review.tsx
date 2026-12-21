@@ -8,7 +8,10 @@ import { useMessages } from "../hooks/use-messages";
 import { requireUser, requireUserOrRefuse, type CurrentUser } from "../services/auth/current-user";
 import { createAuthService, createReviewers, createSubmissionReview } from "../services/container";
 
-/** The reviewer's page: for any other account it does not exist (404), and neither do its actions. */
+/**
+ * The reviewer's page, reached only by its address (it is also in the reviewer's email): nothing in the app links to
+ * it. For any other account it does not exist (404), and neither do its actions.
+ */
 function requireReviewer({ env }: CloudflareRequestContext, user: CurrentUser): void {
   if (!createReviewers(env).includes(user)) throw data(null, { status: 404 });
 }

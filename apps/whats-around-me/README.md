@@ -89,7 +89,7 @@ Con `pnpm dev` avviato, su http://localhost:5173:
 - [ ] **Cambio scheda**: cerca, vai su Saved e torna su Events → la ricerca è ancora lì, senza ricaricare.
 - [ ] **Registrazione**: menu account → *Create an account*. L'email di conferma arriva dal Gmail dell'app se l'SMTP è configurato,
   altrimenti è in http://localhost:5173/dev/mailbox. Dopo la conferma: nel menu c'è "Account" e compaiono tutte le card, non solo 10.
-- [ ] **Pubblica un evento**: menu account → "I tuoi eventi" → "Nuovo evento"; poi approvalo da Account → "Eventi da approvare" (serve il tuo
+- [ ] **Pubblica un evento**: menu account → "I tuoi eventi" → "Nuovo evento"; poi approvalo da `/review` (serve il tuo
   account in `REVIEWER_EMAILS=…` dentro `.dev.vars`) e cercalo in quella città.
 - [ ] **Google / Microsoft**: "Continue with…" nella pagina di accesso (compaiono solo se le chiavi sono in `.dev.vars`).
 - [ ] **Salvati**: con un account, il cuore sull'angolo della card salva l'evento; nella pagina Saved c'è con la foto, e

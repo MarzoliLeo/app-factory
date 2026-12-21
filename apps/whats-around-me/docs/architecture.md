@@ -391,7 +391,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.
 - **Tempi**: approvazioni ed eliminazioni si vedono nella ricerca entro un minuto (`EventDataVersion`).
 - **Revisori**: gli account elencati nel segreto `REVIEWER_EMAILS` (separati da virgole). Senza segreto, nessuno.
-  Oggi solo Leo. Ci arrivano da Account → "Eventi da approvare", da "I tuoi eventi" o dal link dell'email. Il controllo è
+  Oggi solo Leo. Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
   sul server, sia per la pagina sia per ogni azione (`pages/review.tsx`), e lo verifica `tests/e2e/publish-event.spec.ts`.
 - **Email**: a chi pubblica quando l'evento è online, da correggere o tolto; ai revisori **una sola email all'ora** se è
   arrivato qualcosa, così nessuno può esaurire le circa 500 email al giorno dell'app inviando eventi.
@@ -404,6 +404,8 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Diritti**: per inviare bisogna dichiarare di avere i diritti su testi e immagini, di risponderne e di autorizzarne l'uso,
   anche a fini commerciali; senza la spunta il server rifiuta l'invio. `submitted_at` è
   anche il momento di questa conferma.
+- **Immagini pornografiche**: mai, neanche per un evento per adulti (decisione di Leo, 2026-12-21). Il modulo lo dice, il
+  revisore le rimanda indietro.
 - **Pagamento**: non c'è ancora (decisione di Leo). Il suo posto sarà tra l'invio e la revisione, con i dati di
   fatturazione chiesti solo lì.
 

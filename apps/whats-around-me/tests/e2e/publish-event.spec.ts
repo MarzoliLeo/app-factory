@@ -38,8 +38,6 @@ test("publishing asks to sign in first, and the review is closed to everyone but
   // Signed in, but not a reviewer: the page does not exist, and neither do its actions.
   expect((await organiser.goto("/review"))?.status()).toBe(404);
   expect((await organiser.request.post("/review", approve)).status()).toBe(404);
-  await organiser.goto("/account");
-  await expect(organiser.getByRole("link", { name: "Events to approve" })).toHaveCount(0);
 });
 
 test("with the poster, a few fields are enough", async () => {
@@ -75,9 +73,12 @@ test("nobody sees it, picture included, until the reviewer approves it", async (
   expect((await organiser.request.get(picture!)).status()).toBe(200);
   expect((await page.request.get(picture!)).status()).toBe(404);
 
-  await reviewer.goto("/account");
-  await reviewer.getByRole("link", { name: "Events to approve" }).click();
-  await expect(reviewer).toHaveURL(/\/review$/);
+  // Reached only by its address: nothing in the app leads there, not even for the reviewer.
+  for (const path of ["/account", "/my-events"]) {
+    await reviewer.goto(path);
+    await expect(reviewer.locator("a[href*='/review']")).toHaveCount(0);
+  }
+  await reviewer.goto("/review");
   await reviewer.waitForLoadState("networkidle");
   await reviewer.locator("article", { hasText: "Festa con la locandina" }).getByRole("button", { name: "Approve" }).click();
   await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();

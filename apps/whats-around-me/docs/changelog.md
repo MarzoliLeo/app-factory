@@ -54,3 +54,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — Mappa sul telefono: anche "Tocca per vedere tutti i dettagli" apre l'evento; i dettagli sfumano verso il basso invece di stare in un riquadro sfocato.
 - 2026-12-21 — Importatori sul contratto 1.1.0: prezzi e testi completi dal turismo, gratuito o a pagamento dai Comuni (visibili dall'import della notte dopo). Elenco delle email da inviare alle fonti.
 - 2026-12-21 — "Pubblica un evento": con la locandina o da zero, revisione prima di comparire, email a chi pubblica e ai revisori (tabella `event_submission`, bucket R2 per le immagini).
+- 2026-12-21 — Revisione degli eventi raggiungibile solo dal suo indirizzo; niente immagini pornografiche negli eventi pubblicati dalle persone.
