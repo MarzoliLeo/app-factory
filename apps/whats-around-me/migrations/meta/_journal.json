@@ -85,6 +85,13 @@
       "when": 1797857128891,
       "tag": "0011_event_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797857188891,
+      "tag": "0012_eventfrog_key_task",
+      "breakpoints": true
     }
   ]
 }

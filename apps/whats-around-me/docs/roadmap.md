@@ -24,7 +24,7 @@ da dove ripartire oggi è in [todo.md](todo.md).
 | Email | SMTP con un Gmail dedicato; Resend con un indirizzo `@app-factory.ch` più avanti | ✅ |
 | Luoghi | Nominatim, con Photon di riserva (OpenStreetMap) | ✅ |
 | Distanza e tempo | stima dalla distanza; percorsi veri (OpenRouteService) più avanti | ✅ stima |
-| Eventi | API ufficiali per prime, poi scraper; importatori su Cloudflare (ADR 0008) | ✅ Emilia-Romagna Turismo |
+| Eventi | API ufficiali per prime, poi scraper; importatori su Cloudflare (ADR 0008) | ✅ Emilia-Romagna e Ticino |
 | Mappa | MapLibre + OpenFreeMap (nessuna chiave) | ✅ |
 
 **Fonti degli eventi**, in ordine di preferenza: API ufficiali → importatori e scraper per le fonti senza API (un repository dati,
@@ -70,7 +70,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   altri link d'esempio.
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
 - [x] **11. Mappa**: ogni evento un segnaposto con la sua foto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
-- [ ] **12. Ticino**: stessa struttura, fonti svizzere.
+- [ ] **12. Ticino**: stessa struttura, fonti svizzere; stato nel passo 9.7 di [event-import.md](event-import.md).
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.
 - [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un

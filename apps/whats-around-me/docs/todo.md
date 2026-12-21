@@ -55,6 +55,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   - tipo di evento **"Serata"**, da definire meglio: per ora vanno bene i tipi che ci sono;
   - **condizioni d'uso e informativa privacy** da far scrivere o controllare a un legale prima di monetizzare: la dichiarazione sui diritti nel modulo
     aiuta, ma da sola non toglie ogni responsabilità a chi gestisce il sito. Serve anche un modo per segnalare un evento.
+    Da chiedere anche: Eventfrog vieta di usare i dati non più nella sua API, ma un evento salvato resta nei Salvati dell'utente;
+    e le sue condizioni parlano di "sito web", quindi per l'app negli store va chiesta conferma.
     Da chiedere al legale (l'app è gestita dalla Svizzera e offerta in Italia): rappresentante nell'UE per GDPR art. 27 e
     DSA art. 13, legge svizzera sui dati, regola del "per adulti" (codice penale svizzero art. 197, AGCOM 96/25/CONS).
 
@@ -80,7 +82,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` e `0011_event_submissions` (2026-12-21) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` `0011_event_submissions` e `0012_eventfrog_key_task` (2026-12-21) |
 | Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) |
 | Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone. Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
@@ -103,4 +105,6 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Workers Builds degli importatori | configurato da Leo il 2026-12-13: Worker `whats-around-me-importers`, repo `whats-around-me-data`, branch `main`, root `/`, deploy `pnpm exec wrangler deploy`. Un push su `main` del repository dati pubblica gli importatori |
 | Cloudflare | Queues | `event-import` (lavoro: 3 tentativi a 5 minuti) e `event-import-failed` (dead letter), create il 2026-12-13 |
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
+| Eventfrog | Chiave API | account di Leo, creata il 2026-12-21: tipo "API pubblica: Leggi", nome "whatsaroundme.app", tutti gli indirizzi IP, **scade il 31/12/2031** (rinnovo nella tabella `manual_task`, `eventfrog-api-key`). Nel `.dev.vars` del repository dati e nel segreto `EVENTFROG_API_KEY` del Worker `whats-around-me-importers`. Limiti: 30 richieste al minuto, 2000 al giorno |
+| MySwitzerland | Chiave API | creata da Leo il 2026-12-21, solo nel `.dev.vars` del repository dati (`MYSWITZERLAND_API_KEY`): non usata, l'API non ha eventi |
 | PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `REVIEWER_EMAILS` |

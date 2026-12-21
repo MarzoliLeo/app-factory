@@ -11,7 +11,7 @@ Regole (decise da Leo, 2026-12-21):
 
 ## Come generarle (una chat per tipo di evento)
 
-1. Apri una chat nuova su ChatGPT e incolla il **messaggio iniziale** qui sotto, cambiando solo la riga `TIPO`.
+1. Apri una chat nuova su ChatGPT e incolla il **messaggio iniziale** qui sotto, cambiando solo la riga `TYPE`.
 2. Poi scrivi solo `Avanti` per ogni immagine nuova. ChatGPT tiene la lista di quelle già fatte e non le ripete.
 3. Scarica ogni immagine e salvala in una cartella con il nome del tipo (es. `food-festival`), con i nomi
    `food-festival-01.png`, `food-festival-02.png`, …
@@ -46,12 +46,12 @@ For every image I ask for:
 Generate the first image now.
 ```
 
-### Tipi di evento (riga `TIPO`) e idee di scene
+### Tipi di evento (riga `TYPE`) e idee di scene
 
 Sono gli stessi tipi dell'app (`EVENT_CATEGORIES` nel contratto). Le idee servono solo come spunto; ChatGPT ne
 inventa altre.
 
-| TIPO | Che cos'è | Spunti |
+| TYPE | Che cos'è | Spunti |
 |---|---|---|
 | `music` | concerti, DJ set, bande | palco in piazza di sera, jazz in un cortile, coro in chiesa, DJ set sulla spiaggia, banda in paese |
 | `theatre` | teatro, danza, opera | platea di un teatro storico, sipario rosso, danza all'aperto, teatro di burattini |
@@ -65,7 +65,8 @@ inventa altre.
 | `other` | tutto il resto | conferenza in una sala storica, passeggiata guidata, mercato dei fiori, osservazione delle stelle |
 
 Quante: almeno 30 per tipo (300 in tutto) prima del 17 gennaio 2027, quando finisce ChatGPT Pro. Prima `fair`,
-`food-festival` e `celebration`: sono gli eventi più numerosi e oggi tutti senza foto.
+`food-festival` e `celebration` (i più numerosi in Emilia-Romagna, quasi tutti senza foto), poi `art`, `theatre`, `other`,
+`music` e `film`: gli eventi del Ticino, tutti senza foto. Per ultimi `family` e `sport`.
 
 ## Dopo
 

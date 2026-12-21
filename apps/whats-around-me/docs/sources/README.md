@@ -4,7 +4,8 @@ I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna
 
 - **Accesso**: `API` · `feed` (iCal, RSS) · `dati` (eventi già strutturati nella pagina) · `HTML` (da leggere dalla pagina).
 - **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
-- Prima di integrarne una: rileggere le condizioni, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
+- Prove delle licenze, con la data: [licences/](licences/README.md).
+- Prima di integrarne una: rileggere le condizioni, salvarne la prova, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
 
 ## ✉️ Email da inviare
 
@@ -13,7 +14,8 @@ sua conferma**; Claude prepara i testi, Leo li invia. Stato: `da scrivere` · `i
 
 | A chi | Cosa chiedere | Contatto | Stato |
 |---|---|---|---|
-| Agenda culturale del Cantone Ticino | conferma che i dati dell'API si possono usare anche a fini commerciali, e come citare la fonte | decs-uapcd@ti.ch | da scrivere |
+| Emilia-Romagna Turismo (già attiva) | **non un permesso, un'informazione**: le loro note legali chiedono di essere avvisati di come si usano i dati | emiliaromagnaturismo@aptservizi.com | da scrivere |
+| ticino.ch (Ticino Turismo) | permesso di mostrare gli eventi (feste, sagre, sport), anche in un'app che guadagna | da trovare | da scrivere |
 | Music Event sas (Madame Butterfly, SuperMarket, Palax Arena) | permesso di mostrare date, luoghi e prezzi dal sito, e le locandine | da trovare | da scrivere |
 | inagenda.ch | accordo per i suoi eventi (alimenta anche tio.ch) | da trovare | da scrivere |
 | Comuni su Plone (49) | quale licenza hanno i dati dell'API ³ | un indirizzo per Comune, da trovare | da scrivere |
@@ -48,15 +50,15 @@ Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 9 dei 10 OpenCity e 35 
 
 | Sito | Categoria | Zona | Contenuti | Accesso | Stato |
 |---|---|---|---|---|---|
-| [Agenda culturale del Cantone](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale) | Cultura | Ticino, Grigioni italiano | mostre, concerti, teatro, conferenze, laboratori (365 futuri il 2026-12-21) | [API](https://www3.ti.ch/Servizi/DECS/AC/v1/eventi) senza chiave ⁵ | nuova, prima scelta per il Ticino |
-| [MySwitzerland OpenData](https://developer.myswitzerland.io/) | Turismo | Svizzera | grandi eventi, feste, sport | API (chiave) ⁶ | nuova |
-| [Eventfrog](https://eventfrog.ch/) | Biglietti | Svizzera | feste, concerti, corsi, eventi privati | API (chiave) ² | nuova |
+| [Agenda culturale del Cantone](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale) | Cultura | Ticino, Grigioni italiano | mostre, concerti, teatro, conferenze, laboratori (365 futuri il 2026-12-21) | [API](https://www3.ti.ch/Servizi/DECS/AC/v1/eventi) senza chiave ⁵ | attiva |
+| [MySwitzerland OpenData](https://developer.myswitzerland.io/) | Turismo | Svizzera | attrazioni, gite, biglietti, escursioni: **nessun evento** ⁶ | API (chiave) | scartata |
+| [Eventfrog](https://eventfrog.ch/) | Biglietti | Ticino, Grigioni italiano | feste, concerti, carnevali, sport, corsi (36 il 2026-12-21) | API (chiave) ² | attiva |
 
-² Condizioni lette il 2026-12-21 ([AGB, § 18](https://eventfrog.ch/en/agb.html)): si possono mostrare sul proprio sito, senza modificarli e senza passarli ad altri, aggiornandoli ogni giorno e solo per annunciare l'evento.
+² Condizioni lette il 2026-12-21 ([AGB, § 18](https://eventfrog.ch/en/agb.html)): si possono mostrare sul proprio sito, senza modificarli e senza passarli ad altri, aggiornandoli ogni giorno e solo per annunciare l'evento. Eventfrog [offre l'API](https://eventfrog.ch/de/uns/kooperationen/schnittstellen-iframe.html) apposta a "portali cittadini, media e piattaforme di eventi". Fuori i giochi da telefono pubblicati per ogni giorno dell'anno; niente foto (vietato mostrarle dai loro server). In Emilia-Romagna non ha eventi. Chiave: nel proprio account, *Settings* → *API keys* → *Create API key*, tipo *Public API* ([guida](https://eventfrog.ch/en/help/organizer/settings/api/api-keys.html)); ha una scadenza, con avviso via email. Limiti per account: 30 richieste al minuto, 2000 al giorno.
 
-⁵ Il Cantone dichiara i dati "liberamente accessibili" secondo l'Open Event Data ([comunicato del 2024](https://www4.ti.ch/fileadmin/DECS/DCSU/UAPCD/comunicati_stampa/19_09_2024_comunicato_stampa.pdf)), ma non nomina una licenza, e le [note legali di ti.ch](https://www4.ti.ch/tich/informazioni-legali/) parlano solo di uso non commerciale: serve una conferma scritta per l'uso commerciale (decs-uapcd@ti.ch) prima di importare.
+⁵ La [pagina dell'agenda](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale), riletta il 2026-12-21, dice che i dati sono "liberamente utilizzabili anche tramite API" con licenza **CC BY-SA 4.0**: uso commerciale permesso citando la fonte, nessuna email da scrivere. Vale più delle note legali generali di ti.ch, che parlano di uso non commerciale. Foto e locandine sono degli organizzatori: non si prendono.
 
-⁶ [Condizioni](https://developer.myswitzerland.io/terms-and-conditions/) lette il 2026-12-21: quasi tutto CC BY-SA 4.0, uso commerciale permesso citando la fonte e con un link alla pagina; le foto sono escluse.
+⁶ Provata con la chiave il 2026-12-21: l'API ha solo destinazioni, attrazioni, offerte e tour. Le 3883 offerte sono biglietti, corsi, gite ed escape room con un periodo di vendita, non la data di un evento; nessuna delle 1448 attrazioni ha una data. Le [condizioni](https://developer.myswitzerland.io/terms-and-conditions/) andrebbero bene (CC BY-SA 4.0, uso commerciale permesso, foto escluse): da riguardare se un giorno aggiungono gli eventi, o per mostrare luoghi da visitare.
 
 ## 🟡 Nessun divieto trovato
 

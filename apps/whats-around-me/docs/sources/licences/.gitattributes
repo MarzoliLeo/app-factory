@@ -1,0 +1,2 @@
+# The proofs must stay byte for byte as saved: their SHA-256 is in register.csv.
+*.html -text -diff

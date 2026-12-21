@@ -9,6 +9,8 @@ export interface DataSource {
   usedFor: "events" | "places";
   /** The source gives the day an event is on the calendar, never how long it lasts. */
   startDayOnly?: true;
+  /** Its terms forbid changing the contents: the event page does not say that we adapted them. */
+  publishedAsIs?: true;
 }
 
 /** Add a line here whenever a new source goes live: the search shows its licence on each event. */
@@ -37,6 +39,33 @@ export const DATA_SOURCES: DataSource[] = [
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     usedFor: "events",
     startDayOnly: true,
+  },
+  {
+    id: "ticino-cultural-agenda",
+    name: "Agenda culturale, Osservatorio culturale del Cantone Ticino",
+    url: "https://www.ti.ch/agendaculturale",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    usedFor: "events",
+  },
+  {
+    // No open licence: its terms (§ 18) let the events be shown as they are.
+    id: "eventfrog",
+    name: "Eventfrog",
+    url: "https://eventfrog.ch",
+    licence: "AGB § 18",
+    licenceUrl: "https://eventfrog.ch/en/agb.html",
+    usedFor: "events",
+    publishedAsIs: true,
+  },
+  {
+    // The centres of the towns of Ticino. "©swisstopo" is the wording its terms ask for.
+    id: "swisstopo",
+    name: "©swisstopo",
+    url: "https://www.swisstopo.admin.ch/it",
+    licence: "Open Government Data",
+    licenceUrl: "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+    usedFor: "places",
   },
   {
     id: "openstreetmap",

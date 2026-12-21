@@ -186,6 +186,7 @@ const it = {
   },
   organiser: organiserIt,
   sourceFrom: "Informazioni rielaborate da",
+  sourceAsIs: "Informazioni di",
   photoCredit: "Foto",
   category: {
     music: "Musica",
@@ -388,6 +389,7 @@ const en: Messages = {
   },
   organiser: organiserEn,
   sourceFrom: "Information adapted from",
+  sourceAsIs: "Information from",
   photoCredit: "Photo",
   category: {
     music: "Music",

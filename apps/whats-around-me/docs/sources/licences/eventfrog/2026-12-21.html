@@ -1,0 +1,2053 @@
+<!DOCTYPE HTML>
+<html lang="en-CH">
+
+<head>
+	<script>
+(function () {
+	"use strict";
+	try {
+		var A = ["16d448e6","23c7916a","1ecfd850","1ecc06b9","23b409b2","3fd6c808","cfc0ff80"];
+		var K = ["0a66ea13","9eb3867b","062d67b4"];
+		var W = true;
+		var EB = "aHR0cHM6Ly9zZWMuZnJvZ2dlci50ZWNoL2FwaS9zZWMvcmVw";
+		var ER = "aHR0cHM6Ly9ldmVudGZyb2cuY2gv";
+		var cid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 16);
+
+				function fh(s) {
+			s = String(s).toLowerCase();
+			var h = 0x811c9dc5 | 0;
+			for (var i = 0; i < s.length; i++) {
+				h ^= s.charCodeAt(i);
+				h = Math.imul(h, 0x01000193);
+			}
+			return ("0000000" + (h >>> 0).toString(16)).slice(-8);
+		}
+
+				function md(host) {
+			var p = String(host).toLowerCase().split(".");
+			return p.length <= 2 ? p.join(".") : p.slice(-2).join(".");
+		}
+
+				function hn() {
+			return String(location.hostname).replace(/\.$/, "");
+		}
+
+																				var z = location.protocol === "file:" || location.protocol === "data:" || (location.protocol === "about:" && location.origin === "null");
+		var o = !z && A.indexOf(fh(md(hn()))) === -1;
+		var top = window.top === window.self;
+				var n = K.indexOf(fh(hn())) !== -1;
+
+			var sent = false;
+			function send() {
+								if (sent) { return; }
+				try {
+										var loc = location.origin + location.pathname;
+					var url = atob(EB);
+					var s = navigator["send" + "Beacon"];
+					if (s) {
+						var body = JSON.stringify({ h: loc, r: document.referrer, u: navigator.userAgent, c: cid });
+												if (s.call(navigator, url, new Blob([body], { type: "text/plain" }))) { sent = true; }
+					} else {
+												var img = new Image();
+						img.src = url + "?h=" + encodeURIComponent(loc) + "&c=" + cid;
+						sent = true;
+					}
+				} catch (e) {}
+			}
+
+			var shown = false;
+		var q = false;
+		function v() {
+			if (!W || !top || !o || n || shown) { return; }
+			shown = true;
+			try {
+				var seg = (location.pathname.split("/")[1] || "").toLowerCase();
+								var t = { de: ["RGllc2UgU2VpdGUgaXN0IG5pY2h0IGVjaHQ=", "U2llIHNpbmQgbcO2Z2xpY2hlcndlaXNlIGF1ZiBlaW5lciBnZWbDpGxzY2h0ZW4gS29waWUuIFNjaGxpZXNzZW4gU2llIGRpZXNlcyBGZW5zdGVyIHVuZCDDtmZmbmVuIFNpZSBkaWUgU2VpdGUgZGlyZWt0IMO8YmVyIElociBMZXNlemVpY2hlbiBvZGVyIGRpZSBvZmZpemllbGxlIEFwcCDigJQgZ2ViZW4gU2llIGhpZXIga2VpbmUgWnVnYW5nc2RhdGVuIGVpbi4="], fr: ["Q2V0dGUgcGFnZSBuJ2VzdCBwYXMgYXV0aGVudGlxdWU=", "Vm91cyDDqnRlcyBwZXV0LcOqdHJlIHN1ciB1bmUgY29waWUgZnJhdWR1bGV1c2UuIEZlcm1leiBjZXR0ZSBmZW7DqnRyZSBldCBvdXZyZXogbGUgc2l0ZSBkaXJlY3RlbWVudCB2aWEgdm90cmUgZmF2b3JpIG91IGwnYXBwbGljYXRpb24gb2ZmaWNpZWxsZSDigJQgbmUgc2Fpc2lzc2V6IGF1Y3VuIGlkZW50aWZpYW50IGljaS4="], it: ["UXVlc3RhIHBhZ2luYSBub24gw6ggYXV0ZW50aWNh", "UG90cmVzdGkgdHJvdmFydGkgc3UgdW5hIGNvcGlhIGNvbnRyYWZmYXR0YS4gQ2hpdWRpIHF1ZXN0YSBmaW5lc3RyYSBlIGFwcmkgaWwgc2l0byBkaXJldHRhbWVudGUgZGFsIHR1byBzZWduYWxpYnJvIG8gZGFsbCdhcHAgdWZmaWNpYWxlIOKAlCBub24gaW5zZXJpcmUgcXVpIGFsY3VuYSBjcmVkZW56aWFsZS4="], en: ["VGhpcyBwYWdlIGlzIG5vdCBnZW51aW5l", "WW91IG1heSBiZSBvbiBhIGZyYXVkdWxlbnQgY29weS4gQ2xvc2UgdGhpcyB3aW5kb3cgYW5kIG9wZW4gdGhlIHNpdGUgZGlyZWN0bHkgdmlhIHlvdXIgYm9va21hcmsgb3IgdGhlIG9mZmljaWFsIGFwcCDigJQgZG8gbm90IGVudGVyIGFueSBjcmVkZW50aWFscyBoZXJlLg=="] };
+				var m = t[seg] || t.de;
+				var box = document.createElement("div");
+				box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgb(11,11,12);color:rgb(255,255,255);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;");
+				var h1 = document.createElement("div");
+				h1.setAttribute("style", "font-size:26px;font-weight:700;margin-bottom:16px;max-width:640px;");
+				h1.textContent = decodeURIComponent(escape(atob(m[0])));
+				var p = document.createElement("div");
+				p.setAttribute("style", "font-size:17px;line-height:1.5;max-width:640px;");
+				p.textContent = decodeURIComponent(escape(atob(m[1])));
+				box.appendChild(h1);
+				box.appendChild(p);
+				(document.body || document.documentElement).appendChild(box);
+				var de = document.documentElement;
+				if (de && de.style) { de.style.overflow = "hidden"; }
+			} catch (e) {}
+		}
+
+				document.addEventListener("securitypolicy" + "violation", function (e) {
+			try {
+				var d = (e && e.violatedDirective) || "";
+								if (d.indexOf("connect-src") === -1 && d.indexOf("img-src") === -1) { return; }
+								if (!o) { return; }
+												if (!q) {
+					q = true;
+					try {
+						var i = new Image();
+						i.src = atob(EB) + "?h=" + encodeURIComponent(location.origin + location.pathname) + "&c=" + cid + "&b=1";
+					} catch (x2) {}
+				}
+								if (W && top && !n) {
+					v();
+					try { location.replace(atob(ER)); } catch (x) {}
+				}
+			} catch (x) {}
+		});
+
+		if (o) {
+			send();
+			v();
+		}
+
+				window.addEventListener("load", function () {
+			try {
+				if (!z && A.indexOf(fh(md(hn()))) === -1) {
+					send();
+					v();
+				}
+			} catch (e) {}
+		});
+	} catch (e) {}
+})();
+</script>
+<script>
+	const REGEX = /embed.*?\./
+	if (self === top && REGEX.test(location.host)) {
+		location.host = location.host.replace(REGEX, '')
+	}
+</script>
+<script>
+	window.countryCode = 'CH';
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            
+                                    
+            <meta name="robots" content="index, follow" />
+        <meta name="revisit-after" content="5 days" />
+    
+<title>AGB Eventfrog AG</title>
+
+<meta name="keywords" content="AGB, Eventfrog, AG" />
+<meta name="description" content="" />
+
+<meta name="author" content="Eventfrog &ndash; Switzerland's largest event platform: sell tickets free of charge, promote events and go cashless at events of any size" />
+<meta name="geo.region" content="CH" />
+
+<link rel="canonical" href="https://eventfrog.ch/en/agb.html" />
+
+<meta property="og:title" content="AGB Eventfrog AG" />
+
+<meta property="og:type" content="company"/>
+
+<meta property="og:url" content="https://eventfrog.ch/en/agb.html" />
+<meta property="og:site_name" content="Eventfrog" />
+<meta property="og:description" content=""/>
+
+<meta property="og:locale" content="en_CH"/>
+
+<meta property="place:location:latitude" content="47.35089" />
+<meta property="place:location:longitude" content="7.91016" />
+
+<meta property="business:contact_data:locality" content="Olten" />
+<meta property="business:contact_data:street-address" content="Neuhardstrasse 38" />
+<meta property="business:contact_data:postal_code" content="4600" />
+<meta property="business:contact_data:country_name" content="CH" />
+
+<meta property="business:contact_data:email" content="mail@eventfrog.net" />
+<meta property="business:contact_data:phone_number" content="+41 62 206 77 00" />
+
+        <meta property="og:image" content="https://eventfrog.ch/img/ogimage-fallback.png" />
+    
+        <meta property="og:image:type" content="image/png" />
+    
+        <meta property="og:image:width" content="1200" />
+    
+        <meta property="og:image:height" content="1200" />
+    
+
+
+<link rel="alternate" href="https://eventfrog.ch/en/agb.html" hreflang="en-CH" />
+
+
+
+
+	<!-- t: AAU^rJKYnpKhplKhyp7YyQ[e4ZKe49[i~9Gfl9qgpVrft9W^rJKgy{KgxpqPph[]{^\]y9}gxRqPyh[e~p\fyk6] -->
+
+        
+
+
+
+
+
+
+
+
+<meta charset="UTF-8" />
+
+
+
+
+
+
+<!-- <meta name="viewport" content="width=device-width" /> -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<meta name="google-site-verification" content="br91Gm-9I6XcG7LN0jBQ1bIiTLM-LNw-cEh7-LLLDLw" />
+<meta name="google-site-verification" content="NNU4lMY0J7KY0nFnXwpGtRdTUymgJUH-T0GaYdTeii0" />
+<meta name="google-site-verification" content="v85VIUnwSjTzbzrmFjrWxteSYR-JINsDFAAbkq2Ru4A" />
+<meta name="google-site-verification" content="OZyo3jZ7KZOR-BeFIiam3g4ixSbQ8CGIev3J5rMZX-k" />
+<meta name="facebook-domain-verification" content="vqzals93mxoj8d6xn9sloim9m3bhn5" />
+<meta name="facebook-domain-verification" content="rfn1mf1jmrvclcb0xr6lua6ch84j19" />
+<meta name="facebook-domain-verification" content="phx4xxd3zsyrkx52nbolhz5oxkf03c" />
+
+<meta name="msvalidate.01" content="C89F3C15559EA3A6ED59AF73E10A2EA2" />
+
+
+
+
+
+<script>
+    window.addEventListener('load', () => {
+    const metaPixelId =  undefined ;
+    const googlePixelId =  undefined ;
+
+    window.globalTrackingService = new GlobalTrackingService({
+      cookieNames: {
+        limited: "efrg_v1_tracking_limited",
+        full: "efrg_v1_tracking_full"
+      },
+      cookies: {
+        general: CookieService.get("efrg_v1_tracking_limited") === '1',
+        marketing: CookieService.get("efrg_v1_tracking_full") === '1'
+      },
+      countryCode: "CH",
+      enabledTypes: {
+        meta: true && !false,
+        google: true && !false,
+      },
+      isTestingEnvironment: false,
+      ids: {
+        google: {
+          full: "GTM-5W97ZLC3" || undefined,
+          limited: "GTM-NWBWWPL2" || undefined,
+        },
+        meta: {
+          full: '1008654830649807'
+        }
+      },
+      organizerPixelIds: {
+        meta: metaPixelId,
+        google: googlePixelId
+      }
+    })
+  })
+</script>
+
+<link href="https://eventfrog.ch/css/fonts.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+<script src="/standard/compressed/ebac062ed3d2e618c19a0d0fcbe64832.js"></script>
+<script defer src="/standard/compressed/cssrelpreload-294dab00ce4ca16a17611aa679f108b2.js"></script>
+<link rel="stylesheet" type="text/css" href="/standard/compressed/bec1ea826645a401a1c2d9d189811549.css" media="screen" />
+<link rel="preload" type="text/css" href="/standard/compressed/cookie.modal-8ad7d3c458aa0f62a0a447079ee61e9d.css" media="screen" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+
+
+
+<link rel="apple-touch-icon" sizes="57x57" href="/img/favicons/apple-touch-icon-57x57.png">
+<link rel="apple-touch-icon" sizes="60x60" href="/img/favicons/apple-touch-icon-60x60.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/img/favicons/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="76x76" href="/img/favicons/apple-touch-icon-76x76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="/img/favicons/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/img/favicons/apple-touch-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="/img/favicons/apple-touch-icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/img/favicons/apple-touch-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/favicons/apple-touch-icon-180x180.png">
+
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-36x36.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-48x48.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-72x72.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-144x144.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/img/favicons/android-chrome-192x192.png">
+
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicons/favicon-24x24.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/img/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicons/favicon-64x64.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicons/favicon-96x96.png">
+
+<meta name="msapplication-TileImage" content="/img/favicons/mstile-70x70.png">
+<meta name="msapplication-TileImage" content="/img/favicons/mstile-144x144.png">
+<meta name="msapplication-TileImage" content="/img/favicons/mstile-150x150.png">
+<meta name="msapplication-TileImage" content="/img/favicons/mstile-310x150.png">
+<meta name="msapplication-TileImage" content="/img/favicons/mstile-310x310.png">
+
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="theme-color" content="#ffffff">
+
+<link rel="shortcut icon" href="/favicon.ico?_1797605392000" type="image/x-icon" />
+<link rel="icon" href="/favicon.ico?_1797605392000" type="image/ico" />
+
+<script>
+	var embedHost = 'https://embed.eventfrog.ch';
+	var host = 'eventfrog.ch';
+	var protocol = 'https://';
+</script>
+
+	<meta name="apple-itunes-app" content="app-id=1342613611">
+	<meta name="google-play-app" content="app-id=ch.ticketfrog.eventfrog">
+
+
+
+  
+  <script>
+    window.addEventListener('load', function() {
+      if (typeof BlockerBlocker !== 'undefined') {
+        BlockerBlocker.init()
+      }
+    })
+  </script>
+</head>
+
+
+
+
+<body 
+	class="pagelayout-1  "
+	 data-prj-userid="0"
+	data-logged-in="false"   data-prj-eventid="0" >
+
+  
+	<div class="border-top"></div>
+
+	
+	<div class="bodycontent">
+
+				
+				  
+
+
+<!--googleoff: all-->
+
+
+
+
+
+<template data-name="efrg-header-container">
+	<style>
+    /* Critical CSS for immediate render - prevents layout shifts */
+    :host {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: block;
+    }
+
+    /* EFMT-26932: make the `hidden` attribute actually hide things in here.
+       Several elements below get an explicit `display` from a selector like
+       `:host .header-2024 .user-nav`, which outranks the browser's own
+       `[hidden] { display: none }` - so toggling `hidden` from the header
+       component (login link vs. logged-in nav, basket, wallet entry) would do
+       nothing without this rule. !important is deliberate: it has to beat every
+       display declaration in this stylesheet, present and future. */
+    :host [hidden] {
+      display: none !important;
+    }
+
+    /* EFMT-26932: the account entries sit in a wrapper so they can be hidden for guest
+       accounts in one go. `.popover` is a flex column with a gap, so a plain wrapper would
+       collapse all of them into a single flex item and swallow the spacing - `contents`
+       keeps the wrapper togglable while letting the links stay flex children.
+       When it carries `hidden`, the !important rule above still wins. */
+    :host .js-header-account-block {
+      display: contents;
+    }
+
+    :host .adblocker-notice {
+      padding: 12px 16px;
+      background-color: #e74c3c;
+      color: white;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    :host .adblocker-notice--visible {
+      display: flex;
+    }
+
+    :host .adblocker-notice p {
+      margin: 0;
+      color: white;
+    }
+
+    :host .adblocker-notice a {
+      text-decoration: none;
+      font-weight: bold;
+      display: inline-flex;
+      flex-direction: row;
+      gap: 2px;
+      align-items: center;
+      margin-left: 6px;
+      color: white;
+    }
+
+    :host .adblocker-notice .efi-icon {
+      width: 15px;
+      height: 15px;
+      font-size: 15px;
+    }
+
+    :host .header-2024 {
+      --inner-height: 40px;
+      --inner-spacing: 16px;
+      --logo-height: 27.5px;
+      --search-width: 328px;
+      padding: 21px 24px;
+      display: flex;
+      flex-direction: row;
+      gap: var(--inner-spacing);
+      box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0);
+      position: relative;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #ffffff;
+      box-sizing: border-box;
+    }
+
+    :host .header-2024 * {
+      box-sizing: border-box;
+    }
+
+    @media (min-width: 26.625em) {
+      :host .header-2024 {
+        padding: 21px 32px;
+      }
+    }
+
+    @media (min-width: 90em) {
+      :host .header-2024 {
+        --inner-spacing: 22px;
+      }
+    }
+
+    :host .header-2024__logo {
+      height: 50px;
+      object-fit: contain;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    :host .header-2024__logo img {
+      height: var(--logo-height);
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    :host .header-2024__logo__desktop {
+      display: none;
+    }
+
+    :host .header-2024__logo__mobile {
+      display: flex;
+    }
+
+    @media (min-width: 48em) {
+      :host .header-2024__logo__desktop {
+        display: flex;
+      }
+      :host .header-2024__logo__mobile {
+        display: none;
+      }
+    }
+
+    @media (min-width: 64em) {
+      :host .header-2024__logo__desktop {
+        margin-right: var(--inner-spacing);
+      }
+    }
+
+    :host .header-2024__left {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      gap: var(--inner-spacing);
+      align-items: center;
+    }
+
+    :host .header-2024__right {
+      display: flex;
+      flex-direction: row;
+      gap: var(--inner-spacing);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    :host .header-2024__title {
+      display: none;
+    }
+
+    /* Hide non-critical elements initially */
+    :host .header-2024__search,
+    :host .header-2024__main-nav,
+    :host .header-2024__side-nav,
+    :host .mobile-header-2024 {
+      display: none;
+    }
+
+    /* Note: Only apply to .header-2024 (desktop), NOT .mobile-header-2024 */
+    :host .header-2024 .popover {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      box-shadow: 0 0 10px 0 rgba(33, 43, 54, 0.15);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      min-width: 120px;
+      max-width: 320px;
+      left: 0;
+    }
+
+    :host .header-2024 .popover--position-right {
+      left: auto;
+      right: 0;
+    }
+
+    :host .header-2024 .popover--position-center {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    :host .header-2024 .desktop-nav-item {
+      position: relative;
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    :host .header-2024 .locale-chooser > .popover {
+      min-width: 240px;
+      padding: 12px;
+    }
+
+    :host .mobile-header-2024 .mobile-nav-item > .popover {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    :host .header-2024 .user-nav {
+      display: none;
+    }
+
+    @media (min-width: 46.25em) {
+      :host .header-2024 .user-nav {
+        display: block;
+      }
+    }
+
+    :host .desktop-nav-item > span {
+      color: #212b36;
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    :host .user-nav__inner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5px;
+      max-width: 160px;
+    }
+
+    :host .user-nav__inner > span {
+      margin: 0;
+      color: #637381;
+      font-size: 14px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    :host .user-nav__inner > span:first-child {
+      font-weight: 600;
+      font-size: 16px;
+      color: #212b36;
+    }
+	</style>
+
+	<!-- Preload full CSS asynchronously - prevents render blocking -->
+	<link rel="preload" href="/components/header/header.component.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+	<noscript><link rel="stylesheet" href="/components/header/header.component.css"></noscript>
+
+  <script>
+    openCurrentUrlInLocale = (locale) => {
+      const languageCode = locale.split('_')[0]
+      const currentUrl = location.href
+      location.href = currentUrl.replace(/^(https?:\/\/[^\/]+)\/([^\/]+)/, `$1/${languageCode}`)
+    }
+  </script>
+
+  <div class="adblocker-notice" data-nosnippet>
+    <p>
+      Your ad blocker is preventing some content from displaying properly. Please disable it to fully enjoy the site.
+          </p>
+  </div>
+
+  <header>
+    <nav>
+      <div class="header-2024" data-nosnippet>
+                          <div class="header-2024__left">
+                      <a href="/en/" class="header-2024__logo" tabindex="-1">
+              <img src="/img/relaunch/logos/eventfrog-desktop.svg" alt="Eventfrog Logo Large" class="header-2024__logo__desktop">
+              <img src="/img/relaunch/logos/eventfrog-mobile.svg" alt="Eventfrog Logo Small" class="header-2024__logo__mobile">
+            </a>
+          
+          <form action="/en/events.html" class="header-2024__search">
+            <input type="text" name="searchTerm" placeholder="Event, Artist, Location..." aria-label="Event Search Input">
+            <button type="submit" class="efi-icon efi-sm-search" tabindex="0" aria-label="Event Search Button"></button>
+          </form>
+
+          <div class="header-2024__main-nav main-nav">
+                                                            <a href="/en/events.html" class="desktop-nav-item">
+                    <span>Find events</span>
+                  </a>
+                                                                <div class="desktop-nav-item" >
+                    <span><a href="/en/organise/start.html" class="desktop-nav-item direct-desktop-nav-item">Organise</a></span>
+                    <div class="popover">
+                                                                        <a href="/en/organise/start.html" class="desktop-nav-item" tabindex="0">
+                            <span>Overview</span>
+                          </a>
+                                                                                                <a href="/en/organise/prices.html" class="desktop-nav-item" tabindex="0">
+                            <span>Prices</span>
+                          </a>
+                                                                                                <a href="/en/organise/calendar-entry.html" class="desktop-nav-item" tabindex="0">
+                            <span>Calendar entry</span>
+                          </a>
+                                                                                                <a href="/en/organise/sell-tickets.html" class="desktop-nav-item" tabindex="0">
+                            <span>Sell Tickets</span>
+                          </a>
+                                                                                                <a href="/en/promote-event.html" class="desktop-nav-item" tabindex="0">
+                            <span>Promote event</span>
+                          </a>
+                                                                                                <a href="/en/organise/cashless.html" class="desktop-nav-item" tabindex="0">
+                            <span>Cashless</span>
+                          </a>
+                                                                  </div>
+                  </div>
+                                                                <div class="desktop-nav-item" >
+                    <span><a href="/en/eventfrog.html" class="desktop-nav-item direct-desktop-nav-item">About us</a></span>
+                    <div class="popover">
+                                                                        <a href="/en/eventfrog.html" class="desktop-nav-item" tabindex="0">
+                            <span>Vision</span>
+                          </a>
+                                                                                                <a href="/en/jobs.html" class="desktop-nav-item" tabindex="0">
+                            <span>Working at Eventfrog</span>
+                          </a>
+                                                                                                <a href="/en/about-us/product-updates.html" class="desktop-nav-item" tabindex="0">
+                            <span>Product updates</span>
+                          </a>
+                                                                                                <a href="/en/about-us/eventfrog-in-numbers.html" class="desktop-nav-item" tabindex="0">
+                            <span>Eventfrog in numbers</span>
+                          </a>
+                                                                                                <a href="/en/about-us/experiences-feedback.html" class="desktop-nav-item" tabindex="0">
+                            <span>Experiences &amp; feedback</span>
+                          </a>
+                                                                                                <a href="/en/about-us/media-press.html" class="desktop-nav-item" tabindex="0">
+                            <span>Media/Press</span>
+                          </a>
+                                                                                                <a href="/en/blog.html" class="desktop-nav-item" tabindex="0">
+                            <span>Blog</span>
+                          </a>
+                                                                                                <a href="/en/about-us/team.html" class="desktop-nav-item" tabindex="0">
+                            <span>Team</span>
+                          </a>
+                                                                  </div>
+                  </div>
+                                                                <div class="desktop-nav-item" >
+                    <span><a href="/en/help.html" class="desktop-nav-item direct-desktop-nav-item">Help</a></span>
+                    <div class="popover">
+                                                                        <a href="/en/help/buyer.html" class="desktop-nav-item" tabindex="0">
+                            <span>Ticket buyers</span>
+                          </a>
+                                                                                                <a href="/en/help/organizer.html" class="desktop-nav-item" tabindex="0">
+                            <span>Event organisers</span>
+                          </a>
+                                                                                                <a href="/en/account/find-tickets?utm_medium=eventfrog&amp;utm_campaign=findingTickets&amp;utm_source=header.html" class="desktop-nav-item" tabindex="0">
+                            <span>Ticket not found?</span>
+                          </a>
+                                                                  </div>
+                  </div>
+                                                                <a href="/en/promote-event.html" class="desktop-nav-item">
+                    <span>Event advertising</span>
+                  </a>
+                                                    </div>
+        </div>
+
+        <div class="header-2024__title">
+          <h1></h1>
+        </div>
+
+        <div class="header-2024__right">
+                    <a href="/en/events.html" class="header-2024__search-button desktop-nav-item" tabindex="0" aria-label="Search">
+            <span>
+              <span class="efi-icon efi-sm-search"></span>
+            </span>
+          </a>
+
+          <div class="header-2024__side-nav side-nav">
+                          <a href="/en/cockpitv3/create-event" class="button" tabindex="0" role="button">
+                Create event
+              </a>
+                      </div>
+
+                                        <a href="/en/shop/basket" class="basket js-header-basket desktop-nav-item" hidden>
+  <span class="efi-icon efi-sm-cart">
+    <span class="basket__amount js-header-basket-amount"></span>
+  </span>
+</a>
+
+                    <div class="desktop-nav-item desktop-nav-item--angle-center locale-chooser">
+            <span>
+                            EN
+              <span class="efi-icon efi-sm-chevron-down"></span>
+            </span>
+            <div class="popover popover--position-center" data-popover-position="center">
+              
+<span class="locale-chooser__title">Change country</span>
+<div class="desktop-nav-item desktop-nav-item--angle-right desktop-nav-item--focus-only select" tabindex="0">
+  <div class="item item--outside">
+    <img src="/img/country-flags/CH.svg" alt="Flag of Schweiz">
+    <span>eventfrog.ch</span>
+    <span class="select__flex"></span>
+    <span class="efi-icon efi-sm-chevron-down"></span>
+  </div>
+  <div class="popover popover--position-right">
+          
+                                  
+                  <a href="/api/web/users/country-redirect/BE?path=/en/agb.html" class="desktop-nav-item item" tabindex="0">
+            <img src="/img/country-flags/BE.svg" alt="Flag of Belgien">
+            <span>eventfrog.be</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/DE?path=/en/agb.html" class="desktop-nav-item item" tabindex="0">
+            <img src="/img/country-flags/DE.svg" alt="Flag of Deutschland">
+            <span>eventfrog.de</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/LU?path=/en/agb.html" class="desktop-nav-item item" tabindex="0">
+            <img src="/img/country-flags/LU.svg" alt="Flag of Luxemburg">
+            <span>eventfrog.lu</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/AT?path=/en/agb.html" class="desktop-nav-item item" tabindex="0">
+            <img src="/img/country-flags/AT.svg" alt="Flag of &Ouml;sterreich">
+            <span>eventfrog.at</span>
+          </a>
+                                  
+                                  
+                  <a href="/api/web/users/country-redirect/FR?path=/en/agb.html" class="desktop-nav-item item" tabindex="0">
+            <img src="/img/country-flags/FR.svg" alt="Flag of Frankreich">
+            <span>eventfrog.fr</span>
+          </a>
+                    </div>
+</div>
+<span class="locale-chooser__title">Choose your language</span>
+<div class="desktop-nav-item desktop-nav-item--angle-right desktop-nav-item--focus-only select" tabindex="0">
+  <div class="item">
+    <span>English</span>
+    <span class="select__flex"></span>
+    <span class="efi-icon efi-sm-chevron-down"></span>
+  </div>
+  <div class="popover popover--position-right">
+          
+                
+        
+                  <a href="/de/agb.html" class="desktop-nav-item item" tabindex="0">
+                  <span>Deutsch</span>
+        </a>
+                
+                
+        
+                  <a href="/fr/agb.html" class="desktop-nav-item item" tabindex="0">
+                  <span>Fran&ccedil;ais</span>
+        </a>
+                      </div>
+</div>
+<a href="/en/account/preferreddomain" class="locale-chooser__switch-country js-header-switch-country" hidden>
+  Change preferred country
+  <span class="efi-icon efi-sm-chevron-right"></span>
+</a>            </div>
+          </div>
+
+                                        <div class="desktop-nav-item desktop-nav-item--angle-right user-nav user-nav--logged-in js-header-user-nav" hidden>
+            
+<span class="user-nav__outer">
+  
+<svg width="38" height="38">
+  <defs>
+    <linearGradient x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse" id="desktop-grad1">
+      <stop offset="0" style="stop-color:#58D5CD;stop-opacity:1"/>
+      <stop offset="100" style="stop-color:#9596E2;stop-opacity:1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="19" cy="19" r="19" stroke-width="4" fill="url(#desktop-grad1" />
+  <text
+    class="js-header-initials"
+    fill="#ffffff"
+    font-size="18"
+    text-anchor="middle"
+    x="19"
+    y="26"></text>
+</svg>
+  <div class="user-nav__inner">
+    <span class="js-header-text-top"></span>
+    <span class="js-header-text-bottom" hidden></span>
+  </div>
+  <span class="efi-icon efi-sm-chevron-down"></span>
+  </span>
+<div class="popover popover--position-right">
+      <div class="js-header-account-block" hidden>
+            <a href="" class="js-header-cockpit-link desktop-nav-item" tabindex="0" hidden>
+      <span>
+        <span class="efi-icon efi-xl-dashboard"></span>
+        Cockpit
+      </span>
+    </a>
+    <a href="/en/cockpitv3/create-event" class="desktop-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-md-event-new"></span>
+        Create event
+      </span>
+    </a>
+    <a href="/en/account/tickets" class="desktop-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-sm-ticket"></span>
+        My tickets
+      </span>
+    </a>
+    <a href="/en/account/wallet" class="js-header-wallet-link desktop-nav-item" tabindex="0" hidden>
+      <span>
+        <span class="efi-icon efi-sm-wallet-v2"></span>
+        My Wallet
+      </span>
+    </a>
+    <a href="/en/account/data" class="desktop-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-sm-settings"></span>
+        Settings
+      </span>
+    </a>
+          <div class="nav-spacer"></div>
+      </div>
+  <a href="/en/ssl-shop-customer-logout.html" class="desktop-nav-item" tabindex="0"
+     onclick="try{Object.keys(sessionStorage).filter(function(k){return k.indexOf('ef-cockpit-')===0}).forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">
+    <span>
+      <span class="efi-icon efi-sm-logout"></span>
+      Log out
+    </span>
+  </a>
+</div>
+          </div>
+          <a href="/en/login.html" class="desktop-nav-item desktop-nav-item--angle-right user-nav js-header-login-link" tabindex="0" role="button">
+            <span>
+              <span class="efi-icon efi-sm-account"></span>
+              Log in
+            </span>
+          </a>
+
+                              <div class="desktop-nav-item header-2024__hamburger" tabindex="0" role="button" aria-label="Menu">
+            <span>
+              <span class="efi-icon efi-md-menu"></span>
+              <span class="efi-icon efi-sm-close"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div class="mobile-header-2024-overlay"></div>
+
+  <div class="mobile-header-2024">
+    
+    <div class="mobile-header-2024__section mobile-header-2024__cockpit-nav cockpit-nav"></div>
+
+    <div class="mobile-header-2024__section mobile-header-2024__main-nav main-nav">
+                                    <a href="/en/events.html" class="mobile-nav-item">
+              <span class="bold">Find events</span>
+            </a>
+                                        <div class="mobile-nav-item">
+              <span class="bold">
+                Organise
+                <span class="efi-icon efi-sm-chevron-up"></span>
+                <span class="efi-icon efi-sm-chevron-down"></span>
+              </span>
+              <div class="popover">
+                                                      <a href="/en/organise/start.html" class="mobile-nav-item" tabindex="0">
+                      <span>Overview</span>
+                    </a>
+                                                                        <a href="/en/organise/prices.html" class="mobile-nav-item" tabindex="0">
+                      <span>Prices</span>
+                    </a>
+                                                                        <a href="/en/organise/calendar-entry.html" class="mobile-nav-item" tabindex="0">
+                      <span>Calendar entry</span>
+                    </a>
+                                                                        <a href="/en/organise/sell-tickets.html" class="mobile-nav-item" tabindex="0">
+                      <span>Sell Tickets</span>
+                    </a>
+                                                                        <a href="/en/promote-event.html" class="mobile-nav-item" tabindex="0">
+                      <span>Promote event</span>
+                    </a>
+                                                                        <a href="/en/organise/cashless.html" class="mobile-nav-item" tabindex="0">
+                      <span>Cashless</span>
+                    </a>
+                                                </div>
+            </div>
+                                        <div class="mobile-nav-item">
+              <span class="bold">
+                About us
+                <span class="efi-icon efi-sm-chevron-up"></span>
+                <span class="efi-icon efi-sm-chevron-down"></span>
+              </span>
+              <div class="popover">
+                                                      <a href="/en/eventfrog.html" class="mobile-nav-item" tabindex="0">
+                      <span>Vision</span>
+                    </a>
+                                                                        <a href="/en/jobs.html" class="mobile-nav-item" tabindex="0">
+                      <span>Working at Eventfrog</span>
+                    </a>
+                                                                        <a href="/en/about-us/product-updates.html" class="mobile-nav-item" tabindex="0">
+                      <span>Product updates</span>
+                    </a>
+                                                                        <a href="/en/about-us/eventfrog-in-numbers.html" class="mobile-nav-item" tabindex="0">
+                      <span>Eventfrog in numbers</span>
+                    </a>
+                                                                        <a href="/en/about-us/experiences-feedback.html" class="mobile-nav-item" tabindex="0">
+                      <span>Experiences &amp; feedback</span>
+                    </a>
+                                                                        <a href="/en/about-us/media-press.html" class="mobile-nav-item" tabindex="0">
+                      <span>Media/Press</span>
+                    </a>
+                                                                        <a href="/en/blog.html" class="mobile-nav-item" tabindex="0">
+                      <span>Blog</span>
+                    </a>
+                                                                        <a href="/en/about-us/team.html" class="mobile-nav-item" tabindex="0">
+                      <span>Team</span>
+                    </a>
+                                                </div>
+            </div>
+                                        <div class="mobile-nav-item">
+              <span class="bold">
+                Help
+                <span class="efi-icon efi-sm-chevron-up"></span>
+                <span class="efi-icon efi-sm-chevron-down"></span>
+              </span>
+              <div class="popover">
+                                                      <a href="/en/help/buyer.html" class="mobile-nav-item" tabindex="0">
+                      <span>Ticket buyers</span>
+                    </a>
+                                                                        <a href="/en/help/organizer.html" class="mobile-nav-item" tabindex="0">
+                      <span>Event organisers</span>
+                    </a>
+                                                                        <a href="/en/account/find-tickets?utm_medium=eventfrog&amp;utm_campaign=findingTickets&amp;utm_source=header.html" class="mobile-nav-item" tabindex="0">
+                      <span>Ticket not found?</span>
+                    </a>
+                                                </div>
+            </div>
+                                        <a href="/en/promote-event.html" class="mobile-nav-item">
+              <span class="bold">Event advertising</span>
+            </a>
+                            </div>
+
+    <div class="mobile-header-2024__section mobile-header-2024__user-nav">
+            <div class="mobile-nav-item mobile-nav-item--angle-right user-nav user-nav--logged-in js-header-user-nav" hidden>
+        
+<span class="user-nav__outer">
+  
+<svg width="38" height="38">
+  <defs>
+    <linearGradient x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse" id="mobile-grad1">
+      <stop offset="0" style="stop-color:#58D5CD;stop-opacity:1"/>
+      <stop offset="100" style="stop-color:#9596E2;stop-opacity:1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="19" cy="19" r="19" stroke-width="4" fill="url(#mobile-grad1" />
+  <text
+    class="js-header-initials"
+    fill="#ffffff"
+    font-size="18"
+    text-anchor="middle"
+    x="19"
+    y="26"></text>
+</svg>
+  <div class="user-nav__inner">
+    <span class="js-header-text-top"></span>
+    <span class="js-header-text-bottom" hidden></span>
+  </div>
+  <span class="efi-icon efi-sm-chevron-down"></span>
+      <span class="efi-icon efi-sm-chevron-up"></span>
+  </span>
+<div class="popover popover--position-right">
+      <div class="js-header-account-block" hidden>
+            <a href="" class="js-header-cockpit-link mobile-nav-item" tabindex="0" hidden>
+      <span>
+        <span class="efi-icon efi-xl-dashboard"></span>
+        Cockpit
+      </span>
+    </a>
+    <a href="/en/cockpitv3/create-event" class="mobile-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-md-event-new"></span>
+        Create event
+      </span>
+    </a>
+    <a href="/en/account/tickets" class="mobile-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-sm-ticket"></span>
+        My tickets
+      </span>
+    </a>
+    <a href="/en/account/wallet" class="js-header-wallet-link mobile-nav-item" tabindex="0" hidden>
+      <span>
+        <span class="efi-icon efi-sm-wallet-v2"></span>
+        My Wallet
+      </span>
+    </a>
+    <a href="/en/account/data" class="mobile-nav-item" tabindex="0">
+      <span>
+        <span class="efi-icon efi-sm-settings"></span>
+        Settings
+      </span>
+    </a>
+      </div>
+  <a href="/en/ssl-shop-customer-logout.html" class="mobile-nav-item" tabindex="0"
+     onclick="try{Object.keys(sessionStorage).filter(function(k){return k.indexOf('ef-cockpit-')===0}).forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">
+    <span>
+      <span class="efi-icon efi-sm-logout"></span>
+      Log out
+    </span>
+  </a>
+</div>
+      </div>
+      <a href="/en/login.html" class="mobile-nav-item mobile-nav-item--angle-right user-nav js-header-login-link" tabindex="0">
+        <span class="efi-icon efi-sm-account"></span>
+        <span>Log in</span>
+      </a>
+    </div>
+    <div class="mobile-header-2024__section mobile-header-2024__locale-chooser">
+            <div class="mobile-nav-item locale-chooser">
+        <span class="bold">
+          Language and country
+          <span class="efi-icon efi-sm-chevron-up"></span>
+          <span class="efi-icon efi-sm-chevron-down"></span>
+        </span>
+        <div class="popover">
+          
+<span class="locale-chooser__title">Change country</span>
+<div class="mobile-nav-item mobile-nav-item--angle-right mobile-nav-item--focus-only select" tabindex="0">
+  <div class="item item--outside">
+    <img src="/img/country-flags/CH.svg" alt="Flag of Schweiz">
+    <span>eventfrog.ch</span>
+    <span class="select__flex"></span>
+    <span class="efi-icon efi-sm-chevron-down"></span>
+  </div>
+  <div class="popover popover--position-right">
+          
+                                  
+                  <a href="/api/web/users/country-redirect/BE?path=/en/agb.html" class="mobile-nav-item item" tabindex="0">
+            <img src="/img/country-flags/BE.svg" alt="Flag of Belgien">
+            <span>eventfrog.be</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/DE?path=/en/agb.html" class="mobile-nav-item item" tabindex="0">
+            <img src="/img/country-flags/DE.svg" alt="Flag of Deutschland">
+            <span>eventfrog.de</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/LU?path=/en/agb.html" class="mobile-nav-item item" tabindex="0">
+            <img src="/img/country-flags/LU.svg" alt="Flag of Luxemburg">
+            <span>eventfrog.lu</span>
+          </a>
+                        
+                                  
+                  <a href="/api/web/users/country-redirect/AT?path=/en/agb.html" class="mobile-nav-item item" tabindex="0">
+            <img src="/img/country-flags/AT.svg" alt="Flag of &Ouml;sterreich">
+            <span>eventfrog.at</span>
+          </a>
+                                  
+                                  
+                  <a href="/api/web/users/country-redirect/FR?path=/en/agb.html" class="mobile-nav-item item" tabindex="0">
+            <img src="/img/country-flags/FR.svg" alt="Flag of Frankreich">
+            <span>eventfrog.fr</span>
+          </a>
+                    </div>
+</div>
+<span class="locale-chooser__title">Choose your language</span>
+<div class="mobile-nav-item mobile-nav-item--angle-right mobile-nav-item--focus-only select" tabindex="0">
+  <div class="item">
+    <span>English</span>
+    <span class="select__flex"></span>
+    <span class="efi-icon efi-sm-chevron-down"></span>
+  </div>
+  <div class="popover popover--position-right">
+          
+                
+        
+                  <a href="/de/agb.html" class="mobile-nav-item item" tabindex="0">
+                  <span>Deutsch</span>
+        </a>
+                
+                
+        
+                  <a href="/fr/agb.html" class="mobile-nav-item item" tabindex="0">
+                  <span>Fran&ccedil;ais</span>
+        </a>
+                      </div>
+</div>
+<a href="/en/account/preferreddomain" class="locale-chooser__switch-country js-header-switch-country" hidden>
+  Change preferred country
+  <span class="efi-icon efi-sm-chevron-right"></span>
+</a>        </div>
+      </div>
+    </div>
+    <div class="mobile-header-2024__section mobile-header-2024__side-nav side-nav">
+              <a href="/en/cockpitv3/create-event" class="button" tabindex="0">
+          Create event
+        </a>
+          </div>
+  </div>
+</template>
+<!--googleon: all-->
+
+<efrg-header-container mode="" title="" logo="" mobileLogo="" logotarget="" data-endpoint="/api/web/header/user.en.json"></efrg-header-container>		
+		
+		
+				<div id="bodycontainer">
+
+	<section id="maincontainer" class="to-front">
+		<a href="#content" id="content" accesskey="2"></a>
+		
+		
+		
+					
+
+<div class="row">
+	<div class="small-12 columns text">
+		
+					<a href="/upload/cms/user/AGBEventfrog1-291.pdf" target="_blank">Download GTC</a>
+			<hr />
+				<div class="agb-wrapper">
+      <p><strong>Allgemeine Gesch&auml;ftsbedingungen</strong></p>
+
+<p>Die Eventfrog AG ist &ndash; sofern dies nicht ausdr&uuml;cklich anders gekennzeichnet ist - nicht selbst Veranstalter der auf dieser Plattform angebotenen Veranstaltungen/Events oder Anbieter der auf dieser Plattform zu erwerbenden Waren oder Dienstleistungen. Die Leistungen im Zusammenhang mit dem Besuch von Veranstaltungen und dem Erwerb von Waren und Dienstleistungen schuldet ausschliesslich der Veranstalter bzw. der Anbieter der Waren/Dienstleistungen gegen&uuml;ber dem K&auml;ufer. Die Eventfrog AG ist auch nicht selbst Anbieter der auf dieser Plattform zu erwerbenden Tickets, sondern bietet diese Tickets ausschliesslich im Namen des jeweiligen Veranstalters an. F&uuml;r die rechtliche Beziehung mit dem Veranstalter und dem Besuch der Veranstaltung sind gegebenenfalls die Allgemeinen Gesch&auml;ftsbeziehungen des Veranstalters massgeblich.</p>
+
+<p><strong>&sect; 1 Allgemeines, Geltungsbereich und Vertragsbeziehungen</strong></p>
+
+<p>(1) Die Eventfrog AG, Neuhardstrasse 38, CH-4600 Olten (im Folgenden: Eventfrog), eingetragen im Handelsregister des Kantons Solothurn unter der Unternehmens-Identifikationsnummer (UID) CHE-329.064.459, Mehrwertsteuernummer in der EU: EU276062123, Umsatzsteuer-Identifikationsnummer in Deutschland: DE348493882, Tel.: +41 62 588 04 50 (Schweiz) bzw. +49 30 403 66 97 60 (Deutschland), E-Mail: support@eventfrog.net, bietet Dienstleistungen im Zusammenhang mit dem Ticketing und der Bewerbung von Veranstaltungen. Eventfrog ist Betreiberin der im Internet unter eventfrog.de, eventfrog.ch, eventfrog.at, eventfrog.fr, eventfrog.be, eventfrog.lu, eventfrog.net und eventfrog.li abrufbaren Plattform (im Folgenden: &bdquo;Plattform&ldquo;). Auf der Plattform k&ouml;nnen Veranstaltungen verwaltet und Eintrittskarten f&uuml;r Events verschiedener Veranstalter (im Folgenden: Veranstalter) zum Kauf angeboten werden. Auf der Plattform bieten Eventfrog und ihre Kunden dar&uuml;ber hinaus weitere Waren und Dienstleistungen zum Erwerb an.</p>
+
+<p>(2) Die Veranstaltungen k&ouml;nnen von Eventfrog auch auf Webseiten Dritter eingebunden und hier sowie an anderer Stelle beworben werden. Die Tickets berechtigen jeweils zur Teilnahme an den jeweiligen Events nach Massgabe der Bedingungen des Veranstalters.</p>
+
+<p>(3) Diese Allgemeinen Gesch&auml;ftsbedingungen gelten f&uuml;r alle Vertr&auml;ge zwischen Eventfrog und deren Kunden &uuml;ber die Nutzung der Plattform und alle Vertr&auml;ge, die Kunden von Eventfrog mit anderen Kunden von Eventfrog unter Nutzung der Plattform schliessen, insbesondere das Einstellen von Events, den Erwerb von Tickets und hiermit im Zusammenhang stehender oder sonstiger Waren und Dienstleistungen, ungeachtet dessen, ob die Kunden Veranstalter, Teilnehmer, Verk&auml;ufer, K&auml;ufer, API-Nutzer, Dritte oder Werbende sind (im Folgenden &bdquo;Kunden&ldquo;). Weiter regeln diese allgemeinen Gesch&auml;ftsbedingungen die Zahlungsabwicklung der &uuml;ber die Plattform geschlossenen Vertr&auml;ge, die API-Nutzung durch Veranstalter und die von ihnen gebuchten Medialeistungen.</p>
+
+<p>(4) Sofern dies nicht ausdr&uuml;cklich anderweitig gekennzeichnet ist, ist Eventfrog nicht selbst Veranstalter der auf Plattform beworbenen Events und/oder Anbieter der dort zu erwerbenden Waren und Dienstleistungen. Eventfrog ist auch nicht selbst Anbieter der Tickets, sondern bietet die Tickets ausschliesslich im Namen des jeweiligen Veranstalters an. Im eigenen Namen bietet Eventfrog Geschenkgutscheine und Medialeistungen zu den Bedingungen in &sect;12 und &sect;19 dieser Allgemeinen Gesch&auml;ftsbedingungen an.</p>
+
+<p>(5) Im Einzelnen gilt f&uuml;r das Zustandekommen von Vertr&auml;gen auf der Plattform Folgendes:</p>
+
+<p>(a) Mit der verbindlichen Bestellung von Tickets, Waren oder Dienstleistungen &uuml;ber die Plattform werden hiermit im Zusammenhang stehende vertragliche Beziehungen, insbesondere der Erwerb des zum Besuch des Events berechtigenden Tickets, der Besuch und die Durchf&uuml;hrung des Events, der Erwerb von Waren und Dienstleistungen ausschliesslich zwischen dem Veranstalter, bzw. Dritten und dem jeweiligen Erwerber von Tickets, Waren oder Dienstleistungen (im Folgenden: K&auml;ufer) begr&uuml;ndet.</p>
+
+<p>(b) Zwischen Eventfrog und dem K&auml;ufer besteht, abgesehen von der unentgeltlichen Gestattung der Nutzung der Plattform in Bezug auf den Ticketerwerb und die beworbenen Events, keine Vertragsbeziehung. Eventfrog handelt lediglich als Vertreter im Namen des Veranstalters oder Dritten und ist nicht zur Erf&uuml;llung etwaiger Verpflichtungen aus dem Vertragsverh&auml;ltnis zwischen Veranstalter und K&auml;ufer bzw. Verk&auml;ufer und K&auml;ufer verpflichtet. Dies gilt entsprechend f&uuml;r den Fall, dass der K&auml;ufer &uuml;ber die Plattform eine Ticketversicherung bucht. In diesem Falle besteht das Versicherungsverh&auml;ltnis zwischen dem K&auml;ufer und der angegebenen Versicherung nach Massgabe der Allgemeinen Versicherungsbedingungen der Versicherung.</p>
+
+<p>(c) Eventfrog und Veranstalter oder Dritter schliessen mit Einrichtung eines Benutzerkontos durch den Veranstalter oder Dritten einen Vertrag &uuml;ber die Nutzung der Plattform und die Vermittlung und den Abschluss von Vertr&auml;gen zwischen K&auml;ufer und Veranstalter / Dritten durch Eventfrog im Namen des Veranstalters /Dritten nach Massgabe der Bestimmungen unter Ziffer III.</p>
+
+<p>(6) Die Lieferungen, Leistungen und Angebote von Eventfrog erfolgen ausschliesslich auf der Grundlage dieser Allgemeinen Gesch&auml;ftsbedingungen. Der Einbeziehung von Allgemeinen Gesch&auml;ftsbedingungen eines Kunden (gem&auml;ss &sect; 1 Abs. 3 dieser Allgemeinen Gesch&auml;ftsbedingungen), die unseren Allgemeinen Gesch&auml;ftsbedingungen widersprechen, wird schon jetzt widersprochen. In dem Vertragsverh&auml;ltnis zwischen dem K&auml;ufer und dem Veranstalter bzw. zwischen dem K&auml;ufer und dem Verk&auml;ufer k&ouml;nnen weitere Vertragsbedingungen vereinbart werden.</p>
+
+<p>(7) Die Vertragssprache ist Deutsch oder Franz&ouml;sisch, abh&auml;ngig von der dem Kunden im Bestell- oder Buchungsprozess angezeigten Fassung dieser Allgemeinen Gesch&auml;ftsbedingungen.</p>
+
+<p>(8) Sie k&ouml;nnen die derzeit g&uuml;ltigen Allgemeinen Gesch&auml;ftsbedingungen auf der Plattform eventfrog.ch/AGBde abrufen und ausdrucken.</p>
+
+<p><strong>I. Nutzung der Plattform</strong></p>
+
+<p><strong>&sect; 2 Vertragsschluss</strong></p>
+
+<p>(1) Um s&auml;mtliche Funktionen der Plattform, insbesondere das Bestellen bzw. Anbieten von Tickets und weiteren Waren und Dienstleistungen nutzen zu k&ouml;nnen, ist die Erstellung eines Benutzerkontos erforderlich. Das Benutzerkonto besteht aus einer E-Mail-Adresse und einem Passwort (&bdquo;Login-Daten&ldquo;). Die angegebene E-Mail-Adresse dient zugleich der Kommunikation mit Eventfrog und ist f&uuml;r alle vertragsrelevante Korrespondenz zwischen Eventfrog und dem Kunden massgeblich.</p>
+
+<p>(2) Durch Abschluss des Online-Registrierungsvorgangs kommt ein kostenloser Nutzungsvertrag (in Folge &bdquo;Nutzungsvertrag&ldquo;) zwischen Eventfrog und den Kunden zustande.</p>
+
+<p>(3) Jeder Kunde darf nur ein Benutzerkonto erstellen. Mit diesem Benutzerkonto kann der Kunde die Plattform sowohl als Teilnehmer von Veranstaltungen/Events als auch als Veranstalter oder als Verk&auml;ufer oder K&auml;ufer von Waren oder Dienstleistungen nutzen.</p>
+
+<p>(4) Der Kunde sichert zu, dass alle bei der Registrierung angegebenen Daten zutreffend sind. Die Nutzung von Pseudonymen ist unzul&auml;ssig.</p>
+
+<p><strong>&sect; 3 Pflichten von Eventfrog bei der Bereitstellung der Plattform</strong></p>
+
+<p>(1) F&uuml;r die Laufzeit des Vertrages r&auml;umt Eventfrog den Kunden ein einfaches und nicht &uuml;bertragbares Recht zur Nutzung der Plattform ein.</p>
+
+<p>(2) Eventfrog ist um einen st&ouml;rungsfreien Betrieb der Plattform bem&uuml;ht. Dies beschr&auml;nkt sich naturgem&auml;ss auf Leistungen, auf die Eventfrog einen Einfluss hat.</p>
+
+<p>(3) Eventfrog ist es unbenommen, den Zugang zu der Plattform aufgrund von Wartungsarbeiten, Kapazit&auml;tsbelangen und aufgrund anderer Ereignisse, die nicht im Machtbereich von Eventfrog stehen, ganz oder teilweise, vor&uuml;bergehend einzuschr&auml;nken.</p>
+
+<p>(4) Es besteht kein Anspruch des Kunden auf Aufrechterhaltung einzelner Funktionalit&auml;ten der Plattform.</p>
+
+<p><strong>&sect; 4 Allgemeine Pflichten des Kunden bei der Nutzung der Plattform</strong></p>
+
+<p>(1) Der Kunde ist verpflichtet, mit den Login-Daten sorgf&auml;ltig umzugehen. Dem Kunden ist es untersagt, die Login-Daten Dritten mitzuteilen und/oder Dritten den Zugang zu dem Benutzerkonto unter Nutzung der Login-Daten zu erm&ouml;glichen.</p>
+
+<p>(2) Der Kunde muss jedwede T&auml;tigkeit unterlassen, die geeignet ist, den Betrieb der Plattform oder der dahinterstehenden technischen Infrastruktur zu beeintr&auml;chtigen und/oder &uuml;berm&auml;ssig zu belasten. Dazu z&auml;hlen insbesondere:</p>
+
+<ul>
+	<li>die Verwendung von Software, Skripten oder Datenbanken in Verbindung mit der Nutzung der Plattform;</li>
+	<li>das Blockieren, &Uuml;berschreiben, Modifizieren, Kopieren von Daten und/oder sonstigen Inhalten,</li>
+</ul>
+
+<p>soweit dies nicht f&uuml;r die ordnungsgem&auml;sse Nutzung der Plattform erforderlich ist.</p>
+
+<p>(3) Sollte es bei der Nutzung der Plattform oder ihrer Funktionalit&auml;ten zu St&ouml;rungen kommen, wird der Kunde Eventfrog von dieser St&ouml;rung unverz&uuml;glich in Kenntnis setzen. Gleiches gilt, wenn der Kunde Kenntnis oder einen begr&uuml;ndeten Verdacht von Unregelm&auml;ssigkeiten, irref&uuml;hrenden Veranstaltungsbewerbungen oder Betrugsversuchen auf der Plattform hat.</p>
+
+<p><strong>&sect; 5 Personenbezogene Daten</strong></p>
+
+<p>(1) Eventfrog verarbeitet personenbezogene Daten, soweit dies f&uuml;r die Erbringung der auf der Plattform angebotenen Dienstleistungen erforderlich ist.</p>
+
+<p>(2) Die Daten von Teilnehmern werden an die Veranstalter zum Zwecke der Einlasskontrolle und ordnungsgem&auml;sser Durchf&uuml;hrung der Events weitergegeben. Gleiches gilt im Rahmen der Vertragserf&uuml;llung nach dem Erwerb von Waren und/oder Dienstleistungen. Veranstalter und Verk&auml;ufer verpflichten sich, diese Daten nur zu diesem Zweck und insbesondere nicht f&uuml;r weitergehende Marketingzwecke zu nutzen. Verarbeiten Veranstalter oder Verk&auml;ufer die &uuml;bermittelten Daten dar&uuml;ber hinaus auf einer eigenen Rechtsgrundlage, etwa mit einer direkt beim K&auml;ufer eingeholten Einwilligung (&sect; 15 Abs. 7), erfolgt dies in deren eigener Verantwortung und richtet sich nach deren jeweiligen Datenschutzerkl&auml;rungen.</p>
+
+<p>(3) Soweit sich Kunden damit einverstanden erkl&auml;ren wird Eventfrog personenbezogene Daten des Kunden f&uuml;r Direktmarketingzwecke nutzen. Dazu z&auml;hlt die werbliche Ansprache des Kunden per E-Mail und per Post. Kunden haben die M&ouml;glichkeit, der Versendung werbender Emails jederzeit zu widersprechen. Hierf&uuml;r gen&uuml;gt eine Email an support@eventfrog.net oder ein Klick auf den Abmeldelink in der jeweiligen E-Mail. Im &Uuml;brigen bearbeitet Eventfrog personenbezogene Daten entsprechend den in der gesonderten Datenschutzerkl&auml;rung jeweils aktuell dargestellten Grunds&auml;tzen. Weitere Informationen finden sich in der Datenschutzerkl&auml;rung von Eventfrog https://eventfrog.ch/datenschutz.</p>
+
+<p><strong>&sect; 6 Vertragsdauer/ K&uuml;ndigung</strong></p>
+
+<p>(1) Der Nutzungsvertrag l&auml;uft auf unbestimmte Zeit und kann von beiden Seiten jederzeit ohne Einhaltung einer K&uuml;ndigungsfrist und Angabe von Gr&uuml;nden gek&uuml;ndigt werden. Gegen&uuml;ber Verbrauchern mit gew&ouml;hnlichem Aufenthalt in Frankreich oder Belgien h&auml;lt Eventfrog bei einer solchen K&uuml;ndigung eine K&uuml;ndigungsfrist von einem Monat ein, ausser in F&auml;llen h&ouml;herer Gewalt. Zum Zeitpunkt der K&uuml;ndigungserkl&auml;rung bereits auf der Plattform eingestellte Veranstaltungen bleiben von einer K&uuml;ndigung unber&uuml;hrt; der Nutzungsvertrag gilt in dem f&uuml;r die Abwicklung der jeweiligen Veranstaltung erforderlichen Umfang bis zum Abschluss der Veranstaltung fort.</p>
+
+<p>(2) Daneben und dar&uuml;ber hinaus bleibt das Recht der Parteien, den Nutzungsvertrag durch ausserordentliche K&uuml;ndigung aus wichtigem Grund zu beenden, unbenommen.</p>
+
+<p>(3) F&uuml;r Eventfrog liegt ein wichtiger Grund zur K&uuml;ndigung dieses Vertrages vor, wenn der Kunde seine Verpflichtungen aus diesen AGB in schwerwiegender oder nachhaltiger Weise verletzt.</p>
+
+<p>(4) K&uuml;ndigungen k&ouml;nnen durch den Kunden per E-Mail oder &uuml;ber die daf&uuml;r vorgesehene Funktion im Benutzerkonto erkl&auml;rt werden. Eventfrog kann anstelle der Erkl&auml;rung der K&uuml;ndigung auch die Sperrung oder L&ouml;schung des Zugangs des Kunden auf unbestimmte Zeit anordnen, wenn der Kunde f&uuml;r einen Zeitraum von mindestens einem Jahr die Log-in-Daten nicht benutzt hat, wenn berechtigte Zweifel an der Wahrheit der von ihm gemachten Angaben bestehen, wenn ein begr&uuml;ndeter Verdacht der unlauteren Nutzung vorliegt oder die von dem Kunden angegebene E-Mail-Adresse dauerhaft nicht erreichbar ist. Bereits erworbene Tickets behalten trotz Sperre/L&ouml;schung des Zugangs ihre G&uuml;ltigkeit und k&ouml;nnen weiterhin verwendet werden. Gegen&uuml;ber Kunden mit Wohnsitz bzw. Sitz in Belgien setzt eine Sperrung oder L&ouml;schung wegen Nichtnutzung voraus, dass Eventfrog den Kunden nach elf Monaten Inaktivit&auml;t darauf hingewiesen hat, dass sein Zugang ohne erneute Nutzung innerhalb eines Monats gel&ouml;scht wird.</p>
+
+<p>(5) Eine K&uuml;ndigung hat zur Folge, dass der Kunde keinen Zugriff mehr auf alle Funktionen der Plattform, insbesondere das Bestellen bzw. Anbieten von Tickets, hat. Bereits erworbene Tickets behalten trotz K&uuml;ndigung ihre G&uuml;ltigkeit und k&ouml;nnen weiterhin verwendet werden. Im Falle der K&uuml;ndigung wird Eventfrog die personenbezogenen Daten des Kunden innerhalb von sechs Monaten nach Massgabe der Datenschutzerkl&auml;rung von Eventfrog l&ouml;schen. Dies gilt nicht, jeweils beschr&auml;nkt auf die unbedingt erforderlichen Daten:</p>
+
+<ul>
+	<li>f&uuml;r Daten zu deren Speicherung und/oder Verarbeitung Eventfrog aufgrund gesetzlicher oder beh&ouml;rdlicher Anordnung verpflichtet ist;</li>
+	<li>f&uuml;r die Dauer der regelm&auml;ssigen Verj&auml;hrung von drei Jahren zum Jahresende: Vertragsdokumente und Kontaktdaten, die ben&ouml;tigt werden f&uuml;r den Fall, dass Eventfrog Anspr&uuml;che gegen Kunden geltend machen muss;</li>
+	<li>f&uuml;r Inhalte, die der Veranstalter w&auml;hrend der Laufzeit des Vertrages erstellt und auf der Plattform eingestellt hat.</li>
+</ul>
+
+<p>(6) F&uuml;r Kunden mit Wohnsitz bzw. Sitz in Belgien gilt: Ist dem Benutzerkonto des Kunden im Zeitpunkt der K&uuml;ndigung oder der Sperrung/L&ouml;schung des Zugangs ein Geschenkgutschein im Sinne von &sect; 12 zugeordnet, der noch nicht oder nicht vollst&auml;ndig eingel&ouml;st wurde, gilt f&uuml;r diesen Gutschein Folgendes:</p>
+
+<ul>
+	<li>bei einer K&uuml;ndigung durch den Kunden verf&auml;llt das nicht eingel&ouml;ste Guthaben abweichend von der G&uuml;ltigkeitsdauer nach &sect; 12 Abs. (6) ohne Anspruch auf R&uuml;ckerstattung, soweit zwingendes Verbraucherrecht nichts anderes vorsieht;</li>
+	<li>bei einer vom Kunden zu vertretenden Sperrung des Zugangs im Sinne von Abs. (4) bleibt der Gutschein abweichend von der G&uuml;ltigkeitsdauer nach &sect; 12 Abs. (6) w&auml;hrend eines Monats ab Wirksamwerden der Sperrung einl&ouml;sbar; Eventfrog gew&auml;hrt dem Kunden w&auml;hrend dieser Frist Zugang zu den hierf&uuml;r erforderlichen Funktionen des Benutzerkontos. Nach Ablauf dieser Frist verf&auml;llt das nicht eingel&ouml;ste Guthaben ohne Anspruch auf R&uuml;ckerstattung, soweit zwingendes Verbraucherrecht nichts anderes vorsieht;</li>
+	<li>in allen &uuml;brigen F&auml;llen, insbesondere bei einer K&uuml;ndigung durch Eventfrog nach Abs. (1), wird das nicht eingel&ouml;ste Guthaben dem Kunden innerhalb von 30 Tagen ab Wirksamwerden der K&uuml;ndigung zur&uuml;ckerstattet.</li>
+</ul>
+
+<p><strong>II. Ticketerwerb durch den K&auml;ufer</strong></p>
+
+<p><strong>&sect; 7 Vertragsschluss &uuml;ber Tickets, Waren und Dienstleistungen</strong></p>
+
+<p>(1) Eventfrog vermittelt die Ticketvertr&auml;ge als Vermittlerin und Vertreterin des jeweiligen Veranstalters mit Abschlussvollmacht und schliesst Ticketvertr&auml;ge im Namen des Veranstalters ab. Der Ticketvertrag kommt ausschliesslich zwischen K&auml;ufer und Veranstalter zustande; Eventfrog ist &ndash; sofern nicht ausdr&uuml;cklich anders gekennzeichnet &ndash; nicht selbst Veranstalter. Name und Anschrift des Veranstalters werden dem K&auml;ufer im Bestellprozess mitgeteilt. Vertr&auml;ge &uuml;ber sonstige Waren und Dienstleistungen, auch solche im Rahmen von Events, schliessen die Verk&auml;ufer im eigenen Namen unmittelbar mit den K&auml;ufern. Zur Erf&uuml;llung des Vertrags zwischen K&auml;ufer und Veranstalter bzw zwischen K&auml;ufer und Verk&auml;ufer ist Eventfrog nicht verpflichtet. Eventfrog ist daher auch nicht f&uuml;r die Durchf&uuml;hrung von Veranstaltungen, die Mangelhaftigkeit von Waren oder die ordnungsgem&auml;sse Erbringung von sonstigen Dienstleistungen verantwortlich.</p>
+
+<p>(2) Erfolgt der Verkauf von Tickets &uuml;ber Vorverkaufsstellen, die von Dritten organisiert und betrieben werden (z.B. Post), kommt der Ticketvertrag ebenfalls zwischen K&auml;ufer und Veranstalter zustande.</p>
+
+<p>(3) Die Veranstaltungspr&auml;sentation im Online-Shop stellt einen verbindlichen Antrag auf den Abschluss eines Vertrages &uuml;ber die Teilnahme an dem beworbenen Event, und/oder den Erwerb der beschriebenen Waren oder Dienstleistungen dar. Mit Anklicken des Buttons &bdquo;Jetzt kaufen&ldquo; kommt bei Tickets ein Vertrag zwischen K&auml;ufer und Veranstalter zustande. Beim Erwerb sonstiger Waren oder Dienstleistungen kommt ein Vertrag zwischen K&auml;ufer und Verk&auml;ufer bzw. zwischen K&auml;ufer und Veranstalter zustande.</p>
+
+<p>(4) Bestandteil des Vertrages zwischen Verk&auml;ufer und K&auml;ufer bzw. zwischen K&auml;ufer und Veranstalter sind etwaige vom Verk&auml;ufer in die Beschreibung des Events eingebundene Teilnahmebedingungen oder Allgemeine Gesch&auml;ftsbedingungen.</p>
+
+<p>(5) Eventfrog pr&uuml;ft nicht die Eventbeschreibung und &uuml;berwacht weder die Durchf&uuml;hrung der Events noch die Qualit&auml;t der verkauften Waren und/oder Dienstleistungen. F&uuml;r die Beschreibung und Durchf&uuml;hrung der Events sind allein die Veranstalter verantwortlich. Dies gilt auch und insbesondere f&uuml;r die Art und Zahl der verf&uuml;gbaren Tickets und deren Preise.</p>
+
+<p>(6) F&uuml;r den Fall, dass ein Ticket- oder sonstiger Vertrag zwischen K&auml;ufer und Verk&auml;ufer aus welchem Grund auch immer (z.B. Absage der Veranstaltung, &Uuml;berbuchung) r&uuml;ckabgewickelt werden muss, muss sich der K&auml;ufer wegen einer R&uuml;ckzahlung oder zur Geltendmachung von Gew&auml;hrleistungsanspr&uuml;chen an den Verk&auml;ufer halten. Dies gilt nicht, wenn Eventfrog den Grund f&uuml;r die R&uuml;ckabwicklung oder Reklamation zu vertreten hat.</p>
+
+<p>(7) Die vorstehenden Abs&auml;tze gelten entsprechend f&uuml;r den Fall des Abschlusses eines Versicherungsvertrages &uuml;ber die Plattform mit einer Versicherung.</p>
+
+<p>(8) Die einzelnen technischen Schritte, die zum Vertragsschluss f&uuml;hren, ergeben sich aus dem im Bestellprozess angezeigten Ablauf. Vor Abgabe der verbindlichen Bestellung kann der K&auml;ufer die Einzelheiten seiner Bestellung und den Gesamtpreis &uuml;berpr&uuml;fen und Eingabefehler berichtigen. F&uuml;r den Vertragsschluss stehen die Sprachen Deutsch und Franz&ouml;sisch zur Verf&uuml;gung. Eventfrog &uuml;bermittelt dem K&auml;ufer auf einem dauerhaften Datentr&auml;ger eine Best&auml;tigung des Vertrags mit den wesentlichen Merkmalen der bestellten Waren oder Dienstleistungen und deren Gesamtpreis, sp&auml;testens bei Lieferung der Ware bzw. vor Beginn der Ausf&uuml;hrung der Dienstleistung. Gegen&uuml;ber Verbrauchern mit gew&ouml;hnlichem Aufenthalt in Frankreich bewahrt Eventfrog bei elektronisch geschlossenen Vertr&auml;gen &uuml;ber einen Betrag von EUR 120 oder mehr den Vertragstext w&auml;hrend zehn Jahren auf und gew&auml;hrt dem K&auml;ufer auf Anfrage Zugang dazu.</p>
+
+<p><strong>&sect; 8 Widerrufsbelehrung</strong></p>
+
+<p>(1) Widerrufsrecht von Verbrauchern: F&uuml;r den Fall, dass Sie Verbraucher im Sinne des anwendbaren Rechts sind, also diesen Vertrag zu Zwecken abschliessen, die &uuml;berwiegend weder Ihrer gewerblichen noch Ihrer selbst&auml;ndigen beruflichen T&auml;tigkeit zugerechnet werden k&ouml;nnen, haben Sie beim Erwerb von Waren oder Dienstleistungen unmittelbar bei Eventfrog (insbesondere von Geschenkgutscheinen) vorbehaltlich Abs. (2) ein Widerrufsrecht nach Massgabe der folgenden Bestimmungen.</p>
+
+<p><strong>Widerrufsrecht</strong></p>
+
+<p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gr&uuml;nden diesen Vertrag zu widerrufen.</p>
+
+<p>Die Widerrufsfrist betr&auml;gt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Bef&ouml;rderer ist, die Waren in Besitz genommen haben bzw. hat, bei Vertr&auml;gen &uuml;ber die Erbringung von Dienstleistungen oder &uuml;ber die Lieferung von nicht auf einem k&ouml;rperlichen Datentr&auml;ger befindlichen digitalen Inhalten ab dem Tag des Vertragsschlusses. Die Frist beginnt mit Beginn des Tages, der auf das massgebliche Ereignis folgt, und endet mit Ablauf des letzten Tages der Frist.</p>
+
+<p>Um Ihr Widerrufsrecht auszu&uuml;ben, m&uuml;ssen Sie uns (Eventfrog AG, Neuhardstrasse 38, CH-4600 Olten, Tel.: +49 30 403 66 97 60, E-Mail: support@eventfrog.net) mittels einer eindeutigen Erkl&auml;rung (z. B. ein mit der Post versandter Brief oder eine E-Mail) &uuml;ber Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie k&ouml;nnen daf&uuml;r das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie k&ouml;nnen Ihr Widerrufsrecht auch online unter eventfrog.de/withdrawal aus&uuml;ben. Wenn Sie diese Online-Funktion nutzen, &uuml;bermitteln wir Ihnen auf einem dauerhaften Datentr&auml;ger (z. B. durch eine E-Mail) unverz&uuml;glich eine Eingangsbest&auml;tigung mit Informationen zum Inhalt der Widerrufserkl&auml;rung sowie dem Datum und der Uhrzeit ihres Eingangs. Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung &uuml;ber die Aus&uuml;bung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+
+<p><strong>Folgen des Widerrufs</strong></p>
+
+<p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschliesslich der Lieferkosten (mit Ausnahme der zus&auml;tzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, g&uuml;nstigste Standardlieferung gew&auml;hlt haben), unverz&uuml;glich und sp&auml;testens binnen vierzehn Tagen ab dem Tag zur&uuml;ckzuzahlen, an dem die Mitteilung &uuml;ber Ihren Widerruf dieses Vertrags bei uns eingegangen ist. F&uuml;r diese R&uuml;ckzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der urspr&uuml;nglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdr&uuml;cklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser R&uuml;ckzahlung Entgelte berechnet.</p>
+
+<p>Beim Widerruf eines Kaufvertrags &uuml;ber Waren haben Sie die Waren unverz&uuml;glich und in jedem Fall sp&auml;testens binnen vierzehn Tagen ab dem Tag, an dem Sie uns &uuml;ber den Widerruf dieses Vertrags unterrichten, an uns zur&uuml;ckzusenden oder zu &uuml;bergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden. Sie tragen die unmittelbaren Kosten der R&uuml;cksendung der Waren.</p>
+
+<p><strong>Muster-Widerrufsformular</strong></p>
+
+<p>(Wenn Sie den Vertrag widerrufen wollen, dann f&uuml;llen Sie bitte dieses Formular aus und senden Sie es zur&uuml;ck, z. B. per E-Mail an <a href="&#109;&#097;&#105;&#108;&#116;&#111;&#058;&#115;&#117;&#112;&#112;&#111;&#114;&#116;&#064;&#101;&#118;&#101;&#110;&#116;&#102;&#114;&#111;&#103;&#046;&#110;&#101;&#116;">support@eventfrog.net</a> oder an Eventfrog AG, Neuhardstrasse 38, CH-4600 Olten, Schweiz)</p>
+
+<ul>
+	<li>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag &uuml;ber den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</li>
+	<li>Bestellt am (*)/erhalten am (*)</li>
+	<li>Bestellnummer (aus Best&auml;tigungsmail) bzw. Code auf dem Geschenkgutschein</li>
+	<li>Name des/der Verbraucher(s)</li>
+	<li>Anschrift des/der Verbraucher(s)</li>
+	<li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</li>
+	<li>Datum</li>
+</ul>
+
+<p>(*) Unzutreffendes streichen.</p>
+
+<p>(2) Das Widerrufsrecht besteht nicht bei</p>
+
+<ul>
+	<li>Vertr&auml;gen zur Erbringung von Dienstleistungen in den Bereichen Beherbergung zu anderen Zwecken als zu Wohnzwecken, Bef&ouml;rderung von Waren, Kraftfahrzeugvermietung, Lieferung von Speisen und Getr&auml;nken sowie zur Erbringung weiterer Dienstleistungen im Zusammenhang mit Freizeitbet&auml;tigungen, wenn der Vertrag f&uuml;r die Erbringung einen spezifischen Termin oder Zeitraum vorsieht; dies betrifft insbesondere Tickets, die Zutritt zu einem bestimmten Event an einem bestimmten Termin oder in einem bestimmten Zeitraum gew&auml;hren, auch wenn sie &uuml;ber die Plattform beim Veranstalter erworben werden;</li>
+	<li>Vertr&auml;gen &uuml;ber Dienstleistungen, wenn die Dienstleistung vollst&auml;ndig erbracht wurde und der Vertrag den Verbraucher zur Zahlung verpflichtet, sofern mit der Ausf&uuml;hrung erst begonnen wurde, nachdem der Verbraucher dazu seine ausdr&uuml;ckliche vorherige Zustimmung gegeben und gleichzeitig seine Kenntnis davon best&auml;tigt hat, dass er sein Widerrufsrecht bei vollst&auml;ndiger Vertragserf&uuml;llung durch Eventfrog verliert.</li>
+</ul>
+
+<p>&Uuml;bt der Verbraucher sein Widerrufsrecht aus, nachdem er ausdr&uuml;cklich verlangt hat, dass mit der Dienstleistung w&auml;hrend der Widerrufsfrist begonnen wird, hat er Eventfrog einen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem er Eventfrog von der Aus&uuml;bung des Widerrufsrechts unterrichtet, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht. Der zu zahlende Betrag ist auf der Grundlage des vertraglich vereinbarten Gesamtpreises zu berechnen; ist der Gesamtpreis &uuml;berh&ouml;ht, wird er auf der Grundlage des Marktwerts der erbrachten Dienstleistungen berechnet.</p>
+
+<p><strong>&sect; 9 Preise</strong></p>
+
+<p>Die auf Plattform genannten Preise enthalten die gesetzliche Mehrwertsteuer und sonstige Preisbestandteile. Zus&auml;tzliche Versandkosten fallen nur an, wenn hierauf ausdr&uuml;cklich hingewiesen wird.</p>
+
+<p><strong>&sect; 10 Zahlungsbedingungen; Verzug</strong></p>
+
+<p>(1) Die Zahlung erfolgt, wie f&uuml;r den Artikel/die Dienstleistung angegeben, Details zu den angebotenen Zahlungsmitteln finden Sie unter https://eventfrog.ch/zahlungsmittel, https://eventfrog.de/zahlungsmittel, resp. https://eventfrog.at/zahlungsmittel und bei der jeweiligen Vorverkaufsstelle. Vorverkaufsgeb&uuml;hren werden, wie angegeben, von der Vorverkaufsstelle im eigenen Namen und auf eigene Rechnung erhoben.</p>
+
+<p>(2) Bei Zahlung per Kreditkarte wird der Kaufpreis zum Zeitpunkt der Bestellung auf der angegebenen Kreditkarte direkt belastet.</p>
+
+<p>(3) Es steht Eventfrog frei, dem Kunden die Zahlung per Rechnung nur gegen Aufschlag anzubieten. Die H&ouml;he dieses Aufschlages wird dem Kunden im Vorhinein mitgeteilt. Der Aufschlag auf den Ticketpreis wird nicht an den Veranstalter &uuml;berwiesen. Er dient Eventfrog zur Deckung der hierdurch verursachten eigenen Aufw&auml;nde.</p>
+
+<p>(4) Eventfrog steht es weiter frei, vor dem Anbieten von Zahlung gegen Rechnung eine Bonit&auml;tspr&uuml;fung vorzunehmen.</p>
+
+<p>(5) Einzelne Zahlungsarten k&ouml;nnen f&uuml;r bestimmte Kunden von Eventfrog nach eigenem Ermessen gesperrt werden (z.B. keine Zahlung gegen Rechnung bei negativer Bonit&auml;tspr&uuml;fung). Gegen&uuml;ber Kunden mit Wohnsitz bzw. Sitz in Belgien ist eine solche Sperrung nur aus sachlichem Grund und im Rahmen des anwendbaren Rechts zul&auml;ssig.</p>
+
+<p>(6) Es steht Eventfrog frei, einzelne oder alle Veranstaltungen eines Veranstalters sowie Artikel und/oder Dienstleistungen f&uuml;r den Verkauf zu sperren, soweit und solange der Verk&auml;ufer seinen Zahlungsverpflichtungen gegen&uuml;ber Eventfrog nicht nachkommt und/oder Veranstaltungen fortgesetzt falschen Kategorien zuordnet. Bei fortgesetzten Verst&ouml;ssen gegen die vorstehenden Pflichten kann Eventfrog auch den Zugang des Verk&auml;ufers zu der Plattform vorl&auml;ufig oder dauerhaft sperren.</p>
+
+<p>(7) Ger&auml;t der Kunde mit der Zahlung f&auml;lliger Forderungen in Verzug, ist Eventfrog berechtigt, f&uuml;r jede berechtigte Mahnung eine angemessene pauschale Mahngeb&uuml;hr von bis zu CHF 25.&ndash; bzw. EUR 25.&ndash; (je nach vereinbarter Vertragsw&auml;hrung) zu erheben. Gegen&uuml;ber Verbrauchern mit Wohnsitz in Belgien darf eine Mahngeb&uuml;hr erst nach Versand einer ersten kostenlosen Mahnung und nach Ablauf der in Buch XIX des belgischen Wirtschaftsgesetzbuches (Code de droit &eacute;conomique) vorgesehenen Frist erhoben werden; sie ist auf die danach zul&auml;ssigen Betr&auml;ge begrenzt. Gegen&uuml;ber Kunden mit Sitz in Frankreich, die zu beruflichen Zwecken handeln, ist Eventfrog zudem berechtigt, Verzugszinsen in H&ouml;he des anwendbaren gesetzlichen Zinssatzes sowie eine Pauschalentsch&auml;digung f&uuml;r Beitreibungskosten von EUR 40 je ganz oder teilweise unbezahlter Rechnung zu verlangen (Art. L441-10 und D441-5 des franz&ouml;sischen Code de commerce).</p>
+
+<p>(8) Die Mahngeb&uuml;hr dient dem Ersatz des durch den Zahlungsverzug verursachten Verwaltungs- und Bearbeitungsaufwands. Dem Kunden bleibt der Nachweis vorbehalten, dass Eventfrog kein oder ein wesentlich geringerer Schaden entstanden ist.</p>
+
+<p>(9) Die Geltendmachung eines weitergehenden Verzugsschadens, insbesondere von Verzugszinsen, Inkasso‑ oder Rechtsverfolgungskosten, bleibt vorbehalten. Eine Mahngeb&uuml;hr wird nicht erhoben, soweit der Kunde nachweislich nicht f&uuml;r den Zahlungsverzug verantwortlich ist. Gegen&uuml;ber Verbrauchern mit Wohnsitz in Belgien k&ouml;nnen nur die nach Buch XIX des belgischen Wirtschaftsgesetzbuches zul&auml;ssigen Zinsen, Entsch&auml;digungen und sonstigen Kosten verlangt werden.</p>
+
+<p><strong>&sect; 11 Lieferung</strong></p>
+
+<p>(1) Die Lieferung der Tickets erfolgt per PDF-Download oder durch E-Mail-Versand an die von dem K&auml;ufer angegebene E-Mail-Adresse (digitale Lieferung).</p>
+
+<p>(2) Kunden haben optional und soweit im Bestellvorgang angeboten, die M&ouml;glichkeit sich Tickets per Post an die von den Kunden angegebene Versandadresse liefern zu lassen (postalische Lieferung). Die postalische Lieferung erfolgt in diesem Falle zus&auml;tzlich zur digitalen Lieferung. F&uuml;r die postalische Lieferung fallen die hierf&uuml;r im Bestellungsvorgang ersichtlichen Kosten an.</p>
+
+<p>(3) Eventfrog erf&uuml;llt mit der digitalen Lieferung der Tickets seine Leistungspflicht in Bezug auf den Verkauf und die Bereitstellung der Tickets. Eine verz&ouml;gerte oder eine ausbleibende postalische Lieferung beeintr&auml;chtigt die Erf&uuml;llung in Bezug auf den Verkauf und die Bereitstellung der Tickets nicht solange und soweit der digitale Versand rechtzeitig erfolgt ist.</p>
+
+<p>(4) Eventfrog hat verz&ouml;gerte oder ausbleibende postalische Lieferungen, die aus der Sph&auml;re der Kunden herr&uuml;hren &ndash; etwa aufgrund einer falschen oder fehlerhaft angegebenen Adresse - nicht zu vertreten.</p>
+
+<p>(5) Im Falle einer versp&auml;teten oder ausgebliebenen postalischen Lieferung, k&ouml;nnen Kunden auf das digitale Ticket zur&uuml;ckgreifen.</p>
+
+<p>(6) Die vorstehenden Bestimmungen dieses &sect; 11 beziehen sich auf Tickets. Die Lieferung von Waren erfolgt nach Ma&szlig;gabe der Angaben des jeweiligen Verk&auml;ufers. F&uuml;r die Lieferung, Versandabwicklung, Einhaltung von Lieferfristen sowie die ordnungsgem&auml;&szlig;e Vertragserf&uuml;llung im Zusammenhang mit Waren ist ausschlie&szlig;lich der jeweilige Verk&auml;ufer verantwortlich.</p>
+
+<p><strong>&sect; 12 Geschenkgutscheine</strong></p>
+
+<p>(1) Kunden haben die M&ouml;glichkeit, Wertgutscheine zu erwerben, um diese f&uuml;r zuk&uuml;nftige K&auml;ufe einzusetzen. Eine Bezahlung von Wertgutscheinen mit bereits erworbenen Gutscheinen oder im Rahmen von Marketingmassnahmen vergebenen Aktionscodes ist nicht m&ouml;glich.</p>
+
+<p>(2) Der Gutschein wird elektronisch als PDF-Datei per E-Mail an den Kunden (Geschenkgutschein zum Drucken) versandt.</p>
+
+<p>(3) Soll der Gutschein per E-Mail an eine dritte Person versandt werden, sind Name und Email-Adresse der Drittperson anzugeben. Die Angaben m&uuml;ssen korrekt und vollst&auml;ndig sein. Eventfrog haftet nicht f&uuml;r den Fall, dass erworbene Geschenkgutscheine an einen falschen Empf&auml;nger versandt werden, soweit der Versand auf der fehlerhaften Angabe von Adressen beruht.</p>
+
+<p>(4) Ein Gutschein berechtigt den Gutscheininhaber zur Bezahlung von Waren und/oder Dienstleistungen bei einer Bestellung &uuml;ber die Plattform in H&ouml;he des auf den Gutschein eingezahlten Betrages. Eine Barauszahlung des Gutscheinbetrags ist ausgeschlossen.</p>
+
+<p>(5) Jeder Gutschein enth&auml;lt einen individuellen Gutscheincode. Die Gutscheineinl&ouml;sung erfolgt auf der Plattform w&auml;hrend des Bestellprozesses durch die Eingabe des Gutscheincodes. Der Gutscheinbetrag wird auf den Kaufpreis angerechnet. Wird bei Bezahlung unter Nutzung eines Gutscheins die volle H&ouml;he des Gutscheinbetrags nicht erreicht, so wird der Restbetrag dem Gutschein gutgeschrieben. Kauft ein Gutscheininhaber f&uuml;r einen &uuml;ber den Gutscheinbetrag hinausgehenden Betrag ein, ist die Differenz im Zahlungsprozess zu bezahlen.</p>
+
+<p>(6) Die G&uuml;ltigkeitsdauer der Gutscheine betr&auml;gt 5 Jahre ab Ausstellungsdatum. Bei Verlust, Diebstahl oder Besch&auml;digung des Gutscheins (z.B. unleserliche Gutscheinnummer) bzw. bei Missbrauch oder Einl&ouml;sung durch unberechtigte Dritte, &uuml;bernimmt Eventfrog keine Haftung und es erfolgt keine R&uuml;ckerstattung des Kaufpreises. Aus Kulanz k&ouml;nnen wir den Gutscheincode sperren und einen neuen Gutschein auf denselben Betrag ausstellen, wenn der in Frage stehende Gutscheincode noch nicht eingel&ouml;st worden ist und der Kunde oder der Gutscheininhaber den Verlust sofort meldet.</p>
+
+<p><strong>III. Besondere Regelungen f&uuml;r Veranstalter, Verk&auml;ufer, API-Nutzer und Werbende</strong></p>
+
+<p><strong>&sect; 13 Anbieten von Tickets, Waren und Dienstleistungen</strong></p>
+
+<p>(1) &Uuml;ber das Benutzerkonto k&ouml;nnen Verk&auml;ufer Tickets, Waren und/oder Dienstleistungen auf der Plattform einstellen und zum Erwerb anbieten.</p>
+
+<p>(2) Der Verk&auml;ufer verpflichtet sich, bei dem Angebot von Tickets, Waren und Dienstleistungen die gesetzlichen Bestimmungen einzuhalten. Dazu z&auml;hlen z.B. die Einhaltung der gesetzlichen Informationspflichten bei Fernabsatzvertr&auml;gen das Vorhalten eines vollst&auml;ndigen Impressums, gegebenenfalls die Belehrung &uuml;ber das Bestehen oder Nichtbestehen eines Widerrufsrechts als auch die Einhaltung des Datenschutz- und Wettbewerbsrechtes sowie der einschl&auml;gigen Verbraucher- bzw. Konsumentenschutzbestimmungen.</p>
+
+<p><strong>&sect; 14 Einstellen von Veranstaltungen</strong></p>
+
+<p>(1) Das Einstellen von Veranstaltungen darf nur durch den Veranstalter selbst oder einen Mitarbeiter vom entsprechenden Veranstaltungsort vorgenommen werden. Dritten wie Agenturen oder anderen Zulieferern, ist es untersagt Veranstaltungen im Namen des Veranstalters einzutragen. Ausgenommen davon sind Personen oder Organisationen, die von Eventfrog das ausdr&uuml;ckliche Recht erhalten haben, auch als Dritte Veranstaltungen auf Eventfrog einzustellen.</p>
+
+<p>(2) Veranstaltungen werden von Eventfrog in verschiedene Kategorien eingeteilt, wie z.B. Attraktionen oder Events und auf der Plattform erl&auml;utert. Der Veranstalter wird darauf achten, seine Veranstaltungen in den richtigen Kategorien einzustellen. F&uuml;r den Fall, dass er sich hierbei unsicher ist, wird er R&uuml;cksprache halten mit Eventfrog (support@eventfrog.net).</p>
+
+<p>Der Veranstalter ist verpflichtet, auch die gesetzlichen Bestimmungen am Ort der Durchf&uuml;hrung der von ihm angebotenen Veranstaltung einzuhalten.</p>
+
+<p>(3) Eventfrog ist nicht verpflichtet, die von dem Veranstalter eingestellten Events oder Inhalte zu ver&ouml;ffentlichen. Dies gilt nicht gegen&uuml;ber Veranstaltern mit Sitz oder Wohnsitz in Belgien; diesen gegen&uuml;ber kann Eventfrog die Ver&ouml;ffentlichung nur in den nachfolgend genannten F&auml;llen ablehnen. Eventfrog kann ohne Angabe von Gr&uuml;nden die Ver&ouml;ffentlichung von Events und einzelnen Inhalten (ganz oder teilweise) ablehnen, wieder entfernen oder editieren, wenn</p>
+
+<ul>
+	<li>in Zusammenhang mit einem Event oder einem Veranstalter Beschwerden von Teilnehmern oder Dritten eingehen,</li>
+	<li>es sich bloss um Agendaeintr&auml;ge ohne Ticketing handelt,</li>
+	<li>das eingestellte Event bzw. die einzelnen Inhalte gegen diese AGB und die darin enthaltenen Pflichten verstossen oder ein begr&uuml;ndeter Verdacht eines solchen Verstosses besteht,</li>
+	<li>das eingestellte Event bzw. die einzelnen Inhalte gesetzlichen Bestimmungen verletzen oder ein begr&uuml;ndeter Verdacht einer solchen Verletzung besteht,</li>
+	<li>das eingestellte Event bzw. die einzelnen Inhalte ihrer Darstellung oder ihrem Inhalt nach nicht den qualitativen Anspr&uuml;chen der Plattform oder anderen Plattformen auf denen die Daten publiziert werden entsprechen bzw. ein Editieren/Entfernen zur Sicherstellung der Qualit&auml;t der Plattform erforderlich ist</li>
+</ul>
+
+<p>(4) Eventfrog steht es frei, die veranstaltungsbezogenen Inhalte an anderer Stelle innerhalb oder ausserhalb der Plattform zu ver&ouml;ffentlichen, als dies von dem Veranstalter vorgesehen war. Eventfrog kann den Veranstalter &uuml;ber eine Ablehnung im Sinne von Abs. (3) oder anderweitige Ver&ouml;ffentlichung vorab informieren, eine Pflicht dazu besteht nicht. Dar&uuml;ber hinaus ist Eventfrog jederzeit berechtigt, den Zugang zu einzelnen Inhalten zu sperren, z.B. wenn der Verdacht besteht, dass diese gegen Ziffer &sect;18 Abs. (2), (5), &sect;20, geltendes Recht oder Rechte Dritter verstossen. Gegen&uuml;ber Veranstaltern mit Sitz oder Wohnsitz in Belgien setzt eine solche Sperrung einen berechtigten Grund voraus. Eventfrog wird den Veranstalter &uuml;ber die erfolgten Sperrungen / Einschr&auml;nkungen informieren.</p>
+
+<p><strong>&sect; 15 Vermittlung von Vertr&auml;gen &uuml;ber die Teilnahme an Events durch Eventfrog im Namen des Veranstalters</strong></p>
+
+<p>(1) Der Veranstalter versichert, dass er das von ihm eingestellte und beworbene Event im eigenen Namen veranstaltet.</p>
+
+<p>(2) Eventfrog wird durch den Veranstalter st&auml;ndig damit betraut, f&uuml;r den Veranstalter Ticket- und weitere Verk&auml;ufe sowie Dienstleistungen und/oder Spenden als Abschlussvertreter zu vermitteln und in seinem Namen abzuschliessen. In der konkreten Ausgestaltung dieser T&auml;tigkeit, insbesondere der Gestaltung seiner Plattform und der Kommunikation mit den Teilnehmern, sowie der Bestimmung der Arbeitszeit seiner Mitarbeiter ist Eventfrog frei.</p>
+
+<p>(3) Eventfrog ist insbesondere berechtigt, als Vertreter des Veranstalters mit Abschlussvollmacht aufzutreten, Ticketbestellungen zwischen den Teilnehmern und dem Veranstalter zu vermitteln und Ticketvertr&auml;ge im Namen des Veranstalters abzuschliessen. Zur Erf&uuml;llung des Vertrages zwischen Teilnehmer und Veranstalter ist Eventfrog hingegen nicht verpflichtet.</p>
+
+<p>(4) Eventfrog ist berechtigt aber nicht verpflichtet, den Vorverkauf von Tickets durch oder mithilfe Dritter zu organisieren und abzuwickeln und die hierf&uuml;r erforderlichen Vertr&auml;ge zu schliessen.</p>
+
+<p>Es steht Eventfrog zu jedem Zeitpunkt frei, den Vorverkauf mithilfe Dritter teilweise oder komplett einzustellen.</p>
+
+<p>(5) Eventfrog beh&auml;lt sich das Recht vor, bei einem Verstoss gegen diese Bestimmung den Nutzungsvertrag gem&auml;ss &sect;6 ausserordentlich zu k&uuml;ndigen.</p>
+
+<p>(6) Der Veranstalter stellt sicher, dass der Stand der Bewerbung des Events, insbesondere die verf&uuml;gbaren Tickets, zu jeder Zeit dem aktuellen Stand entspricht, so dass zu jedem Zeitpunkt eine Erf&uuml;llung des Vertrages zwischen Teilnehmer und Veranstalter gew&auml;hrleistet ist.</p>
+
+<p>(7) Der Veranstalter hat auf der Plattform die M&ouml;glichkeit, die eingegebenen Daten von Teilnehmern, die ein Ticket erworben haben, teilweise einzusehen und herunterzuladen. Der Umfang der zur Verf&uuml;gung gestellten Daten richtet sich danach, welche Daten der Veranstalter zur Vertragserf&uuml;llung ben&ouml;tigt. N&auml;heres hierzu findet sich in der Datenschutzerkl&auml;rung https://eventfrog.ch/datenschutz.</p>
+
+<p>F&uuml;r eine dar&uuml;berhinausgehende Datenverarbeitung durch den Veranstalter steht es dem Veranstalter frei, die erforderlichen Einwilligungen direkt bei den K&auml;ufern einzuholen.</p>
+
+<p><strong>&sect; 16 Sonstige Rechte und Pflichten von Veranstaltern und Verk&auml;ufern</strong></p>
+
+<p>(1) Sofern nicht ausdr&uuml;cklich etwas anderes vereinbart ist, sind Veranstalter und Verk&auml;ufer damit einverstanden, dass Werbeanzeigen Dritter, gleich welcher Art, auf den Seiten geschaltet werden, auf denen seine Events beworben und Waren und/oder Dienstleistungen zum Kauf angeboten werden. Die durch Eventfrog ausgestellten Tickets k&ouml;nnen ebenfalls Werbeanzeigen Dritter enthalten.</p>
+
+<p>(2) Der Veranstalter verpflichtet sich, die Daten der Teilnehmer ausschliesslich zum Zwecke der Durchf&uuml;hrung der Veranstaltung zu verwenden und im Anschluss an die Durchf&uuml;hrung der Veranstaltung zu l&ouml;schen, soweit er sich f&uuml;r eine weitere Verarbeitung nicht auf eine eigene Rechtsgrundlage st&uuml;tzen kann, insbesondere auf eine direkt beim K&auml;ufer eingeholte Einwilligung (&sect; 15 Abs. 7). Eine weitere Nutzung der Daten ohne eine solche Rechtsgrundlage, etwa zu Werbezwecken, ist untersagt. Eventfrog ist jederzeit berechtigt, Auskunft &uuml;ber die Daten zu verlangen, die ein Veranstalter &uuml;ber Teilnehmer gespeichert hat.</p>
+
+<p>(3) Der Veranstalter ist damit einverstanden, dass Eventfrog mit der Tatsache, dass der Veranstalter die Plattform nutzt, in angemessenem Umfang wirbt und dabei Namen und Logo des Veranstalters verwendet.</p>
+
+<p><strong>&sect; 17 Zahlungsabwicklung f&uuml;r Veranstalter, Provision</strong></p>
+
+<p>(1) Als Nebendienstleistung zum Verkauf von Tickets, Waren und Dienstleistungen wickelt Eventfrog f&uuml;r den Verk&auml;ufer auch den in diesem Zusammenhang veranlassten Zahlungsverkehr mit den K&auml;ufern ab. Zu diesem Zweck wird der Verk&auml;ufer im Rahmen seiner Registrierung aufgefordert, ein Bankkonto anzugeben, auf das die von K&auml;ufern gezahlte Kaufpreise&ndash; abz&uuml;glich der von Eventfrog einbehaltenen Provision &ndash; &uuml;berwiesen werden. Der Verk&auml;ufer ist verpflichtet, die Kontoangaben stets aktuell zu halten.</p>
+
+<p>(2) Eventfrog ist berechtigt, von dem vom Verk&auml;ufer angegebenen Verkaufspreis eine Provision gem&auml;ss aktueller Preisliste (eventfrog.ch/Preisuebersicht) f&uuml;r die Vermittlung des jeweiligen Veranstaltungsvertrags oder den Verkauf von Waren oder Dienstleistungen &uuml;ber die Plattform einzubehalten. Die Provision bei Veranstaltungen entsteht unabh&auml;ngig von dessen Einordnung in eine bestimmte Veranstaltungskategorie durch den Veranstalter gem&auml;ss &sect; 14 Abs. 2 dieser AGB. Entscheidend ist hiernach allein, in welche Kategorie die Veranstaltung richtigerweise einzuordnen ist. Gegen&uuml;ber Verk&auml;ufern mit Sitz oder Wohnsitz in Belgien ist die im Zeitpunkt des Vertragsschlusses g&uuml;ltige Preisliste massgeblich.</p>
+
+<p>(3) Die Abrechnung und &Uuml;berweisung des Verkaufserl&ouml;ses abz&uuml;glich der vereinbarten Provision erfolgt jeweils zum Ende des Folgemonats nachdem der Event stattgefunden hat oder der Verkauf von Waren und/oder Dienstleistungen erfolgt ist. In der Regel findet die &Uuml;berweisung aber fr&uuml;her statt, n&auml;mlich binnen 3 Arbeitstagen nachdem der Event stattgefunden hat. Bei veranstaltungsbezogenen Waren oder Dienstleistungen erfolgt die Abrechnung und &Uuml;berweisung des Verkaufserl&ouml;ses abz&uuml;glich der vereinbarten Provision ebenfalls zum Ende des Folgemonats nachdem der Event stattgefunden hat. Wenn der Verk&auml;ufer mehrere Events und/oder Dienstleistungen angeboten hat, k&ouml;nnen diese gemeinsam abgerechnet und verrechnet werden mit den Eventfrog zustehenden Provisionen. Sollten die Eventfrog zustehenden Provisionen die Verkaufserl&ouml;se &uuml;bersteigen, werden diese solange in den n&auml;chsten Abrechnungszeitraum &uuml;bertragen bis sie ausgeglichen wurden. Es wird ausdr&uuml;cklich vereinbart, dass die Auszahlung nach den vorstehenden Bestimmungen nach dem Event erfolgt, auch wenn zwischen dem Zahlungseingang bei Eventfrog und der Auszahlung mehr als sechzig (60) Tage liegen, da bis zur Durchf&uuml;hrung des Events R&uuml;ckzahlungsanspr&uuml;che der K&auml;ufer entstehen k&ouml;nnen. Abschlagszahlungen vor dem Event sind nur im Pro-Modell m&ouml;glich.</p>
+
+<p>(4) Der Verk&auml;ufer ist verpflichtet, die an die angegebene E-Mail-Adresse oder in sein Nutzerkonto &uuml;bersandte Abrechnung umgehend auf ihre Richtigkeit und Vollst&auml;ndigkeit hin zu &uuml;berpr&uuml;fen und Fehler gegen&uuml;ber Eventfrog unverz&uuml;glich, sp&auml;testens jedoch innerhalb einer Woche, in Textform anzuzeigen. Unterl&auml;sst der Verk&auml;ufer die Anzeige, so gilt die Abrechnung als genehmigt. Zur Erhaltung der Rechte des Veranstalters gen&uuml;gt die rechtzeitige Absendung der Anzeige.</p>
+
+<p>(5) Sofern wegen des Verkaufs von Tickets, Waren oder sonstigen Dienstleistungen Steuern, insbesondere Umsatzsteuer, f&auml;llig werden, ist der Verk&auml;ufer verpflichtet, diese abzuf&uuml;hren.</p>
+
+<p>(6) Sofern aus welchem Grund auch immer R&uuml;ckzahlungsanspr&uuml;che von Teilnehmern bestehen (etwa, weil das Event nicht oder nicht wie geplant stattfindet), verpflichtet sich der Veranstalter auch gegen&uuml;ber Eventfrog, solche Anspr&uuml;che unverz&uuml;glich zu erf&uuml;llen. Der Provisionsanspruch von Eventfrog gegen den Veranstalter bleibt davon unber&uuml;hrt. Gleiches gilt f&uuml;r den Fall, dass K&auml;ufer ihre Widerrufs-, Gew&auml;hrleistungs- oder andere Rechte gegen&uuml;ber dem Verk&auml;ufer geltend machen.</p>
+
+<p><strong>&sect; 17a &ndash; Cashless‑Zahlungen am Event</strong></p>
+
+<p>(1) Eventfrog stellt dem Veranstalter optional eine Cashless‑App zur Verf&uuml;gung, mit welcher der Veranstalter am Event bargeldlose Zahlungen entgegennehmen kann (z. B. f&uuml;r Barverkauf, Abendkasse, Merchandise oder sonstige Verk&auml;ufe). F&uuml;r die Nutzung der Cashless‑App gelten die Geb&uuml;hren gem&auml;ss Preisliste.</p>
+
+<p>(2) Die &uuml;ber die Cashless‑App vereinnahmten Zahlungen werden &uuml;ber die auf der Plattform angebundenen Zahlungsdienstleister verarbeitet. Die Auszahlung der Cashless‑Einnahmen erfolgt zusammen mit den &uuml;brigen Eventeinnahmen gem&auml;ss &sect;17 dieser AGB nach Abschluss des Events.</p>
+
+<p>(3) Eventfrog &uuml;bernimmt keine Gew&auml;hr f&uuml;r die Verf&uuml;gbarkeit, Stabilit&auml;t, Funktionsf&auml;higkeit oder Fehlerfreiheit der durch Dritte erbrachten Zahlungsdienstleistungen. Dies betrifft insbesondere technische St&ouml;rungen, Ausf&auml;lle, Verz&ouml;gerungen oder Fehlfunktionen der angebundenen Payment-Provider. Eventfrog ist nicht verantwortlich f&uuml;r die Autorisierung oder Ablehnung einzelner Zahlungen durch die jeweiligen Zahlungsdienstleister. Im &Uuml;brigen richtet sich die Haftung von Eventfrog ausschliesslich nach &sect;25 dieser AGB.</p>
+
+<p>(4) F&uuml;r R&uuml;ckbelastungen (Chargebacks), R&uuml;ckforderungen oder sonstige nachtr&auml;gliche Zahlungsverweigerungen seitens der Zahlungsdienstleister oder Kreditkarteninhaber haftet ausschliesslich der Veranstalter. Eventfrog ist nicht verpflichtet, f&uuml;r Chargebacks oder damit verbundene Kosten aufzukommen. Eventfrog ist berechtigt, entsprechende Betr&auml;ge mit zuk&uuml;nftigen Auszahlungen zu verrechnen. Ausgenommen hiervon sind Chargebacks, die nachweislich auf einem technischen Fehler der von Eventfrog bereitgestellten Cashless-Infrastruktur beruhen; in diesem Fall haftet Eventfrog nach Massgabe von &sect;25 dieser AGB.</p>
+
+<p>(5) Eventfrog haftet nicht f&uuml;r Sch&auml;den, Verluste oder Streitigkeiten, die aus einer missbr&auml;uchlichen, unbefugten oder fehlerhaften Nutzung der Cashless‑App entstehen. Dies umfasst insbesondere Bedienungsfehler, falsche Preiseingaben, unbefugte Nutzung durch Mitarbeitende oder Dritte, Ger&auml;te‑Manipulationen, Betrug oder Diebstahl. Der Veranstalter ist verpflichtet, geeignete organisatorische und technische Schutzmassnahmen gegen Missbrauch zu treffen.</p>
+
+<p>(6) Der Veranstalter ist selbst daf&uuml;r verantwortlich, dass die von ihm eingesetzten Ger&auml;te (z. B. Smartphones, Tablets, Netzwerke) f&uuml;r die Nutzung der Cashless‑App geeignet, sicher und funktionsf&auml;hig sind. Als geeignet gelten insbesondere Ger&auml;te, die nicht &auml;lter als drei Jahre sind und auf denen ein vom Hersteller noch unterst&uuml;tztes, aktuelles Betriebssystem installiert ist. Eventfrog kann nicht gew&auml;hrleisten, dass die Cashless‑App auf allen Ger&auml;ten oder Konfigurationen fehlerfrei funktioniert.</p>
+
+<p><strong>&sect; 18 Nutzung der API</strong></p>
+
+<p>(1) Dem Veranstalter und anderen Interessierten (im Folgenden: API-Nutzer) kann die M&ouml;glichkeit einger&auml;umt werden, eine Schnittstelle (API) zu nutzen, um so auf Daten und sonstige veranstaltungsbezogene Inhalte auf der Plattform zuzugreifen und diese zu nutzen und auf seiner Webseite wiederzugeben. &Uuml;ber die API k&ouml;nnen auch Daten und sonstige Inhalte auf der Plattform gespeichert werden. Inhalt und Ausgestaltung der API ergeben sich aus der abrufbaren Beschreibung unter https://eventfrog.ch/infoapi.</p>
+
+<p>(2) Der API-Nutzer ist nicht berechtigt, Dritten die Nutzung der API zu erm&ouml;glichen. Dritte im Sinne dieser Vorschrift ist jedes Unternehmen und jede nat&uuml;rliche Person, denen Eventfrog die Nutzung der API nicht vertraglich einger&auml;umt hat. Dies gilt auch f&uuml;r mit dem API-Nutzer verbundene Unternehmen.</p>
+
+<p>(3) Der API-Nutzer ist nicht berechtigt, die Daten von Eventfrog an Dritte weiterzugeben oder weiterzuverkaufen.</p>
+
+<p>(4) Der API-Nutzer wird keine Technologien anwenden, die dazu geeignet oder darauf ausgerichtet sind, Daten und/oder sonstige Inhalte &uuml;ber die API oder in sonstiger Weise zu erlangen, die f&uuml;r ihn nicht bestimmt sind, die Plattform und/oder die Daten zu besch&auml;digen oder deren Nutzung zu beeintr&auml;chtigen. Dem API-Nutzer ist es insbesondere untersagt, fehlerhafte oder sch&auml;dliche Daten und/oder sonstige Inhalte unter Verwendung der API auf die Plattform bzw. IT-Systeme von Eventfrog zu &uuml;bertragen.</p>
+
+<p>(5) Dem API-Nutzer ist untersagt, Daten und sonstige Inhalte, die unter Nutzung der API abgefragt wurden, in inhaltlich ver&auml;nderter Form zu ver&ouml;ffentlichen. &Auml;nderungen an eigenen Veranstaltungen &uuml;ber die API nach Abs. (9) bleiben davon unber&uuml;hrt. Sofern f&uuml;r die vertraglichen Zwecke der Nutzung der API eine Ver&ouml;ffentlichung von Daten und/oder sonstigen Inhalte erfolgt, muss die Ver&ouml;ffentlichung inhaltlich so erfolgen, wie dies auch unmittelbar auf der Plattform geschehen w&uuml;rde. Vom API-Nutzer bezogene Daten m&uuml;ssen einmal t&auml;glich aktualisiert werden, &Auml;nderungen von Daten m&uuml;ssen bei einer Ver&ouml;ffentlichung der Daten &uuml;bernommen werden. Nicht mehr &uuml;ber die API verf&uuml;gbare Daten d&uuml;rfen vom API-Nutzer auch nicht mehr genutzt oder publiziert werden.</p>
+
+<p>(6) S&auml;mtliche &uuml;ber die API bezogene Inhalte d&uuml;rfen ausschliesslich im Zusammenhang und zur Ank&uuml;ndigung des entsprechenden Events genutzt werden. Losgel&ouml;st davon, beispielsweise zu Werbezwecken oder in anderem Zusammenhang ist die Verwendung der Inhalte nicht erlaubt.</p>
+
+<p>(7) Copyright-Hinweise von Bilddaten (Fotos, Grafiken etc.) werden, sofern vorhanden, &uuml;ber die API ebenfalls ausgeliefert. Einen Verzicht auf die Abbildung der Copyright-Hinweise begeht der API-Nutzer auf eigene Verantwortung.</p>
+
+<p>(8) Sofern f&uuml;r die Nutzung der API-Zugangsdaten zur Verf&uuml;gung gestellt werden, ist der API-Nutzer verpflichtet, diese sorgf&auml;ltig zu verwahren und eine Nutzung durch Dritte auszuschliessen.</p>
+
+<p>(9) &Uuml;ber die API vorgenommene Handlungen, insbesondere das Erstellen und &Auml;ndern von Veranstaltungen, die Wahl des Eventmodells sowie die Aktivierung oder Deaktivierung von Funktionen (z. B. Cashless gem&auml;ss &sect;17a), haben dieselbe Wirkung wie entsprechende Handlungen im Benutzerkonto. Es gelten die jeweils zum Zeitpunkt der Handlung g&uuml;ltigen Konditionen gem&auml;ss Preisliste. Der Veranstalter ist f&uuml;r s&auml;mtliche Handlungen verantwortlich, die mit seinen API-Zugangsdaten vorgenommen werden.</p>
+
+<p><strong>&sect; 19 Medialeistungen</strong></p>
+
+<p>(1) Eventfrog bietet Veranstaltern und weiteren Interessierten (im Folgenden: Werbende) Medienleistungen auf der Plattform oder die Vermittlung von Medienleistungen auf anderen Online- und Offline-Medien (im Folgenden: Publisher) an. Inhalt und Umfang der gebuchten Medialeistungen ergeben sich aus den Angaben auf der Plattform.</p>
+
+<p>(2) Mit der Buchung der Medialeistungen gibt der Werbende ein Angebot ab. Die Annahme des Angebots durch Eventfrog erfolgt durch eine ausdr&uuml;ckliche Buchungsbest&auml;tigung (Email) oder Auslieferung der Medialeistungen innerhalb von 5 (f&uuml;nf) Werktagen.</p>
+
+<p>(3) Falls die gebuchten Medialeistungen wegen Platzmangels, &Auml;nderungen des Mediaformats durch den Publisher oder auf Grund von Umst&auml;nden, die Eventfrog nicht zu vertreten hat, nicht ausgeliefert werden k&ouml;nnen, steht es Eventfrog frei, die Medialeistungen in vergleichbaren Medien und Medienkategorien auszuliefern, bzw. ausliefern zu lassen, solange hierdurch eine &auml;hnliche Zielgruppe mit vergleichbarer Reichweite angesprochen werden kann.</p>
+
+<p>(4) F&uuml;r den Fall, dass Eventfrog weder die gebuchte noch vergleichbare Medialeistungen nach &sect;19 Abs. (2) erbringen kann, wird Eventfrog den Werbenden unverz&uuml;glich informieren und bereits geleistete Zahlung zur&uuml;ckerstatten.</p>
+
+<p>(5) Der Werbende ist verpflichtet, vollst&auml;ndige, einwandfreie und f&uuml;r die gebuchten Medialeistungen geeignete Mediainhalte zur Verf&uuml;gung zu stellen.</p>
+
+<p>(6) Im Falle einer versp&auml;teten oder nicht den Anforderungen der aktuellen Media Daten Vorgaben entsprechenden Anlieferung von Mediainhalten kann Eventfrog die ordnungsgem&auml;sse Auslieferung der Mediainhalte nicht gew&auml;hrleisten.</p>
+
+<p>(7) Der Werbende wird die Qualit&auml;t der Mediainhalte nach deren Auslieferung unverz&uuml;glich pr&uuml;fen und etwaige M&auml;ngel per Email r&uuml;gen.</p>
+
+<p>(8) Eventfrog beh&auml;lt sich vor, Auftr&auml;ge und/oder einzelne Medialeistungen abzulehnen, zu sperren oder wieder zur&uuml;ckzuziehen, falls der Verdacht besteht, dass deren Inhalt gegen Gesetze, beh&ouml;rdliche Bestimmungen oder Rechte Dritter verstossen k&ouml;nnte oder als anst&ouml;ssig oder unzumutbar empfunden werden k&ouml;nnte.</p>
+
+<p><strong>&sect; 20 Gew&auml;hrleistung des Veranstalters, API-Nutzers und Werbetreibenden</strong></p>
+
+<p>(1) Veranstalter, Verk&auml;ufer, API-Nutzer und Werbetreibender sichern zu, dass die von ihnen zur Verf&uuml;gung gestellten Inhalte und Werbemittel geltendes Recht (z.B. Straf-, Wettbewerbs- und Jugendschutzrecht) einhalten und keine Rechte Dritter (z.B. Namens-, Marken-, Urheber- und Datenschutzrechte) verletzen. Das gleiche gilt sinngem&auml;ss f&uuml;r den Inhalt von verlinkten Websites und die Events selbst. Untersagt ist insbesondere das Bewerben von Events oder Verbreiten von Inhalten, die</p>
+
+<ul>
+	<li>Rassismus</li>
+	<li>Gewaltverherrlichung und Extremismus irgendwelcher Art;</li>
+	<li>Aufrufe und Anstiftung zu Straftaten und Gesetzesverst&ouml;ssen, Drohungen gegen Leib, Leben oder Eigentum;</li>
+	<li>pers&ouml;nlichkeitsverletzende &Auml;usserungen, Verleumdung, Ehrverletzung und &uuml;ble Nachrede von Nutzern und Dritten sowie Verst&ouml;sse gegen das Lauterkeitsrecht;</li>
+	<li>urheberrechtsverletzende Inhalte oder andere Verletzungen von Immaterialg&uuml;terrechten;</li>
+	<li>sexuelle Bel&auml;stigung;</li>
+	<li>Pornografie;</li>
+	<li>anst&ouml;ssige, sexistische, obsz&ouml;ne, vulg&auml;re, abscheuliche oder ekelerregende Materialien und Ausdrucksweisen oder</li>
+	<li>religi&ouml;ses Missionieren</li>
+</ul>
+
+<p>darstellen, betreffen oder beinhalten.</p>
+
+<p>(2) Urheberrechtlich gesch&uuml;tzte Inhalte d&uuml;rfen ohne Zustimmung des Rechteinhabers nur im Rahmen des anwendbaren Zitatrechts w&ouml;rtlich in Beitr&auml;ge aufgenommen werden. Zitate sind durch Hervorheben mittels Zitatfunktion und Quellenangabe zu kennzeichnen.</p>
+
+<p>(3) Der Veranstalter sichert insbesondere zu, dass keine Gr&uuml;nde entgegenstehen, die Events &uuml;ber die Plattform oder bei Dritten (z.B. Publishern) zu bewerben und/oder die Tickets &uuml;ber die Plattform anzubieten und nach seiner Kenntnis kein die Durchf&uuml;hrung der Veranstaltung hindernder Grund besteht, sowie Eventfrog &uuml;ber das Eintreten eines solchen Grundes unverz&uuml;glich zu informieren.</p>
+
+<p><strong>&sect; 21 Nutzungsrechte</strong></p>
+
+<p>(1) Veranstalter, Verk&auml;ufer und Werbender erkl&auml;ren, Inhaber der von ihnen zur Verf&uuml;gung gestellten Vorlagen, Fotografien, Werbung, und verlinkten Webseiten und/oder &uuml;ber die hierf&uuml;r erforderlichen Nutzungs- und Verwertungsrechte zu verf&uuml;gen. Dies gilt insbesondere auch f&uuml;r Livestreamings des Veranstalters die direkt &uuml;ber Eventfrog erfolgen.</p>
+
+<p>(2) Veranstalter, Verk&auml;ufer und API-Nutzer r&auml;umt Eventfrog ein r&auml;umlich, zeitlich und inhaltlich unbeschr&auml;nktes, unwiderrufliches auf Dritte &uuml;bertragbares, nicht exklusives, unentgeltliches Nutzungsrecht an den auf der Plattform eingestellten Inhalten und Veranstaltungs-, sowie Waren- und Dienstleistungsbeschreibungen ein. Eventfrog ist jederzeit berechtigt, die Inhalte zu verwenden, zu bearbeiten und zu verwerten. Das schliesst insbesondere das Vervielf&auml;ltigungsrecht, das Verbreitungsrecht und das Recht der &ouml;ffentlichen Wiedergabe, insbesondere das Recht der &ouml;ffentlichen Zug&auml;nglichmachung mit ein. Der Veranstalter verzichtet auf das Recht zur Urhebernennung. Gegen&uuml;ber Veranstaltern, Verk&auml;ufern und API-Nutzern mit Sitz oder Wohnsitz in Luxemburg gilt abweichend von den S&auml;tzen 1 bis 4 Folgendes: Das Nutzungsrecht ist nicht exklusiv, unentgeltlich und nur im erforderlichen Umfang auf Dritte &uuml;bertragbar; es wird nur einger&auml;umt, soweit dies f&uuml;r den Betrieb der Plattform, die Vertragserf&uuml;llung, die Bewerbung des Events bzw. des jeweiligen Angebots, eine angemessene Archivierung und die Erf&uuml;llung gesetzlicher Pflichten erforderlich ist, und umfasst die in Satz 3 genannten Rechte nur in dem f&uuml;r diese Zwecke erforderlichen Umfang. Der Verzicht auf die Urhebernennung gilt nur, soweit dadurch die Ehre oder der Ruf des Urhebers nicht beeintr&auml;chtigt wird.</p>
+
+<p>(3) Der Werbetreibende r&auml;umt Eventfrog an den zur Verf&uuml;gung gestellten Vorlagen und Werbung die f&uuml;r die Erstellung und Ver&ouml;ffentlichung der gebuchten Medialeistungen erforderlichen nicht ausschliesslichen, und auf Dritte &uuml;bertragbaren, urheberrechtlichen Nutzungs-, Leistungsschutz-, Marken- und sonstige Rechte, insbesondere das Recht zur Vervielf&auml;ltigung, Verbreitung, &Uuml;bertragung, Sendung, &ouml;ffentliche Zug&auml;nglichmachung, Entnahme aus einer Datenbank und zum Abruf einschliesslich aller bekannten Formen der Online-Medien ein und zwar &ouml;rtlich unbegrenzt, inhaltlich und zeitlich in dem f&uuml;r die f&uuml;r die Durchf&uuml;hrung des Auftrags notwendigen Umfang.</p>
+
+<p>(4) S&auml;mtliche Rechte an der Plattform liegen bei Eventfrog. Vorbehaltlich einer anderweitigen, ausdr&uuml;cklichen Regelung im Einzelfall ist den Kunden von Eventfrog die Vervielf&auml;ltigung, Verbreitung und/oder Ver&ouml;ffentlichung von Inhalten untersagt, die Eventfrog, andere Kunden von Eventfrog oder Dritte auf die Plattform eingestellt haben. Zul&auml;ssig ist eine eingebettete Verlinkung auf die jeweilige Veranstaltung und eine Nutzung mittels der von Eventfrog bereitgestellten API-Schnittstelle.</p>
+
+<p>(5) Eventfrog gew&auml;hrt dem API-Nutzer die Nutzung der Schnittstelle zu der Plattform (API) und Zugriff (nur) auf die von Eventfrog freigegebenen Daten und Inhalte zur vertragsgem&auml;ssen Nutzung.</p>
+
+<p><strong>&sect; 22 Freistellungsanspruch</strong></p>
+
+<p>(1) Veranstalter, Verk&auml;ufer, Werbetreibender und API-Nutzer stellen Eventfrog und seine Mitarbeiter bzw. Beauftragten f&uuml;r den Fall der Inanspruchnahme wegen vermeintlicher oder tats&auml;chlicher Rechtsverletzung und/oder Verletzung von Rechten Dritter durch von ihnen im Zusammenhang mit der Nutzung der Plattform oder API vorgenommenen Handlungen und/oder der Buchung von Medialeistungen, insbesondere dem Einstellen von Inhalten (z.B. Fotografien oder Veranstaltungs-, Waren-, Dienstleistungsbeschreibungen oder Werbung) von s&auml;mtlichen sich daraus ergebenen Anspr&uuml;chen Dritter frei. Dar&uuml;ber hinaus verpflichten sich Veranstalter, Verk&auml;ufer, Werbetreibender und API-Nutzer, alle Kosten zu ersetzen, die Eventfrog durch die Inanspruchnahme durch Dritte entstehen. Zu den erstattungsf&auml;higen Kosten z&auml;hlen auch die Kosten einer angemessenen Rechtsverteidigung.</p>
+
+<p>(2) Der Veranstalter stellt Eventfrog und seine Mitarbeiter bzw. Beauftragten auch von s&auml;mtlichen Anspr&uuml;chen Dritter und sonstigen Kosten frei, die Eventfrog dadurch entstehen, dass die Beschreibung der angebotenen Events, Waren oder Dienstleistungen nicht korrekt oder aktuell ist oder die Zahl oder Art der verf&uuml;gbaren Tickets / Waren nicht aktuell ist. Dies betrifft unter anderem R&uuml;ckzahlungsanspr&uuml;che von Teilnehmern, Kreditkartenkosten, sonstige Stornokosten und die Kosten einer angemessenen Rechtsverteidigung.</p>
+
+<p><strong>IV. Sonstige Regelungen</strong></p>
+
+<p><strong>&sect; 23 Aufrechnung/Zur&uuml;ckbehaltungsrecht</strong></p>
+
+<p>(1) Ist der Kunde ein Unternehmer steht ihm ein Recht zur Aufrechnung gegen&uuml;ber Eventfrog nur dann zu, wenn seine Gegenforderung rechtskr&auml;ftig festgestellt worden ist, von Eventfrog nicht bestritten oder anerkannt wird oder in einem engen synallagmatischen Verh&auml;ltnis zu der Forderung von Eventfrog steht. Ist der Kunde Verbraucher bzw. Konsument so wird sein Recht zur Aufrechnung durch diese Bestimmung nicht eingeschr&auml;nkt.</p>
+
+<p>(2) Ist der Kunde ein Unternehmer kann er ein Zur&uuml;ckbehaltungsrecht nur aus&uuml;ben, soweit seine Gegenforderung auf demselben Vertragsverh&auml;ltnis beruht. Sofern der Kunde ein Verbraucher bzw. Konsument ist, steht ihm ein allenfalls zustehendes gesetzliches Zur&uuml;ckbehaltungsrecht uneingeschr&auml;nkt zu.</p>
+
+<p><strong>&sect; 24 Gew&auml;hrleistung</strong></p>
+
+<p>(1) Soweit nicht ausdr&uuml;cklich etwas anderes vereinbart ist, richten sich die Gew&auml;hrleistungsanspr&uuml;che des K&auml;ufers nach den gesetzlichen Bestimmungen, die f&uuml;r den Erwerb von Tickets, Waren, Dienstleistungen und/oder f&uuml;r die Durchf&uuml;hrung von Veranstaltungen gelten.</p>
+
+<p>(2) Soweit nicht ausdr&uuml;cklich etwas anderes vereinbart ist, richten sich die Gew&auml;hrleistungsanspr&uuml;che des Kunden in Bezug auf die Nutzung der Plattform nach den gesetzlichen Bestimmungen des Dienstleistungs-, resp. Auftragsrechts.</p>
+
+<p>(3) Verbraucher haben bei Waren, digitalen Inhalten und digitalen Dienstleistungen Anspruch auf die gesetzliche Gew&auml;hrleistung f&uuml;r die Vertragsm&auml;ssigkeit nach Massgabe der anwendbaren gesetzlichen Bestimmungen. Diese gesetzliche Gew&auml;hrleistung gilt unabh&auml;ngig von einer allf&auml;lligen zus&auml;tzlich gew&auml;hrten Garantie.</p>
+
+<p><strong>&sect; 25 Haftung</strong></p>
+
+<p><strong>F&uuml;r Deutschland, die Schweiz, Frankreich, Belgien und Luxemburg gilt</strong></p>
+
+<p>(1) Unbeschr&auml;nkte Haftung: Eventfrog haftet f&uuml;r Vorsatz und grobe Fahrl&auml;ssigkeit. F&uuml;r leichte Fahrl&auml;ssigkeit haftet Eventfrog nach Massgabe des Produkthaftungsgesetzes sowie bei Sch&auml;den aus der Verletzung des Lebens, des K&ouml;rpers oder der Gesundheit von Personen.</p>
+
+<p>(2) Haftungsbeschr&auml;nkung: Eventfrog haftet bei leichter Fahrl&auml;ssigkeit im &Uuml;brigen nur bei der Verletzung einer wesentlichen Vertragspflicht, deren Erf&uuml;llung die ordnungsgem&auml;sse Durchf&uuml;hrung des Vertrags &uuml;berhaupt erst erm&ouml;glicht und auf deren Einhaltung der Vertragspartner regelm&auml;ssig vertrauen darf (Kardinalpflicht). Die Haftung f&uuml;r leichte Fahrl&auml;ssigkeit ist der H&ouml;he nach beschr&auml;nkt auf die bei Vertragsschluss vorhersehbaren Sch&auml;den, mit deren Entstehung typischerweise gerechnet werden muss. Diese Haftungsbeschr&auml;nkung gilt auch zu Gunsten der Erf&uuml;llungsgehilfen von Eventfrog. Gegen&uuml;ber Verbrauchern mit gew&ouml;hnlichem Aufenthalt in Frankreich gilt die Beschr&auml;nkung auf die Verletzung wesentlicher Vertragspflichten nach Satz 1 nicht; die Haftung f&uuml;r leichte Fahrl&auml;ssigkeit ist ihnen gegen&uuml;ber der H&ouml;he nach auf die bei Vertragsschluss vorhersehbaren Sch&auml;den beschr&auml;nkt, mit deren Entstehung typischerweise gerechnet werden muss.</p>
+
+<p>(3) Die Haftungsbeschr&auml;nkungen nach Abs. (1) und (2) gelten nicht f&uuml;r die Haftung von Eventfrog bei Tod oder K&ouml;rperverletzung, bei Vorsatz oder grober Fahrl&auml;ssigkeit sowie f&uuml;r Rechte, die Verbrauchern nach zwingenden gesetzlichen Bestimmungen nicht entzogen werden k&ouml;nnen.</p>
+
+<p><strong>F&uuml;r &Ouml;sterreich gilt</strong></p>
+
+<p>(1) Abgesehen von Personensch&auml;den und bei Verletzung vertraglicher Hauptleistungspflichten haftet Eventfrog nur f&uuml;r Vorsatz und grobe Fahrl&auml;ssigkeit.</p>
+
+<p>(2) Haftungsbeschr&auml;nkung: Gegen&uuml;ber Kunden, die Unternehmer im Sinne des KSchG sind, ist die Haftung von Eventfrog für leichte Fahrl&auml;ssigkeit der H&ouml;he nach beschr&auml;nkt auf die bei Vertragsschluss vorhersehbaren Sch&auml;den, mit deren Entstehung typischerweise gerechnet werden muss. Diese Haftungsbeschr&auml;nkung gilt auch zu Gunsten der Erfüllungsgehilfen von Eventfrog.</p>
+
+<p><strong>&sect; 26 Anpassung von Plattform und API, ausserordentliches K&uuml;ndigungsrecht</strong></p>
+
+<p>(1) Es steht Eventfrog frei, die Ausgestaltung und die Inhalte der Plattform als auch die API und deren Funktionsweise jederzeit zu &auml;ndern und neueren Gegebenheiten anzupassen. Eventfrog wird den Veranstalter, Verk&auml;ufer und/oder API-Nutzer rechtzeitig vorab &uuml;ber f&uuml;r ihn relevante &Auml;nderungen per Email benachrichtigen. Gegen&uuml;ber Veranstaltern, Verk&auml;ufern und API-Nutzern mit Sitz oder Wohnsitz in Belgien k&ouml;nnen die Vertragsbedingungen oder wesentlichen Merkmale des Vertrags nur aus einem triftigen Grund ge&auml;ndert werden.</p>
+
+<p>(2) Veranstalter, Verk&auml;ufer und API-Nutzer sind daf&uuml;r verantwortlich, Anpassungen, die aufgrund der vorgenannten &Auml;nderungen erforderlich werden, rechtzeitig und auf eigene Kosten vorzunehmen.</p>
+
+<p>(3) Ist der Veranstalter, Verk&auml;ufer oder der API-Nutzer mit f&uuml;r ihn wesentlichen &Auml;nderungen nicht einverstanden, kann er diesen Vertrag von dem Tag des Wirksamwerdens der &Auml;nderungen bis zu einer Woche nach dem Tag des Wirksamwerdens der &Auml;nderungen fristlos k&uuml;ndigen; f&uuml;r Veranstalter, Verk&auml;ufer und API-Nutzer mit Sitz oder Wohnsitz in Belgien ist diese K&uuml;ndigung kostenfrei. Auf dieses Recht wird Eventfrog mit der Ank&uuml;ndigung der &Auml;nderungen per Email hinweisen. &Uuml;ber die fristlose K&uuml;ndigung hinausgehende Anspr&uuml;che stehen dem Veranstalter, Verk&auml;ufer und/oder API-Nutzer nicht zu.</p>
+
+<p><strong>&sect; 27 Schlussbestimmungen</strong></p>
+
+<p>(1) Sollten eine oder mehrere Bestimmungen dieser AGB unwirksam sein oder werden, wird dadurch die Wirksamkeit der anderen Bestimmungen im &Uuml;brigen nicht ber&uuml;hrt.</p>
+
+<p>(2) Auf Vertr&auml;ge zwischen Eventfrog und Veranstaltern, Verk&auml;ufern und API-Nutzern, wenn es sich dabei um Unternehmer handelt, ist ausschliesslich Schweizer Recht unter Ausschluss des Bundesgesetzes &uuml;ber das Internationale Privatrecht</p>
+
+<p>(IPRG) und der Bestimmungen der United Nations Convention on Contracts for the International Sale of Goods (CISG, &bdquo;UN-Kaufrecht&ldquo;), anwendbar. Gegen&uuml;ber Verbrauchern l&auml;sst eine Wahl des Schweizer Rechts den Schutz unber&uuml;hrt, der ihnen durch die zwingenden Bestimmungen des Rechts des Staates ihres gew&ouml;hnlichen Aufenthalts gew&auml;hrt wird; insbesondere geniessen Verbraucher mit gew&ouml;hnlichem Aufenthalt in Frankreich den Schutz der zwingenden Bestimmungen des franz&ouml;sischen Verbraucherrechts (Code de la consommation).</p>
+
+<p>(3) Beschwerden k&ouml;nnen Kunden per E-Mail an support@eventfrog.net oder per Post an die in &sect; 1 Abs. (1) genannte Adresse richten. Eventfrog bem&uuml;ht sich, Beschwerden innerhalb einer angemessenen Frist zu beantworten. Alternative Streitbeilegung f&uuml;r Verbraucher mit gew&ouml;hnlichem Aufenthalt in Frankreich: Die Eventfrog AG hat ihren Sitz in der Schweiz und unterliegt derzeit nicht der Pflicht, nach Art. L612-1 ff. des franz&ouml;sischen Code de la consommation einen Verbraucherschlichter zu benennen. Die Eventfrog AG nimmt nicht am franz&ouml;sischen gesetzlichen Verbraucherschlichtungsverfahren teil. Verbraucher mit gew&ouml;hnlichem Aufenthalt in Luxemburg k&ouml;nnen sich, wenn eine Streitigkeit &uuml;ber einen mit Eventfrog geschlossenen Vertrag nach Einreichung einer Beschwerde nicht direkt mit Eventfrog beigelegt werden konnte, an den Service national du M&eacute;diateur de la consommation, 6, rue du Palais de Justice, L-1841 Luxembourg, www.mediateurconsommation.lu, wenden. Das Recht, das zust&auml;ndige Gericht anzurufen oder andere Rechte nach dem anwendbaren zwingenden Recht geltend zu machen, bleibt unber&uuml;hrt.</p>
+
+<p>(4) F&uuml;r den Gerichtsstand gelten f&uuml;r Teilnehmer und K&auml;ufer die gesetzlichen Vorschriften. Sofern es sich bei dem Veranstalter, Verk&auml;ufer, Werbenden oder API-Nutzer um einen Kaufmann oder eine juristische Person handelt, ist Olten (Schweiz) Gerichtsstand f&uuml;r alle Streitigkeiten aus oder im Zusammenhang mit Vertr&auml;gen zwischen Veranstalter und Eventfrog. Diese Gerichtsstandsregelung gilt nicht f&uuml;r Verbraucher; diese k&ouml;nnen insbesondere die Gerichte an ihrem Wohnsitz anrufen.</p>
+
+<p>(5) Eventfrog ist berechtigt, diesen Vertrag mit allen Rechten und Pflichten auf ein Unternehmen seiner Wahl zu &uuml;bertragen, sofern dadurch die zwingenden vertraglichen und gesetzlichen Rechte des Kunden, insbesondere als Verbraucher, nicht beeintr&auml;chtigt werden. Die &Uuml;bertragung wird 28 Tage, nachdem sie dem Kunden mitgeteilt wurde, wirksam. Bei der &Uuml;bertragung dieses Vertrages auf ein anderes Unternehmen steht dem Kunden ein Sonderk&uuml;ndigungsrecht zu, das innerhalb von einer Woche nach Mitteilung geltend gemacht werden muss.</p>
+
+    </div>
+	</div>
+</div>		
+	</section>
+
+	<div class="spinner">
+		<div class="bounce1"></div>
+		<div class="bounce2"></div>
+		<div class="bounce3"></div>
+	</div>
+</div>
+
+<script>
+	var GLOBALVARS = window.GLOBALVARS || {};
+
+			var isGroupsAddDatesFeatureActive = false;
+	
+	var searchBarFeatureActive = true;
+	var duplicationCheckActive = true;
+	var eventInsuranceFeatureActive = true;
+
+	var eventYearsInFutureConfigParam = '3';
+
+	var isMeinestadt = false;
+
+	GLOBALVARS.abvavLink = '/static/files/erv/avb/abvav-eventfrog-01-2022.pdf';
+
+			var isEmbed = false;
+ </script>
+<div class="modal-wrapper hidden" id="fancyboxDefaultBox">
+    <div class="modal-title"></div>
+
+    <div class="modal-content">
+        <p class="fancybox-default-text"></p>
+    </div>
+
+    <div class="modal-buttons">
+        <a href="javascript:void(0)" class="btn float-right fancybox-default-cancel"></a>
+		<input type="submit" class="float-left secondary fancybox-default-ok" />
+        <div class="clearfix"></div>
+    </div>
+</div>	</div>
+
+	<!-- Footer -->
+	          
+
+	<footer>
+		<nav>
+			<div id="mainfooter">
+
+				<div id="link-section">
+					<div class="row">
+												
+																			<div class="small-12 medium-4 large-3 columns">
+																<ul class="footer-links">
+																			<li>
+											<a href="/en/events.html?rubrics=914">Party</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=908">Concerts</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=917">Theatre and stage</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=903">Festivals</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=916">Sport and Fitness</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=906">Events for children</a>
+										</li>
+																			<li>
+											<a href="/en/events.html?rubrics=910">Courses and seminars</a>
+										</li>
+																	</ul>
+							</div>
+													<div class="small-12 medium-4 large-3 columns">
+																<ul class="footer-links">
+																			<li>
+											<a href="/en/blog.html">Blog</a>
+										</li>
+																			<li>
+											<a href="/en/jobs.html">Vacancies</a>
+										</li>
+																			<li>
+											<a href="/en/about-us/awards.html">Awards and distinctions</a>
+										</li>
+																			<li>
+											<a href="/en/about-us/media-press.html">Press</a>
+										</li>
+																			<li>
+											<a href="/en/about-us.html">About Eventfrog</a>
+										</li>
+																			<li>
+											<a href="/en/archiv/shared-content-navigation/about-us/newsletter-abonnieren.html">Newsletter abonnieren</a>
+										</li>
+																	</ul>
+							</div>
+													<div class="small-12 medium-4 large-3 columns">
+																<ul class="footer-links">
+																			<li>
+											<a href="/en/organise/prices/price-overview.html">Price</a>
+										</li>
+																			<li>
+											<a href="/en/organise/organise-events.html">Organise events</a>
+										</li>
+																			<li>
+											<a href="/en/organise/sell-tickets.html">Sell tickets</a>
+										</li>
+																			<li>
+											<a href="/en/own-ticketshop.html">Own ticketshop</a>
+										</li>
+																			<li>
+											<a href="/en/organise/entry.html">Entry App ( Entrance Control)</a>
+										</li>
+																			<li>
+											<a href="/en/eventfrog-gift-cards.html">Eventfrog gift voucher</a>
+										</li>
+																	</ul>
+							</div>
+													<div class="small-12 medium-4 large-3 columns">
+																<ul class="footer-links">
+																	</ul>
+							</div>
+											</div>
+
+					<!-- Feedback Corner -->
+														</div>
+
+			</div>
+			
+
+
+
+<div class="footer-app__wrapper">
+    <div class="footer-app">
+        <div class="footer-app__left">
+            <img class="footer-app__left__qr-code" src="/img/relaunch/logos/footer-app/qr-CH.png" alt="Eventfrog App QR Code" width="110" height="110" loading="lazy">
+            <div class="footer-app__left__content">
+                <p class="footer-app__left__content__title">
+                    Install Eventfrog as an app
+                </p>
+                <div class="footer-app__left__content__badges">
+                                                                                          <a href="https://apps.apple.com/ch/app/eventfrog/id1342613611" target="_blank" title="Eventfrog App on the Apple App Store" class="footer-app__left__content__badge">
+                    <img src="/img/relaunch/logos/apps/app-store_en.svg" alt="Eventfrog App on the Apple App Store" width="105" height="35" loading="lazy">
+                  </a>
+                  <a href="https://play.google.com/store/apps/details?id=ch.ticketfrog.eventfrog" target="_blank" title="Eventfrog App on the Google Play Store" class="footer-app__left__content__badge">
+                    <img src="/img/relaunch/logos/apps/play-store_en.svg" alt="Eventfrog App on the Google Play Store" width="118" height="35" loading="lazy">
+                  </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-app__center">
+            <a href="/en/team.html" class="footer-app__center__love" tabindex="0" role="button">
+                                  <span class="efi-icon efi-md-frog"></span>
+                                Made in Olten with love
+            </a>
+            <div class="footer-app__center__copy">
+                &copy; 2026 Eventfrog
+            </div>
+        </div>
+
+        <div class="footer-app__right">
+            <div class="footer-app__right__links">
+                
+<a class="footer-withdrawal-link" href="/en/product-withdrawal.html">Withdraw from the contract</a>
+                <div class="footer-app__right__legal">
+                    <a class="typo-link typo-link--subdued" href="/en/agb.html?mtm_campaign=sub-footer-agb">GTC</a>
+                    <a class="typo-link typo-link--subdued" href="/en/datenschutzerklaerung.html?mtm_campaign=sub-footer-dse">Privacy policy </a>
+                    <a class="typo-link typo-link--subdued" href="/en/barrierefreiheit.html">Accessibility</a>
+                                                                                <button type="button" class="typo-link typo-link--subdued" onclick="window.openCookieModal()">Cookie settings</button>
+                    <a class="typo-link typo-link--subdued" href="/en/impressum.html?mtm_campaign=sub-footer-impressum">Imprint</a>
+                    <a class="typo-link typo-link--subdued" href="/en/sitemap.html?mtm_campaign=sub-footer-sitemap">Sitemap</a>
+                </div>
+            </div>
+            <div class="footer-app__right__social">
+                <a aria-label="Facebook" target="_blank" rel="noreferrer" class="polypath" href="https://eventfrog.ch/facebook"><svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M32 16c0-8.8-7.2-16-16-16S0 7.2 0 16c0 7.5 5.2 13.8 12.1 15.5V20.9H8.8V16h3.3v-2.1c0-5.4 2.5-8 7.8-8 1 0 2.8.2 3.5.4v4.4c-.4 0-1-.1-1.8-.1-2.6 0-3.6 1-3.6 3.6V16h5.2l-.9 4.9H18v11c7.9-1 14-7.7 14-15.9Z" fill="#919EAB" fill-rule="evenodd"/>
+</svg>
+</a>
+                <a aria-label="Instagram" target="_blank" rel="noreferrer" class="polypath" href="https://eventfrog.ch/instagram"><svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#919EAB" fill-rule="evenodd">
+        <path d="M16 0C7.2 0 0 7.2 0 16s7.2 16 16 16 16-7.2 16-16S24.8 0 16 0Zm9.4 19.8c0 2.9-2.4 5.3-5.3 5.3h-7.6c-2.9 0-5.3-2.4-5.3-5.3v-7.6c0-2.9 2.4-5.3 5.3-5.3h7.6c2.9 0 5.3 2.4 5.3 5.3v7.6Z"/>
+        <path d="M20.1 8.4h-7.6c-2.1 0-3.8 1.7-3.8 3.8v7.6c0 2.1 1.7 3.8 3.8 3.8h7.6c2.1 0 3.8-1.7 3.8-3.8v-7.6c0-2.1-1.7-3.8-3.8-3.8Zm-3.8 12.2c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5Zm4.9-8.4c-.6 0-1.1-.5-1.1-1.1 0-.6.5-1.1 1.1-1.1.6 0 1.1.5 1.1 1.1 0 .6-.5 1.1-1.1 1.1Z"/>
+        <path d="M16.3 13c-1.7 0-3 1.4-3 3 0 1.7 1.4 3 3 3s3-1.4 3-3-1.4-3-3-3Z"/>
+    </g>
+</svg>
+</a>
+                <a aria-label="TikTok" target="_blank" rel="noreferrer" class="use" href="https://eventfrog.ch/tiktok"><?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Eventfrog - Tiktok</title>
+    <defs>
+        <path d="M16,0 C24.836,0 32,7.163 32,16 C32,24.837 24.836,32 16,32 C7.163,32 0,24.837 0,16 C0,7.163 7.163,0 16,0 Z M19.1682153,8.0003 L16.3940664,8.0003 L16.3940664,18.6257695 C16.3940664,18.768429 16.3940664,18.909422 16.3880093,19.0487483 C16.3880093,19.0660808 16.3863268,19.08208 16.3853173,19.1007457 C16.3853173,19.108412 16.3853173,19.1164116 16.3836347,19.1244112 C16.3242539,19.9045857 15.8799838,20.5987868 15.1984634,20.9823185 C14.848681,21.179427 14.4530695,21.282821 14.0506442,21.2823035 C12.7581277,21.2823035 11.710587,20.2383556 11.710587,18.9490867 C11.710587,17.6598177 12.7581277,16.6158698 14.0506442,16.6158698 C14.2953115,16.6156449 14.5384726,16.6537815 14.7711018,16.7288642 L14.7744669,13.9310039 C13.3467292,13.7483269 11.9069363,14.1655363 10.8037055,15.0816131 C10.3255536,15.4931262 9.9235694,15.9841338 9.61584216,16.5325406 C9.49873835,16.7325307 9.05690702,17.5361572 9.00340269,18.8404254 C8.96975217,19.5807218 9.19420114,20.3476835 9.3012098,20.6646677 C9.36851084,20.8579913 9.62930237,21.4949595 10.0543084,22.0319327 C10.3970178,22.462666 10.8019176,22.8410425 11.2559685,23.1548767 C12.6056909,24.0588315 14.0947264,23.9995011 14.0947264,23.9995011 C14.3524894,23.9891683 15.2159617,23.9995011 16.1965379,23.5391908 C17.2841227,23.0288829 17.9032922,22.2685876 17.9032922,22.2685876 C18.2988498,21.8143034 18.6133829,21.2965893 18.8333926,20.737664 C19.0844255,20.08403 19.1682153,19.3000691 19.1682153,18.9867514 L19.1682153,13.3496996 C19.2018658,13.3696986 19.6500907,13.6633506 19.6500907,13.6633506 C19.6500907,13.6633506 20.2958442,14.0733301 21.3033408,14.3403168 C22.026154,14.5303073 23,14.5703053 23,14.5703053 L23,11.8424415 C22.6587837,11.8791063 21.9659195,11.772445 21.2565666,11.4221291 C21.1475453,11.3663158 21.0414133,11.3051311 20.9385691,11.238805 C20.6395024,11.0429665 20.3653006,10.8122097 20.121871,10.5515059 C19.5127966,9.86120708 19.2853191,9.16090872 19.2015293,8.67059986 C19.1349013,8.26362019 19.1638407,8.0003 19.1682153,8.0003 Z" id="path-tiktok-1"></path>
+    </defs>
+    <g id="04-X-Large/xl-social-tiktok" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <mask id="mask-tiktok-2" fill="white">
+            <use xlink:href="#path-tiktok-1"></use>
+        </mask>
+        <use id="Tiktok" fill="#919EAB" xlink:href="#path-tiktok-1"></use>
+    </g>
+</svg></a>
+                <a aria-label="LinkedIn" target="_blank" rel="noreferrer" class="use" href="https://eventfrog.ch/linkedin"><?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Eventfrog - LinkedIn</title>
+    <defs>
+        <path d="M24.8963458,23.7354408 L21.4002972,23.7354408 L21.4002972,17.7780247 C21.4002972,16.1437798 20.7793997,15.2317671 19.4873818,15.2317671 C18.0815845,15.2317671 17.3469076,16.1820025 17.3469076,17.7780247 L17.3469076,23.7354408 L13.9775275,23.7354408 L13.9775275,12.3859498 L17.3469076,12.3859498 L17.3469076,13.9144155 C17.3469076,13.9144155 18.360255,12.0397228 20.7669551,12.0397228 C23.1736552,12.0397228 24.8963458,13.5090765 24.8963458,16.5491187 L24.8963458,23.7354408 Z M9.95791608,10.8997069 C8.81078904,10.8997069 7.8805539,9.96191614 7.8805539,8.80545563 C7.8805539,7.64899512 8.81078904,6.71120432 9.95791608,6.71120432 C11.1054876,6.71120432 12.0352783,7.64899512 12.0352783,8.80545563 C12.0352783,9.96191614 11.1054876,10.8997069 9.95791608,10.8997069 L9.95791608,10.8997069 Z M8.21833637,23.7354408 L11.731274,23.7354408 L11.731274,12.3859498 L8.21833637,12.3859498 L8.21833637,23.7354408 Z M15.9997778,0 C7.16365505,0 0,7.1632106 0,16.0002222 C0,24.8372339 7.16365505,32.0004445 15.9997778,32.0004445 C24.8367894,32.0004445 32,24.8372339 32,16.0002222 C32,7.1632106 24.8367894,0 15.9997778,0 L15.9997778,0 Z" id="path-linkedin-1"></path>
+    </defs>
+    <g id="04-X-Large/xl-social-linkedin" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <mask id="mask-linkedin-2" fill="white">
+            <use xlink:href="#path-linkedin-1"></use>
+        </mask>
+        <use id="LinkedIn" fill="#919EAB" xlink:href="#path-linkedin-1"></use>
+    </g>
+</svg>
+</a>
+                <a aria-label="Youtube" target="_blank" rel="noreferrer" class="polypath" href="https://eventfrog.ch/youtube"><?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Eventfrog - Youtube</title>
+    <defs>
+        <polygon id="path-youtube-1" points="0 0 31.9998 0 31.9998 31.9997 0 31.9997"></polygon>
+    </defs>
+    <g id="04-X-Large/xl-social-youtube" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group-youtube-6" transform="translate(0.000000, 0.000000)">
+            <g id="Group-youtube-3" transform="translate(0.000000, 0.000000)">
+                <g id="Clip-youtube-2"></g>
+                <path d="M24.495,20.2957 C24.291,21.0637 23.69,21.6677 22.927,21.8737 C21.545,22.2467 16,22.2467 16,22.2467 C16,22.2467 10.455,22.2467 9.072,21.8737 C8.309,21.6677 7.708,21.0637 7.505,20.2957 C7.134,18.9037 7.134,15.9997 7.134,15.9997 C7.134,15.9997 7.134,13.0957 7.505,11.7047 C7.708,10.9367 8.309,10.3317 9.072,10.1267 C10.455,9.7537 16,9.7537 16,9.7537 C16,9.7537 21.545,9.7537 22.927,10.1267 C23.69,10.3317 24.291,10.9367 24.495,11.7047 L24.495,11.7047 C24.866,13.0967 24.866,15.9997 24.866,15.9997 C24.866,15.9997 24.866,18.9037 24.495,20.2957 M16,-0.0003 C7.163,-0.0003 0,7.1627 0,15.9997 C0,24.8367 7.163,31.9997 16,31.9997 C24.836,31.9997 32,24.8367 32,15.9997 C32,7.1627 24.836,-0.0003 16,-0.0003" id="Fill-youtube-1" fill="#919EAB"></path>
+            </g>
+            <polygon id="Fill-youtube-4" fill="#919EAB" points="14.1864 18.6365 18.8204 16.0005 14.1864 13.3635"></polygon>
+        </g>
+    </g>
+</svg>
+</a>
+                                            </div>
+        </div>
+    </div>
+</div>
+			
+		</nav>
+	</footer>
+  
+		<div class="modal-error-wrapper hidden" id="errorBox">
+    <div class="modal-title">Error!</div>
+    <div class="modal-content">
+        <p class="fancybox-error-text" id="errorBoxText"></p>
+    </div>
+    <div class="modal-buttons text-center">
+        <a href="javascript:void(0)" id="errorOk" class="btn secondary">Ok</a>
+        <div class="clearfix"></div>
+    </div>
+</div>	<script type="text/javascript">
+	var dataLayer = window.dataLayer || [];
+	
+	if( typeof dataLayerObject === "object" && Object.keys(dataLayerObject).length > 0 ) {
+		dataLayer.push(	dataLayerObject );
+	}
+</script>
+		<script src="/js/smart-app-banner.js"></script>
+<script type="text/javascript">
+	new SmartBanner({
+    	daysHidden: 5,
+      	daysReminder: 90,
+      	title: 'Eventfrog',
+    	button: 'Install',
+    	author: '',
+      	store: {
+        	ios: 'App Store',
+          	android: 'Google Play',
+      	},
+      	price: {
+          	ios: 'Free of charge',
+          	android: 'Free of charge'
+      	}
+      	, theme: 'android' // put platform type ('ios', 'android', etc.) here to force single theme on all device
+      	// , icon: '' // full path to icon image if not using website icon image
+      	// , force: 'ios' // Uncomment for platform emulation
+  	});
+</script>	
+		
+
+<script>
+  window.isEmbed = false;
+  window.isApp = false;
+</script>
+
+
+
+
+
+<script>
+;(function () {
+  var hideCookieBanner = 'false' === 'true'
+
+  if (typeof EventfrogEmbedStorageChild !== 'undefined') {
+    EventfrogEmbedStorageChild.getInstance().receive((data) => {
+      // These values are sent by the embedding (customer) website and can be set by anyone.
+      // They only decide whether the cookie banner is shown. Never treat them as the user's cookie consent.
+      if (data?.id === 'eventfrog-embed-storage' && data?.from === 'parent' && data?.type === 'cookiesAllowed') {
+        const cookieData = data ? JSON.parse(data.data) : undefined
+        window.efrgCookiesAllowed = cookieData ? cookieData.cookiesAllowed : undefined
+        window.marketingCookiesAllowed = cookieData ? cookieData.marketingCookiesAllowed : undefined
+      }
+			handleLoad(window.efrgCookiesAllowed, window.marketingCookiesAllowed)
+    })
+  }
+
+  window.addEventListener('load', function () {
+		if (window.self === window.top) {
+			handleLoad(undefined, undefined)
+		}
+  })
+
+  function handleLoad(cookiesAllowedOverride, marketingCookiesAllowedOverride) {
+    if (hideCookieBanner) {
+      return
+    }
+
+    let cookiesAllowed = CookieService.get("efrg_v1_tracking_limited")
+    let marketingCookiesAllowed = CookieService.get("efrg_v1_tracking_full")
+    if (cookiesAllowedOverride !== undefined || marketingCookiesAllowedOverride !== undefined ) {
+      cookiesAllowed = cookiesAllowedOverride
+      marketingCookiesAllowed = marketingCookiesAllowedOverride
+    }
+
+    if (cookiesAllowed === null || marketingCookiesAllowed === null) {
+      openCookieModal()
+    }
+  }
+
+  function openCookieModal() {
+    if (window.isEmbed || window.isApp) {
+      return
+    }
+
+    ModalService.addModal(
+      {
+        templateId: 'cookie-modal',
+        isImportant: true
+      },
+      window.isEmbed
+    ).then((modalElement) => {
+      window.setTimeout(function () {
+        new CookieModal(
+          modalElement, 
+          window.isEmbed, 
+          {
+            limited: 'efrg_v1_tracking_limited',
+            full: 'efrg_v1_tracking_full'
+          }
+        )
+      }, 100)
+    })
+  }
+  
+  window.openCookieModal = openCookieModal;
+})()
+</script>
+
+<template id="cookie-modal" class="cookie-modal">
+  <div class="modal-header cookie-modal__header">
+    <img src="/img/relaunch/components/cookie-banner/banner-img.webp" alt="Eventfrog Cookiebanner" />
+  </div>
+  <div class="modal-center cookie-modal__center">
+    We use <strong>cookies</strong> on our website. We use the Google Analytics analysis service to continuously optimize our platform.
+        <div class="cookie-modal__center__marketingCookies"><ef-checkbox class="js-marketing-cookies-checkbox">Allow additional cookies for marketing</ef-checkbox></div>
+        <div class="cookie-modal__center__privacy js-cookie-modal-privacy" data-privacy-url="/en/datenschutzerklaerung.html">You can withdraw your consent at any time. You can find more information in our <a href="/en/datenschutzerklaerung.html#cookies" target="_blank">Privacy Policy</a>.</div>
+  </div>
+
+    <div class="modal-footer cookie-modal__footer">
+    <a href="#" class="js-nl-modal-decline">Decline</a>
+    <button type="button" class="button--primary button--large js-nl-modal-confirm">
+    Agree
+    </button>
+  </div>
+  </template>
+
+<script>
+var __awaiter=this&&this.__awaiter||function(thisArg,_arguments,P,generator){function adopt(value){return value instanceof P?value:new P(function(resolve){resolve(value)})}return new (P||(P=Promise))(function(resolve,reject){function fulfilled(value){try{step(generator.next(value))}catch(e){reject(e)}}function rejected(value){try{step(generator["throw"](value))}catch(e){reject(e)}}function step(result){result.done?resolve(result.value):adopt(result.value).then(fulfilled,rejected)}step((generator=
+generator.apply(thisArg,_arguments||[])).next())})};
+class BlockerBlocker{static getElement(selector){return new Promise(resolve=>{const observer=new MutationObserver(()=>{const element=document.querySelector(selector);if(element){observer.disconnect();resolve(element)}});if(document.querySelector(selector)){resolve(document.querySelector(selector));return}setTimeout(()=>{return resolve(null)},2E3);observer.observe(document.body,{childList:true,subtree:true})})}static getElements(selector){return new Promise(resolve=>{const observer=new MutationObserver(()=>
+{const elements=Array.from(document.querySelectorAll(selector));if(elements.length){observer.disconnect();resolve(elements)}});const elements=Array.from(document.querySelectorAll(selector));if(elements.length){resolve(elements);return}setTimeout(()=>{observer.disconnect();resolve([])},2E3);observer.observe(document.body,{childList:true,subtree:true})})}static isModalsBlocked(){return __awaiter(this,void 0,void 0,function*(){const tfModalContainerE=yield BlockerBlocker.getElement("#tf-modal-container");
+return!!tfModalContainerE&&getComputedStyle(tfModalContainerE).display==="none"})}static isBannersBlocked(){return __awaiter(this,void 0,void 0,function*(){const banners=yield BlockerBlocker.getElements(".banner");return banners.length>0&&banners.every(banner=>{return getComputedStyle(banner).display==="none"})})}static toggleBanner(isVisible){HeaderApi.getInstance().toggleAdblockerBanner(isVisible)}static init(){if(!BlockerBlocker.PATHS_TO_CHECK.some(check=>{return location.href.match(check)}))return;
+addEventListener("load",()=>{return __awaiter(this,void 0,void 0,function*(){return BlockerBlocker.check()})})}static check(){return __awaiter(this,void 0,void 0,function*(){let modalsBlocked=yield BlockerBlocker.isModalsBlocked();let bannersBlocked=yield BlockerBlocker.isBannersBlocked();BlockerBlocker.toggleBanner(modalsBlocked||bannersBlocked)})}}BlockerBlocker.PATHS_TO_CHECK=[/\/cockpitv3\//];class CookieModal extends Modal{constructor(wrapper,isEmbed,cookieNames){super(wrapper);this.cookieNames=cookieNames;this.isEmbed=false;this.isEmbed=isEmbed;this.confirmButton=this.modalWrapper.querySelector(".js-nl-modal-confirm");this.declineButton=this.modalWrapper.querySelector(".js-nl-modal-decline");this.marketingCookiesCB=this.modalWrapper.querySelector(".js-marketing-cookies-checkbox");if(this.confirmButton&&this.declineButton&&this.marketingCookiesCB){this.confirmButton.addEventListener("click",
+()=>{return this.acceptCookies()});this.declineButton.addEventListener("click",()=>{return this.declineCookies()});const marketingCookiesAllowed=CookieService.get(cookieNames.full);this.marketingCookiesCB.checked=marketingCookiesAllowed!==null?marketingCookiesAllowed==="1":true}this.bindEqualChoices();this.pointPrivacyLinkToPage()}bindEqualChoices(){this.modalWrapper.querySelectorAll(".js-cookie-modal-choice").forEach(choice=>{choice.addEventListener("click",()=>{ModalService.hideModal();this.setCookie({limited:choice.dataset.limited===
+"1",full:choice.dataset.full==="1"});this.reloadForConsent()})})}pointPrivacyLinkToPage(){const privacy=this.modalWrapper.querySelector(".js-cookie-modal-privacy");const privacyUrl=privacy===null||privacy===void 0?void 0:privacy.dataset.privacyUrl;const privacyLink=privacy===null||privacy===void 0?void 0:privacy.querySelector("a");if(privacyUrl&&privacyLink)privacyLink.href=privacyUrl+privacyLink.hash}acceptCookies(){ModalService.hideModal();this.setCookie({limited:true,full:this.marketingCookiesCB.checked});
+this.reloadForConsent()}declineCookies(){ModalService.hideModal();this.setCookie({limited:false,full:false});this.reloadForConsent()}reloadForConsent(){if(window.dispatchEvent(new Event("efrg-consent-reload",{cancelable:true})))window.location.reload()}setCookie(values){CookieService.set(this.cookieNames.limited,values.limited?"1":"0",15552E6,"/",window.isTestingEnvironment?ESameSite.LAX:ESameSite.NONE);CookieService.set(this.cookieNames.full,values.full?"1":"0",15552E6,"/",window.isTestingEnvironment?
+ESameSite.LAX:ESameSite.NONE);if(this.isEmbed&&typeof EventfrogEmbedStorageChild!=="undefined")EventfrogEmbedStorageChild.getInstance().set("eventfrog-cookies-allowed",JSON.stringify({cookiesAllowed:values.limited?"1":"0",marketingCookiesAllowed:values.full?"1":"0"}))}};
+</script>
+<script defer src="/standard/compressed/7c296fa467c2f93b647c1af81fdf0107.js"></script>
+<link rel="preload" type="text/css" href="/standard/compressed/a0f49365cbdee3921f99221f164ae3b1.css" media="screen" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript>
+	<div>
+		<input type="checkbox" class="modal-closing-trick" id="modal-closing-trick">
+		<div class="noscript-overlay"></div>
+		<div class="noscript-modal">
+			<div class="modal-container">
+				<div class="modal-headerbar">
+					JavaScript is disabled
+				</div>
+				<div class="modal-center modal-bottom">
+					<div class="warning-area">
+						<span class="icon icon-warning"></span>
+						<div>
+							<span class="warn-heading">Note</span>
+							<p>
+								Please enable JavaScript to use the full functionality of Eventfrog. Without JavaScript, you may not be able to properly use many functions.
+								<br>
+								<a class="warn-link" href="https://enable-javascript.com/de/" target="_blank">You can find more information here.</a>
+							</p>
+						</div>
+					</div>
+					<label class="btn right" for="modal-closing-trick">
+						OK
+					</label>
+				</div>
+			</div>
+		</div>
+	</div>
+</noscript>
+	</body>
+
+</html>

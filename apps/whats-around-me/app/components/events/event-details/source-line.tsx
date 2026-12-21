@@ -9,13 +9,13 @@ import { ShieldIcon } from "../../icons";
  */
 export function SourceLine({ source }: { source: EventSource }) {
   const t = useMessages();
-  const host = new URL(source.url).hostname.replace(/^(www|stage)\./, "");
+  const host = new URL(source.url).hostname.replace(/^(www\d*|stage)\./, "");
   const dataSource = eventDataSource(source.provider);
   return (
     <p className="flex items-center gap-2.5 text-sm text-muted">
       <ShieldIcon className="size-5 shrink-0 text-accent-soft-foreground" />
       <span className="min-w-0 break-words">
-        {t.sourceFrom}{" "}
+        {dataSource?.publishedAsIs ? t.sourceAsIs : t.sourceFrom}{" "}
         <a
           href={source.url}
           target="_blank"

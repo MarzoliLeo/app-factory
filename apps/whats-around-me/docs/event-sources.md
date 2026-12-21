@@ -21,7 +21,7 @@ continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in
 
 ## Copertura attuale
 
-Fonti attive: **Emilia-Romagna Turismo** e, dal 2026-12-18, **35 Comuni su Municipium** e le **fiere su aree pubbliche** della Regione (Ticketmaster si accende con
+Fonti attive: **Emilia-Romagna Turismo** e, dal 2026-12-18, **35 Comuni su Municipium** le **fiere su aree pubbliche** della Regione l'**Agenda culturale del Cantone Ticino** ed **Eventfrog** (Ticketmaster si accende con
 la chiave). Tabella misurata il 2026-11-28, prima dei Comuni: eventi trovati entro 40 km nei prossimi 60 giorni.
 
 | Zona | Eventi | Note |
@@ -29,7 +29,8 @@ la chiave). Tabella misurata il 2026-11-28, prima dei Comuni: eventi trovati ent
 | Emilia-Romagna, capoluoghi | Modena 37 · Reggio Emilia 38 · Parma 27 · Forlì 27 · Cesena 29 · Ravenna 26 · Bologna 24 · Piacenza 20 · Rimini 19 · Ferrara 9 | Coperta, ma solo con gli eventi scelti dalla redazione regionale del turismo: grandi fiere, sagre principali, mostre, Natale. Mancano teatro, concerti e la gran parte delle sagre di paese |
 | Appena fuori regione | San Marino 22 · Pesaro 7 · Mantova 2 | Solo gli eventi emiliano-romagnoli entro 40 km |
 | Resto d'Italia | Firenze 0 · Milano 0 | Non coperto |
-| Svizzera | Lugano 0 · Massagno 0 | Non coperto |
+| Ticino (2026-12-21, in locale, senza limite di giorni) | Bellinzona 233 · Lugano 227 · Locarno 219 · Chiasso 168 · Airolo 11 | Solo cultura: concerti, teatro, mostre, cinema, conferenze. Con Eventfrog si aggiungono 36 tra feste, carnevale e sport; mancano ancora sagre e mercati |
+| Resto della Svizzera | 0 | Non coperto |
 | Resto del mondo | 0 | Non coperto |
 
 ## Geocoding (da nome del luogo a coordinate)

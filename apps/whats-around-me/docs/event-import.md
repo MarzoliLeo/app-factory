@@ -154,8 +154,6 @@ Più avanti: una pagina `/admin/sources`, riservata a Leo, con lo stato di ogni 
   descrizione); l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
   restano due: un evento ripetuto è un errore più piccolo di un evento mancante.
 - **API JSON per l'app del telefono**: la ricerca va esposta anche come API, così l'app nativa userà lo stesso backend.
-- **Svizzera**: verificare Guidle, l'hub degli eventi usato da molti enti turistici svizzeri (licenza e API), prima di
-  scrivere scraper per il Ticino.
 
 ### Costi
 
@@ -181,7 +179,9 @@ Ogni passo si prova in locale, si pubblica e si verifica online con `pnpm logs:l
   regge una seconda fonte senza toccare l'app.
 - [x] **9.6 Duplicati** (2026-12-18): un evento pubblicato da due fonti si vede una volta sola. La tabella `venue` non è
   servita: i Comuni pubblicano le coordinate.
-- [ ] **9.7 Ticino**: verifica di Guidle e delle fonti ufficiali; importatori.
+- [ ] **9.7 Ticino**: ✅ Agenda culturale del Cantone (319 eventi il 2026-12-21) e
+  Eventfrog (36). MySwitzerland scartata: la sua API non ha eventi. Poi le fonti che
+  chiedono un permesso ([elenco](sources/README.md)).
 - [x] **9.8a Comuni su Municipium** (2026-12-18): 35 siti, un importatore solo, una fonte per Comune.
 - [x] **9.8b Fiere della Regione** (2026-12-18): elenco salvato a mano, perché il sito è chiuso ai programmi.
 - [ ] **9.8 Fonti senza API** (Pro Loco, comuni, sagre): scelta delle fonti con licenza, rate limit e termini d'uso
