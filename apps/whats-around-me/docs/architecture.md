@@ -50,15 +50,17 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
+/illustrations/… pages/illustration.ts   solo file: le immagini illustrative, dal bucket R2 ([event-images.md](event-images.md))
 layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
 ├── /saved        pages/saved.tsx        Salvati (solo con account)
 ├── /sign-up      pages/sign-up.tsx      registrazione
 ├── /sign-in      pages/sign-in.tsx      accesso
+├── /two-factor   pages/two-factor.tsx   accesso, secondo passaggio: il codice dell'app o un codice di riserva
 ├── /forgot-password  pages/forgot-password.tsx  password dimenticata: chiede l'email e manda il link
 ├── /reset-password   pages/reset-password.tsx   nuova password, dal link dell'email
-├── /account      pages/account.tsx      profilo, solo con account; da qui si esce
+├── /account      pages/account.tsx      profilo, solo con account: verifica in due passaggi; da qui si esce
 ├── /my-events    pages/my-events.tsx    I tuoi eventi: stato di ognuno, modifica, elimina (solo con account)
 ├── /my-events/new  pages/new-event.tsx  modulo per pubblicare un evento
 ├── /my-events/:id  pages/edit-event.tsx lo stesso modulo, per modificarlo (solo chi lo ha creato)
@@ -308,6 +310,17 @@ Con Google o Microsoft i passi 1-3 li fa il loro servizio: l'email arriva già c
 4. La nuova password (stesse regole della registrazione) sostituisce la vecchia; **tutte le sessioni aperte si chiudono**
    (chi aveva rubato la sessione resta fuori) e si torna all'accesso con "Password cambiata".
 
+**Verifica in due passaggi** (facoltativa, plugin `twoFactor` di Better Auth; solo per chi ha una password: Google e
+Microsoft hanno la loro)
+1. In `/account`: la password, poi un codice QR da inquadrare con un'app di autenticazione e 10 codici di riserva,
+   mostrati una volta sola. Si attiva solo quando la persona scrive il primo codice dell'app: così non resta chiusa
+   fuori per un QR inquadrato male. La chiave e i codici di riserva sono salvati cifrati con `BETTER_AUTH_SECRET`
+   (tabella `two_factor`).
+2. All'accesso, dopo la password giusta, Better Auth non apre la sessione ma mette un cookie valido 10 minuti e la
+   pagina va a `/two-factor`: il codice dell'app (con "non chiederlo per 30 giorni su questo dispositivo") o un codice
+   di riserva, che poi non vale più.
+3. Disattivarla chiede di nuovo la password.
+
 **Protezioni**
 
 | Rischio | Protezione |
@@ -315,6 +328,7 @@ Con Google o Microsoft i passi 1-3 li fa il loro servizio: l'email arriva già c
 | Password rubate dal database | solo hash scrypt, mai il testo |
 | Tentativi a ripetizione | per indirizzo IP, contati nel database: 5 accessi, 3 registrazioni, 3 richieste di nuova password e 5 cambi password al minuto |
 | Scoprire chi è registrato | email già usata: stessa risposta di una nuova; accesso sbagliato: "email o password non corrette"; password dimenticata: stessa risposta per tutti |
+| Password scoperta | verifica in due passaggi facoltativa; dopo 10 codici sbagliati di fila l'account aspetta 15 minuti; al massimo 3 tentativi ogni 10 secondi per indirizzo |
 | Account con email altrui | nessun accesso finché l'email non è confermata |
 | Richieste da altri siti (CSRF) | React Router rifiuta le azioni con un'origine diversa; Better Auth controlla di nuovo l'origine |
 | Furto del cookie via script | cookie di sessione HttpOnly, SameSite=Lax, Secure in HTTPS |

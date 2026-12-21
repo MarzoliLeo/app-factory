@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useMessages } from "../../../hooks/use-messages";
 import type { EventImage } from "../../../models/event";
 import { EventPlaceholderIcon } from "../../icons";
 
@@ -7,20 +8,26 @@ type Props = {
   image: EventImage | null;
   /** Size and shape of the frame, e.g. "size-18 rounded-field". */
   className: string;
+  /**
+   * Where to say "Illustrative image" on our generated images, e.g. "right-2.5 bottom-2.5"; left out on frames too small
+   * to read it (map pins).
+   */
+  labelAt?: string;
 };
 
 type LoadState = "loading" | "loaded" | "failed";
 
 /**
- * The event's picture from its source. While it downloads the frame shimmers, then the picture
- * comes into focus. Without a picture, or if it fails to load, a placeholder icon takes its place.
+ * The event's picture: our illustrative image or the organiser's own. While it downloads the frame shimmers, then the
+ * picture comes into focus. Without a picture, or if it fails to load, a placeholder icon takes its place.
  */
-export function EventPhoto({ image, className }: Props) {
+export function EventPhoto({ image, className, labelAt }: Props) {
   // A new picture (another event, another language) starts again from "loading".
-  return <Photo key={image?.url ?? "none"} image={image} className={className} />;
+  return <Photo key={image?.url ?? "none"} image={image} className={className} labelAt={labelAt} />;
 }
 
-function Photo({ image, className }: Props) {
+function Photo({ image, className, labelAt }: Props) {
+  const t = useMessages();
   const [state, setState] = useState<LoadState>("loading");
   const picture = useRef<HTMLImageElement>(null);
 
@@ -51,7 +58,7 @@ function Photo({ image, className }: Props) {
   }
 
   return (
-    <div className={`photo-frame overflow-hidden bg-border ${className}`} data-state={state}>
+    <div className={`photo-frame relative overflow-hidden bg-border ${className}`} data-state={state}>
       <img
         ref={picture}
         src={image.url}
@@ -62,6 +69,11 @@ function Photo({ image, className }: Props) {
         decoding="async"
         className="event-photo size-full object-cover"
       />
+      {labelAt && image.illustrative && (
+        <span className={`pointer-events-none absolute ${labelAt} rounded-full bg-black/55 px-2 py-0.5 text-[0.6875rem] leading-4 font-medium text-white backdrop-blur-sm`}>
+          {t.illustrativeImage}
+        </span>
+      )}
     </div>
   );
 }

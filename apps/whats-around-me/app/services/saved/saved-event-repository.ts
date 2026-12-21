@@ -1,10 +1,11 @@
 import { and, asc, eq, lte, type SQL } from "drizzle-orm";
 
 import type { Locale } from "../../i18n/messages";
-import type { Event } from "../../models/event";
+import type { Event, EventImage } from "../../models/event";
+import { illustrationImage, isIllustration } from "../../models/illustration";
 import type { SavedEvent } from "../../models/saved-event";
 import type { Database } from "../database/database";
-import { reminder, savedEvent, user } from "../database/schema";
+import { event as storedEvent, reminder, savedEvent, user } from "../database/schema";
 
 /** A reminder ready to be emailed. */
 export interface DueReminder {
@@ -40,12 +41,13 @@ export class SavedEventRepository {
 
   private async select(where: SQL | undefined): Promise<SavedEvent[]> {
     const rows = await this.db
-      .select({ event: savedEvent.event, day: savedEvent.day, sendAt: reminder.sendAt })
+      .select({ event: savedEvent.event, day: savedEvent.day, sendAt: reminder.sendAt, illustration: storedEvent.illustration })
       .from(savedEvent)
       .leftJoin(reminder, and(eq(reminder.userId, savedEvent.userId), eq(reminder.eventId, savedEvent.eventId)))
+      .leftJoin(storedEvent, eq(storedEvent.id, savedEvent.eventId))
       .where(where)
       .orderBy(asc(savedEvent.day));
-    return rows.map((row) => ({ event: withImageField(row.event), day: row.day, reminder: row.sendAt !== null }));
+    return rows.map((row) => ({ event: { ...row.event, image: savedCover(row.event.image, row.illustration) }, day: row.day, reminder: row.sendAt !== null }));
   }
 
   /** Ids of the user's saved events, to show "Saved" on the cards of a search. */
@@ -99,7 +101,11 @@ export class SavedEventRepository {
   }
 }
 
-/** Events saved before pictures existed (December 2026) have no image field: read them as "no picture". */
-function withImageField(event: Event): Event {
-  return { ...event, image: event.image ?? null };
+/**
+ * The picture of a saved copy as the search shows it today. Copies saved before the illustrative images (December 2026)
+ * hold the source's photo, which is no longer shown, or no image field at all: they take the event's current image.
+ */
+function savedCover(saved: EventImage | null | undefined, illustration: string | null): EventImage | null {
+  if (saved?.illustrative || saved?.url.startsWith("/event-pictures/")) return saved;
+  return illustration && isIllustration(illustration) ? illustrationImage(illustration) : null;
 }

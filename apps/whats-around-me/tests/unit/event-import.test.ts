@@ -7,7 +7,8 @@ import { EventImportService } from "../../app/services/import/event-import-servi
 import { boxContaining } from "../../app/services/geo/distance";
 import type { DuplicateMark } from "../../app/services/import/duplicate-finder";
 import type { ImportRunRepository, NewImportRun } from "../../app/services/import/import-run-repository";
-import type { EventToWrite, StoredEventRepository, StoredEventRow } from "../../app/services/import/stored-event-repository";
+import type { EventToWrite, IllustrationRow, StoredEventRepository, StoredEventRow } from "../../app/services/import/stored-event-repository";
+import { IllustrationAssigner } from "../../app/services/illustrations/illustration-assigner";
 
 /** The "event" table in memory, with the same public methods as the repository. */
 class MemoryEvents {
@@ -22,7 +23,8 @@ class MemoryEvents {
       const { sourceId, ...fields } = imported;
       const id = `${source}:${sourceId}`;
       const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
-      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, updatedAt: now, duplicateOf });
+      const illustration = this.rows.get(id)?.illustration ?? null;
+      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, updatedAt: now, duplicateOf, illustration });
       this.writes++;
     }
   }
@@ -38,6 +40,15 @@ class MemoryEvents {
     return [...this.rows.values()]
       .filter((row) => row.latitude >= box.south && row.latitude <= box.north && row.longitude >= box.west && row.longitude <= box.east)
       .map((row) => ({ ...row, hasImage: row.image !== null, hasDescription: row.description !== null }));
+  }
+  async illustrationsOf(source: string) {
+    return [...this.rows.values()].filter((row) => row.source === source) as IllustrationRow[];
+  }
+  async illustratedIn(_box: unknown, fromDay: string) {
+    return [...this.rows.values()].filter((row) => row.illustration !== null && row.lastDay >= fromDay) as IllustrationRow[];
+  }
+  async setIllustrations(chosen: Map<string, string>) {
+    for (const [id, illustration] of chosen) this.rows.get(id)!.illustration = illustration;
   }
   async markDuplicates(marks: DuplicateMark[]) {
     for (const { id, duplicateOf } of marks) this.rows.get(id)!.duplicateOf = duplicateOf;
@@ -84,7 +95,7 @@ function service(events = new MemoryEvents(), runs = new MemoryRuns()) {
   let clock = 1_000;
   const now = () => new Date((clock += 1_000));
   const table = events as unknown as StoredEventRepository;
-  const importer = new EventImportService(table, runs as unknown as ImportRunRepository, new DuplicateHider(table), now);
+  const importer = new EventImportService(table, runs as unknown as ImportRunRepository, new DuplicateHider(table), new IllustrationAssigner(table, () => "2026-01-01"), now);
   return { importer, events, runs };
 }
 

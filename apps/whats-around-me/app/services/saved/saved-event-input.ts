@@ -28,13 +28,15 @@ const eventSchema = z.object({
   suggestedCompany: z.array(z.enum(SUGGESTED_COMPANIES)).max(SUGGESTED_COMPANIES.length),
   image: z
     .object({
-      // The source's own address, or a picture kept by this app (relative, see pictureUrl).
-      url: z.union([z.url({ protocol: /^https$/ }).max(2000), text(200).regex(/^\/event-pictures\/[\w-]+\/[\w-]+\.jpg$/)]),
+      // A picture kept by this app (an organiser's, see pictureUrl, or one of our illustrative images), or a source's
+      // photo from a page loaded before the illustrative images: accepted, but replaced when read (savedCover).
+      url: z.union([z.url({ protocol: /^https$/ }).max(2000), text(200).regex(/^\/event-pictures\/[\w-]+\/[\w-]+\.jpg$/), text(200).regex(/^\/illustrations\/[a-z-]+\/[a-z0-9-]+\.webp$/)]),
       width: z.number().int().positive().max(20_000).nullable(),
       height: z.number().int().positive().max(20_000).nullable(),
       credit: text(500).nullable(),
       licence: text(100).nullable(),
       licenceUrl: webUrl.nullable(),
+      illustrative: z.boolean().optional(),
     })
     .nullable(),
   admission: z.object({ kind: z.enum(ADMISSION_KINDS), prices: text(500).nullable() }).nullable().optional(),

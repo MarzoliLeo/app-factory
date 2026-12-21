@@ -5,13 +5,11 @@ import { InfoIcon } from "./icons";
 type Props = {
   /** What the button says to screen readers, e.g. "What does this mean?". */
   label: string;
-  /** Laid on a photo: a white disc, readable on any picture. */
-  onPhoto?: boolean;
   children: React.ReactNode;
 };
 
-/** A small "i" next to a heading or on a photo: tap it to read a short explanation in a HeroUI Popover; tap anywhere else to close it. */
-export function InfoTip({ label, onPhoto = false, children }: Props) {
+/** A small "i" next to a heading: tap it to read a short explanation in a HeroUI Popover; tap anywhere else to close it. */
+export function InfoTip({ label, children }: Props) {
   return (
     <Popover>
       <Button
@@ -19,7 +17,7 @@ export function InfoTip({ label, onPhoto = false, children }: Props) {
         size="sm"
         variant="ghost"
         aria-label={label}
-        className={onPhoto ? "size-8 min-w-8 rounded-full bg-white/90 text-[#171412] hover:bg-white" : "-my-1 size-7 min-w-7 text-muted"}
+        className="-my-1 size-7 min-w-7 text-muted"
       >
         <InfoIcon className="size-4" />
       </Button>

@@ -16,7 +16,7 @@ export interface EventSource {
   url: string;
 }
 
-/** The event's cover picture, as the source publishes it. Shown with its credit and licence. */
+/** The event's cover picture: one of our illustrative images, or the picture its organiser uploaded. */
 export interface EventImage {
   url: string;
   width: number | null;
@@ -26,6 +26,8 @@ export interface EventImage {
   /** "CC BY-NC-SA 3.0". */
   licence: string | null;
   licenceUrl: string | null;
+  /** One of our generated images (models/illustration.ts), not a photo of the event: labelled as such. */
+  illustrative?: boolean;
 }
 
 /** Who published an event straight in the app (see services/submissions). */
@@ -59,7 +61,7 @@ export interface Event extends Coordinates {
   suggestedCompany: SuggestedCompany[];
   /** Free or paid, as the source states it. Missing or null: the source does not say, so nothing is shown. */
   admission?: Admission | null;
-  /** Null when the source has no picture: the card shows a placeholder icon. */
+  /** Null only while an event waits for its illustrative image: the card shows a placeholder icon. */
   image: EventImage | null;
   source: EventSource;
   /** Missing or null for the events that come from a source. */

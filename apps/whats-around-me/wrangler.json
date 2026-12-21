@@ -32,6 +32,10 @@
 		{
 			"binding": "EVENT_PICTURES",
 			"bucket_name": "whats-around-me-event-pictures"
+		},
+		{
+			"binding": "EVENT_IMAGES",
+			"bucket_name": "whats-around-me-sources"
 		}
 	],
 	"triggers": {

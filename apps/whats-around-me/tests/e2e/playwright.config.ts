@@ -2,7 +2,7 @@
 //
 // The tests are kept apart from the app:
 // - their own server on port 5175, so they do not clash with `pnpm dev` on 5173;
-// - their own database in .wrangler/e2e, recreated at every run with test events (seed-events.mjs), so they never
+// - their own database and bucket in .wrangler/e2e, recreated at every run with test events (seed-events.mjs), so they never
 //   leave data in yours and do not depend on what the real sources publish;
 // - `--mode e2e`, in which emails always go to the local test mailbox, never to a real address.
 import { defineConfig, devices } from "@playwright/test";
@@ -14,6 +14,8 @@ const resetDatabase = `node -e "require('fs').rmSync('${E2E_STATE_DIR}', { recur
 const migrateDatabase = `pnpm exec wrangler d1 migrations apply DB --local --persist-to ${E2E_STATE_DIR}`;
 // Test events around Cesena, with days relative to today (the search reads only from the database).
 const seedEvents = `node tests/e2e/seed-events.mjs ${E2E_STATE_DIR}/seed.sql && pnpm exec wrangler d1 execute DB --local --persist-to ${E2E_STATE_DIR} --file ${E2E_STATE_DIR}/seed.sql`;
+// One illustrative image in the test bucket: every seeded event shows it.
+const seedImages = `pnpm exec wrangler r2 object put whats-around-me-sources/event-images/fair/fair-01.webp --local --persist-to ${E2E_STATE_DIR} --file tests/e2e/fixtures/illustration.webp --content-type image/webp`;
 const startServer = `pnpm dev --mode e2e --port ${PORT} --strictPort`;
 
 export default defineConfig({
@@ -28,7 +30,7 @@ export default defineConfig({
   },
   projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: `${resetDatabase} && ${migrateDatabase} && ${seedEvents} && ${startServer}`,
+    command: `${resetDatabase} && ${migrateDatabase} && ${seedEvents} && ${seedImages} && ${startServer}`,
     cwd: "../..",
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,

@@ -1,0 +1,1 @@
+ALTER TABLE `event` ADD `illustration` text;

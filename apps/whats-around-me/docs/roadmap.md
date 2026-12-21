@@ -49,14 +49,16 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   pulizia notturna del database.
 - [x] **7. Ricerca per data**: calendario con scorciatoie (oggi, weekend, 7 giorni) o intervallo; niente date passate.
   Durante la ricerca, messaggio e card segnaposto.
-- [ ] **5b. Account, rifiniture**: ✅ recupero password; in pausa: verifica in due passaggi (TOTP) per chi usa email e password.
+- [x] **5b. Account, rifiniture**: recupero password; verifica in due passaggi facoltativa per chi usa email e password
+  (codice di un'app di autenticazione o codici di riserva).
 - [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
-- [x] **8. Immagini degli eventi**: la foto della fonte (con autore e licenza), animata; senza foto un'icona segnaposto.
-- [ ] **8b. Immagini illustrative**: ogni card ha un'immagine. Leo le genera con ChatGPT (almeno 30 per tipo di evento,
-  prompt in [event-images.md](event-images.md)), compresse in WebP e salvate su Cloudflare R2; sempre segnate
-  "Immagine illustrativa". Prese al posto delle foto delle fonti che non si possono usare a fini commerciali; più avanti
-  l'organizzatore senza foto ne sceglie una.
+- [x] **8. Immagini degli eventi**: immagine animata su card, mappa e Salvati; senza immagine un'icona segnaposto. Le foto
+  delle fonti, mostrate fino al 2026-12-21, sono state sostituite dalle immagini illustrative (8b).
+- [x] **8b. Immagini illustrative**: 354 immagini generate da Leo con ChatGPT (30-40 per tipo di evento), in WebP su
+  Cloudflare R2, sempre segnate "Immagine illustrativa", al posto delle foto delle fonti. Ogni evento ha la sua, la meno
+  usata tra gli eventi dello stesso tipo nel raggio di 15 km ([event-images.md](event-images.md)). Aggiungerne altre è
+  solo caricarle; la scelta dell'immagine da parte dell'organizzatore è nella fase 15.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
   - database degli eventi popolato ogni giorno da importatori su Cloudflare (Cron Trigger + Queue, un importatore per
@@ -71,12 +73,28 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
 - [x] **11. Mappa**: ogni evento un segnaposto con la sua foto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere; stato nel passo 9.7 di [event-import.md](event-import.md).
+- [ ] **12b. Milano e Lombardia** (Leo, 2026-12-21): stessa struttura, fonti lombarde con permessi verificati.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.
 - [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un
   revisore lo approva; da fare: pagamento, scelta di un'immagine illustrativa per chi non ha foto.
 - [ ] **16. Programma della giornata** (più avanti, dentro Salvati): gli eventi salvati messi su una timeline, ognuno
   con il suo orario e il suo promemoria. Dettagli nelle idee di [todo.md](todo.md).
+
+## Verso la fine del prototipo (Leo, 2026-12-21)
+
+L'ordine dei prossimi passi:
+1. **Prove di Leo** di tutte le funzioni fatte finora, dal telefono e dal computer.
+2. **Ticino** coperto bene (fase 12).
+3. **Milano e Lombardia** (fase 12b).
+4. **Emilia-Romagna** completata (fase 9): a quel punto le fonti sono ben coperte.
+5. **Monetizzazione**: brainstorming con Leo, poi le modifiche alle funzioni di oggi perché i guadagni entrino in gioco,
+   e come far conoscere l'app perché chi la usa pubblichi facilmente i propri eventi (fase 15). Qui il prototipo è
+   concluso.
+
+Dopo il prototipo, una fase **agentica**: agenti che rivedono gli eventi e le segnalazioni, che aprono e gestiscono le
+issue di GitHub e propongono le pull request (anche l'agente di correzione del passo 9.9 di
+[event-import.md](event-import.md)).
 
 Trasversali a tutte le fasi: test automatici, controllo grafico su telefono e computer in chiaro e scuro, documentazione aggiornata.
 

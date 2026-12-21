@@ -68,7 +68,48 @@ Quante: almeno 30 per tipo (300 in tutto) prima del 17 gennaio 2027, quando fini
 `food-festival` e `celebration` (i più numerosi in Emilia-Romagna, quasi tutti senza foto), poi `art`, `theatre`, `other`,
 `music` e `film`: gli eventi del Ticino, tutti senza foto. Per ultimi `family` e `sport`.
 
-## Dopo
+## Dove sono
 
-Le immagini vanno consegnate a Claude, che le controlla, le converte in WebP e le collega all'app. Come salvarle e come
-sceglierle per ogni evento è ancora da decidere con Leo (vedi `todo.md`).
+Nel bucket R2 privato `whats-around-me-sources` (Europa occidentale), caricate il 2026-12-21:
+
+| Cartella | Contenuto |
+|---|---|
+| `event-images/<tipo>/<nome>.webp` | le immagini per l'app: 1536×1024, WebP qualità 80 (da circa 770 MB di originali a 48 MB), cache di un anno |
+| `event-images/scenes.md`, `scene-catalogue.md`, `manifest.json` | la descrizione di ogni scena, in inglese (utile come testo alternativo) |
+| `event-images-originals/<tipo>/<nome>.png` o `.jpg` | gli originali di ChatGPT, solo archivio: da qui si rifanno i WebP se serve un'altra misura |
+
+Sono 354, controllate da Claude prima di caricarle (nessuna scritta leggibile, logo, targa o difetto evidente):
+
+| Tipo | Serie | Totale |
+|---|---|---|
+| `music`, `theatre`, `film`, `art`, `sport`, `family` | `<tipo>-01` … `-30` | 30 ciascuno |
+| `fair` | `fair-01…30`, `fiere-01…05` | 35 |
+| `food-festival` | `food-festival-01…29`, `sagre-01…05` | 34 |
+| `celebration` | `celebration-01…30`, `luoghi-di-festa-01…05` | 35 |
+| `other` | `other-01…30`, `borghi-01…05`, `eventi-turistici-01…05` | 40 |
+
+Le serie di temi (`fiere`, `sagre`, `luoghi-di-festa`, `borghi`, `eventi-turistici`) sono nel tipo che ChatGPT ha
+suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non è un tipo dell'app. La serie `party-01…30`
+è caricata ma non usata: servirà per il tipo "Serata", deciso da Leo ma non ancora fatto.
+
+## Come l'app le usa
+
+- **Quale immagine** (opzione B, scelta da Leo il 2026-12-21): dopo ogni import, e quando un evento di una persona
+  viene approvato, ogni evento senza immagine ne riceve una del suo tipo: quella usata meno dagli eventi dello stesso
+  tipo nel raggio di 15 km che non sono ancora finiti. A parità decide l'id dell'evento, così la scelta non cade sempre
+  sulla prima. La scelta resta nella colonna `illustration` della tabella `event`: lo stesso evento ha sempre la stessa
+  immagine. Se cambia tipo ne riceve una nuova. Codice: `app/services/illustrations/`.
+- **Cosa si vede**: le card, l'evento aperto, la mappa e Salvati mostrano l'immagine illustrativa con la scritta
+  "Immagine illustrativa". Le foto delle fonti restano nel database ma non si mostrano più. Un evento pubblicato da una
+  persona mostra la sua foto, se l'ha caricata.
+- **Da dove arriva**: `/illustrations/<tipo>/<nome>.webp`, letta dal bucket con il binding R2 `EVENT_IMAGES` del Worker
+  `whats-around-me`. Si leggono solo i nomi dell'elenco in `app/models/illustration.ts`; il browser la tiene un anno e
+  la cache di Cloudflare risponde ai visitatori successivi senza rileggere R2.
+
+## Aggiungerne altre
+
+1. Stessi nomi, numerati dopo l'ultima (`fair-31.png`, …); controllarle come sopra.
+2. Convertirle in WebP (1536×1024, qualità 80) e caricarle in `event-images/<tipo>/`, gli originali in
+   `event-images-originals/<tipo>/`.
+3. Alzare il numero della serie in `app/models/illustration.ts` (mai rinumerare o togliere un'immagine: gli eventi
+   tengono quella ricevuta). Le nuove vengono scelte subito, perché sono le meno usate.

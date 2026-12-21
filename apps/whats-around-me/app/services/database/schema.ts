@@ -27,6 +27,8 @@ export const user = sqliteTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
+  /** Two-step verification on (see twoFactor): signing in with the password also asks for a code from an app. */
+  twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).default(false),
   ...timestamps,
 });
 
@@ -83,6 +85,27 @@ export const verification = sqliteTable(
 );
 
 /** Counters that limit repeated attempts (sign-in, sign-up) per IP address. */
+/**
+ * Two-step verification (Better Auth's twoFactor plugin): the secret of the authenticator app and the backup codes,
+ * both encrypted by Better Auth with BETTER_AUTH_SECRET. "verified" is false until the first code proves the app works.
+ */
+export const twoFactor = sqliteTable(
+  "two_factor",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    verified: integer("verified", { mode: "boolean" }).default(true),
+    /** Wrong codes in a row: after too many the account waits until lockedUntil. */
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+  },
+  (table) => [index("two_factor_secret_idx").on(table.secret), index("two_factor_user_id_idx").on(table.userId)],
+);
+
 export const rateLimit = sqliteTable("rate_limit", {
   id: text("id").primaryKey(),
   key: text("key").notNull().unique(),
@@ -158,7 +181,10 @@ export const event = sqliteTable(
     longitude: real("longitude").notNull(),
     edition: integer("edition"),
     suggestedCompany: text("suggested_company", { mode: "json" }).$type<SuggestedCompany[]>().notNull(),
+    /** The picture the source publishes: kept, but shown only for the events people publish (see models/illustration.ts). */
     image: text("image", { mode: "json" }).$type<EventImage | null>(),
+    /** Our illustrative image, "<type>/<name>" (models/illustration.ts); null until IllustrationAssigner gives one. */
+    illustration: text("illustration"),
     /** Free or paid, as the source states it (contract 1.1); null when it does not say. */
     admission: text("admission", { mode: "json" }).$type<Admission | null>(),
     /** Who published it, for the events that come from people and not from a source (event_submission). */

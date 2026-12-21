@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { SubmissionDetails, SubmissionPicture } from "../../app/models/event-submission";
 import { dayIn } from "../../app/models/time-zone";
 import { user } from "../../app/services/database/schema";
+import { IllustrationAssigner } from "../../app/services/illustrations/illustration-assigner";
 import { DuplicateHider } from "../../app/services/import/duplicate-hider";
 import { ImportRunRepository } from "../../app/services/import/import-run-repository";
 import { StoredEventRepository } from "../../app/services/import/stored-event-repository";
@@ -59,7 +60,7 @@ async function setUp() {
   const repository = new SubmissionRepository(db);
   const pictures = new PictureStore(bucket as unknown as R2Bucket);
   const runs = new ImportRunRepository(db);
-  const publisher = new SubmissionPublisher(events, new DuplicateHider(events), runs, "https://app.example", () => {}, now);
+  const publisher = new SubmissionPublisher(events, new DuplicateHider(events), new IllustrationAssigner(events), runs, "https://app.example", () => {}, now);
   const notifier = new SubmissionNotifier({ send: async (email) => void emails.push(email) }, "https://app.example", () => {});
   const review = new SubmissionReview(repository, pictures, publisher, notifier, now);
   const submissions = new EventSubmissions(repository, pictures, publisher, now);

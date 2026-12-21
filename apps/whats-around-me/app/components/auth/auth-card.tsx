@@ -5,7 +5,7 @@ import { useMessages } from "../../hooks/use-messages";
 import { ArrowLeftIcon, BrandMark, CheckIcon } from "../icons";
 import { segmentedItem, segmentedTrack } from "../ui/segmented";
 
-type Mode = "sign-in" | "sign-up" | "recover" | "reset";
+type Mode = "sign-in" | "sign-up" | "recover" | "reset" | "two-factor";
 
 type Props = {
   mode: Mode;
@@ -15,7 +15,8 @@ type Props = {
 /**
  * The frame shared by the account pages: the brand, a heading, then the form, in one HeroUI Card.
  * Sign-in and sign-up have a two-way switch on top (links, so each has its own address and works without JavaScript);
- * sign-up also lists what an account gives. The forgotten-password pages have a link back to sign-in instead.
+ * sign-up also lists what an account gives. The other pages (forgotten password, second step) have a link back to
+ * sign-in instead.
  */
 export function AuthCard({ mode, children }: Props) {
   const t = useMessages();
@@ -25,6 +26,7 @@ export function AuthCard({ mode, children }: Props) {
     "sign-up": [t.auth.signUpHeading, t.auth.signUpSubheading],
     recover: [t.auth.recoverHeading, t.auth.recoverSubheading],
     reset: [t.auth.resetHeading, t.auth.resetSubheading],
+    "two-factor": [t.auth.twoFactor.heading, t.auth.twoFactor.subheading],
   };
   const [heading, subheading] = headings[mode];
 

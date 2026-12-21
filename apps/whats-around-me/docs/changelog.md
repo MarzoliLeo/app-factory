@@ -58,3 +58,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — Primo importatore per il Ticino: Agenda culturale del Cantone, CC BY-SA 4.0 (concerti, teatro, mostre, cinema, conferenze).
 - 2026-12-21 — Prove delle licenze di tutte le fonti, con data e impronta ([sources/licences](sources/licences/README.md)). MySwitzerland provata e scartata: la sua API non ha eventi.
 - 2026-12-21 — Eventfrog per il Ticino: feste, concerti, carnevali, sport e corsi. Scadenza della chiave e salvataggio annuale delle licenze nei lavori manuali.
+- 2026-12-21 — 300 immagini illustrative (10 tipi × 30) controllate, convertite in WebP e caricate in R2, con gli originali in archivio.
+- 2026-12-21 — Altre 54 immagini (sagre e temi): 354 in tutto. Ogni evento mostra la sua immagine illustrativa, la meno usata nei dintorni, al posto della foto della fonte.
+- 2026-12-21 — Verifica in due passaggi facoltativa per chi accede con email e password: app di autenticazione e 10 codici di riserva.

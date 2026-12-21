@@ -32,7 +32,7 @@ export function EventSheet({ event, saved, onClose }: Props) {
     <MapPanel>
       <article key={event.id} className="sheet-card">
         <div className="relative">
-          <EventPhoto image={event.image} className="h-28 w-full" />
+          <EventPhoto image={event.image} className="h-28 w-full" labelAt="right-2.5 bottom-2.5" />
           <div className="grid gap-1 px-3.5 pt-3">
             <h3 className="text-lg leading-snug font-bold tracking-tight text-pretty">
               <Link {...link} className="after:absolute after:inset-0">

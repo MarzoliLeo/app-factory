@@ -1,5 +1,6 @@
 import { importBatchSchema, type ImportedEvent, type ImportResult } from "whats-around-me-event-contract";
 
+import type { IllustrationAssigner } from "../illustrations/illustration-assigner";
 import type { DuplicateHider } from "./duplicate-hider";
 import { fingerprint } from "./event-fingerprint";
 import type { ImportRunRepository, ImportRunRow } from "./import-run-repository";
@@ -15,6 +16,7 @@ import { storedEventId, type EventToWrite, type StoredEventRepository } from "./
  *   is "suspicious": usually the site changed and the importer reads nothing. New and changed events are written but
  *   nothing is removed, so the search does not empty, and the importer raises an alert;
  * - events another source already publishes are hidden, not deleted (duplicate-hider.ts);
+ * - events without an illustrative image get one (illustration-assigner.ts);
  * - every run is logged in import_run.
  */
 export class EventImportService {
@@ -24,6 +26,7 @@ export class EventImportService {
     private readonly events: StoredEventRepository,
     private readonly runs: ImportRunRepository,
     private readonly duplicates: DuplicateHider,
+    private readonly illustrations: Pick<IllustrationAssigner, "assignMissing">,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -43,6 +46,8 @@ export class EventImportService {
     await this.events.write(source, [...changes.added, ...changes.updated], startedAt);
     if (!suspicious) await this.events.remove(changes.gone);
     if (changes.added.length + changes.updated.length > 0) await this.duplicates.hideAround(events);
+    // Every run, not only with changes: it also gives an image to the events stored before the images existed.
+    await this.illustrations.assignMissing(source);
 
     return this.log(source, startedAt, {
       status: suspicious ? "suspicious" : "ok",

@@ -1,4 +1,5 @@
-import type { Event } from "../../models/event";
+import type { Event, EventImage } from "../../models/event";
+import { illustrationImage, isIllustration } from "../../models/illustration";
 import { boxAround, distanceKm } from "../geo/distance";
 import type { StoredEventRepository, StoredEventRow } from "../import/stored-event-repository";
 import type { EventProvider, EventQuery } from "./event-provider";
@@ -49,9 +50,18 @@ function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
     longitude: row.longitude,
     edition: row.edition,
     suggestedCompany: row.suggestedCompany,
-    image: row.image ?? null,
+    image: coverOf(row),
     admission: row.admission ?? null,
     source: { provider: row.source, url: translated?.url ?? row.url },
     organiser: row.organiser ?? null,
   };
+}
+
+/**
+ * The organiser's own picture when they gave one; otherwise our illustrative image. The sources' photos stay in the
+ * table but are not shown: most of them cannot be used commercially (decision of 2026-12-14, docs/event-images.md).
+ */
+function coverOf(row: StoredEventRow): EventImage | null {
+  if (row.organiser && row.image) return row.image;
+  return row.illustration && isIllustration(row.illustration) ? illustrationImage(row.illustration) : null;
 }

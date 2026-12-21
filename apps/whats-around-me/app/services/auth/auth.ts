@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { twoFactor } from "better-auth/plugins";
 
 import { localeFromRequest } from "../../i18n/locale-cookie";
 import type { Database } from "../database/database";
@@ -32,6 +33,10 @@ export interface AuthOptions {
  * - no sign-in until the email address is verified;
  * - a forgotten password is replaced through a one-hour, single-use link by email; every open session is then closed;
  * - few attempts allowed per minute on sign-in and sign-up, counted per IP address in the database;
+ * - optional two-step verification for those who sign in with a password: a 6-digit code from an authenticator app
+ *   (Google Authenticator, Apple Passwords, 1Password…), or one of 10 single-use backup codes. Secret and codes are
+ *   stored encrypted; after 10 wrong codes in a row the account waits 15 minutes. Google and Microsoft accounts use the
+ *   protection of those accounts instead;
  * - session cookies are HttpOnly, SameSite=Lax and Secure on HTTPS.
  */
 export function createAuth({ database, secret, baseURL, mailer, socialProviders }: AuthOptions) {
@@ -91,6 +96,14 @@ export function createAuth({ database, secret, baseURL, mailer, socialProviders 
         "/reset-password": { window: 60, max: 5 },
       },
     },
+
+    plugins: [
+      twoFactor({
+        issuer: "What's around me?",
+        backupCodeOptions: { amount: 10, storeBackupCodes: "encrypted" },
+        accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
+      }),
+    ],
 
     advanced: {
       // Cloudflare puts the visitor's real IP address in this header.

@@ -1,7 +1,8 @@
-import { and, between, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, between, eq, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import type { ImportedEvent } from "whats-around-me-event-contract";
 
-import type { EventOrganiser } from "../../models/event";
+import type { EventCategory, EventOrganiser } from "../../models/event";
+import type { IllustrationKey } from "../../models/illustration";
 import type { Database } from "../database/database";
 import { event } from "../database/schema";
 import type { DuplicateCandidate, DuplicateMark } from "./duplicate-finder";
@@ -89,6 +90,33 @@ export class StoredEventRepository {
       .where(and(between(event.latitude, box.south, box.north), between(event.longitude, box.west, box.east)));
   }
 
+  /** Every event of a source with its position, type and image: to find those that need a new image. */
+  async illustrationsOf(source: string): Promise<IllustrationRow[]> {
+    return this.db.select(illustrationColumns).from(event).where(eq(event.source, source)) as Promise<IllustrationRow[]>;
+  }
+
+  /** The events inside the box that have an image and are not over before fromDay. */
+  async illustratedIn(box: CoordinateBox, fromDay: string): Promise<IllustrationRow[]> {
+    return this.db
+      .select(illustrationColumns)
+      .from(event)
+      .where(
+        and(
+          between(event.latitude, box.south, box.north),
+          between(event.longitude, box.west, box.east),
+          gte(event.lastDay, fromDay),
+          isNotNull(event.illustration),
+        ),
+      ) as Promise<IllustrationRow[]>;
+  }
+
+  async setIllustrations(chosen: Map<string, IllustrationKey>): Promise<void> {
+    const statements = [...chosen].map(([id, illustration]) => this.db.update(event).set({ illustration }).where(eq(event.id, id)));
+    for (const chunk of chunks(statements)) {
+      await this.db.batch(chunk as [(typeof chunk)[number], ...typeof chunk]);
+    }
+  }
+
   async markDuplicates(marks: DuplicateMark[]): Promise<void> {
     const statements = marks.map(({ id, duplicateOf }) => this.db.update(event).set({ duplicateOf }).where(eq(event.id, id)));
     for (const chunk of chunks(statements)) {
@@ -96,6 +124,22 @@ export class StoredEventRepository {
     }
   }
 }
+
+export interface IllustrationRow {
+  id: string;
+  category: EventCategory;
+  latitude: number;
+  longitude: number;
+  illustration: string | null;
+}
+
+const illustrationColumns = {
+  id: event.id,
+  category: event.category,
+  latitude: event.latitude,
+  longitude: event.longitude,
+  illustration: event.illustration,
+};
 
 export interface CoordinateBox {
   south: number;

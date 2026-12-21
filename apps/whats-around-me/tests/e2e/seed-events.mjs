@@ -8,10 +8,13 @@ import { localDay } from "./local-day.mjs";
 // A description much longer than the four lines an open event shows before "Show more", in two paragraphs.
 const LONG_TEXT = `${"Una mostra di prova con un testo lungo. ".repeat(12)}\n\n${"Il secondo paragrafo racconta il resto. ".repeat(6)}`;
 const PICTURE = "https://d2fg1aan4gy9m1.cloudfront.net/ert/images/6764/conversions/Sant%27Agata-Feltria-%28RN%29-Mercatini-di-Natale-webp.webp";
+// Its file is tests/e2e/fixtures/illustration.webp, put in the test bucket by playwright.config.ts.
+const ILLUSTRATION = "fair/fair-01";
 const CESENA = { latitude: 44.139, longitude: 12.246 };
 
 const events = [];
-// One event on each of the next 12 days, a little further each time, all with a picture but one (the placeholder).
+// One event on each of the next 12 days, a little further each time, all with an illustrative image but one (the
+// placeholder). Every event keeps a source photo too, which the app must not show.
 for (let offset = 0; offset < 12; offset++) {
   events.push({
     id: `day-${offset}`,
@@ -58,13 +61,13 @@ const rows = events.map((event) => {
   const values = [
     `e2e:${event.id}`, "e2e", null, event.title, event.id === "running-1" ? LONG_TEXT : "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
     null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
-    event.image ? JSON.stringify(image) : null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
+    JSON.stringify(image), event.image ? ILLUSTRATION : null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`, Date.now(),
   ];
   return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
 });
 
 const sql = `INSERT INTO event (id, source, group_id, title, description, category, first_day, last_day, days, opening_hours,
-venue_name, address, latitude, longitude, edition, suggested_company, image, admission, url, translations, content_hash, updated_at) VALUES
+venue_name, address, latitude, longitude, edition, suggested_company, image, illustration, admission, url, translations, content_hash, updated_at) VALUES
 ${rows.join(",\n")};
 `;
 writeFileSync(process.argv[2], sql);

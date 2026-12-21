@@ -2,6 +2,7 @@
 // Everything else receives its dependencies through the constructor (dependency injection),
 // so swapping a source, a cache or a geocoder means changing this file only.
 
+import { AccountSecurityRepository } from "./auth/account-security";
 import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
 import { CalendarLinks } from "./calendar/calendar-links";
@@ -26,6 +27,7 @@ import { EventImportService } from "./import/event-import-service";
 import { ImportRunRepository } from "./import/import-run-repository";
 import { StoredEventRepository } from "./import/stored-event-repository";
 import { DuplicateHider } from "./import/duplicate-hider";
+import { IllustrationAssigner } from "./illustrations/illustration-assigner";
 import { NominatimAddressFinder, type AddressFinder } from "./geo/address-finder";
 import { FixedAddressFinder } from "./geo/fixed-address-finder";
 import { EventSubmissions } from "./submissions/event-submissions";
@@ -72,6 +74,10 @@ export function createAuthService(env: Env, request: Request): Auth {
   });
 }
 
+export function createAccountSecurity(env: Env): AccountSecurityRepository {
+  return new AccountSecurityRepository(createDatabase(env.DB));
+}
+
 /** Signed with the same secret as the accounts: changing it only means new links on the next visit. */
 export function createCalendarLinks(env: Env): CalendarLinks {
   return new CalendarLinks(requireSecret(env));
@@ -116,7 +122,7 @@ function createMailer(env: Env): Mailer {
 export function createEventImportService(env: Env): EventImportService {
   const db = createDatabase(env.DB);
   const events = new StoredEventRepository(db);
-  return new EventImportService(events, new ImportRunRepository(db), new DuplicateHider(events));
+  return new EventImportService(events, new ImportRunRepository(db), new DuplicateHider(events), new IllustrationAssigner(events));
 }
 
 /** The events people publish themselves, from their side. */
@@ -149,7 +155,7 @@ export function createReviewers(env: Env): Reviewers {
 function createSubmissionPublisher(env: Env): SubmissionPublisher {
   const db = createDatabase(env.DB);
   const events = new StoredEventRepository(db);
-  return new SubmissionPublisher(events, new DuplicateHider(events), new ImportRunRepository(db), siteUrl(env), () => {
+  return new SubmissionPublisher(events, new DuplicateHider(events), new IllustrationAssigner(events), new ImportRunRepository(db), siteUrl(env), () => {
     eventDataVersion.checkedAt = undefined;
   });
 }

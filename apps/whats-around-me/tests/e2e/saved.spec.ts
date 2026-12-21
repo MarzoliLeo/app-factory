@@ -59,8 +59,8 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await expect(page.getByText("No saved event matches your search.")).toBeVisible();
   await searchField.fill("");
 
-  // The saved copy keeps the event's picture.
-  await expect(saved.locator(".photo-frame img")).toHaveAttribute("src", /^https:\/\//);
+  // The saved copy shows the event's illustrative image, like the card it came from.
+  await expect(saved.locator(".photo-frame img")).toHaveAttribute("src", "/illustrations/fair/fair-01.webp");
 
   await saved.getByRole("button", { name: "Remind me" }).click();
   const icsLink = saved.getByRole("link", { name: /Phone calendar/ });

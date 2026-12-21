@@ -8,6 +8,7 @@ export default [
   route("saved/:eventId/calendar.ics", "pages/saved-calendar.ts"),
   route("find-address", "pages/find-address.ts"),
   route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),
+  route("illustrations/:category/:file", "pages/illustration.ts"),
 
   layout("pages/app-shell.tsx", [
     index("pages/events.tsx"),
@@ -15,6 +16,7 @@ export default [
     route("saved", "pages/saved.tsx"),
     route("sign-up", "pages/sign-up.tsx"),
     route("sign-in", "pages/sign-in.tsx"),
+    route("two-factor", "pages/two-factor.tsx"),
     route("forgot-password", "pages/forgot-password.tsx"),
     route("reset-password", "pages/reset-password.tsx"),
     route("account", "pages/account.tsx"),

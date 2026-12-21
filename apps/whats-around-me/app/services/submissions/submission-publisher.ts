@@ -1,4 +1,5 @@
 import { ORGANISER_SOURCE, submissionEventId, type Submission } from "../../models/event-submission";
+import type { IllustrationAssigner } from "../illustrations/illustration-assigner";
 import type { DuplicateHider } from "../import/duplicate-hider";
 import { fingerprint } from "../import/event-fingerprint";
 import type { ImportRunRepository } from "../import/import-run-repository";
@@ -13,6 +14,8 @@ export class SubmissionPublisher {
   constructor(
     private readonly events: StoredEventRepository,
     private readonly duplicates: DuplicateHider,
+    /** The image shown when the author gave no picture. */
+    private readonly illustrations: Pick<IllustrationAssigner, "assignMissing">,
     private readonly runs: ImportRunRepository,
     /** Address of the site, for the page of the events without a link of their own. */
     private readonly origin: string,
@@ -25,6 +28,7 @@ export class SubmissionPublisher {
     const { imported, organiser } = toEvent(submission, this.origin);
     await this.events.write(ORGANISER_SOURCE, [{ imported, organiser, contentHash: await fingerprint(imported) }], this.now());
     await this.duplicates.hideAround([imported]);
+    await this.illustrations.assignMissing(ORGANISER_SOURCE);
     await this.log({ received: 1, added: 1, removed: 0 });
   }
 

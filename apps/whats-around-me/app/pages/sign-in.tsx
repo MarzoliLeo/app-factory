@@ -48,6 +48,10 @@ export async function action({ request, context }: Route.ActionArgs) {
     rememberMe: true,
   });
 
+  if (result.ok && result.body?.twoFactorRedirect) {
+    // Right password, and the account has two-step verification: Better Auth set a 10-minute cookie for the code page.
+    return redirect(`/two-factor?redirectTo=${encodeURIComponent(target)}`, { headers: cookieHeaders(result.setCookie) });
+  }
   if (result.ok) return redirect(target, { headers: cookieHeaders(result.setCookie) });
   const error: CredentialsError = result.status === 429 ? "tooManyAttempts" : (ERROR_BY_CODE[result.code ?? ""] ?? "generic");
   if (error === "generic") console.error("Sign-in failed", result);

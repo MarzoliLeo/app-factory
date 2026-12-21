@@ -8,17 +8,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 - [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
-- [ ] **Verifica in due passaggi**: in pausa (decisione di Leo, 2026-12-13).
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
-- [ ] **Immagini nostre al posto di quelle delle fonti** (decisione di Leo, 2026-12-14): le foto delle fonti non si
-  possono usare per scopi commerciali. Basta cambiare da dove arriva `event.image`: lista, card e mappa la leggono già
-  tutte da lì (`EventPhoto`). Leo, 2026-12-21: nessuna card deve restare senza immagine; ha ChatGPT Pro fino al
-  17 gennaio circa per generarne molte, divise per tipo di evento: realistiche, belle, almeno 30 per tipo, segnate
-  "Immagine illustrativa"; in futuro l'organizzatore senza foto ne sceglie una. Prompt e regole in
-  [event-images.md](event-images.md): **Leo le genera dal 2026-12-22**. Dove: deciso da Leo il 2026-12-21, nell'R2
-  che c'è già (`whats-around-me-sources`, cartella `event-images/<tipo>/`), compresse in WebP prima di caricarle; l'app
-  le legge con un binding R2 suo. Da proporre a Leo quando arrivano: come sceglierne una per evento (proposta: sempre la
-  stessa per lo stesso evento, ricavata dal suo id, diversa tra eventi vicini).
 - [ ] **Email alle fonti**: l'elenco è in [sources/README.md](sources/README.md#️-email-da-inviare). Ferme finché Leo
   non dà la conferma.
 - [ ] **Nomi di Leo anche nel codice**: le classi degli importatori usano ancora i nomi vecchi (es. `PlaceLocatorJob`
@@ -83,7 +73,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
 | Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` `0011_event_submissions` e `0012_eventfrog_key_task` (2026-12-21) |
-| Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) |
+| Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) e immagini illustrative ([event-images.md](event-images.md)); binding `EVENT_IMAGES` del Worker `whats-around-me` per leggerle |
 | Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone. Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
