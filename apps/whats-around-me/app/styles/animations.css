@@ -238,3 +238,15 @@
   transform: translateY(16px);
   pointer-events: none;
 }
+
+/* Lines that fade out and blur more and more towards the bottom (map panel on a phone). */
+.details-fade {
+  mask-image: linear-gradient(to bottom, black 20%, transparent);
+}
+.details-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(to bottom, transparent 15%, black 85%);
+}

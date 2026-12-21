@@ -53,18 +53,30 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
 - [x] **8. Immagini degli eventi**: la foto della fonte (con autore e licenza), animata; senza foto un'icona segnaposto.
-  Da fare più avanti: un'immagine generata con l'AI per gli eventi senza foto.
+- [ ] **8b. Immagini illustrative**: ogni card ha un'immagine. Leo le genera con ChatGPT (almeno 30 per tipo di evento,
+  prompt in [event-images.md](event-images.md)), compresse in WebP e salvate su Cloudflare R2; sempre segnate
+  "Immagine illustrativa". Prese al posto delle foto delle fonti che non si possono usare a fini commerciali; più avanti
+  l'organizzatore senza foto ne sceglie una.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
   - database degli eventi popolato ogni giorno da importatori su Cloudflare (Cron Trigger + Queue, un importatore per
     fonte, repository separato); l'app legge solo dal database, con una cache davanti. Analisi, decisioni e passi in [event-import.md](event-import.md);
   - **Facebook Eventi**: Meta ha chiuso la ricerca pubblica degli eventi nel 2018 e i suoi termini vietano lo scraping;
     da valutare strade lecite (pagine degli organizzatori, organizzatori che inseriscono i propri eventi).
+- [ ] **9b. Eventi privati ed esclusivi** (Leo, 2026-12-21): non solo eventi pubblici, ma anche serate e locali
+  esclusivi che si conoscono per passaparola, es. [madamebutterfly.it](https://www.madamebutterfly.it/). L'app deve dire
+  cosa c'è intorno, di qualsiasi tipo. Sono difficili da trovare: da valutare se coprirli noi (fonti da cercare, ognuna
+  con permessi e rate limit verificati) o farli inserire dagli organizzatori e dagli utenti (fase 15). Leo manderà
+  altri link d'esempio.
 - [ ] **10. Promemoria**: ✅ email la mattina prima di un evento salvato; da fare: notifiche sul telefono.
 - [x] **11. Mappa**: ogni evento un segnaposto con la sua foto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.
+- [ ] **15. Pagina organizzatori**: chi organizza inserisce il proprio evento, con pagamento e revisione prima che
+  compaia; senza foto sceglie un'immagine illustrativa del suo tipo.
+- [ ] **16. Programma della giornata** (più avanti, dentro Salvati): gli eventi salvati messi su una timeline, ognuno
+  con il suo orario e il suo promemoria. Dettagli nelle idee di [todo.md](todo.md).
 
 Trasversali a tutte le fasi: test automatici, controllo grafico su telefono e computer in chiaro e scuro, documentazione aggiornata.
 

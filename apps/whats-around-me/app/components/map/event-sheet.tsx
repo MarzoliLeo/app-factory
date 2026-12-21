@@ -59,22 +59,23 @@ export function EventSheet({ event, saved, onClose }: Props) {
 }
 
 /**
- * The rest of the event, blurred, under "Tocca per vedere tutti i dettagli": you can tell there is more, and that
- * the card opens. The blurred lines are real (place, times, category), so what opens is what was promised.
+ * The rest of the event fading out, more blurred line by line, then "Tocca per vedere tutti i dettagli": you can tell
+ * there is more, and that the card opens. The lines are real (place, times, category), so what opens is what was
+ * promised. Nothing here catches the tap: it goes to the title's link, which covers the whole card.
  */
 function DetailsTeaser({ event }: { event: EventListing }) {
   const t = useMessages();
   const lines = [[event.venueName, event.address].filter(Boolean).join(", "), event.openingHours, t.category[event.category]].filter(Boolean);
   return (
-    <div className="relative mt-1 overflow-hidden rounded-field bg-default px-3 py-2">
-      <div aria-hidden="true" className="grid gap-1 text-sm blur-[3px] select-none">
+    <div className="pointer-events-none grid gap-1">
+      <div aria-hidden="true" className="details-fade relative grid gap-0.5 text-sm leading-snug text-muted select-none">
         {lines.map((line) => (
-          <span key={line} className="truncate">
+          <span key={line} className="truncate first-letter:uppercase">
             {line}
           </span>
         ))}
       </div>
-      <span className="absolute inset-0 flex items-center justify-center gap-1 text-sm font-semibold text-foreground">
+      <span className="flex items-center gap-0.5 text-sm font-semibold text-accent-soft-foreground">
         {t.map.allDetails}
         <ChevronRightIcon className="size-4" />
       </span>

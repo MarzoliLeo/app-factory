@@ -128,6 +128,13 @@ test("the map shows every event of the search, on the same place as the Events t
   await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   await expect(page.locator(".event-sheet").getByRole("link", { name: "Directions" })).toBeVisible();
   await expect(page.locator(".event-sheet").getByText("Tap to see all the details")).toBeVisible();
+  // Tapping "Tap to see all the details" itself opens the whole event too, as the rest of the card does.
+  // (a real tap where the words are: the words let it through to the card's link, so Playwright's click() would refuse)
+  const words = (await page.locator(".event-sheet").getByText("Tap to see all the details").boundingBox())!;
+  await page.mouse.click(words.x + words.width / 2, words.y + words.height / 2);
+  await expect(page.getByRole("dialog", { name: title ?? "" })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".event-sheet h3")).toHaveText(title ?? "");
   // Tapping the event in the panel opens it whole, as in the list; closing it goes back to the map and its panel.
   await page.locator(".event-sheet").getByRole("link", { name: title ?? "" }).click();
   const event = page.getByRole("dialog", { name: title ?? "" });

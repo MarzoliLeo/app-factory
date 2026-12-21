@@ -15,22 +15,21 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   tutte da lì (`EventPhoto`). Leo, 2026-12-21: nessuna card deve restare senza immagine; ha ChatGPT Pro fino al
   17 gennaio circa per generarne molte, divise per tipo di evento: realistiche, belle, almeno 30 per tipo, segnate
   "Immagine illustrativa"; in futuro l'organizzatore senza foto ne sceglie una. Prompt e regole in
-  [event-images.md](event-images.md): **Leo genera**. Da decidere con Leo prima di collegarle: dove salvarle (proposta:
-  dentro l'app come file statici, serviti e messi in cache da Cloudflare senza servizi nuovi) e come sceglierne una per
-  evento (proposta: sempre la stessa per lo stesso evento, ricavata dal suo id, diversa tra eventi vicini).
-- [ ] **Pubblicare il contratto 1.1.0 su npm** (Leo, con l'account npm dell'app; passi nel
-  [README del pacchetto](../../../packages/event-contract/README.md#comandi-da-questa-cartella)): ingresso gratuito o a
-  pagamento e descrizioni fino a 4000 caratteri. L'app li accetta già (colonna `admission`, migrazione 0010). Poi
-  Claude aggiorna gli importatori: Emilia-Romagna Turismo dal campo `ticketing` (con i prezzi, "Vedi sito web" =
+  [event-images.md](event-images.md): **Leo le genera dal 2026-12-22**. Dove: deciso da Leo il 2026-12-21, nell'R2
+  che c'è già (`whats-around-me-sources`, cartella `event-images/<tipo>/`), compresse in WebP prima di caricarle; l'app
+  le legge con un binding R2 suo. Da proporre a Leo quando arrivano: come sceglierne una per evento (proposta: sempre la
+  stessa per lo stesso evento, ricavata dal suo id, diversa tra eventi vicini).
+- [ ] **Importatori sul contratto 1.1.0** (pubblicato su npm da Leo il 2026-12-21; l'app li accetta già: colonna
+  `admission`, migrazione 0010). Claude aggiorna gli importatori: Emilia-Romagna Turismo dal campo `ticketing` (con i prezzi, "Vedi sito web" =
   non indicato), i Comuni dalla sezione "Costo" (solo gratuito o a pagamento, mai il loro testo), descrizioni del
   turismo fino a 4000 caratteri.
-- [ ] **Nome del lavoro che cerca i luoghi** (Leo): proposto "Place locator", nella tabella dei nomi nel README degli
-  importatori.
+- [ ] **Nomi di Leo anche nel codice**: le classi degli importatori usano ancora i nomi vecchi (es. `PlaceLocatorJob`
+  per il **Find event place locator**); allinearle alla tabella dei nomi nel README degli importatori.
 
 
 ## Idee da valutare (non decise)
 
-- [ ] **Programma della giornata** (idea del fratello di Leo, 2026-12-15): una *timeline* minimale con gli eventi salvati,
+- [ ] **Programma della giornata** (idea del fratello di Leo, 2026-12-15; Leo, 2026-12-21: sarà una funzione di Salvati, fase 16 della roadmap): una *timeline* minimale con gli eventi salvati,
   per organizzarsi e invogliare a salvare. Per ogni evento si sceglie da che ora a che ora ci si va e quando ricevere
   il promemoria. Esempio: evento A 9:00–12:00, evento B 14:00–18:00, ognuno con il suo avviso.
   Da decidere: pagina nuova o vista dentro Salvati; avviso via email o notifica sul telefono (fase 10 della

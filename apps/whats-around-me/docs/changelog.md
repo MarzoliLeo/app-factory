@@ -50,3 +50,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — Ingresso nella scheda dell'evento ("Ingresso libero", "A pagamento" con i prezzi) quando la fonte lo dice; descrizioni fino a 4000 caratteri (contratto 1.1.0).
 - 2026-12-21 — Luogo esatto anche per i Comuni che lo scrivono senza mappa (es. Piazza Guercino a Cento): coordinate cercate su OpenStreetMap, dalla notte dopo.
 - 2026-12-21 — Prompt riutilizzabile per le immagini illustrative degli eventi (docs/event-images.md).
+- 2026-12-21 — Roadmap: immagini illustrative (8b), eventi privati ed esclusivi (9b), pagina organizzatori (15), programma della giornata (16).
+- 2026-12-21 — Mappa sul telefono: anche "Tocca per vedere tutti i dettagli" apre l'evento; i dettagli sfumano verso il basso invece di stare in un riquadro sfocato.
