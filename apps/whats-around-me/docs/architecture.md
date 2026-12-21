@@ -51,7 +51,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
 /illustrations/… pages/illustration.ts   solo file: le immagini illustrative, dal bucket R2 ([event-images.md](event-images.md))
-layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
+layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 4 schede (Eventi, Mappa, I miei eventi, Salvati) in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
 ├── /saved        pages/saved.tsx        Salvati (solo con account)
@@ -61,7 +61,7 @@ layout          pages/app-shell.tsx    cornice comune: logo e menu account (con 
 ├── /forgot-password  pages/forgot-password.tsx  password dimenticata: chiede l'email e manda il link
 ├── /reset-password   pages/reset-password.tsx   nuova password, dal link dell'email
 ├── /account      pages/account.tsx      profilo, solo con account: verifica in due passaggi; da qui si esce
-├── /my-events    pages/my-events.tsx    I tuoi eventi: stato di ognuno, modifica, elimina (solo con account)
+├── /my-events    pages/my-events.tsx    I miei eventi (scheda): stato di ognuno, modifica, elimina (solo con account)
 ├── /my-events/new  pages/new-event.tsx  modulo per pubblicare un evento
 ├── /my-events/:id  pages/edit-event.tsx lo stesso modulo, per modificarlo (solo chi lo ha creato)
 ├── /review       pages/review.tsx       eventi da approvare (solo i revisori: senza accesso porta a `/sign-in`, con un altro account è un 404)
@@ -103,7 +103,7 @@ app/                        codice dell'app (React)
 │   ├── search/             barra di ricerca, scelte rapide delle date, calendario, indirizzo della ricerca
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (`event-card/`), l'evento aperto (`event-details/`)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
-│   ├── organiser/          pubblicare un evento: modulo a pezzi (immagine, quando, dove, dettagli), "I tuoi eventi", revisione
+│   ├── organiser/          pubblicare un evento: modulo a pezzi (immagine, quando, dove, dettagli), "I miei eventi", revisione
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello dell'evento toccato
 │   ├── forms/              campi di testo, scelta tra pillole, email e password, pulsante d'invio
@@ -388,7 +388,7 @@ Salvati, dà 404.
 
 ## Eventi pubblicati dalle persone
 
-Chi ha un account pubblica un evento da **I tuoi eventi** (menu account, o "Organizzi un evento?" in fondo alla pagina).
+Chi ha un account pubblica un evento dalla scheda **I miei eventi**, tra Mappa e Salvati.
 Il modulo ha due partenze: **Ho la locandina** (immagine, titolo, tipo, giorno, luogo; il resto è facoltativo) e
 **Parto da zero** (foto facoltativa, descrizione obbligatoria). Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
 

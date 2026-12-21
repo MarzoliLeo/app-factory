@@ -27,9 +27,6 @@ export function AccountMenu() {
         <Popover.Dialog aria-label={t.accountMenu} className="grid gap-2 p-3">
           {signedIn ? (
             <>
-              <ButtonLink to="/my-events" variant="secondary" fullWidth>
-                {t.organiser.menuItem}
-              </ButtonLink>
               <ButtonLink to="/account" variant="secondary" fullWidth>
                 {t.auth.account}
               </ButtonLink>

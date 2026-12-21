@@ -1,21 +1,18 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 
-import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
+import { BrandMark, CalendarIcon, HeartIcon, ListIcon, PinIcon } from "../components/icons";
 import { AccountMenu } from "../components/layout/account-menu";
 import { SourcesPanel } from "../components/layout/sources-panel";
-import { ButtonLink } from "../components/ui/button-link";
 import { useLastSearch } from "../hooks/use-last-search";
 import { useMessages } from "../hooks/use-messages";
 
 /**
- * Shared frame for every page: brand and account on top. The three main pages are tabs at the bottom on a phone,
+ * Shared frame for every page: brand and account on top. The four main pages are tabs at the bottom on a phone,
  * in the header on a computer. The map (.map-page) fills the screen: it takes the header's place on a phone and has
  * no footer.
  */
 export default function AppShell() {
   const t = useMessages();
-  // Whoever is already publishing does not need the invitation.
-  const publishing = /^\/(my-events|review)/.test(useLocation().pathname);
   return (
     <div className="group/shell flex min-h-dvh flex-col">
       <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
@@ -35,11 +32,6 @@ export default function AppShell() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
         <Outlet />
         <footer className="mt-10 flex flex-wrap justify-center gap-x-2 group-has-[.map-page]/shell:hidden">
-          {!publishing && (
-            <ButtonLink to="/my-events" variant="ghost" size="sm" className="text-muted">
-              {t.organiser.invite}
-            </ButtonLink>
-          )}
           <SourcesPanel />
         </footer>
       </main>
@@ -49,7 +41,7 @@ export default function AppShell() {
         className="fixed inset-x-0 bottom-0 z-10 border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <Tabs
-          listClass="grid h-16 grid-cols-3"
+          listClass="grid h-16 grid-cols-4"
           tabClass="flex h-full flex-col items-center justify-center gap-0.5 text-[0.8125rem] transition-colors"
           iconClass="size-6"
         />
@@ -60,13 +52,14 @@ export default function AppShell() {
 
 type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
 
-/** Events, Map, Saved. Events and Map bring back the last search (place and dates), so changing tab never loses it. */
+/** Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and dates), so changing tab never loses it. */
 function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
   const t = useMessages();
   const lastSearch = useLastSearch();
   const tabs = [
     { to: `/${lastSearch}`, label: t.tabs.events, Icon: ListIcon },
     { to: `/map${lastSearch}`, label: t.tabs.map, Icon: PinIcon },
+    { to: "/my-events", label: t.tabs.myEvents, Icon: CalendarIcon },
     { to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
   ];
   return (
@@ -75,7 +68,7 @@ function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
         <li key={label}>
           <NavLink
             to={to}
-            end
+            end={to !== "/my-events"}
             className={({ isActive }) =>
               `${tabClass} ${isActive ? `font-bold text-accent-soft-foreground ${activeClass}` : "font-medium text-muted hover:text-foreground"}`
             }

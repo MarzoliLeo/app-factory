@@ -61,3 +61,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — 300 immagini illustrative (10 tipi × 30) controllate, convertite in WebP e caricate in R2, con gli originali in archivio.
 - 2026-12-21 — Altre 54 immagini (sagre e temi): 354 in tutto. Ogni evento mostra la sua immagine illustrativa, la meno usata nei dintorni, al posto della foto della fonte.
 - 2026-12-21 — Verifica in due passaggi facoltativa per chi accede con email e password: app di autenticazione e 10 codici di riserva.
+- 2026-12-22 — "I miei eventi" diventa una scheda tra Mappa e Salvati (tolti dal menu account e dal fondo pagina); la pagina vuota spiega i tre passi per pubblicare.

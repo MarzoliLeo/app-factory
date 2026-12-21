@@ -3,12 +3,17 @@
 import type { SubmissionField } from "../services/submissions/submission-input";
 
 export const organiserIt = {
-  invite: "Organizzi un evento? Pubblicalo",
-  menuItem: "I tuoi eventi",
   gateTitle: "Pubblica il tuo evento",
   gateBody: "Una festa, un concerto, una serata: chi è in zona lo trova qui. Serve un account, così puoi modificarlo quando vuoi.",
-  listTitle: "I tuoi eventi",
-  listEmpty: "Non hai ancora pubblicato eventi. Se hai la locandina bastano una foto, il giorno e il luogo.",
+  listTitle: "I miei eventi",
+  listIntro: "Gli eventi che pubblichi e a che punto è ciascuno.",
+  emptyTitle: "Pubblica il tuo primo evento",
+  emptyBody: "Chi è in zona lo trova sulla mappa e tra gli eventi, come quelli delle fonti ufficiali.",
+  emptySteps: [
+    ["Fotografa la locandina", "Oppure scrivi tu i dettagli: bastano il giorno e il luogo."],
+    ["Lo controlliamo noi", "Prima che sia visibile a tutti: ti scriviamo quando è online."],
+    ["Lo modifichi quando vuoi", "Orari cambiati o evento annullato: lo aggiorni da qui."],
+  ] as [string, string][],
   add: "Nuovo evento",
   sentNotice: "Ricevuto. Lo controlliamo e ti scriviamo appena è online.",
   deletedNotice: "Evento eliminato.",
@@ -111,12 +116,17 @@ export const organiserIt = {
 export type OrganiserMessages = typeof organiserIt;
 
 export const organiserEn: OrganiserMessages = {
-  invite: "Organising an event? Publish it",
-  menuItem: "Your events",
   gateTitle: "Publish your event",
   gateBody: "A party, a concert, a night out: people nearby find it here. You need an account, so you can change it whenever you like.",
-  listTitle: "Your events",
-  listEmpty: "You haven't published any events yet. If you have the poster, all it takes is a photo, the day and the place.",
+  listTitle: "My events",
+  listIntro: "The events you publish, and where each one stands.",
+  emptyTitle: "Publish your first event",
+  emptyBody: "People nearby find it on the map and in the events, like the ones from official sources.",
+  emptySteps: [
+    ["Take a photo of the poster", "Or type the details yourself: the day and the place are enough."],
+    ["We check it", "Before everyone can see it: we email you when it's online."],
+    ["Change it whenever you like", "New times or cancelled: you update it from here."],
+  ],
   add: "New event",
   sentNotice: "Got it. We'll check it and email you as soon as it's online.",
   deletedNotice: "Event deleted.",
