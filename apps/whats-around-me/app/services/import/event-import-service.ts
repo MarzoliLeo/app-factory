@@ -1,10 +1,8 @@
 import { importBatchSchema, type ImportedEvent, type ImportResult } from "whats-around-me-event-contract";
 
-import { boxContaining } from "../geo/distance";
-import { findDuplicateMarks } from "./duplicate-finder";
+import type { DuplicateHider } from "./duplicate-hider";
 import { fingerprint } from "./event-fingerprint";
 import type { ImportRunRepository, ImportRunRow } from "./import-run-repository";
-import { MAX_DISTANCE_KM } from "./same-event";
 import { storedEventId, type EventToWrite, type StoredEventRepository } from "./stored-event-repository";
 
 /**
@@ -16,7 +14,7 @@ import { storedEventId, type EventToWrite, type StoredEventRepository } from "./
  * - a run with far fewer events than the source had (less than half, with at least MIN_EVENTS_FOR_DROP_CHECK before)
  *   is "suspicious": usually the site changed and the importer reads nothing. New and changed events are written but
  *   nothing is removed, so the search does not empty, and the importer raises an alert;
- * - events another source already publishes are hidden, not deleted (duplicate-finder.ts);
+ * - events another source already publishes are hidden, not deleted (duplicate-hider.ts);
  * - every run is logged in import_run.
  */
 export class EventImportService {
@@ -25,6 +23,7 @@ export class EventImportService {
   constructor(
     private readonly events: StoredEventRepository,
     private readonly runs: ImportRunRepository,
+    private readonly duplicates: DuplicateHider,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -43,7 +42,7 @@ export class EventImportService {
 
     await this.events.write(source, [...changes.added, ...changes.updated], startedAt);
     if (!suspicious) await this.events.remove(changes.gone);
-    if (changes.added.length + changes.updated.length > 0) await this.hideDuplicatesAround(events);
+    if (changes.added.length + changes.updated.length > 0) await this.duplicates.hideAround(events);
 
     return this.log(source, startedAt, {
       status: suspicious ? "suspicious" : "ok",
@@ -54,15 +53,6 @@ export class EventImportService {
       removed: suspicious ? 0 : changes.gone.length,
       message: suspicious ? `Received ${events.length} events, the source had ${stored.size}: nothing removed` : null,
     });
-  }
-
-  /**
-   * Looks again for duplicates where this source has events. Removed events need nothing: the database itself shows
-   * again what was hidden behind them.
-   */
-  private async hideDuplicatesAround(events: ImportedEvent[]): Promise<void> {
-    const candidates = await this.events.duplicateCandidates(boxContaining(events, MAX_DISTANCE_KM));
-    await this.events.markDuplicates(findDuplicateMarks(candidates));
   }
 
   /** The importer could not read its source at all (after its retries): logged as a failed run. */

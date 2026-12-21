@@ -4,17 +4,18 @@ import { Form, redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/account";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { CheckIcon, LogOutIcon, UserIcon } from "../components/icons";
+import { ButtonLink } from "../components/ui/button-link";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { callAuthEndpoint, cookieHeaders } from "../services/auth/auth-endpoint";
 import { requireUser } from "../services/auth/current-user";
-import { createAuthService } from "../services/container";
+import { createAuthService, createReviewers } from "../services/container";
 
 /** Only for signed-in people: anonymous visitors are sent to sign in first. */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const auth = createAuthService(context.get(cloudflareContext).env, request);
-  const user = await requireUser(auth, request);
-  return { email: user.email };
+  const { env } = context.get(cloudflareContext);
+  const user = await requireUser(createAuthService(env, request), request);
+  return { email: user.email, reviewer: createReviewers(env).includes(user) };
 }
 
 /** Sign out: clears the session in the database and the cookie in the browser. */
@@ -47,6 +48,11 @@ export default function AccountPage({ loaderData }: Route.ComponentProps) {
           {t.auth.emailConfirmed}
         </Chip>
       </Card>
+      {loaderData.reviewer && (
+        <ButtonLink to="/review" variant="secondary" fullWidth viewTransition>
+          {t.organiser.review.title}
+        </ButtonLink>
+      )}
       <Form method="post">
         <Button type="submit" variant="danger-soft" fullWidth>
           <LogOutIcon className="size-4" />

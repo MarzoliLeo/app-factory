@@ -19,10 +19,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   che c'è già (`whats-around-me-sources`, cartella `event-images/<tipo>/`), compresse in WebP prima di caricarle; l'app
   le legge con un binding R2 suo. Da proporre a Leo quando arrivano: come sceglierne una per evento (proposta: sempre la
   stessa per lo stesso evento, ricavata dal suo id, diversa tra eventi vicini).
-- [ ] **Importatori sul contratto 1.1.0** (pubblicato su npm da Leo il 2026-12-21; l'app li accetta già: colonna
-  `admission`, migrazione 0010). Claude aggiorna gli importatori: Emilia-Romagna Turismo dal campo `ticketing` (con i prezzi, "Vedi sito web" =
-  non indicato), i Comuni dalla sezione "Costo" (solo gratuito o a pagamento, mai il loro testo), descrizioni del
-  turismo fino a 4000 caratteri.
+- [ ] **Email alle fonti**: l'elenco è in [sources/README.md](sources/README.md#️-email-da-inviare). Ferme finché Leo
+  non dà la conferma.
 - [ ] **Nomi di Leo anche nel codice**: le classi degli importatori usano ancora i nomi vecchi (es. `PlaceLocatorJob`
   per il **Find event place locator**); allinearle alla tabella dei nomi nel README degli importatori.
 
@@ -42,8 +40,16 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   aspettarsi. Servono anche a colmare ciò che la fonte non dice (luogo esatto, orari, durata). Ogni utente ha la pagina
   delle sue recensioni. Da decidere: nome da mostrare (oggi il profilo è anonimo), chi può scrivere e da quando,
   controllo e segnalazione dei contenuti, come legare la recensione di un anno all'edizione dopo.
-- [ ] **Modulo "Segnala il tuo evento"** (decisione di Leo, 2026-12-15): chi organizza inserisce l'evento e ci dà il
-  permesso di usare testi e foto, anche a scopo commerciale. Da decidere: controllo prima della pubblicazione.
+- [ ] **Eventi per maggiorenni** (decisione di Leo, 2026-12-21): chi pubblica un evento spunta se è per adulti; chi si
+  registra dà la data di nascita. A chi non risulta maggiorenne l'evento si mostra lo stesso, ma sfocato e con scritto il
+  motivo ("per adulti"). Da definire: chi si è già registrato, chi entra con Google o Microsoft o non ha un account
+  (non sappiamo l'età), età diversa tra Italia e Svizzera, privacy della data di nascita, eventi delle fonti senza questa informazione.
+- [ ] **Pubblicare un evento, i passi dopo** (la pagina c'è, vedi [architecture.md](architecture.md#eventi-pubblicati-dalle-persone); decisioni di Leo, 2026-12-21):
+  - **pagamento** e dati di fatturazione;
+  - **locandine in PDF** lette da un'AI (OCR) che compila da sola i campi del modulo: un extra, quando servirà;
+  - tipo di evento **"Serata"**, da definire meglio: per ora vanno bene i tipi che ci sono;
+  - **condizioni d'uso e informativa privacy** da far scrivere o controllare a un legale prima di monetizzare: la dichiarazione sui diritti nel modulo
+    aiuta, ma da sola non toglie ogni responsabilità a chi gestisce il sito. Serve anche un modo per segnalare un evento.
 
 ## Prove di Leo (quando vuole)
 
@@ -67,11 +73,12 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps` (2026-12-21) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` e `0011_event_submissions` (2026-12-21) |
 | Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) |
+| Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone. Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
-| Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09) |
+| Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09); `REVIEWER_EMAILS`: account che approvano gli eventi (oggi solo Leo, caricato il 2026-12-21) |
 | Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso, pulizia del database alle 06:00 UTC; in `wrangler.json`, online dal 2026-12-14 |
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |
@@ -89,4 +96,4 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Workers Builds degli importatori | configurato da Leo il 2026-12-13: Worker `whats-around-me-importers`, repo `whats-around-me-data`, branch `main`, root `/`, deploy `pnpm exec wrangler deploy`. Un push su `main` del repository dati pubblica gli importatori |
 | Cloudflare | Queues | `event-import` (lavoro: 3 tentativi a 5 minuti) e `event-import-failed` (dead letter), create il 2026-12-13 |
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
-| PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
+| PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `REVIEWER_EMAILS` |

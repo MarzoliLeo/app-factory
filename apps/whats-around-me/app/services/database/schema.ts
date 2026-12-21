@@ -8,7 +8,8 @@ import { sql } from "drizzle-orm";
 import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
-import type { Event } from "../../models/event";
+import type { Event, EventOrganiser } from "../../models/event";
+import type { SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp_ms" })
@@ -160,6 +161,8 @@ export const event = sqliteTable(
     image: text("image", { mode: "json" }).$type<EventImage | null>(),
     /** Free or paid, as the source states it (contract 1.1); null when it does not say. */
     admission: text("admission", { mode: "json" }).$type<Admission | null>(),
+    /** Who published it, for the events that come from people and not from a source (event_submission). */
+    organiser: text("organiser", { mode: "json" }).$type<EventOrganiser | null>(),
     url: text("url").notNull(),
     translations: text("translations", { mode: "json" }).$type<Partial<Record<TranslationLanguage, TranslatedTexts>>>().notNull(),
     /** SHA-256 of the event as imported: the next import rewrites the row only if this changes. */
@@ -180,6 +183,36 @@ export const event = sqliteTable(
     // is null" is nearly every row) instead of the one on the position.
     index("event_duplicate_of_idx").on(table.duplicateOf).where(sql`${table.duplicateOf} is not null`),
   ],
+);
+
+/**
+ * An event a person publishes themselves (models/event-submission.ts). It is only a request: the search never reads
+ * this table. When the reviewer approves it, a copy goes to "event" as "organiser:<id>" (services/submissions).
+ */
+export const eventSubmission = sqliteTable(
+  "event_submission",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull(),
+    details: text("details", { mode: "json" }).$type<SubmissionDetails>().notNull(),
+    picture: text("picture", { mode: "json" }).$type<SubmissionPicture | null>(),
+    publishedPicture: text("published_picture", { mode: "json" }).$type<SubmissionPicture | null>(),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    /** Copied from the details, to delete old submissions. */
+    lastDay: text("last_day").notNull(),
+    rejectionReason: text("rejection_reason"),
+    /** Language of the emails about it. */
+    locale: text("locale", { enum: ["en", "it"] }).notNull(),
+    /**
+     * When it was last sent. Sending requires accepting to have the rights on text and picture, so this is also when
+     * they were accepted. The reviewer approves exactly the version sent at this moment.
+     */
+    submittedAt: integer("submitted_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("event_submission_user_id_idx").on(table.userId), index("event_submission_status_idx").on(table.status, table.submittedAt)],
 );
 
 /** One row per importer run: what happened, so failures, suspicious drops and stale sources can raise alerts. */

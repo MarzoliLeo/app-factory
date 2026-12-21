@@ -1,3 +1,4 @@
+import { ORGANISER_SOURCE } from "../../models/event-submission";
 import { isSameEvent, titleWords, type ComparableEvent } from "./same-event";
 
 export interface DuplicateCandidate extends ComparableEvent {
@@ -23,7 +24,7 @@ const CELL_DEGREES = 0.05;
 
 /**
  * Finds the events that different sources publish twice and returns only the marks that changed. Of each pair the
- * richer one is shown (picture, then description), so a person sees one card, the best one. Nothing is deleted: when
+ * organiser's own is shown, otherwise the richer one (picture, then description). Nothing is deleted: when
  * the shown one disappears the other comes back.
  * A grid keeps it fast: each event is compared only with those in its own square and in the eight around it.
  */
@@ -46,7 +47,7 @@ export function findDuplicateMarks(candidates: DuplicateCandidate[]): DuplicateM
 
 /** The id decides between equals, so the same events always give the same answer. */
 function richestFirst(a: DuplicateCandidate, b: DuplicateCandidate): number {
-  const richness = (event: DuplicateCandidate) => (event.hasImage ? 2 : 0) + (event.hasDescription ? 1 : 0);
+  const richness = (event: DuplicateCandidate) => (event.source === ORGANISER_SOURCE ? 4 : 0) + (event.hasImage ? 2 : 0) + (event.hasDescription ? 1 : 0);
   return richness(b) - richness(a) || (a.id < b.id ? -1 : 1);
 }
 

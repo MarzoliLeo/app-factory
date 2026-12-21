@@ -10,6 +10,7 @@ import { EventActions } from "../event-card/event-actions";
 import { EventPhoto } from "../event-card/event-photo";
 import { EventFacts } from "./event-facts";
 import { ExpandableText } from "./expandable-text";
+import { OrganiserLine } from "./organiser-line";
 import { PhotoCredit } from "./photo-credit";
 import { ShareButton } from "./share-button";
 import { SourceLine } from "./source-line";
@@ -70,7 +71,10 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           </div>
           {event.description && <ExpandableText text={event.description} />}
           <EventFacts event={event} />
-          <SourceLine source={event.source} />
+          {event.organiser?.poster && event.image && (
+            <img src={event.image.url} alt={t.organiser.posterAlt(event.title)} width={event.image.width ?? undefined} height={event.image.height ?? undefined} loading="lazy" className="h-auto w-full rounded-card bg-border" />
+          )}
+          {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine source={event.source} />}
         </div>
       </div>
 

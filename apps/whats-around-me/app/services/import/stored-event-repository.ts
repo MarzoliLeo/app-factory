@@ -1,6 +1,7 @@
 import { and, between, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { ImportedEvent } from "whats-around-me-event-contract";
 
+import type { EventOrganiser } from "../../models/event";
 import type { Database } from "../database/database";
 import { event } from "../database/schema";
 import type { DuplicateCandidate, DuplicateMark } from "./duplicate-finder";
@@ -11,6 +12,8 @@ export type StoredEventRow = typeof event.$inferSelect;
 export interface EventToWrite {
   imported: ImportedEvent;
   contentHash: string;
+  /** Only for the events people publish themselves. */
+  organiser?: EventOrganiser;
 }
 
 /**
@@ -34,8 +37,8 @@ export class StoredEventRepository {
 
   /** Inserts new events and rewrites changed ones. */
   async write(source: string, events: EventToWrite[], now: Date): Promise<void> {
-    const statements = events.map(({ imported, contentHash }) => {
-      const row = toRow(source, imported, contentHash, now);
+    const statements = events.map((toWrite) => {
+      const row = toRow(source, toWrite, now);
       const { id: _id, ...changes } = row;
       return this.db.insert(event).values(row).onConflictDoUpdate({ target: event.id, set: changes });
     });
@@ -106,10 +109,10 @@ export function storedEventId(source: string, sourceId: string): string {
   return `${source}:${sourceId}`;
 }
 
-function toRow(source: string, imported: ImportedEvent, contentHash: string, now: Date): typeof event.$inferInsert {
+function toRow(source: string, { imported, contentHash, organiser }: EventToWrite, now: Date): typeof event.$inferInsert {
   const { sourceId, ...fields } = imported;
   // Importers on contract 1.0 leave admission out: null, so a rewrite clears an old value instead of keeping it.
-  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, contentHash, updatedAt: now };
+  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, organiser: organiser ?? null, contentHash, updatedAt: now };
 }
 
 function chunks<T>(items: T[]): T[][] {

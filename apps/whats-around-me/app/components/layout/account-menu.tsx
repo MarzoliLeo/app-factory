@@ -8,7 +8,7 @@ import { ButtonLink } from "../ui/button-link";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeButton } from "./theme-button";
 
-/** Top right: one button that opens the account (or sign in / sign up), the language and the light or dark look. */
+/** Top right: one button that opens the account and the person's events (or sign in / sign up), the language and the light or dark look. */
 export function AccountMenu() {
   const t = useMessages();
   const locale = useLocale();
@@ -26,9 +26,14 @@ export function AccountMenu() {
       <Popover.Content placement="bottom end" className="w-64">
         <Popover.Dialog aria-label={t.accountMenu} className="grid gap-2 p-3">
           {signedIn ? (
-            <ButtonLink to="/account" variant="secondary" fullWidth>
-              {t.auth.account}
-            </ButtonLink>
+            <>
+              <ButtonLink to="/my-events" variant="secondary" fullWidth>
+                {t.organiser.menuItem}
+              </ButtonLink>
+              <ButtonLink to="/account" variant="secondary" fullWidth>
+                {t.auth.account}
+              </ButtonLink>
+            </>
           ) : (
             <>
               <ButtonLink to="/sign-in" fullWidth>

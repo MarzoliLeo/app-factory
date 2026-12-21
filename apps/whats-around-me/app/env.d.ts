@@ -16,6 +16,9 @@ interface Env {
   MICROSOFT_CLIENT_ID?: string;
   MICROSOFT_CLIENT_SECRET?: string;
 
+  /** Accounts that approve the events people publish (/review), comma separated. Without it nobody can. */
+  REVIEWER_EMAILS?: string;
+
   /** Optional event source. */
   TICKETMASTER_API_KEY?: string;
 }

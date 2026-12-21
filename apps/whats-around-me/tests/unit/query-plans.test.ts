@@ -1,15 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-
 import { describe, expect, it } from "vitest";
+
+import { migratedSqlite } from "./memory-database";
 
 // The real migrations on a database in memory: asks SQLite how it would run the frequent queries. An index added for
 // one query can make SQLite choose worse for another (it happened with the first index on duplicate_of).
 
-const database = new DatabaseSync(":memory:");
-for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
-  database.exec(readFileSync(`migrations/${file}`, "utf8"));
-}
+const database = migratedSqlite();
 
 const plan = (query: string) => database.prepare(`EXPLAIN QUERY PLAN ${query}`).all().map((row) => row.detail).join("; ");
 
@@ -26,5 +22,12 @@ describe("query plans of the event table", () => {
 
   it("deleting an event finds at once what was hidden behind it", () => {
     expect(plan("UPDATE event SET duplicate_of = NULL WHERE duplicate_of = 'x'")).toContain("event_duplicate_of_idx");
+  });
+});
+
+describe("query plans of the submissions", () => {
+  it("someone's events and the reviewer's queue are found without reading the whole table", () => {
+    expect(plan("SELECT * FROM event_submission WHERE user_id = 'x'")).toContain("USING INDEX event_submission_user_id_idx");
+    expect(plan("SELECT * FROM event_submission WHERE status = 'pending' ORDER BY submitted_at")).toContain("USING INDEX event_submission_status_idx");
   });
 });

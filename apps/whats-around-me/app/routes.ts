@@ -6,6 +6,8 @@ export default [
   route("language", "pages/set-language.ts"),
   route("log", "pages/client-error.ts"),
   route("saved/:eventId/calendar.ics", "pages/saved-calendar.ts"),
+  route("find-address", "pages/find-address.ts"),
+  route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),
 
   layout("pages/app-shell.tsx", [
     index("pages/events.tsx"),
@@ -16,6 +18,10 @@ export default [
     route("forgot-password", "pages/forgot-password.tsx"),
     route("reset-password", "pages/reset-password.tsx"),
     route("account", "pages/account.tsx"),
+    route("my-events", "pages/my-events.tsx"),
+    route("my-events/new", "pages/new-event.tsx"),
+    route("my-events/:id", "pages/edit-event.tsx"),
+    route("review", "pages/review.tsx"),
     route("dev/mailbox", "pages/dev-mailbox.tsx"),
     // Any other address: a real 404 page instead of a router error.
     route("*", "pages/not-found.tsx"),

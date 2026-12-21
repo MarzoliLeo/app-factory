@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ImportedEvent } from "whats-around-me-event-contract";
 
 import { StoredEventProvider } from "../../app/services/events/stored-event-provider";
+import { DuplicateHider } from "../../app/services/import/duplicate-hider";
 import { EventImportService } from "../../app/services/import/event-import-service";
 import { boxContaining } from "../../app/services/geo/distance";
 import type { DuplicateMark } from "../../app/services/import/duplicate-finder";
@@ -21,7 +22,7 @@ class MemoryEvents {
       const { sourceId, ...fields } = imported;
       const id = `${source}:${sourceId}`;
       const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
-      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, contentHash, updatedAt: now, duplicateOf });
+      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, updatedAt: now, duplicateOf });
       this.writes++;
     }
   }
@@ -82,7 +83,8 @@ const batch = (events: ImportedEvent[], source = "test-source") => ({ contractVe
 function service(events = new MemoryEvents(), runs = new MemoryRuns()) {
   let clock = 1_000;
   const now = () => new Date((clock += 1_000));
-  const importer = new EventImportService(events as unknown as StoredEventRepository, runs as unknown as ImportRunRepository, now);
+  const table = events as unknown as StoredEventRepository;
+  const importer = new EventImportService(table, runs as unknown as ImportRunRepository, new DuplicateHider(table), now);
   return { importer, events, runs };
 }
 

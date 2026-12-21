@@ -73,8 +73,8 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere.
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.
-- [ ] **15. Pagina organizzatori**: chi organizza inserisce il proprio evento, con pagamento e revisione prima che
-  compaia; senza foto sceglie un'immagine illustrativa del suo tipo.
+- [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un
+  revisore lo approva; da fare: pagamento, scelta di un'immagine illustrativa per chi non ha foto.
 - [ ] **16. Programma della giornata** (più avanti, dentro Salvati): gli eventi salvati messi su una timeline, ognuno
   con il suo orario e il suo promemoria. Dettagli nelle idee di [todo.md](todo.md).
 

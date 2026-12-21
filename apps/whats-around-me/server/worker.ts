@@ -6,7 +6,14 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import * as serverBuild from "virtual:react-router/server-build";
 
-import { createReminderSender } from "../app/services/container";
+import { dayIn } from "../app/models/time-zone";
+import {
+  createEventSubmissions,
+  createReminderSender,
+  createReviewers,
+  createSubmissionNotifier,
+  createSubmissionRepository,
+} from "../app/services/container";
 import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
 import { canonicalRedirect } from "./canonical-address";
@@ -36,12 +43,17 @@ export default {
 
   /**
    * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
-   * has come (07:00 in each person's own time zone); the run at CLEANUP_HOUR_UTC also cleans the database.
+   * has come (07:00 in each person's own time zone) and tells the reviewers about the events that arrived; the run at
+   * CLEANUP_HOUR_UTC also cleans the database.
    */
   scheduled(controller, env, ctx) {
     const now = new Date(controller.scheduledTime);
-    if (now.getUTCHours() === CLEANUP_HOUR_UTC) ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run(now));
+    if (now.getUTCHours() === CLEANUP_HOUR_UTC) {
+      ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run(now));
+      ctx.waitUntil(createEventSubmissions(env).removeOld(dayIn(now, "UTC")));
+    }
     ctx.waitUntil(createReminderSender(env).run(now));
+    ctx.waitUntil(createSubmissionNotifier(env, ctx).tellReviewers(createReviewers(env).emails, createSubmissionRepository(env), now));
   },
 } satisfies ExportedHandler<Env>;
 

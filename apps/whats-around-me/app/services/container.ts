@@ -25,6 +25,16 @@ import { SavedEventRepository } from "./saved/saved-event-repository";
 import { EventImportService } from "./import/event-import-service";
 import { ImportRunRepository } from "./import/import-run-repository";
 import { StoredEventRepository } from "./import/stored-event-repository";
+import { DuplicateHider } from "./import/duplicate-hider";
+import { NominatimAddressFinder, type AddressFinder } from "./geo/address-finder";
+import { FixedAddressFinder } from "./geo/fixed-address-finder";
+import { EventSubmissions } from "./submissions/event-submissions";
+import { PictureStore } from "./submissions/picture-store";
+import { Reviewers } from "./submissions/reviewers";
+import { SubmissionNotifier } from "./submissions/submission-notifier";
+import { SubmissionPublisher } from "./submissions/submission-publisher";
+import { SubmissionRepository } from "./submissions/submission-repository";
+import { SubmissionReview } from "./submissions/submission-review";
 import { TravelTimeEstimator } from "./geo/travel-time-estimator";
 import { CachedJsonFetcher } from "./http/cached-json-fetcher";
 import { FetchJsonFetcher, type JsonFetcher } from "./http/json-fetcher";
@@ -105,17 +115,62 @@ function createMailer(env: Env): Mailer {
 
 export function createEventImportService(env: Env): EventImportService {
   const db = createDatabase(env.DB);
-  return new EventImportService(new StoredEventRepository(db), new ImportRunRepository(db));
+  const events = new StoredEventRepository(db);
+  return new EventImportService(events, new ImportRunRepository(db), new DuplicateHider(events));
+}
+
+/** The events people publish themselves, from their side. */
+export function createEventSubmissions(env: Env): EventSubmissions {
+  return new EventSubmissions(createSubmissionRepository(env), createPictureStore(env), createSubmissionPublisher(env));
+}
+
+/** The same events from the reviewer's side. */
+export function createSubmissionReview(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionReview {
+  return new SubmissionReview(createSubmissionRepository(env), createPictureStore(env), createSubmissionPublisher(env), createSubmissionNotifier(env, ctx));
+}
+
+export function createSubmissionNotifier(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionNotifier {
+  return new SubmissionNotifier(createMailer(env), siteUrl(env), (work) => ctx.waitUntil(work));
+}
+
+export function createSubmissionRepository(env: Env): SubmissionRepository {
+  return new SubmissionRepository(createDatabase(env.DB));
+}
+
+export function createPictureStore(env: Env): PictureStore {
+  return new PictureStore(env.EVENT_PICTURES);
+}
+
+export function createReviewers(env: Env): Reviewers {
+  // The automated tests have their own reviewer, whoever the real one is.
+  return new Reviewers(import.meta.env.MODE === "e2e" ? "reviewer@example.com" : env.REVIEWER_EMAILS);
+}
+
+function createSubmissionPublisher(env: Env): SubmissionPublisher {
+  const db = createDatabase(env.DB);
+  const events = new StoredEventRepository(db);
+  return new SubmissionPublisher(events, new DuplicateHider(events), new ImportRunRepository(db), siteUrl(env), () => {
+    eventDataVersion.checkedAt = undefined;
+  });
+}
+
+export function createAddressFinder(): AddressFinder {
+  // The automated tests always find the same place, without asking OpenStreetMap at every run.
+  if (import.meta.env.MODE === "e2e") return new FixedAddressFinder();
+  return new NominatimAddressFinder(cached(new FetchJsonFetcher(USER_AGENT), THIRTY_DAYS));
 }
 
 export function createSavedEventRepository(env: Env): SavedEventRepository {
   return new SavedEventRepository(createDatabase(env.DB));
 }
 
-/** Locally the links in the reminder emails point to the dev server, online to the published site. */
+/** For the links in emails and events: locally the dev server, online the published site. */
+function siteUrl(env: Env): string {
+  return import.meta.env.DEV ? "http://localhost:5173" : env.SITE_URL;
+}
+
 export function createReminderSender(env: Env): ReminderSender {
-  const siteUrl = import.meta.env.DEV ? "http://localhost:5173" : env.SITE_URL;
-  return new ReminderSender(createSavedEventRepository(env), createMailer(env), siteUrl);
+  return new ReminderSender(createSavedEventRepository(env), createMailer(env), siteUrl(env));
 }
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {

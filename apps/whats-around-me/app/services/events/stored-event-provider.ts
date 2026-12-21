@@ -52,5 +52,6 @@ function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
     image: row.image ?? null,
     admission: row.admission ?? null,
     source: { provider: row.source, url: translated?.url ?? row.url },
+    organiser: row.organiser ?? null,
   };
 }

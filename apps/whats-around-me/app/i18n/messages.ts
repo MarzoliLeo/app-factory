@@ -1,4 +1,5 @@
 import type { EventCategory, SuggestedCompany } from "../models/event";
+import { organiserEn, organiserIt } from "./organiser-messages";
 
 export const LOCALES = ["en", "it"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -183,6 +184,7 @@ const it = {
     startingView: "Torna alla vista iniziale",
     allDetails: "Tocca per vedere tutti i dettagli",
   },
+  organiser: organiserIt,
   sourceFrom: "Informazioni rielaborate da",
   photoCredit: "Foto",
   category: {
@@ -384,6 +386,7 @@ const en: Messages = {
     startingView: "Back to the starting view",
     allDetails: "Tap to see all the details",
   },
+  organiser: organiserEn,
   sourceFrom: "Information adapted from",
   photoCredit: "Photo",
   category: {

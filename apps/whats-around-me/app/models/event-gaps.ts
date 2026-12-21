@@ -5,7 +5,7 @@ import type { Event } from "./event";
 export type EventGap = "duration" | "times" | "place";
 
 /** In the order they are told. */
-export function eventGaps(event: Pick<Event, "source" | "openingHours" | "venueName" | "address">): EventGap[] {
+export function eventGaps(event: Pick<Event, "source" | "openingHours" | "venueName" | "address" | "organiser">): EventGap[] {
   const gaps: EventGap[] = [];
   if (startDayOnly(event.source.provider)) gaps.push("duration");
   if (!event.openingHours) gaps.push("times");
@@ -19,7 +19,8 @@ const STREET = /\b(via|viale|v\.le|vicolo|piazza|piazzale|piazzetta|p\.zza|corso
 /**
  * False when all we know is the town ("Faenza"): then the coordinates are those of its centre, so distance and
  * directions are approximate. In doubt we say so: an exact distance to the wrong place is the worse mistake.
+ * An organiser chose the place on the map themselves (PlaceFields refuses a plain town).
  */
-export function hasExactPlace({ venueName, address }: Pick<Event, "venueName" | "address">): boolean {
-  return venueName !== null || (address !== null && (/\d/.test(address) || STREET.test(address)));
+export function hasExactPlace({ venueName, address, organiser }: Pick<Event, "venueName" | "address" | "organiser">): boolean {
+  return Boolean(organiser) || venueName !== null || (address !== null && (/\d/.test(address) || STREET.test(address)));
 }

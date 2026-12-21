@@ -28,6 +28,15 @@ export interface EventImage {
   licenceUrl: string | null;
 }
 
+/** Who published an event straight in the app (see services/submissions). */
+export interface EventOrganiser {
+  name: string;
+  /** Their page for the event (tickets, website); null when they gave none. */
+  link: string | null;
+  /** The picture is the event's poster: the open event also shows it whole, because it can be read. */
+  poster: boolean;
+}
+
 export interface Event extends Coordinates {
   /** "<provider>:<id at the provider>", stable across imports. */
   id: string;
@@ -53,4 +62,6 @@ export interface Event extends Coordinates {
   /** Null when the source has no picture: the card shows a placeholder icon. */
   image: EventImage | null;
   source: EventSource;
+  /** Missing or null for the events that come from a source. */
+  organiser?: EventOrganiser | null;
 }

@@ -1,8 +1,9 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { BrandMark, HeartIcon, ListIcon, PinIcon } from "../components/icons";
 import { AccountMenu } from "../components/layout/account-menu";
 import { SourcesPanel } from "../components/layout/sources-panel";
+import { ButtonLink } from "../components/ui/button-link";
 import { useLastSearch } from "../hooks/use-last-search";
 import { useMessages } from "../hooks/use-messages";
 
@@ -13,6 +14,8 @@ import { useMessages } from "../hooks/use-messages";
  */
 export default function AppShell() {
   const t = useMessages();
+  // Whoever is already publishing does not need the invitation.
+  const publishing = /^\/(my-events|review)/.test(useLocation().pathname);
   return (
     <div className="group/shell flex min-h-dvh flex-col">
       <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
@@ -31,7 +34,12 @@ export default function AppShell() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
         <Outlet />
-        <footer className="mt-10 flex justify-center group-has-[.map-page]/shell:hidden">
+        <footer className="mt-10 flex flex-wrap justify-center gap-x-2 group-has-[.map-page]/shell:hidden">
+          {!publishing && (
+            <ButtonLink to="/my-events" variant="ghost" size="sm" className="text-muted">
+              {t.organiser.invite}
+            </ButtonLink>
+          )}
           <SourcesPanel />
         </footer>
       </main>

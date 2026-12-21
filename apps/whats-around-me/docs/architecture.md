@@ -48,6 +48,8 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 ```
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
+/find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
+/event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
 layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 3 schede in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
@@ -57,6 +59,10 @@ layout          pages/app-shell.tsx    cornice comune: logo e menu account (con 
 ├── /forgot-password  pages/forgot-password.tsx  password dimenticata: chiede l'email e manda il link
 ├── /reset-password   pages/reset-password.tsx   nuova password, dal link dell'email
 ├── /account      pages/account.tsx      profilo, solo con account; da qui si esce
+├── /my-events    pages/my-events.tsx    I tuoi eventi: stato di ognuno, modifica, elimina (solo con account)
+├── /my-events/new  pages/new-event.tsx  modulo per pubblicare un evento
+├── /my-events/:id  pages/edit-event.tsx lo stesso modulo, per modificarlo (solo chi lo ha creato)
+├── /review       pages/review.tsx       eventi da approvare (solo i revisori: senza accesso porta a `/sign-in`, con un altro account è un 404)
 ├── /dev/mailbox  pages/dev-mailbox.tsx  solo in locale: le email "inviate" quando non c'è SMTP
 └── *             pages/not-found.tsx    qualsiasi altro indirizzo: pagina 404
 ```
@@ -95,9 +101,10 @@ app/                        codice dell'app (React)
 │   ├── search/             barra di ricerca, scelte rapide delle date, calendario, indirizzo della ricerca
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (`event-card/`), l'evento aperto (`event-details/`)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
+│   ├── organiser/          pubblicare un evento: modulo a pezzi (immagine, quando, dove, dettagli), "I tuoi eventi", revisione
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello dell'evento toccato
-│   ├── forms/              campi email e password, pulsante d'invio
+│   ├── forms/              campi di testo, scelta tra pillole, email e password, pulsante d'invio
 │   ├── layout/             menu account, selettore lingua, pulsante del tema, pannello Fonti
 │   ├── ui/                 piccoli aiuti sopra HeroUI: link con l'aspetto di un pulsante, avvisi, scelte rapide, griglia delle card, selettore a segmenti
 │   └── icons.tsx           tutte le icone
@@ -114,13 +121,14 @@ app/                        codice dell'app (React)
 │   │   ├── event-provider.ts       interfaccia comune a tutte le fonti
 │   │   ├── event-search-service.ts unisce le fonti, tiene gli eventi nelle date scelte, calcola distanze, ordina
 │   │   └── providers/              una cartella per fonte: client (HTTP) · mapper (traduzione) · provider · api-types
-│   ├── geo/                distanza, tempo di viaggio, geocoder Nominatim e Photon (riserva, circuit breaker)
+│   ├── geo/                distanza, tempo di viaggio, geocoder Nominatim e Photon (riserva, circuit breaker), ricerca di un indirizzo esatto
 │   ├── http/               lettura di JSON via HTTP, con due livelli di cache
 │   ├── auth/               Better Auth, utente corrente, email e password, Google e Microsoft
 │   ├── saved/              eventi salvati e promemoria in D1, controllo dei dati ricevuti, invio dei promemoria
+│   ├── submissions/        eventi pubblicati dalle persone: regole di chi invia, regole di chi approva, locandine, passaggio alla ricerca
 │   ├── calendar/           file .ics (iPhone, Mac, Outlook, Google Calendar) e i suoi link firmati
 │   ├── database/           schema delle tabelle (Drizzle), connessione a D1, pulizia giornaliera
-│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, nuova password, promemoria)
+│   ├── mail/               invio email: interfaccia, SMTP, casella di prova locale, testi delle email (conferma, nuova password, promemoria, eventi pubblicati)
 │   └── security/           regole condivise (redirect solo verso il nostro sito)
 ├── routes.ts               quale URL apre quale pagina
 ├── root.tsx                scheletro HTML comune a tutte le pagine
@@ -128,7 +136,7 @@ app/                        codice dell'app (React)
 ├── entry.server.tsx        come il server trasforma React in HTML, nella versione adatta a Cloudflare
 └── env.d.ts                tipi dei segreti
 server/                     IL SERVER CLOUDFLARE
-├── worker.ts               richieste → React Router; ogni mattina → pulizia del database e promemoria via email
+├── worker.ts               richieste → React Router; ogni ora → promemoria e avvisi ai revisori; ogni mattina → pulizia del database
 ├── event-import-entrypoint.ts  EventImport: gli importatori salvano gli eventi qui (service binding)
 └── cloudflare-context.ts   chiave tipizzata con cui le pagine leggono `env`
 tests/                      TEST, separati dall'app
@@ -363,6 +371,45 @@ raramente danno un orario preciso, gli orari vanno nelle note.
 sta nel link: la pagina Salvati ci mette una firma HMAC-SHA256 di utente + evento, fatta con `BETTER_AUTH_SECRET`
 (`services/calendar/calendar-links.ts`). Chi ha il link apre solo quel file; una firma diversa, o un evento tolto dai
 Salvati, dà 404.
+
+## Eventi pubblicati dalle persone
+
+Chi ha un account pubblica un evento da **I tuoi eventi** (menu account, o "Organizzi un evento?" in fondo alla pagina).
+Il modulo ha due partenze: **Ho la locandina** (immagine, titolo, tipo, giorno, luogo; il resto è facoltativo) e
+**Parto da zero** (foto facoltativa, descrizione obbligatoria). Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
+
+```
+modulo ──► event_submission (pending) ──► /review ──► approvato: copia in event ("organiser:<id>") ──► ricerca, mappa, Salvati
+                                             └──► rimandato indietro con il motivo, via email
+```
+
+- **La ricerca legge solo `event`**: finché non è approvato, un evento non può comparire. Una volta copiato è un evento
+  come gli altri; la colonna `event.organiser` (nome, link, "è una locandina") serve a mostrare "Pubblicato da" e la
+  locandina intera. Se la stessa serata arriva anche da una fonte, si vede quella dell'organizzatore.
+- **Si approva quello che si è letto**: la pagina manda il momento d'invio della versione a schermo; se nel frattempo
+  è cambiata, non succede niente e si vede quella nuova.
+- **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.
+- **Tempi**: approvazioni ed eliminazioni si vedono nella ricerca entro un minuto (`EventDataVersion`).
+- **Revisori**: gli account elencati nel segreto `REVIEWER_EMAILS` (separati da virgole). Senza segreto, nessuno.
+  Oggi solo Leo. Ci arrivano da Account → "Eventi da approvare", da "I tuoi eventi" o dal link dell'email. Il controllo è
+  sul server, sia per la pagina sia per ogni azione (`pages/review.tsx`), e lo verifica `tests/e2e/publish-event.spec.ts`.
+- **Email**: a chi pubblica quando l'evento è online, da correggere o tolto; ai revisori **una sola email all'ora** se è
+  arrivato qualcosa, così nessuno può esaurire le circa 500 email al giorno dell'app inviando eventi.
+- **Limiti**: 10 eventi in attesa per persona; dopo 30 giorni dalla fine dell'evento si cancella tutto (`EventSubmissions`).
+- **Immagini**: il browser le riduce a 1800 px e le converte in JPEG prima di mandarle (`prepare-picture.ts`); così
+  sparisce anche la posizione GPS della foto. Il server accetta solo veri JPEG fino a 4 MB (`jpeg.ts`) e li tiene nel
+  bucket R2 `EVENT_PICTURES`, separato da quello delle fonti. Prima dell'approvazione le vedono solo l'autore e i revisori.
+- **Luogo**: Nominatim, solo quando si preme "Trova" (le sue regole vietano i suggerimenti mentre si scrive); le
+  risposte restano in cache 30 giorni. Il nome di un paese da solo non basta: il centro non è il luogo dell'evento.
+- **Diritti**: per inviare bisogna dichiarare di avere i diritti su testi e immagini, di risponderne e di autorizzarne l'uso,
+  anche a fini commerciali; senza la spunta il server rifiuta l'invio. `submitted_at` è
+  anche il momento di questa conferma.
+- **Pagamento**: non c'è ancora (decisione di Leo). Il suo posto sarà tra l'invio e la revisione, con i dati di
+  fatturazione chiesti solo lì.
+
+| Tabella | Chiave | Cosa contiene |
+|---|---|---|
+| `event_submission` | id | chi l'ha inviato, stato (`pending`, `approved`, `rejected`), dati del modulo (JSON), immagine inviata e immagine online, motivo del rifiuto, lingua delle email |
 
 ## Mappa
 

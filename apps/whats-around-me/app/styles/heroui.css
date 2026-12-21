@@ -24,10 +24,12 @@
 @import "@heroui/styles/components/skeleton.css" layer(components);
 @import "@heroui/styles/components/spinner.css" layer(components);
 /* Forms */
+@import "@heroui/styles/components/checkbox.css" layer(components);
 @import "@heroui/styles/components/input.css" layer(components);
 @import "@heroui/styles/components/input-group.css" layer(components);
 @import "@heroui/styles/components/textfield.css" layer(components);
 @import "@heroui/styles/components/search-field.css" layer(components);
+@import "@heroui/styles/components/textarea.css" layer(components);
 /* Dates */
 @import "@heroui/styles/components/calendar.css" layer(components);
 @import "@heroui/styles/components/range-calendar.css" layer(components);
@@ -36,6 +38,7 @@
 @import "@heroui/styles/components/separator.css" layer(components);
 @import "@heroui/styles/components/surface.css" layer(components);
 /* Overlays */
+@import "@heroui/styles/components/alert-dialog.css" layer(components);
 @import "@heroui/styles/components/sheet.css" layer(components);
 @import "@heroui/styles/components/modal.css" layer(components);
 @import "@heroui/styles/components/popover.css" layer(components);

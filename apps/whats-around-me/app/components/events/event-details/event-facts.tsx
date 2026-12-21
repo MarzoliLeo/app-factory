@@ -48,7 +48,7 @@ export function EventFacts({ event }: { event: EventListing }) {
       >
         {exactPlace ? travelText : approximateDistance}
       </Fact>
-      <Fact icon={<PeopleIcon />}>{t.companyLine(company)}</Fact>
+      {company && <Fact icon={<PeopleIcon />}>{t.companyLine(company)}</Fact>}
       {event.edition && <Fact icon={<StarIcon />}>{t.edition(event.edition)}</Fact>}
     </ul>
   );

@@ -28,6 +28,12 @@
 			"migrations_dir": "migrations"
 		}
 	],
+	"r2_buckets": [
+		{
+			"binding": "EVENT_PICTURES",
+			"bucket_name": "whats-around-me-event-pictures"
+		}
+	],
 	"triggers": {
 		"crons": [
 			"0 * * * *"

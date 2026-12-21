@@ -1,0 +1,71 @@
+// An event a person publishes themselves: what they fill in, and where it stands between them and the reviewer.
+
+import type { Admission, EventCategory } from "./event";
+import { sharedEventUrl } from "./event-address";
+import type { Coordinates } from "./location";
+
+/** The source name of these events in the "event" table: their ids are "organiser:<submission id>". */
+export const ORGANISER_SOURCE = "organiser";
+
+/** Everything the form asks. Null = left empty: the event then says nothing about it. */
+export interface SubmissionDetails extends Coordinates {
+  title: string;
+  description: string | null;
+  category: EventCategory;
+  firstDay: string;
+  lastDay: string;
+  /** "21:00", local to the venue. */
+  startTime: string | null;
+  endTime: string | null;
+  venueName: string | null;
+  address: string;
+  admission: Admission | null;
+  link: string | null;
+  /** Shown with the event. */
+  organiserName: string;
+  /** Email or phone, only for the reviewer. */
+  contact: string;
+  /** The picture is the poster of the event, not a photo. */
+  poster: boolean;
+}
+
+export interface SubmissionPicture {
+  /** "<submission id>/<random>.jpg" in the picture store. */
+  key: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * pending: waiting for the reviewer; approved: as it is, online; rejected: sent back with a reason.
+ * A pending or rejected change of an event that is already online leaves the approved version online (publishedAt).
+ */
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export interface Submission {
+  id: string;
+  userId: string;
+  status: SubmissionStatus;
+  details: SubmissionDetails;
+  picture: SubmissionPicture | null;
+  /** The picture of the version online; it differs from `picture` while a new one waits for approval. */
+  publishedPicture: SubmissionPicture | null;
+  /** When the version online was approved; null when nothing is online. */
+  publishedAt: Date | null;
+  rejectionReason: string | null;
+  submittedAt: Date;
+}
+
+export function submissionEventId(submissionId: string): string {
+  return `${ORGANISER_SOURCE}:${submissionId}`;
+}
+
+export function pictureUrl(picture: SubmissionPicture): string {
+  return `/event-pictures/${picture.key}`;
+}
+
+/** The address of the event inside this app: a search around it, on its days, with the event open. */
+export function publishedEventUrl(origin: string, id: string, { latitude, longitude, firstDay, lastDay }: SubmissionDetails): string {
+  const search = new URLSearchParams({ lat: latitude.toFixed(5), lon: longitude.toFixed(5), from: firstDay, to: lastDay });
+  return sharedEventUrl({ origin, search: search.toString() }, submissionEventId(id));
+}

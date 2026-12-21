@@ -6,6 +6,21 @@ I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna
 - **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
 - Prima di integrarne una: rileggere le condizioni, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
 
+## ✉️ Email da inviare
+
+Fonti che si possono importare solo dopo una risposta scritta. **Leo, 2026-12-21: si scrivono più avanti, solo dopo la
+sua conferma**; Claude prepara i testi, Leo li invia. Stato: `da scrivere` · `inviata il …` · `sì` / `no` (con la risposta salvata).
+
+| A chi | Cosa chiedere | Contatto | Stato |
+|---|---|---|---|
+| Agenda culturale del Cantone Ticino | conferma che i dati dell'API si possono usare anche a fini commerciali, e come citare la fonte | decs-uapcd@ti.ch | da scrivere |
+| Music Event sas (Madame Butterfly, SuperMarket, Palax Arena) | permesso di mostrare date, luoghi e prezzi dal sito, e le locandine | da trovare | da scrivere |
+| inagenda.ch | accordo per i suoi eventi (alimenta anche tio.ch) | da trovare | da scrivere |
+| Comuni su Plone (49) | quale licenza hanno i dati dell'API ³ | un indirizzo per Comune, da trovare | da scrivere |
+| Comuni ticinesi, stessa piattaforma (18) | permesso per l'uso commerciale | un indirizzo per Comune, da trovare | da scrivere |
+
+Le altre fonti 🟡 vanno aggiunte qui quando si decide di integrarle.
+
 ## ✅ Permesso esplicito
 
 Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto hanno spesso una licenza a parte.
@@ -33,11 +48,15 @@ Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 9 dei 10 OpenCity e 35 
 
 | Sito | Categoria | Zona | Contenuti | Accesso | Stato |
 |---|---|---|---|---|---|
-| [Agenda culturale del Cantone](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale) | Cultura | Ticino, Grigioni italiano | mostre, concerti, teatro, conferenze, laboratori | API | nuova |
-| [MySwitzerland OpenData](https://developer.myswitzerland.io/) | Turismo | Svizzera | grandi eventi, feste, sport | API (chiave) | nuova |
+| [Agenda culturale del Cantone](https://www4.ti.ch/decs/dcsu/uapcd/progetti-ed-eventi/agenda-culturale) | Cultura | Ticino, Grigioni italiano | mostre, concerti, teatro, conferenze, laboratori (365 futuri il 2026-12-21) | [API](https://www3.ti.ch/Servizi/DECS/AC/v1/eventi) senza chiave ⁵ | nuova, prima scelta per il Ticino |
+| [MySwitzerland OpenData](https://developer.myswitzerland.io/) | Turismo | Svizzera | grandi eventi, feste, sport | API (chiave) ⁶ | nuova |
 | [Eventfrog](https://eventfrog.ch/) | Biglietti | Svizzera | feste, concerti, corsi, eventi privati | API (chiave) ² | nuova |
 
-² Vieta di modificare i contenuti e di passarli ad altri.
+² Condizioni lette il 2026-12-21 ([AGB, § 18](https://eventfrog.ch/en/agb.html)): si possono mostrare sul proprio sito, senza modificarli e senza passarli ad altri, aggiornandoli ogni giorno e solo per annunciare l'evento.
+
+⁵ Il Cantone dichiara i dati "liberamente accessibili" secondo l'Open Event Data ([comunicato del 2024](https://www4.ti.ch/fileadmin/DECS/DCSU/UAPCD/comunicati_stampa/19_09_2024_comunicato_stampa.pdf)), ma non nomina una licenza, e le [note legali di ti.ch](https://www4.ti.ch/tich/informazioni-legali/) parlano solo di uso non commerciale: serve una conferma scritta per l'uso commerciale (decs-uapcd@ti.ch) prima di importare.
+
+⁶ [Condizioni](https://developer.myswitzerland.io/terms-and-conditions/) lette il 2026-12-21: quasi tutto CC BY-SA 4.0, uso commerciale permesso citando la fonte e con un link alla pagina; le foto sono escluse.
 
 ## 🟡 Nessun divieto trovato
 
@@ -133,7 +152,6 @@ Non vietano in modo chiaro, ma nemmeno autorizzano: prima di usarli conviene scr
 | [tio.ch Agenda](https://www.tio.ch/agenda) | Agenda | tutto il Ticino | spettacoli, mostre, feste, per giorno | HTML | nuova |
 | [inagenda.ch](https://inagenda.ch) | Agenda | tutto il Ticino | eventi inseriti dagli organizzatori; alimenta tio.ch, laRegione e altre tre testate | accordo da chiedere | nuova |
 | [Ticinoperbambini](https://www.ticinoperbambini.ch/) | Famiglie | tutto il Ticino | attività per bambini e ragazzi | HTML | nuova |
-| [Comuni ticinesi, stessa piattaforma](#comuni-per-piattaforma) | Comune | 18 siti provati (Bellinzona, Ascona, Biasca…) | eventi comunali, mercati | HTML | nuova |
 | [Chiasso](https://www.chiasso.ch/) | Comune | Chiasso | eventi comunali | HTML | nuova |
 | [Centro Culturale Chiasso](https://www.centroculturalechiasso.ch/) | Teatro | Chiasso | teatro, mostre, jazz | HTML | nuova |
 | [Teatro Sociale](https://www.teatrosociale.ch/) | Teatro | Bellinzona | prosa, famiglie | HTML | nuova |
@@ -163,6 +181,7 @@ Oggi l'app non guadagna; con pubblicità o abbonamenti queste sarebbero da togli
 |---|---|---|---|---|---|
 | [Città di Lugano](https://www.lugano.ch/) | Comune | Lugano | eventi comunali | HTML, uso non commerciale | nuova |
 | [Città di Locarno](https://www.locarno.ch/) | Comune | Locarno | eventi comunali | HTML, su richiesta e non commerciale | nuova |
+| [Comuni ticinesi, stessa piattaforma](#comuni-per-piattaforma) | Comune | 18 siti | eventi comunali, mercati | HTML; note legali di Biasca e Minusio (lette il 2026-12-21): solo uso non commerciale, gli altri da leggere | nuova |
 | [USI](https://www.usi.ch/it/notizie-eventi/eventi) | Formazione | Lugano, Mendrisio | conferenze, incontri | HTML, uso non commerciale | nuova |
 | [Ticketmaster](https://developer.ticketmaster.com/) | Biglietti | Italia e Svizzera da provare | concerti, teatro, sport | API (chiave); il sito vieta la copia | nuova |
 
@@ -198,6 +217,7 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 
 | Sito | Categoria | Zona | Contenuti | Accesso | Stato |
 |---|---|---|---|---|---|
+| [Madame Butterfly](https://www.madamebutterfly.it/) (con SuperMarket e Palax Arena) | Locali | Ferrara | serate, festival, feste; 10 date in calendario | dati (schema.org `Event`); `robots.txt` aperto, nessuna licenza: permesso da chiedere al gestore | nuova |
 | [Eventbrite](https://www.eventbrite.it/d/italy--bologna/events/) | Biglietti | mondo | corsi, incontri, feste | ricerca pubblica tolta dall'API | nuova |
 | [Meetup](https://www.meetup.com/it-it/) | Incontri | mondo | gruppi, hobby, lingue | condizioni da leggere | nuova |
 | [DICE](https://dice.fm/browse/bologna) | Musica | Bologna, Milano | concerti, club | condizioni da leggere | nuova |
