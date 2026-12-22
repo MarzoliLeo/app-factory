@@ -31,3 +31,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm build
+      # What Cloudflare does next, without publishing: it refuses some builds that compile fine.
+      - run: pnpm exec wrangler deploy --dry-run
