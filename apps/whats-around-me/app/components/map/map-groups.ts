@@ -1,6 +1,6 @@
 import Supercluster from "supercluster";
 
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 
 /**
  * How close two pins may come, in screen pixels, before they become one group. A pin is 44 px wide: with 64 px
@@ -14,18 +14,22 @@ type Spot = { longitude: number; latitude: number };
 
 /** One thing drawn on the map at the current zoom: a single event, or a group of events too close to tell apart. */
 export type MapMark =
-  | { kind: "event"; key: string; event: EventListing; at: Spot }
+  | { kind: "event"; key: string; event: EventOutline; at: Spot }
   | {
       kind: "group";
       key: string;
       /** The group's events, nearest to the searched place first: the first pictures are shown on the group. */
-      events: EventListing[];
+      events: EventOutline[];
       at: Spot;
       /** The zoom at which the group splits; above MAX_MAP_ZOOM it never does (one venue, several events). */
       splitsAtZoom: number;
     };
 
-type EventProperties = { event: EventListing };
+/** [west, south, east, north]. */
+export type MapBox = [number, number, number, number];
+const WORLD: MapBox = [-180, -85, 180, 85];
+
+type EventProperties = { event: EventOutline };
 
 /**
  * Groups the events that would overlap on screen. The work is done by Supercluster (the same library MapLibre uses
@@ -41,7 +45,7 @@ export class MapGroups {
     maxZoom: MAX_MAP_ZOOM + 1,
   });
 
-  constructor(events: EventListing[]) {
+  constructor(events: EventOutline[]) {
     this.index.load(
       events.map((event) => ({
         type: "Feature" as const,
@@ -52,12 +56,12 @@ export class MapGroups {
   }
 
   /**
-   * What to draw at this zoom. Groups only change at whole zoom levels; in between the map just stretches, so pins
+   * What to draw at this zoom, inside the box. Groups only change at whole zoom levels; in between the map just stretches, so pins
    * only move apart. Each mark has a key that stays the same while it exists, so a pin is not redrawn on every move.
    */
-  marksAt(zoom: number): MapMark[] {
+  marksAt(zoom: number, box = WORLD): MapMark[] {
     const level = Math.min(Math.floor(zoom), MAX_MAP_ZOOM);
-    return this.index.getClusters([-180, -85, 180, 85], level).map((feature) => {
+    return this.index.getClusters(box, level).map((feature) => {
       const [longitude, latitude] = feature.geometry.coordinates;
       const at = { longitude, latitude };
       if (!("cluster" in feature.properties)) {
@@ -81,11 +85,16 @@ export class MapGroups {
 }
 
 /** [[west, south], [east, north]] around some events: the view that opens a group. */
-export function boundsOf(events: EventListing[]): [[number, number], [number, number]] {
+export function boundsOf(events: EventOutline[]): [[number, number], [number, number]] {
   const longitudes = events.map((event) => event.longitude);
   const latitudes = events.map((event) => event.latitude);
   return [
     [Math.min(...longitudes), Math.min(...latitudes)],
     [Math.max(...longitudes), Math.max(...latitudes)],
   ];
+}
+
+/** The events a tap can open at once: those with a pin of their own, and the groups that open as a list. */
+export function openableEvents(marks: MapMark[]): EventOutline[] {
+  return marks.flatMap((mark) => (mark.kind === "event" ? [mark.event] : mark.splitsAtZoom > MAX_MAP_ZOOM ? mark.events : []));
 }

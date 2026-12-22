@@ -77,6 +77,9 @@ describe("eventDataSource", () => {
     expect(eventDataSource("municipium-forli")?.licence).toBe("CC BY 4.0");
     expect(eventDataSource("municipium-forli")?.area).toBe("emilia-romagna");
     expect(eventDataSource("municipium-lombardy-monza")?.area).toBe("lombardy");
+    expect(eventDataSource("opencity-trentino-rovereto")?.id).toBe("towns-trentino-south-tyrol");
+    expect(eventDataSource("eventfrog-switzerland")?.area).toBe("switzerland");
+    expect(eventDataSource("eventfrog")?.area).toBe("ticino");
     expect(eventDataSource("emilia-romagna-tourism")?.name).toBe("Emilia-Romagna Turismo");
     expect(eventDataSource("unknown")).toBeUndefined();
   });

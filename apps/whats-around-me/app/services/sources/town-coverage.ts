@@ -1,4 +1,4 @@
-import { eventDataSource, type SourceArea } from "../../models/data-source";
+import { eventDataSource, SOURCE_AREAS, type SourceArea } from "../../models/data-source";
 import type { Coordinates } from "../../models/location";
 import { distanceKm, KM_PER_DEGREE_OF_LATITUDE } from "../geo/distance";
 import type { EventFacts } from "./source-facts-repository";
@@ -43,12 +43,12 @@ export class TownCoverage {
   private readonly towns: Record<SourceArea, Town[]>;
   /** Area → town → the entries of DATA_SOURCES with events there. */
   private readonly sources: Record<SourceArea, Map<Town, Set<string>>>;
-  private readonly events: Record<SourceArea, EventFacts[]> = { "emilia-romagna": [], lombardy: [], ticino: [] };
+  private readonly events: Record<SourceArea, EventFacts[]> = byArea(() => []);
 
   /** `events`: those still to come. Double ones count for the towns of their source, not as more events. */
   constructor(list: TownList, events: EventFacts[]) {
-    this.towns = { "emilia-romagna": townsOf(list["emilia-romagna"]), lombardy: townsOf(list.lombardy), ticino: townsOf(list.ticino) };
-    this.sources = { "emilia-romagna": new Map(), lombardy: new Map(), ticino: new Map() };
+    this.towns = byArea((area) => townsOf(list[area]));
+    this.sources = byArea(() => new Map());
     for (const event of events) this.place(event);
   }
 
@@ -81,7 +81,7 @@ export class TownCoverage {
   private place(event: EventFacts): void {
     const source = eventDataSource(event.source);
     // What people publish has no source: it belongs to the area it is in.
-    const areas = source?.area ? [source.area] : (Object.keys(this.towns) as SourceArea[]);
+    const areas = source?.area ? [source.area] : SOURCE_AREAS;
     for (const area of areas) {
       const town = townOf(event, this.towns[area]);
       if (!town) continue;
@@ -91,6 +91,10 @@ export class TownCoverage {
       return;
     }
   }
+}
+
+function byArea<T>(make: (area: SourceArea) => T): Record<SourceArea, T> {
+  return Object.fromEntries(SOURCE_AREAS.map((area) => [area, make(area)])) as Record<SourceArea, T>;
 }
 
 function townsOf(provinces: TownList[SourceArea]): Town[] {

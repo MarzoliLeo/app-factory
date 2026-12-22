@@ -3,8 +3,9 @@ import { Card } from "@heroui/react";
 import { useNavigationType } from "react-router";
 
 import { daysOf, type DayRange } from "../../models/day-range";
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 import { isOnDay } from "../../models/event-schedule";
+import { useGrowingList } from "../../hooks/use-event-contents";
 import { useLocale, useMessages } from "../../hooks/use-messages";
 import { useOpenEvent } from "../../hooks/use-open-event";
 import { dayParts, formatDayRange } from "../../i18n/format";
@@ -16,6 +17,7 @@ import { cardGrid } from "../ui/card-grid";
 import { BackToTop } from "./back-to-top";
 import { DayFilter } from "./day-filter";
 import { EventCard } from "./event-card/event-card";
+import { PlaceholderCards } from "./searching-state";
 import { EventDetails } from "./event-details/event-details";
 
 type Props = {
@@ -24,7 +26,10 @@ type Props = {
   datesLabel: string | null;
   /** The dates the visitor picked, or null. */
   chosenRange: DayRange | null;
-  events: EventListing[];
+  /** Only some kinds of event were asked for. */
+  filtered: boolean;
+  /** All of them: the first ones whole, the others in outline until they are about to be seen. */
+  events: EventOutline[];
   /** Ids of the events the signed-in user saved. */
   savedIds: string[];
   hiddenCount: number;
@@ -35,9 +40,8 @@ type Props = {
 
 /** The cards drawn first when the page opens from a tab: about three screens of a phone. The others follow at once. */
 const FIRST_CARDS = 12;
-
 /** The results under the search bar: heading, cards, and the sign-up teaser when there are more. */
-export function EventList({ placeName, datesLabel, chosenRange, events, savedIds, hiddenCount, incomplete, atOnce }: Props) {
+export function EventList({ placeName, datesLabel, chosenRange, filtered, events, savedIds, hiddenCount, incomplete, atOnce }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const days = chosenRange ? daysOf(chosenRange) : [];
@@ -45,15 +49,17 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
   const [day, setDay] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   // A picked day: everything on that day, nearest first. Otherwise the events with a date, then those already running.
-  const shown = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events.filter((event) => !event.ongoing);
-  const ongoing = day ? [] : events.filter((event) => event.ongoing);
+  const all = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events;
+  const { ready, more, end } = useGrowingList(all);
+  const shown = day ? ready : ready.filter((event) => !event.ongoing);
+  const ongoing = day ? [] : ready.filter((event) => event.ongoing);
   const { openEvent, closeEvent } = useOpenEvent(events);
   // Hundreds of cards take a phone up to a second: the first ones appear, the rest is drawn right after. Not when going
   // back, where the browser needs the whole list to return to the same point.
   const whole = useDeferredValue(true, useNavigationType() === "POP");
   const now = <T,>(list: T[], before: number) => (whole ? list : list.slice(0, Math.max(0, FIRST_CARDS - before)));
   // Anonymous visitors see only the first events: the heading counts them all.
-  const total = day ? shown.length : events.length + hiddenCount;
+  const total = day ? all.length : events.length + hiddenCount;
 
   function selectDay(next: string | null) {
     setDay(next);
@@ -90,7 +96,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
         />
       )}
       {incomplete && <p className="text-sm text-warning-soft-foreground">{t.someSourcesFailed}</p>}
-      {events.length === 0 && <p className="text-muted">{datesLabel ? t.noEventsInRange : t.noEvents}</p>}
+      {events.length === 0 && <p className="text-muted">{filtered ? t.filter.none : datesLabel ? t.noEventsInRange : t.noEvents}</p>}
       {shown.length > 0 && (
         <div className={cardGrid}>
           {now(shown, 0).map((event, index) => (
@@ -98,7 +104,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
               key={`${day ?? "all"}:${event.id}`}
               event={event}
               day={day ?? event.nextDay}
-              index={index}
+              index={Math.min(index, FIRST_CARDS)}
               saved={savedIds.includes(event.id)}
             />
           ))}
@@ -117,11 +123,16 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
               key={`ongoing:${event.id}`}
               event={event}
               day={event.nextDay}
-              index={shown.length + index}
+              index={Math.min(shown.length + index, FIRST_CARDS)}
               saved={savedIds.includes(event.id)}
               showEnd
             />
           ))}
+        </div>
+      )}
+      {more && whole && (
+        <div ref={end}>
+          <PlaceholderCards />
         </div>
       )}
       {hiddenCount > 0 && <SignUpTeaser hiddenCount={hiddenCount} index={events.length} />}
@@ -136,7 +147,7 @@ function dayLabel(day: string, locale: Locale): string {
   return `${dayParts(day, locale).weekdayShort} ${formatDayRange(day, day, locale)}`;
 }
 
-function byDistance(a: EventListing, b: EventListing): number {
+function byDistance(a: EventOutline, b: EventOutline): number {
   return a.distanceKm - b.distanceKm;
 }
 

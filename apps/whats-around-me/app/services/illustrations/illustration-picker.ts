@@ -2,9 +2,12 @@ import type { EventCategory } from "../../models/event";
 import { illustrationsOf, type IllustrationKey } from "../../models/illustration";
 import type { Coordinates } from "../../models/location";
 import { distanceKm } from "../geo/distance";
+import { NearbyGrid } from "../geo/nearby-grid";
 
 /** Events closer than this count as "near": two of the same type here should not look the same. */
 export const NEAR_KM = 15;
+/** At least NEAR_KM in both directions at our latitudes (0.25° ≈ 19 × 28 km). */
+const CELL_DEGREES = 0.25;
 
 export interface PlacedEvent extends Coordinates {
   id: string;
@@ -23,17 +26,20 @@ export interface IllustratedEvent extends PlacedEvent {
  */
 export function pickIllustrations(toAssign: PlacedEvent[], nearby: IllustratedEvent[]): Map<string, IllustrationKey> {
   const chosen = new Map<string, IllustrationKey>();
-  const placed = [...nearby];
+  const placed = new Map<EventCategory, NearbyGrid<IllustratedEvent>>();
+  const place = (event: IllustratedEvent) => {
+    if (!placed.has(event.category)) placed.set(event.category, new NearbyGrid(CELL_DEGREES));
+    placed.get(event.category)!.add(event, event);
+  };
+  nearby.forEach(place);
   for (const event of [...toAssign].sort((a, b) => a.id.localeCompare(b.id))) {
     const uses = new Map<IllustrationKey, number>();
-    for (const other of placed) {
-      if (other.category === event.category && distanceKm(event, other) <= NEAR_KM) {
-        uses.set(other.illustration, (uses.get(other.illustration) ?? 0) + 1);
-      }
+    for (const other of placed.get(event.category)?.around(event) ?? []) {
+      if (distanceKm(event, other) <= NEAR_KM) uses.set(other.illustration, (uses.get(other.illustration) ?? 0) + 1);
     }
     const illustration = leastUsed(illustrationsOf(event.category), uses, event.id);
     chosen.set(event.id, illustration);
-    placed.push({ ...event, illustration });
+    place({ ...event, illustration });
   }
   return chosen;
 }

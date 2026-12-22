@@ -214,6 +214,11 @@ export function createReminderSender(env: Env): ReminderSender {
   return new ReminderSender(createSavedEventRepository(env), createMailer(env), siteUrl(env));
 }
 
+/** Reads single events of our database, without a search. */
+export function createStoredEventProvider(env: Env): StoredEventProvider {
+  return new StoredEventProvider(new StoredEventRepository(createDatabase(env.DB)));
+}
+
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
   const http = new FetchJsonFetcher(USER_AGENT);
   const search = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
@@ -250,7 +255,7 @@ function createGeocoder(http: JsonFetcher): Geocoder {
  * its own importer (step 9.5 of docs/event-import.md).
  */
 function createProviders(env: Env, http: JsonFetcher): EventProvider[] {
-  const providers: EventProvider[] = [new StoredEventProvider(new StoredEventRepository(createDatabase(env.DB)))];
+  const providers: EventProvider[] = [createStoredEventProvider(env)];
   if (env.TICKETMASTER_API_KEY) {
     const client = new TicketmasterClient(http, env.TICKETMASTER_API_KEY);
     providers.push(new TicketmasterProvider(client, new TicketmasterEventMapper()));

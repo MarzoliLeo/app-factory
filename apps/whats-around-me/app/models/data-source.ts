@@ -1,5 +1,17 @@
 /** In the order the page of the sources shows them. */
-export const SOURCE_AREAS = ["emilia-romagna", "ticino", "lombardy"] as const;
+export const SOURCE_AREAS = [
+  "emilia-romagna",
+  "ticino",
+  "lombardy",
+  "trentino-south-tyrol",
+  "veneto",
+  "friuli-venezia-giulia",
+  "piedmont",
+  "liguria",
+  "aosta-valley",
+  "switzerland",
+] as const;
+/** "switzerland" is the rest of the country, without Ticino. */
 export type SourceArea = (typeof SOURCE_AREAS)[number];
 
 /** A service we take information from, credited in the "Sources" panel as its licence requires. */
@@ -9,6 +21,8 @@ export interface DataSource {
   url: string;
   licence: string;
   licenceUrl: string;
+  /** The names its importers begin with, when it is more than its id: many towns share an entry. */
+  providers?: readonly string[];
   /** What we use it for; the label is translated in app/i18n. */
   usedFor: "events" | "places";
   /** Where its events are: sources are compared only with others of the same area. */
@@ -19,42 +33,44 @@ export interface DataSource {
   publishedAsIs?: true;
 }
 
+const CC_BY = { licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/" } as const;
+
+/** The towns of one area, whatever platform their websites run on: one licence, credited once. */
+function towns(area: SourceArea, name: string, ...providers: string[]): DataSource {
+  return { id: `towns-${area}`, name, url: CC_BY.licenceUrl, ...CC_BY, providers, usedFor: "events", area };
+}
+
 /** Add a line here whenever a new source goes live: the search shows its licence on each event. */
 export const DATA_SOURCES: DataSource[] = [
   {
     id: "emilia-romagna-tourism",
     name: "Emilia-Romagna Turismo",
     url: "https://github.com/APT-Servizi/openapi-ert",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    ...CC_BY,
     usedFor: "events",
     area: "emilia-romagna",
   },
+  towns("emilia-romagna", "Comuni dell'Emilia-Romagna", "municipium", "opencity-emilia-romagna"),
+  towns("lombardy", "Comuni della Lombardia", "municipium-lombardy"),
+  towns("trentino-south-tyrol", "Comuni del Trentino", "opencity-trentino", "municipium-trentino"),
+  towns("veneto", "Comuni del Veneto", "opencity-veneto", "municipium-veneto"),
+  towns("friuli-venezia-giulia", "Comuni del Friuli-Venezia Giulia", "opencity-friuli-venezia-giulia", "municipium-friuli-venezia-giulia"),
+  towns("piedmont", "Comuni del Piemonte", "opencity-piedmont", "municipium-piedmont"),
+  towns("liguria", "Comuni della Liguria", "opencity-liguria", "municipium-liguria"),
   {
-    // Before "municipium", which its names also begin with.
-    id: "municipium-lombardy",
-    name: "Comuni della Lombardia",
-    url: "https://creativecommons.org/licenses/by/4.0/",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    id: "open-data-hub",
+    name: "Open Data Hub Südtirol – Alto Adige",
+    url: "https://opendatahub.com",
+    licence: "CC0 1.0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     usedFor: "events",
-    area: "lombardy",
-  },
-  {
-    id: "municipium",
-    name: "Comuni dell'Emilia-Romagna",
-    url: "https://creativecommons.org/licenses/by/4.0/",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
-    usedFor: "events",
-    area: "emilia-romagna",
+    area: "trentino-south-tyrol",
   },
   {
     id: "regional-fairs",
     name: "Regione Emilia-Romagna, fiere su aree pubbliche",
     url: "https://wwwservizi.regione.emilia-romagna.it/sagre/",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    ...CC_BY,
     usedFor: "events",
     area: "emilia-romagna",
     startDayOnly: true,
@@ -89,6 +105,16 @@ export const DATA_SOURCES: DataSource[] = [
     publishedAsIs: true,
   },
   {
+    id: "eventfrog-switzerland",
+    name: "Eventfrog",
+    url: "https://eventfrog.ch",
+    licence: "AGB § 18",
+    licenceUrl: "https://eventfrog.ch/en/agb.html",
+    usedFor: "events",
+    area: "switzerland",
+    publishedAsIs: true,
+  },
+  {
     // The centres of the towns of Ticino. "©swisstopo" is the wording its terms ask for.
     id: "swisstopo",
     name: "©swisstopo",
@@ -108,11 +134,18 @@ export const DATA_SOURCES: DataSource[] = [
 ];
 
 /**
- * The source an event comes from, by the name of its provider. Providers that share a licence share an entry:
- * "municipium-forli" is under "municipium", "municipium-lombardy-monza" under "municipium-lombardy".
+ * The source an event comes from, by the name of its provider. The longest beginning wins: "municipium-lombardy-monza"
+ * is one of the towns of Lombardy, "municipium-forli" one of those of Emilia-Romagna.
  */
 export function eventDataSource(provider: string): DataSource | undefined {
-  return DATA_SOURCES.find(({ id }) => provider === id || provider.startsWith(`${id}-`));
+  let found: { source: DataSource; length: number } | undefined;
+  for (const source of DATA_SOURCES) {
+    for (const start of source.providers ?? [source.id]) {
+      const matches = provider === start || provider.startsWith(`${start}-`);
+      if (matches && start.length > (found?.length ?? 0)) found = { source, length: start.length };
+    }
+  }
+  return found?.source;
 }
 
 export function startDayOnly(provider: string): boolean {

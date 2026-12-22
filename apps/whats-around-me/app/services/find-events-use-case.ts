@@ -1,4 +1,5 @@
 import type { DayRange } from "../models/day-range";
+import { matchesFilter, type FilterChoice } from "../models/event-filter";
 import type { EventListing } from "../models/event-listing";
 import type { Location } from "../models/location";
 import type { EventFinder } from "./events/event-finder";
@@ -9,6 +10,14 @@ import type { Geocoder, GeocodingLanguage } from "./geo/geocoder";
 export type PlaceRequest =
   | { kind: "text"; text: string; language: GeocodingLanguage }
   | { kind: "coordinates"; latitude: number; longitude: number; language: GeocodingLanguage };
+
+export interface FindEventsOptions {
+  /** Only these kinds of event; empty = all. Applied before the limit, so everyone gets the first ones that match. */
+  filter?: FilterChoice[];
+  limit?: number;
+  /** A shared event: always among the visible ones, so the link opens it also beyond the limit. */
+  sharedId?: string | null;
+}
 
 export type FindEventsResult =
   | { status: "place-not-found" }
@@ -42,9 +51,7 @@ export class FindEventsUseCase {
   async execute(
     request: PlaceRequest,
     range: DayRange,
-    limit: number = FindEventsUseCase.ANONYMOUS_LIMIT,
-    /** A shared event: always among the visible ones, so the link opens it also beyond the limit. */
-    sharedId: string | null = null,
+    { filter = [], limit = FindEventsUseCase.ANONYMOUS_LIMIT, sharedId = null }: FindEventsOptions = {},
   ): Promise<FindEventsResult> {
     let location: Location | null;
     try {
@@ -55,7 +62,8 @@ export class FindEventsUseCase {
     }
     if (!location) return { status: "place-not-found" };
 
-    const { listings, failedProviders } = await this.events.findNear(location, range, request.language);
+    const { listings: all, failedProviders } = await this.events.findNear(location, range, request.language);
+    const listings = filter.length > 0 ? all.filter((event) => matchesFilter(event, filter)) : all;
     const visible = withShared(listings, limit, sharedId);
     return {
       status: "found",

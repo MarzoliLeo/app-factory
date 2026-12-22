@@ -7,7 +7,7 @@ cui leggono Leo, un controllo automatico o un agente. Qui c'è solo come sono fa
 
 | Cosa | Dove | Che cosa contiene |
 |---|---|---|
-| Le licenze | D1 `whats-around-me`, tabella `source_licence` | una riga per licenza (i Comuni di Municipium ne hanno una sola): licenza, uso commerciale (`yes` scritto nella licenza, `unclear` non vietato ma nemmeno scritto), che cosa dobbiamo fare in cambio, se la usiamo (`active`) o no (`not_used`), giorno dell'ultimo controllo |
+| Le licenze | D1 `whats-around-me`, tabella `source_licence` | una riga per licenza (i Comuni della stessa piattaforma ne hanno una sola): licenza, uso commerciale (`yes` scritto nella licenza, `unclear` non vietato ma nemmeno scritto), che cosa dobbiamo fare in cambio, se la usiamo (`active`) o no (`not_used`), giorno dell'ultimo controllo |
 | Le prove | D1, tabella `licence_proof` | una riga per pagina salvata: licenza, pagina, giorno e ora, indirizzo, la frase su cui ci basiamo, l'impronta SHA-256 del file |
 | Le pagine salvate | R2 `whats-around-me-sources`, cartella `licences/<pagina>/<giorno>.html` | la pagina della licenza com'era quel giorno, salvata da un programma |
 | Il promemoria annuale | D1, tabella `manual_task`, riga `licence-proofs` | quando salvare di nuovo tutte le prove |
@@ -26,7 +26,7 @@ la usavamo. Le pagine sono di chi le ha scritte: mai nel repository pubblico deg
 ## Quando si salva
 
 Prima di pubblicare una fonte nuova, quando una fonte cambia condizioni, e almeno una volta all'anno: dal repository
-`whats-around-me-data`, `pnpm save:licences` (meno di un minuto). Salva ogni pagina su R2, la riscarica, controlla
+`whats-around-me-data`, `pnpm save:licences` (diversi minuti: quasi 400 siti, con una pausa tra le pagine). Salva ogni pagina su R2, la riscarica, controlla
 l'impronta e solo allora scrive la riga in `licence_proof`. Lì un test fallisce se una fonte attiva non ha la sua pagina.
 
 Una fonte nuova ha prima la sua riga in `source_licence`, scritta con una migrazione dopo il sì di Leo. Il controllo

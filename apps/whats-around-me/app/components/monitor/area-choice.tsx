@@ -8,7 +8,7 @@ type Props = { t: MonitorMessages; areas: AreaReport[]; chosen: SourceArea; onCh
 /** The areas side by side, each with how much of it is covered; tapping one shows it below. */
 export function AreaChoice({ t, areas, chosen, onChoose }: Props) {
   return (
-    <div className="grid gap-2 md:grid-cols-3 md:gap-3">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-5 md:gap-3">
       {areas.map(({ area, coverage }) => {
         const share = coverage.covered / coverage.towns;
         return (
@@ -19,7 +19,7 @@ export function AreaChoice({ t, areas, chosen, onChoose }: Props) {
             onClick={() => onChoose(area)}
             className="grid cursor-pointer gap-2 rounded-card border-2 border-transparent bg-surface-secondary px-4 py-3.5 text-left transition-colors hover:border-border-strong aria-pressed:border-accent"
           >
-            <span className="flex items-baseline justify-between gap-3">
+            <span className="grid gap-1.5">
               <span className="font-bold">{t.areas[area]}</span>
               <span className="text-2xl leading-none font-extrabold">{percent(share)}</span>
             </span>

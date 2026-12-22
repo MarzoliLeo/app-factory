@@ -1,5 +1,6 @@
 import type { EventCategory, SuggestedCompany } from "../models/event";
 import type { AgeGate } from "../models/adults-only";
+import type { FilterChoice } from "../models/event-filter";
 import { organiserEn, organiserIt } from "./organiser-messages";
 
 export const LOCALES = ["en", "it"] as const;
@@ -31,6 +32,31 @@ const it = {
     nextWeek: "Prossimi 7 giorni",
     apply: "Applica",
     anyDate: "Tutte le date",
+  },
+  filter: {
+    open: "Filtra gli eventi",
+    openWith: (count: number) => `Filtra gli eventi: ${count === 1 ? "1 scelta" : `${count} scelte`}`,
+    title: "Che cosa cerchi?",
+    types: "Tipo di evento",
+    only: "Mostra solo",
+    choices: {
+      music: "Musica",
+      theatre: "Teatro",
+      film: "Cinema",
+      art: "Mostre",
+      fair: "Fiere",
+      "food-festival": "Sagre",
+      celebration: "Feste",
+      sport: "Sport",
+      family: "Per famiglie",
+      other: "Altro",
+      private: "Eventi privati",
+      adults: "Eventi 18+",
+    } satisfies Record<FilterChoice, string>,
+    clear: "Togli i filtri",
+    done: "Fatto",
+    none: "Nessun evento con questi filtri. Toglili per vedere gli altri.",
+    privateEvent: "Evento privato",
   },
   dayFilter: {
     label: "Eventi per giorno",
@@ -293,6 +319,31 @@ const en: Messages = {
     nextWeek: "Next 7 days",
     apply: "Apply",
     anyDate: "Any date",
+  },
+  filter: {
+    open: "Filter events",
+    openWith: (count) => `Filter events: ${count === 1 ? "1 choice" : `${count} choices`}`,
+    title: "What are you looking for?",
+    types: "Type of event",
+    only: "Show only",
+    choices: {
+      music: "Music",
+      theatre: "Theatre",
+      film: "Film",
+      art: "Exhibitions",
+      fair: "Fairs",
+      "food-festival": "Food festivals",
+      celebration: "Festivals",
+      sport: "Sport",
+      family: "For families",
+      other: "Other",
+      private: "Private events",
+      adults: "18+ events",
+    },
+    clear: "Clear filters",
+    done: "Done",
+    none: "No events with these filters. Clear them to see the others.",
+    privateEvent: "Private event",
   },
   dayFilter: {
     label: "Events by day",

@@ -44,6 +44,12 @@ function searchText(data: Route.ComponentProps["loaderData"]): string {
   return data.status === "found" ? data.location.name : "";
 }
 
+/** Before the first search the address can already have a filter: there is nothing to look for yet. */
+function hasPlace(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return params.has("q") || params.has("lat");
+}
+
 /**
  * Idle: the search bar sits in the middle of the screen.
  * Searching: placeholder cards under the bar. With results: the bar moves to the top and the cards appear.
@@ -54,7 +60,7 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   const next = usePageLoading();
   const { search } = useLocation();
   useEffect(() => rememberSearch(search), [search]);
-  const searching = next !== null && next.pathname === "/" && next.search !== "";
+  const searching = next !== null && next.pathname === "/" && hasPlace(next.search);
   const idle = data.status === "idle";
   usePreloadedMap(data.signedIn && data.status === "found");
   // The list that was already there when the page opened (from another tab, for example) appears at once: the cards rise
@@ -76,11 +82,12 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
 
           {data.status === "found" && (
             <EventList
-              key={`${data.location.latitude},${data.location.longitude}:${data.chosenRange?.from}:${data.chosenRange?.to}`}
+              key={`${data.location.latitude},${data.location.longitude}:${data.chosenRange?.from}:${data.chosenRange?.to}:${data.filter.join()}`}
               placeName={data.location.name.split(",")[0] || data.query}
               datesLabel={data.chosenRange ? formatDayRange(data.chosenRange.from, data.chosenRange.to, locale) : null}
               chosenRange={data.chosenRange}
-              events={data.visible}
+              filtered={data.filter.length > 0}
+              events={data.events}
               savedIds={data.savedIds}
               hiddenCount={data.hiddenCount}
               incomplete={data.incomplete}

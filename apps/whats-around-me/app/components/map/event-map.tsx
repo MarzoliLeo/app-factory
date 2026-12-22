@@ -5,12 +5,12 @@ import type { GeoJSONSource, MapMouseEvent, Marker } from "maplibre-gl";
 import { useMessages } from "../../hooks/use-messages";
 import { useTheme } from "../../hooks/use-theme";
 import type { Coordinates } from "../../models/location";
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 import { firstViewBounds } from "./event-points";
 import { EventGroupPin } from "./event-group-pin";
 import { EventPin } from "./event-pin";
 import { NOTHING, openMap, point, recolour, type LiveMap } from "./live-map";
-import { MapGroups, MAX_MAP_ZOOM, type MapMark } from "./map-groups";
+import { MapGroups, MAX_MAP_ZOOM, openableEvents, type MapBox, type MapMark } from "./map-groups";
 import { zoneBounds, zoneCircle, type MapDistance } from "./map-distance";
 
 /** The search bar and the distances lie over the top of the map: the views below stay clear of them, in pixels. */
@@ -28,14 +28,19 @@ const PIN_OFFSET = { narrow: [0, -50] as [number, number], wide: [0, 0] as [numb
 export type EventMapProps = {
   center: Coordinates;
   /** The events to show: already filtered by the distance, if one is chosen. */
-  events: EventListing[];
+  events: EventOutline[];
   /** The zone chosen with the distance filter, or null before any choice (the map opens on the nearest events). */
   distance: MapDistance | null;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   /** A group of events at one spot was tapped: the page lists them. */
-  onOpenGroup: (events: EventListing[]) => void;
+  onOpenGroup: (events: EventOutline[]) => void;
+  /** The events a tap could open in the part of the map in sight, each time it changes: to have them ready. */
+  onInSight: (events: EventOutline[]) => void;
 };
+
+/** Pins are drawn a little beyond the edges, in parts of the visible map: a drag finds them already there. */
+const DRAWN_BEYOND = 0.5;
 
 /** What is drawn on the map (an event or a group), the MapLibre marker and the element React draws it into. */
 type Pin = { mark: MapMark; element: HTMLElement; marker: Marker };
@@ -46,7 +51,7 @@ type Pin = { mark: MapMark; element: HTMLElement; marker: Marker };
  * events too close at the current zoom become one group pin (map-groups.ts), which splits as the map comes closer.
  * The searched place is a ring; the button in the corner shows where the visitor is, as a blue dot.
  */
-export function EventMap({ center, events, distance, selectedId, onSelect, onOpenGroup }: EventMapProps) {
+export function EventMap({ center, events, distance, selectedId, onSelect, onOpenGroup, onInSight }: EventMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LiveMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -57,6 +62,8 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
   select.current = onSelect;
   const openGroup = useRef(onOpenGroup);
   openGroup.current = onOpenGroup;
+  const inSight = useRef(onInSight);
+  inSight.current = onInSight;
   const latestCenter = useRef(center);
   latestCenter.current = center;
   const t = useMessages();
@@ -110,7 +117,8 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
   }, [ready, theme]);
 
   // A new search or another distance regroups the events; the same events again (e.g. after saving one) change
-  // nothing, so the map stays where the visitor put it. After each zoom the pins are redrawn for the new zoom:
+  // nothing, so the map stays where the visitor put it. Only the pins in sight are
+  // drawn, however many events there are: again after each zoom, and as soon as a drag reaches the edge of the drawn part:
   // a pin that is still there keeps its element (no flicker), only the new ones drop in.
   const eventIds = events.map((event) => event.id).join(",");
   useEffect(() => {
@@ -119,9 +127,13 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
 
     const groups = new MapGroups(events);
     let drawn = new Map<string, Pin>();
+    let drawnBox: MapBox = [0, 0, 0, 0];
     const redraw = () => {
       const next = new Map<string, Pin>();
-      for (const mark of groups.marksAt(instance.getZoom())) {
+      drawnBox = widened(visibleBox(instance));
+      const marks = groups.marksAt(instance.getZoom(), drawnBox);
+      inSight.current(openableEvents(marks));
+      for (const mark of marks) {
         const kept = drawn.get(mark.key);
         if (kept) kept.marker.setLngLat([mark.at.longitude, mark.at.latitude]);
         const element = kept?.element ?? document.createElement("div");
@@ -132,10 +144,15 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
       drawn = next;
       setPins([...next.values()]);
     };
+    const redrawAtEdge = () => {
+      if (!instance.isZooming() && !contains(drawnBox, visibleBox(instance))) redraw();
+    };
     redraw();
-    instance.on("zoomend", redraw);
+    instance.on("moveend", redraw);
+    instance.on("move", redrawAtEdge);
     return () => {
-      instance.off("zoomend", redraw);
+      instance.off("moveend", redraw);
+      instance.off("move", redrawAtEdge);
       drawn.forEach((pin) => pin.marker.remove());
     };
   }, [ready, eventIds]);
@@ -195,6 +212,20 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
       )}
     </>
   );
+}
+
+function visibleBox(map: LiveMap["map"]): MapBox {
+  const bounds = map.getBounds();
+  return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
+}
+
+function widened([west, south, east, north]: MapBox): MapBox {
+  const [x, y] = [(east - west) * DRAWN_BEYOND, (north - south) * DRAWN_BEYOND];
+  return [west - x, south - y, east + x, north + y];
+}
+
+function contains(outer: MapBox, inner: MapBox): boolean {
+  return outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3];
 }
 
 /** Whether this pin shows the chosen event, on its own or inside a group. */

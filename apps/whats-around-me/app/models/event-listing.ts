@@ -19,3 +19,32 @@ export interface EventListing extends Event {
   /** Set when the event is for adults and this visitor may not see it: its details are missing (closedListing). */
   ageGate?: AgeGate;
 }
+
+/** How many events travel whole at a time: with the search, and each time the list goes on. */
+export const EVENTS_AT_A_TIME = 60;
+
+const OUTLINE_FIELDS = [
+  "id", "title", "category", "firstDay", "lastDay", "days", "latitude", "longitude", "image", "distanceKm", "travel", "nextDay", "ongoing", "ageGate",
+] as const satisfies readonly (keyof EventListing)[];
+
+/**
+ * What the list and the map need to know of every event, however many they are: when, where, which picture. The rest
+ * (EventContent) is much heavier and arrives a little at a time, just before it is seen.
+ */
+export type EventOutline = Pick<EventListing, (typeof OUTLINE_FIELDS)[number]>;
+export type EventContent = Omit<EventListing, keyof EventOutline>;
+
+export function outlineOf(event: EventListing): EventOutline {
+  return Object.fromEntries(OUTLINE_FIELDS.filter((field) => event[field] !== undefined).map((field) => [field, event[field]])) as EventOutline;
+}
+
+/** An event read from the database without a search, so without distances. */
+export function contentOf(event: Event): EventContent {
+  const { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, adultsOnly } = event;
+  return { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, ...(adultsOnly && { adultsOnly }) };
+}
+
+/** The first events of a search are sent whole. */
+export function isWhole(event: EventOutline | EventListing): event is EventListing {
+  return "source" in event;
+}

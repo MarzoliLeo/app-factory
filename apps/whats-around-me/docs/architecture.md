@@ -48,6 +48,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 ```
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
+/event-contents pages/event-contents.ts solo dati: testi e dettagli di alcuni eventi di una ricerca, per id (solo con account)
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
 /illustrations/… pages/illustration.ts   solo file: le immagini illustrative, dal bucket R2 ([event-images.md](event-images.md))
@@ -160,7 +161,7 @@ tests/                      TEST, separati dall'app
 - **Chain of Responsibility**: `FallbackGeocoder` prova Nominatim, e se fallisce Photon.
 - **Circuit Breaker**: `CircuitBreakerGeocoder` mette in pausa per 5 minuti un servizio che ha appena fallito.
 - **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza
-  account, applicato sul server così gli eventi nascosti non arrivano mai al browser.
+  account, applicato sul server così gli eventi nascosti non arrivano mai al browser. Con un account si vedono tutti.
 
 ### Il percorso di una ricerca
 
@@ -211,6 +212,19 @@ tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clie
   guarda la lista, solo con account e non con il risparmio dati (`hooks/use-preloaded-map.ts`).
 - **Il disegno**: la mappa si crea una volta per scheda del browser e si riappende alla pagina (`map/live-map.ts`); di una
   lista lunga si disegnano prima 12 card, subito dopo le altre.
+
+**Tutti gli eventi, un po' alla volta.** Attorno a Zurigo ce ne sono circa 2400: interi pesano quasi 5 MB. La ricerca
+(`search-answer.ts`) manda interi i primi 60 (`EVENTS_AT_A_TIME`) e degli altri solo il **profilo** (`EventOutline` in
+`models/event-listing.ts`: titolo, giorni, posizione, immagine). Così numeri, scelta del giorno e gruppi della mappa sono sempre
+giusti. Il resto (`EventContent`: testo, indirizzo, orari, fonte) si chiede a `/event-contents`, al massimo 60 eventi per
+volta, prima che serva; `EventContents` lo tiene nella memoria della scheda e non lo chiede due volte.
+
+- **Lista** (`useGrowingList`): il pezzo successivo parte quando mancano 6000 px alla fine, circa venti card.
+- **Mappa**: si chiedono i dettagli degli eventi che si possono toccare nella zona in vista (`openableEvents`), a ogni
+  spostamento o zoom.
+- **Misure** (2026-12-22, in locale, eventi veri di Zurigo): pagina di 305 KB compressi; scorrendo a 3000 px al secondo, con
+  processore rallentato 4 volte e rete da 10 Mbit/s, mai uno spazio vuoto.
+- Gli eventi per adulti passano dalla stessa chiusura anche in `/event-contents` (`closedContent`).
 
 ## Fuso orario
 
@@ -281,7 +295,8 @@ ogni server ha la sua e la perde quando si spegne) e la **Cache di Cloudflare** 
 attiva solo sul nostro dominio). Una ricerca in cui una fonte non ha risposto non viene mai tenuta. La chiave dei
 risultati contiene la **versione dei dati** (`EventDataVersion`: ora dell'ultimo import che ha cambiato qualcosa,
 letta al massimo una volta al minuto): dopo un import le ricerche leggono subito gli eventi nuovi, senza aspettare
-l'ora. Senza, il 2026-12-13 una ricerca fatta prima del primo import ha mostrato "nessun evento" per un'ora.
+l'ora. La memoria del server tiene al massimo 10.000 eventi in tutto (circa 20 MB su 128) e lascia andare
+le ricerche più vecchie. Senza la versione, il 2026-12-13 una ricerca fatta prima del primo import ha mostrato "nessun evento" per un'ora.
 
 ## Limiti della piattaforma
 
@@ -443,6 +458,16 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 |---|---|---|
 | `event_submission` | id | chi l'ha inviato, stato (`pending`, `approved`, `rejected`), dati del modulo (JSON), immagine inviata e immagine online, motivo del rifiuto, lingua delle email |
 
+### Filtro e eventi privati
+
+Un pulsante accanto alle date (dentro la barra, sulla mappa) apre una finestra: i tipi di evento, "Eventi privati" ed
+"Eventi 18+". All'inizio niente è scelto; ogni scelta aggiorna subito la lista e resta nell'indirizzo (`?kind=music,private`).
+Le regole sono in `models/event-filter.ts`: più tipi si sommano, "privati" e "18+" restringono. Si filtra sul server prima
+del limite per chi non ha un account, quindi si cerca sempre su tutti.
+
+**Evento privato** = pubblicato da una persona con il suo account (`event.organiser` non vuoto). Non è una colonna in più: il
+tipo scelto da chi pubblica resta, e la scheda dice "Evento privato, Musica" (`i18n/event-kind.ts`).
+
 ### Eventi per adulti
 
 Chi pubblica spunta "Solo per adulti (18+)"; l'ultima parola è del revisore, che può cambiare la spunta
@@ -460,7 +485,8 @@ Chi pubblica spunta "Solo per adulti (18+)"; l'ultima parola è del revisore, ch
 ## Mappa
 
 La pagina `/map` usa lo stesso indirizzo e la stessa ricerca di Eventi (`/map?q=Cesena&from=…`): le due schede
-mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite: sulla mappa ci sono tutti gli eventi.
+mostrano sempre luogo e date dell'ultima ricerca. La mappa conosce subito tutti gli eventi, e ne carica i
+dettagli zona per zona ("Tutti gli eventi, un po' alla volta").
 
 - **MapLibre GL** (libreria open source, licenza BSD) disegna la mappa con WebGL nel browser. Pesa 310 KB compressi:
   si scarica a parte e non entra nel codice del server (`import.meta.env.SSR`). Il suo *web worker*
@@ -479,6 +505,7 @@ mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite
   avvicinando o allontanando a mano, i gruppi si dividono e si riformano da soli (a ogni fine zoom). Il calcolo lo fa
   **Supercluster** (`map-groups.ts`), la stessa libreria che MapLibre usa al suo interno: indicizza gli eventi una
   volta e risponde in pochi millisecondi quali gruppi esistono a ogni zoom, nel browser, senza richieste al server.
+  Si disegnano solo i segnaposto in vista e poco oltre i bordi, quanti che siano gli eventi (`event-map.tsx`).
   Un segnaposto che resta uguale tiene il suo elemento (nessuno sfarfallio); solo i nuovi cadono al loro posto.
 - **Eventi nello stesso posto** (un teatro, più spettacoli) hanno le stesse coordinate: nessuno zoom li separa. Il
   loro gruppo dice "N eventi nello stesso posto" e, toccato, apre un pannello con l'elenco (`EventGroupSheet`);

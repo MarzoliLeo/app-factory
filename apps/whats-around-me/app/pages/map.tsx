@@ -21,7 +21,9 @@ import { usePageLoading } from "../hooks/use-page-loading";
 import { rememberSearch } from "../services/search/last-search";
 import { rememberedSearch } from "../services/search/remembered-search";
 import { answerSearch, type SearchAnswer } from "../services/search/search-answer";
-import type { EventListing } from "../models/event-listing";
+import { isWhole, type EventOutline } from "../models/event-listing";
+import { useWholeEvents } from "../hooks/use-event-contents";
+import { eventContents } from "../services/search/event-contents";
 import { eventHash } from "../models/event-address";
 import { useWideScreen } from "../hooks/use-wide-screen";
 
@@ -67,25 +69,29 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const found = data.signedIn && data.status === "found" ? data : null;
   // Events sharing one spot, listed in a panel after their group pin is tapped.
-  const [group, setGroup] = useState<EventListing[] | null>(null);
+  const [group, setGroup] = useState<EventOutline[] | null>(null);
   const choose = (id: string | null) => {
     setSelectedId(id);
     setGroup(null);
     // On a computer a pin opens the whole event at once; on a phone first the short panel (EventSheet), which has
     // nothing to say about an event closed to this visitor.
-    const closed = found?.visible.some((event) => event.id === id && event.ageGate);
+    const closed = found?.events.some((event) => event.id === id && event.ageGate);
     if (id && (wide || closed)) navigate({ pathname, search, hash: eventHash(id) }, { state: { openedHere: true }, preventScrollReset: true });
   };
   // The zone the visitor focuses on. It stays across searches: it is how far they want to go.
   const [distance, setDistance] = useState<MapDistance | null>(null);
   useEffect(() => rememberSearch(search), [search]);
   useEffect(() => choose(null), [search]);
-  const { openEvent, closeEvent } = useOpenEvent(found?.visible ?? []);
+  const { openEvent, closeEvent } = useOpenEvent(found?.events ?? []);
+
+  const shown = found ? (distance ? eventsWithin(found.events, distance) : found.events) : [];
+  // The panels open with everything in them: usually it is here already (keepReady).
+  const chosen = shown.find((event) => event.id === selectedId);
+  const [selected = null] = useWholeEvents(chosen ? [chosen] : []) ?? [];
+  const wholeGroup = useWholeEvents(group ?? []);
 
   if (!data.signedIn) return <SignInRequired title={t.gate.mapTitle} body={t.gate.mapBody} />;
 
-  const shown = found ? (distance ? eventsWithin(found.visible, distance) : found.visible) : [];
-  const selected = shown.find((event) => event.id === selectedId) ?? null;
   const searching = next?.pathname === "/map";
   const placeName = data.query || (found?.location.name ?? "");
 
@@ -107,23 +113,25 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
       <div className="map-frame absolute inset-0 overflow-hidden bg-default">
         {hydrated && (
           <Suspense fallback={<MapLoading />}>
-            <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} />
+            <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} onInSight={keepReady} />
           </Suspense>
         )}
         {(!hydrated || searching) && <MapLoading />}
         {selected && !wide && !selected.ageGate && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
-        {!selected && group && <EventGroupSheet events={group} onChoose={choose} onClose={() => choose(null)} />}
+        {!chosen && group && wholeGroup && <EventGroupSheet events={wholeGroup} onChoose={choose} onClose={() => choose(null)} />}
       </div>
 
       {/* Laid over the map; the empty space between its parts lets taps through. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)] gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] *:pointer-events-auto md:max-w-md">
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" onMap />
-        {found.visible.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
+        {found.events.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
         <p role="status" className="animate-fade-in justify-self-start rounded-full bg-overlay px-3 py-1 text-sm font-semibold shadow-md">
-          {found.visible.length === 0
-            ? t.map.none
+          {found.events.length === 0
+            ? found.filter.length > 0
+              ? t.filter.none
+              : t.map.none
             : !distance
-              ? t.map.count(found.visible.length)
+              ? t.map.count(found.events.length)
               : shown.length > 0
                 ? t.map.countWithin(shown.length, distance)
                 : t.map.noneWithin(distance)}
@@ -133,6 +141,14 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
       <EventDetails event={openEvent} saved={openEvent !== null && found.savedIds.includes(openEvent.id)} onClose={closeEvent} />
     </div>
   );
+}
+
+/** How many events in sight are read in advance: more than fit on a screen, unless many share one spot. */
+const READ_AHEAD = 120;
+
+/** Reads what the visitor may tap next, so it opens at once. */
+function keepReady(inSight: EventOutline[]): void {
+  eventContents.want(inSight.slice(0, READ_AHEAD).filter((event) => !isWhole(event)).map((event) => event.id));
 }
 
 function MapLoading() {

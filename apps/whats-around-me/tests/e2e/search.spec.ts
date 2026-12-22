@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { localDay } from "./local-day.mjs";
+import { signUp } from "./sign-up";
 import { tapUntil } from "./tap-until";
 
 // These tests reach the real event sources and geocoders, so they need an internet connection.
@@ -55,6 +56,29 @@ test("the dates beside the heading open the events per day, and a day shows only
   await expect(panel).toBeHidden();
 });
 
+test("the filter opens in a panel, starts empty, and each choice changes the list at once", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  const panel = page.getByRole("dialog", { name: "What are you looking for?" });
+  await tapUntil(page.getByRole("button", { name: "Filter events" }), panel);
+  await expect(panel.getByRole("button", { pressed: true })).toHaveCount(0);
+
+  // The test events are all fairs from a source.
+  await panel.getByRole("button", { name: "Private events" }).click();
+  await expect(page).toHaveURL(/\?q=Cesena&kind=private$/);
+  await expect(page.getByText("No events with these filters")).toBeVisible();
+
+  await panel.getByRole("button", { name: "Private events" }).click();
+  await panel.getByRole("button", { name: "Fairs", exact: true }).click();
+  await expect(page).toHaveURL(/\?q=Cesena&kind=fair$/);
+  await expect(page.locator(".event-card").first()).toBeVisible();
+  await expect(panel).toBeVisible();
+
+  await panel.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\?q=Cesena$/);
+  await panel.getByRole("button", { name: "Done" }).click();
+  await expect(panel).toBeHidden();
+});
+
 test("a refused position is explained once: the warning closes, and does not follow the next search", async ({ page }) => {
   await page.goto("/");
   const warning = page.getByRole("alert").filter({ hasText: "Can't read your location" });
@@ -68,4 +92,29 @@ test("a refused position is explained once: the warning closes, and does not fol
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("heading", { name: /near Cesena$/ })).toBeVisible({ timeout: 10_000 });
   await expect(warning).toBeHidden();
+});
+
+test("every event of a long search is there: the list goes on by itself, the map counts and opens them all", async ({ page }) => {
+  await signUp(page, "long-list@example.com");
+  await page.goto("/?lat=45.05&lon=9.7");
+  const cards = page.locator("article.event-card");
+  await expect(page.getByRole("heading", { name: /^150 events near/ })).toBeVisible();
+  await expect
+    .poll(async () => {
+      await page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)");
+      return cards.count();
+    })
+    .toBe(150);
+  // The texts of the last ones came with them.
+  await cards.last().getByRole("link").click();
+  await expect(page.getByRole("dialog").getByText("Evento di prova")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(cards).toHaveCount(150);
+
+  // The map counts them all too, and opens also those far down the list.
+  await page.goto("/map?lat=45.05&lon=9.7");
+  await expect(page.getByRole("status").filter({ hasText: "150 events on the map" })).toBeVisible();
+  await page.goto("/map?lat=45.05&lon=9.7#event/e2e%3Amany-149");
+  await expect(page.getByRole("dialog").getByText("Evento di prova")).toBeVisible();
 });

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import type { EventListing } from "../../models/event-listing";
 import { useEventLink } from "../../hooks/use-open-event";
 import { useLocale, useMessages } from "../../hooks/use-messages";
+import { eventKind } from "../../i18n/event-kind";
 import { formatDay, formatWeekdayDay } from "../../i18n/format";
 import { EventActions } from "../events/event-card/event-actions";
 import { EventPhoto } from "../events/event-card/event-photo";
@@ -65,7 +66,7 @@ export function EventSheet({ event, saved, onClose }: Props) {
  */
 function DetailsTeaser({ event }: { event: EventListing }) {
   const t = useMessages();
-  const lines = [[event.venueName, event.address].filter(Boolean).join(", "), event.openingHours, t.category[event.category]].filter(Boolean);
+  const lines = [[event.venueName, event.address].filter(Boolean).join(", "), event.openingHours, eventKind(event, t)].filter(Boolean);
   return (
     <div className="pointer-events-none grid gap-1">
       <div aria-hidden="true" className="details-fade relative grid gap-0.5 text-sm leading-snug text-muted select-none">

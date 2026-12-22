@@ -18,7 +18,7 @@ export function ChoiceChip({ isSelected, onChange, onMap = false, children }: Pr
     <ToggleButton
       isSelected={isSelected}
       onChange={onChange}
-      className={`h-10 shrink-0 rounded-full px-3.5 text-[0.9375rem] font-semibold md:h-10 ${onMap ? ON_MAP : ON_PAGE}`}
+      className={`h-10 shrink-0 rounded-full px-3 text-[0.9375rem] font-semibold md:h-10 md:px-3.5 ${onMap ? ON_MAP : ON_PAGE}`}
     >
       {children}
     </ToggleButton>

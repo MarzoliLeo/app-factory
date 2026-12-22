@@ -65,7 +65,7 @@ describe("SourceBenchmark", () => {
   }
 
   it("measures the towns of one platform together", async () => {
-    const { measures, score } = (await run())("municipium");
+    const { measures, score } = (await run())("towns-emilia-romagna");
     expect(measures).toEqual({
       events: 4,
       opened: 35, // January is out of the two months
@@ -86,8 +86,8 @@ describe("SourceBenchmark", () => {
 
   it("lists each town, and keeps the areas apart", async () => {
     const of = await run();
-    expect(of("municipium").members.map(({ name, measures }) => [name, measures.events])).toEqual([["municipium-cento", 2], ["municipium-forli", 2]]);
-    expect(of("municipium-lombardy").measures.events).toBe(1);
+    expect(of("towns-emilia-romagna").members.map(({ name, measures }) => [name, measures.events])).toEqual([["municipium-cento", 2], ["municipium-forli", 2]]);
+    expect(of("towns-lombardy").measures.events).toBe(1);
   });
 
   it("counts an event as shared for both sources that have it", async () => {

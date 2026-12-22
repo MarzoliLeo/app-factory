@@ -53,6 +53,20 @@ for (const n of [1, 2]) {
     image: true,
   });
 }
+// A place with more events than travel whole with the search (EVENTS_AT_A_TIME), far from Cesena.
+for (let n = 0; n < 150; n++) {
+  const day = localDay(Math.floor(n / 10));
+  events.push({
+    id: `many-${n}`,
+    title: `Evento numero ${n}`,
+    english: `Event number ${n}`,
+    firstDay: day,
+    lastDay: day,
+    latitude: 45.05 + (n % 10) * 0.004,
+    longitude: 9.7 + Math.floor(n / 10) * 0.004,
+    image: true,
+  });
+}
 
 const quote = (value) => (value === null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
 const image = { url: PICTURE, width: 1920, height: 1080, credit: "Archivio di prova", licence: "CC BY-NC-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-nc-sa/3.0/" };
@@ -66,8 +80,13 @@ const rows = events.map((event) => {
   return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
 });
 
-const sql = `INSERT INTO event (id, source, group_id, title, description, category, first_day, last_day, days, opening_hours,
+// One statement per event: D1 refuses very long ones.
+const sql = rows
+  .map(
+    (row) => `INSERT INTO event (id, source, group_id, title, description, category, first_day, last_day, days, opening_hours,
 venue_name, address, latitude, longitude, edition, suggested_company, image, illustration, admission, url, translations, content_hash) VALUES
-${rows.join(",\n")};
-`;
+${row};
+`,
+  )
+  .join("");
 writeFileSync(process.argv[2], sql);

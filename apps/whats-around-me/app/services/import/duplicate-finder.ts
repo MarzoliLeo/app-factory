@@ -1,4 +1,5 @@
 import { ORGANISER_SOURCE } from "../../models/event-submission";
+import { NearbyGrid } from "../geo/nearby-grid";
 import { isSameEvent, titleWords, type ComparableEvent } from "./same-event";
 
 export interface DuplicateCandidate extends ComparableEvent {
@@ -30,16 +31,16 @@ const CELL_DEGREES = 0.05;
  */
 export function findDuplicateMarks(candidates: DuplicateCandidate[]): DuplicateMark[] {
   const known = new Set(candidates.map((event) => event.id));
-  const grid = new Map<string, Kept[]>();
+  const grid = new NearbyGrid<Kept>(CELL_DEGREES);
   const marks: DuplicateMark[] = [];
 
   for (const event of [...candidates].sort(richestFirst)) {
     // Hidden behind an event outside the area being looked at: nothing here can say otherwise.
     if (event.duplicateOf !== null && !known.has(event.duplicateOf)) continue;
     const words = titleWords(event.title);
-    const original = neighbours(grid, event).find((kept) => isSameEvent(event, kept.event, [words, kept.words]));
+    const original = grid.around(event).find((kept) => isSameEvent(event, kept.event, [words, kept.words]));
     const duplicateOf = original?.event.id ?? null;
-    if (duplicateOf === null) addTo(grid, { event, words });
+    if (duplicateOf === null) grid.add(event, { event, words });
     if (duplicateOf !== event.duplicateOf) marks.push({ id: event.id, duplicateOf });
   }
   return marks;
@@ -49,19 +50,4 @@ export function findDuplicateMarks(candidates: DuplicateCandidate[]): DuplicateM
 function richestFirst(a: DuplicateCandidate, b: DuplicateCandidate): number {
   const richness = (event: DuplicateCandidate) => (event.source === ORGANISER_SOURCE ? 4 : 0) + (event.hasImage ? 2 : 0) + (event.hasDescription ? 1 : 0);
   return richness(b) - richness(a) || (a.id < b.id ? -1 : 1);
-}
-
-const cellOf = (degrees: number) => Math.floor(degrees / CELL_DEGREES);
-
-function addTo(grid: Map<string, Kept[]>, kept: Kept): void {
-  const key = `${cellOf(kept.event.latitude)}:${cellOf(kept.event.longitude)}`;
-  const cell = grid.get(key);
-  if (cell) cell.push(kept);
-  else grid.set(key, [kept]);
-}
-
-function neighbours(grid: Map<string, Kept[]>, event: DuplicateCandidate): Kept[] {
-  const [row, column] = [cellOf(event.latitude), cellOf(event.longitude)];
-  const around = [-1, 0, 1];
-  return around.flatMap((north) => around.flatMap((east) => grid.get(`${row + north}:${column + east}`) ?? []));
 }

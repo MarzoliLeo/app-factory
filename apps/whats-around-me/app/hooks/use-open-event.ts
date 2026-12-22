@@ -1,7 +1,8 @@
 import { useLocation, useNavigate, type LinkProps, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import { eventHash, onlyEventChanges } from "../models/event-address";
-import type { EventListing } from "../models/event-listing";
+import type { EventListing, EventOutline } from "../models/event-listing";
+import { useWholeEvents } from "./use-event-contents";
 import { useHydrated } from "./use-hydrated";
 
 /** What a <Link> needs to open an event over the page, which stays where it is. */
@@ -11,11 +12,12 @@ export function useEventLink(id: string): Pick<LinkProps, "to" | "state" | "prev
 }
 
 /** The event open now, among those on the page, and how to close it. */
-export function useOpenEvent(events: EventListing[]): { openEvent: EventListing | null; closeEvent: () => void } {
+export function useOpenEvent(events: EventOutline[]): { openEvent: EventListing | null; closeEvent: () => void } {
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const hydrated = useHydrated();
-  const openEvent = (hydrated && events.find((event) => eventHash(event.id) === hash)) || null;
+  const named = hydrated && hash ? events.find((event) => eventHash(event.id) === hash) : undefined;
+  const [openEvent = null] = useWholeEvents(named ? [named] : []) ?? [];
 
   function closeEvent() {
     // Opened from a card: closing is going back. Opened from a pasted address: there is nothing to go back to.

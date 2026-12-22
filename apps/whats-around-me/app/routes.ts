@@ -8,6 +8,7 @@ export default [
   route("engagement", "pages/engagement.ts"),
   route("saved/:eventId/calendar.ics", "pages/saved-calendar.ts"),
   route("birth-date", "pages/birth-date.ts"),
+  route("event-contents", "pages/event-contents.ts"),
   route("find-address", "pages/find-address.ts"),
   route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),
   route("illustrations/:category/:file", "pages/illustration.ts"),

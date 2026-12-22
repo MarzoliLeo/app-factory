@@ -19,6 +19,11 @@ export class StoredEventProvider implements EventProvider {
     const inRadius = rows.filter((row) => distanceKm(query.location, row) <= query.radiusKm);
     return nearestOfEachGroup(inRadius, query).map((row) => toEvent(row, query.language));
   }
+
+  /** Events already found by a search, to read the rest of them. Those deleted meanwhile are missing. */
+  async byIds(ids: string[], language: EventQuery["language"]): Promise<Event[]> {
+    return (await this.events.byIds(ids)).map((row) => toEvent(row, language));
+  }
 }
 
 /** An event held in several places shows once, in the place nearest to the visitor. */

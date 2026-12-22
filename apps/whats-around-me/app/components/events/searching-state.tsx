@@ -18,17 +18,23 @@ export function SearchingState({ place }: { place: string }) {
         <Spinner color="current" size="sm" />
         {t.searching(place)}
       </p>
-      <div className={cardGrid}>
-        {Array.from({ length: PLACEHOLDER_CARDS }, (_, index) => (
-          <div key={index}>
-            <Skeleton className="aspect-[5/3] rounded-card" />
-            <div className={`grid min-h-16 content-start gap-2.5 ${besideSign}`}>
-              <Skeleton className="h-4 w-4/5 rounded-full" />
-              <Skeleton className="h-3 w-3/5 rounded-full" />
-            </div>
-          </div>
-        ))}
-      </div>
+      <PlaceholderCards />
     </section>
+  );
+}
+
+export function PlaceholderCards() {
+  return (
+    <div className={cardGrid}>
+      {Array.from({ length: PLACEHOLDER_CARDS }, (_, index) => (
+        <div key={index}>
+          <Skeleton className="aspect-[5/3] rounded-card" />
+          <div className={`grid min-h-16 content-start gap-2.5 ${besideSign}`}>
+            <Skeleton className="h-4 w-4/5 rounded-full" />
+            <Skeleton className="h-3 w-3/5 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -21,7 +21,7 @@ type Props = {
 };
 
 const LOOKS: Record<Props["look"], string> = {
-  plain: "h-10 min-w-11.5 rounded-full bg-default px-3 md:h-10",
+  plain: "size-10 min-w-10 rounded-full bg-default px-0 md:h-10",
   chosen: "h-10 rounded-full bg-foreground px-3.5 text-[0.9375rem] font-semibold text-background hover:bg-foreground md:h-10",
   "in-bar": "size-11 min-w-11 px-0 md:h-11",
 };

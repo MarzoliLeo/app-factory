@@ -1,8 +1,13 @@
 import { Button, Sheet } from "@heroui/react";
 
 import { useMessages } from "../../hooks/use-messages";
-import { DATA_SOURCES } from "../../models/data-source";
+import { DATA_SOURCES, type DataSource } from "../../models/data-source";
 import { ExternalIcon, InfoIcon } from "../icons";
+
+/** Sources with the same name have the same licence (Eventfrog has one for Ticino and one for the rest): one line. */
+function creditsFor(use: DataSource["usedFor"]): DataSource[] {
+  return [...new Map(DATA_SOURCES.filter(({ usedFor }) => usedFor === use).map((source) => [source.name, source])).values()];
+}
 
 /**
  * A discreet "Sources" button that opens a sheet from the bottom with every source and its licence: a short window whose list scrolls,
@@ -31,7 +36,7 @@ export function SourcesPanel() {
                 <section key={use} className="grid pb-4">
                   <h3 className="text-sm font-semibold text-muted">{t.sourceUsedFor[use]}</h3>
                   <ul className="grid divide-y divide-separator">
-                    {DATA_SOURCES.filter((source) => source.usedFor === use).map((source) => (
+                    {creditsFor(use).map((source) => (
                       <li key={source.id} className="grid gap-0.5 py-2.5">
                         <a href={source.url} target="_blank" rel="noopener noreferrer" className="link flex items-center gap-1.5 justify-self-start font-semibold">
                           {source.name}

@@ -5,8 +5,9 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Accendere la Lombardia** dopo le nuove immagini illustrative (Leo, 2026-12-22): svuotare `ON_HOLD` in `src/sources.ts` di
-  `whats-around-me-data`, poi controllare 112 Comuni e le fiere in `import_run`.
+- [ ] **Monetizzazione** (Leo, 2026-12-22): il prossimo passo, ora che le fonti coprono Nord Italia e Svizzera.
+- [ ] **Zone ancora vuote**: Valle d'Aosta, Svizzera francese (poco su Eventfrog), Milano città e Torino
+  ([sources/README.md](sources/README.md)).
 - [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **Grafica del modulo "Pubblica un evento"** (Leo, 2026-12-22): tre proposte con la skill `proposte-design`, sceglie
@@ -27,6 +28,9 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Idee da valutare (non decise)
 
+- [ ] **Assistente AI che consiglia gli eventi** (Leo, 2026-12-22; passo successivo, non adesso): fa un paio di domande per
+  capire gusti e requisiti della persona, poi propone gli eventi più adatti tra tutti quelli della zona. Da decidere: quali
+  domande, costo per ricerca, se serve un account, quali dati sui gusti si conservano (privacy), se fa parte di un'offerta a pagamento.
 - [ ] **Programma della giornata** (idea del fratello di Leo, 2026-12-15; Leo, 2026-12-21: sarà una funzione di Salvati, fase 16 della roadmap): una *timeline* minimale con gli eventi salvati,
   per organizzarsi e invogliare a salvare. Per ogni evento si sceglie da che ora a che ora ci si va e quando ricevere
   il promemoria. Esempio: evento A 9:00–12:00, evento B 14:00–18:00, ognuno con il suo avviso.

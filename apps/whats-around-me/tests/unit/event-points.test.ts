@@ -37,6 +37,11 @@ describe("pins on the map", () => {
     expect(group.kind === "group" && group.splitsAtZoom).toBeGreaterThan(MAX_MAP_ZOOM);
   });
 
+  it("draws only what is inside the box", () => {
+    const groups = new MapGroups([listing("a", 44.1, 12.2), listing("b", 44.5, 12.9)]);
+    expect(groups.marksAt(11, [12, 44, 12.5, 44.3]).map((mark) => mark.key)).toEqual(["a"]);
+  });
+
   it("names a group by its events, so the same group keeps its pin while the map moves", () => {
     const [first] = new MapGroups(near).marksAt(10);
     const [again] = new MapGroups([...near].reverse()).marksAt(10.8);

@@ -46,6 +46,14 @@ export const CalendarIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const FilterIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+    <circle cx="16" cy="7" r="2.5" />
+    <circle cx="8" cy="17" r="2.5" />
+  </Svg>
+);
+
 export const ClockIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />

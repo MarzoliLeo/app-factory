@@ -12,7 +12,7 @@ const useCase = new FindEventsUseCase(
 const place = { kind: "text" as const, text: "Cesena", language: "it" as const };
 const range = { from: "2026-12-21", to: "2027-02-21" };
 const ids = async (sharedId: string | null) => {
-  const result = await useCase.execute(place, range, 3, sharedId);
+  const result = await useCase.execute(place, range, { limit: 3, sharedId });
   if (result.status !== "found") throw new Error(result.status);
   return [result.visible.map((event) => event.id).join(""), result.hiddenCount];
 };

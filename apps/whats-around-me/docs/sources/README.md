@@ -1,6 +1,6 @@
 # Sorgenti
 
-I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna**, **Ticino** e **Lombardia**. Controllati il 2026-12-15 (Lombardia: 2026-12-22).
+I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna**, **Ticino**, il resto del **Nord Italia** e della **Svizzera** (queste due controllate il 2026-12-22, le altre il 2026-12-15).
 
 - **Accesso**: `API` · `feed` (iCal, RSS) · `dati` (eventi già strutturati nella pagina) · `HTML` (da leggere dalla pagina).
 - **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
@@ -38,6 +38,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [Emilia-Romagna Turismo](https://www.visitemiliaromagna.com/it) | Turismo | tutta la regione | fiere, sagre, mostre, Natale | API | attiva |
 | [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 10 Comuni (Lugo e Bassa Romagna, Brescello) | eventi comunali (55 futuri su 3.155) | API | nuova |
 | [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 35 Comuni (Forlì, Piacenza, Riccione, Cento, Bellaria…) | eventi comunali, mostre, teatro | HTML | attiva |
+| [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 9 Comuni (Lugo, Massa Lombarda, Alfonsine…) | 44 eventi il 2026-12-22 | API (CC BY 4.0) | attiva |
 | [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML | nuova |
 | [Comuni su Lepida](#comuni-per-piattaforma) | Comune | 69 Comuni (Bologna, Faenza, Casalecchio…) | eventi comunali | HTML ¹ | nuova |
 | [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre, 163 Comuni, solo giorno di inizio | pagina salvata a mano (robots.txt chiuso ai programmi) | attiva |
@@ -243,24 +244,46 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 
 | Sito | Tipo | Zona | Eventi | Accesso | Stato |
 |---|---|---|---|---|---|
-| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | pronta, in attesa ⁷ |
-| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | pronta, in attesa ⁷ |
+| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva |
+| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva |
 | Comuni su altre piattaforme | Comune | Pavia, Cremona, Lecco: CC BY 4.0 letta; gli altri da leggere | eventi comunali | HTML, `/api/` chiusa a Lecco | nuova |
 | YesMilano | Turismo | Milano | concerti, mostre, fiere | il sito rifiuta i programmi (403) | serve un permesso |
 | Comune di Milano, open data | Comune | Milano | nessun elenco di eventi aggiornato | | scartata |
 | in-lombardia.it ed E015 | Turismo | tutta la regione | eventi turistici | diritti riservati sul sito; E015 richiede l'adesione | da valutare con Leo |
 | Ticketmaster | Biglietti | Milano, tutta Italia | concerti, sport, teatro | API con chiave; condizioni che limitano i guadagni, da leggere con attenzione | da valutare con Leo |
 
-⁷ Ferme finché non arrivano le nuove immagini illustrative (Leo, 2026-12-22): si accendono svuotando `ON_HOLD` in `src/sources.ts` del repository `whats-around-me-data`.
-
 Municipium: controllati il 2026-12-22 i siti di 1.498 Comuni lombardi; 292 usano la piattaforma con la licenza, 112 avevano eventi.
+
+## Resto del Nord Italia
+
+Lette le note legali e il `robots.txt` dei siti comunali uno per uno, il 2026-12-22: entrano solo quelli che scrivono
+CC BY 4.0 "per qualsiasi fine, anche commerciale". L'elenco esatto è nel codice degli importatori (`opencity-towns.ts` e
+`municipalities.ts`).
+
+| Sito | Tipo | Zona | Eventi | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Open Data Hub](https://opendatahub.com/) | Turismo | Alto Adige | 2177: concerti, sagre, sport, mercatini | API (CC0) | attiva |
+| Comuni su OpenCity | Comune | 162 in Trentino, 6 in Veneto, 4 in Piemonte, 2 in Friuli, 1 in Liguria | 595: concerti, teatro, feste | API (CC BY 4.0) | attiva |
+| Comuni su Municipium | Comune | 30 in Veneto, 13 in Piemonte, 8 in Liguria, 6 in Friuli, 1 in Trentino | mostre, teatro, feste | HTML (CC BY 4.0) | attiva |
+| Turismo Torino, VisitPiemonte, Visit Trentino | Turismo | Piemonte, Trentino | eventi turistici | condizioni da leggere | nuova |
+| Valle d'Aosta | | | nessuna fonte con licenza trovata finora | | da cercare |
+
+## Resto della Svizzera
+
+| Sito | Tipo | Zona | Eventi | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Eventfrog](https://eventfrog.ch/) | Biglietti | tutti i Cantoni, soprattutto quelli tedeschi | 5860 nei prossimi due mesi: concerti, teatro, feste, sport. Fuori corsi e incontri | API (chiave) ² | attiva |
+| Hinto (Bewegungsmelder, Konzerte Bern) | Cultura | Berna | concerti, teatro | dato per CC0 da [opendata.ch](https://opendata.ch/projects/open-event-data/), ma il sito rifiuta i programmi | serve una conferma |
+| Guidle | Turismo | Svizzera centrale | eventi turistici | API solo con contratto | serve un permesso |
+| Saiten, Thurgaukultur, culturoscoPe, Berner Kulturagenda | Cultura | San Gallo, Turgovia, Giura e Neuchâtel, Berna | agende culturali | condizioni da leggere | nuova |
+| Agenda della Città di Ginevra | Cultura | Ginevra | eventi fermi a marzo 2025 | OpenAgenda, con chiave | da chiedere |
 
 ## Comuni per piattaforma
 
 I Comuni emiliano-romagnoli sono 328. Quelli sulla stessa piattaforma si leggono con lo stesso importatore.
 
 - **Plone** (49): Argelato, Bastiglia, Bentivoglio, Bibbiano, Bomporto, Borgo Tossignano, Budrio, Campegine, Camposanto, Canossa, Casalfiumanese, Castel Maggiore, Castel del Rio, Castelfranco Emilia, Castello d'Argile, Cavezzo, Cavriago, Dozza, Finale Emilia, Fiorano Modenese, Fontanelice, Formigine, Frassinoro, Galliera, Gattatico, Imola, Maranello, Medolla, Mirandola, Montecchio Emilia, Montefiorino, Mordano, Nonantola, Novellara, Palagano, Parma, Pieve di Cento, Ravarino, Reggio nell'Emilia, Rolo, Russi, San Cesario sul Panaro, San Giorgio di Piano, San Pietro in Casale, San Polo d'Enza, San Possidonio, San Prospero, Sant'Ilario d'Enza, Sassuolo.
-- **OpenCity** (10): Alfonsine, Bagnacavallo, Bagnara di Romagna, Brescello, Conselice, Cotignola, Fusignano, Lugo, Massa Lombarda, Sant'Agata sul Santerno.
+- **OpenCity** (10): Alfonsine, Bagnacavallo, Bagnara di Romagna, Brescello, Conselice, Cotignola, Fusignano, Lugo, Massa Lombarda; fuori Sant'Agata sul Santerno, che nel `robots.txt` non apre l'API.
 - **Municipium** (39): Alta Val Tidone, Baiso, Bellaria-Igea Marina, Borghi, Cadeo, Calendasco, Casalgrande, Castel San Giovanni, Castell'Arquato, Castellarano, Cattolica, Cento, Cervia, Comacchio, Cortemaggiore, Fontevivo, Forlì, Gambettola, Gatteo, Gossolengo, Gragnano Trebbiense, Gualtieri, Molinella, Monchio delle Corti, Piacenza, Piozzano, Reggiolo, Riccione, Rimini, Rio Saliceto, Rivergaro, Roccabianca, Rottofreno, Rubiera, San Mauro Pascoli, Sarmato, Scandiano, Tizzano Val Parma, Viano.
 - **WordPress** (59): Albinea, Alto Reno Terme, Bagno di Romagna, Bondeno, Campagnola Emilia, Campogalliano, Carpi, Carpineti, Casina, Castel di Casio, Cesena, Collecchio, Copparo, Coriano, Correggio, Fabbrico, Fanano, Felino, Fidenza, Fontanellato, Goro, Guastalla, Jolanda di Savoia, Lagosanto, Lama Mocogno, Luzzara, Masi Torello, Mercato Saraceno, Mesola, Mondaino, Montechiarugolo, Montefiore Conca, Montiano, Pavullo nel Frignano, Poggio Renatico, Pontenure, Poviglio, Quattro Castella, Ravenna, Riva del Po, Sala Baganza, Saludecio, San Clemente, San Martino in Rio, San Secondo Parmense, Sarsina, Serramazzoni, Soliera, Terre del Reno, Toano, Traversetolo, Tresignana, Ventasso, Verghereto, Verucchio, Vetto, Vezzano sul Crostolo, Villa Minozzo, Voghiera.
 - **Lepida** (69): Albareto, Anzola dell'Emilia, Bedonia, Bertinoro, Bologna, Bore, Borgo Val di Taro, Brisighella, Calderara di Reno, Calestano, Camugnano, Casalecchio di Reno, Casola Valsenio, Castel Bolognese, Castel d'Aiano, Castelnuovo Rangone, Castelvetro di Modena, Castiglione dei Pepoli, Castrocaro Terme e Terra del Sole, Civitella di Romagna, Colorno, Compiano, Corniglio, Crevalcore, Dovadola, Faenza, Forlimpopoli, Fornovo di Taro, Gaggio Montano, Galeata, Grizzana Morandi, Guiglia, Langhirano, Marano sul Panaro, Marzabotto, Meldola, Modigliana, Monte San Pietro, Montese, Monzuno, Neviano degli Arduini, Noceto, Palanzano, Pellegrino Parmense, Portico e San Benedetto, Predappio, Premilcuore, Riolo Terme, Rocca San Casciano, Sala Bolognese, Salsomaggiore Terme, San Benedetto Val di Sambro, San Giovanni in Persiceto, Sant'Agata Bolognese, Santa Sofia, Savignano sul Panaro, Sissa Trecasali, Solarolo, Spilamberto, Tornolo, Torrile, Tredozio, Valmozzola, Valsamoggia, Varsi, Vergato, Vignola, Zocca, Zola Predosa.

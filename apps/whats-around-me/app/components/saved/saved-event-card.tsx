@@ -3,6 +3,7 @@ import { Button, Chip } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useLocale, useMessages } from "../../hooks/use-messages";
+import { eventKind } from "../../i18n/event-kind";
 import { formatList } from "../../i18n/format";
 import { eventGaps } from "../../models/event-gaps";
 import type { ListedSavedEvent } from "../../models/saved-event";
@@ -47,7 +48,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
         <EventCover event={event} sign={<DateSign day={saved.day} />} />
         <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
           <h2 className="text-lg leading-snug font-bold tracking-tight text-pretty">{event.title}</h2>
-          <p className="text-sm leading-snug text-muted">{place || t.category[event.category]}{event.adultsOnly && `, ${t.adults.mark}`}</p>
+          <p className="text-sm leading-snug text-muted">{[place, eventKind(event, t)].filter(Boolean).join(", ")}</p>
           {event.openingHours && <p className="text-sm text-muted">{event.openingHours}</p>}
           {gaps.length > 0 && !past && <p className="text-sm leading-snug text-muted">{t.notStated(formatList(gaps, locale))}</p>}
           {saved.reminder && reminderDay(saved.day, firstSendDay) !== null && (

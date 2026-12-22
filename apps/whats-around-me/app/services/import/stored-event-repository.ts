@@ -78,6 +78,11 @@ export class StoredEventRepository {
       );
   }
 
+  /** At most 100 ids, the values D1 accepts in one statement. */
+  async byIds(ids: string[]): Promise<StoredEventRow[]> {
+    return ids.length === 0 ? [] : this.db.select().from(event).where(inArray(event.id, ids));
+  }
+
   /** Every event inside the box, hidden ones too, with only what the search for duplicates needs. */
   async duplicateCandidates(box: CoordinateBox): Promise<DuplicateCandidate[]> {
     return this.db

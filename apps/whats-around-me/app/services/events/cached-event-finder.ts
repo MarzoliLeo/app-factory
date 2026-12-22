@@ -16,7 +16,8 @@ export type SearchResultStore = Map<string, { expiresAt: number; result: EventSe
  * The list is the same for everyone: the limit for anonymous visitors and the saved hearts are applied after.
  */
 export class CachedEventFinder implements EventFinder {
-  private static readonly MAX_ENTRIES = 200;
+  /** In all the searches kept in memory: about 20 MB. A Worker has 128 MB, and one search in a big city can find 2400. */
+  private static readonly MAX_EVENTS = 10_000;
   /** About 100 m: two searches from the same street share the result. */
   private static readonly COORDINATE_DECIMALS = 3;
 
@@ -49,11 +50,16 @@ export class CachedEventFinder implements EventFinder {
   }
 
   private remember(key: string, result: EventSearchResult): EventSearchResult {
-    if (this.memory.size >= CachedEventFinder.MAX_ENTRIES) {
-      const oldest = this.memory.keys().next().value;
-      if (oldest !== undefined) this.memory.delete(oldest);
-    }
+    this.memory.delete(key);
     this.memory.set(key, { expiresAt: this.now() + this.ttlSeconds * 1000, result });
+    let events = 0;
+    for (const entry of this.memory.values()) events += entry.result.listings.length + 1;
+    // The oldest first; the search just made always stays.
+    for (const [oldest, entry] of this.memory) {
+      if (events <= CachedEventFinder.MAX_EVENTS || oldest === key) break;
+      events -= entry.result.listings.length + 1;
+      this.memory.delete(oldest);
+    }
     return result;
   }
 

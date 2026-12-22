@@ -50,15 +50,16 @@ quello che si perderebbe togliendola, e quello che si guadagna aggiungendone una
 
 - **È una stima**: il Comune di un evento è, tra quelli entro 12 km, il primo il cui nome compare nell'indirizzo,
   altrimenti il più vicino (`TownCoverage`).
-- **L'elenco dei Comuni** è nel codice, `app/services/sources/towns.json`: 330 in Emilia-Romagna (OpenStreetMap), 1502 in
-  Lombardia e 100 in Ticino (Wikidata, CC0). Si rifà solo se cambiano i Comuni.
+- **L'elenco dei Comuni** è nel codice, `app/services/sources/towns.json`: Emilia-Romagna 330 (OpenStreetMap), Lombardia 1502
+  e Ticino 100 (Wikidata, CC0), le altre regioni del Nord 2545 (ISTAT, confini 2026, CC BY 4.0), il resto della Svizzera 2011
+  (swisstopo). Si rifà solo se cambiano i Comuni.
 - **La crescita nel tempo** è nella tabella `area_coverage`: ogni giorno alle 06:00 UTC, dopo gli import della notte,
   `CoverageRecorder` scrive una riga per regione con i Comuni coperti e gli eventi in arrivo. Si tiene per sempre (circa
-  1100 righe l'anno). Oggi nessuna pagina la mostra: il grafico è stato tolto (Leo, 2026-12-22).
+  3700 righe l'anno). Oggi nessuna pagina la mostra: il grafico è stato tolto (Leo, 2026-12-22).
 - **Gli eventi ricevuti** dalle fonti giorno per giorno vengono da `import_run`, che tiene 30 giorni.
 
 Il 2026-12-22, con gli eventi online: **Emilia-Romagna 204 Comuni su 330 (62%)**, **Ticino 36 su 100 (36%)**,
-**Lombardia 0 su 1502**, con le fonti pronte ma ferme.
+**Lombardia 0 su 1502**, prima di accendere le sue fonti. Le altre zone sono da misurare dopo il primo import.
 
 ## Prima misura (2026-12-22, senza l'interesse)
 

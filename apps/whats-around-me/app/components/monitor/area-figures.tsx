@@ -26,7 +26,7 @@ export function AreaFigures({ t, report }: { t: MonitorMessages; report: AreaRep
         ))}
       </dl>
       <div className="grid content-start gap-1">
-        <h3 className="font-bold">{t.provinces[report.area]}</h3>
+        <h3 className="font-bold">{t.provinces(report.area)}</h3>
         <ul className="grid divide-y divide-separator">
           {coverage.provinces.map(({ name, towns, covered, missing }) => (
             <li key={name}>

@@ -1,9 +1,9 @@
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
 import { VeiledPhoto } from "../events/age-gate/veiled-photo";
 
 type Props = {
-  event: EventListing;
+  event: EventOutline;
   selected: boolean;
   onSelect: () => void;
 };

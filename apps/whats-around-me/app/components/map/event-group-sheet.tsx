@@ -3,6 +3,7 @@ import { CloseButton } from "@heroui/react";
 import { hasExactPlace } from "../../models/event-gaps";
 import type { EventListing } from "../../models/event-listing";
 import { useLocale, useMessages } from "../../hooks/use-messages";
+import { eventKind } from "../../i18n/event-kind";
 import { formatDay, formatWeekdayDay } from "../../i18n/format";
 import { VeiledPhoto } from "../events/age-gate/veiled-photo";
 import { ChevronRightIcon } from "../icons";
@@ -59,7 +60,7 @@ function Section({ title, events, onChoose }: { title: string; events: EventList
               <span className="grid min-w-0 gap-0.5">
                 <span className="line-clamp-2 text-sm leading-snug font-bold">{event.ageGate ? t.adults.title : event.title}</span>
                 <span className="truncate text-xs text-muted">
-                  {[t.category[event.category], event.ongoing ? `${t.until} ${formatDay(event.lastDay, locale)}` : event.openingHours].filter(Boolean).join(", ")}
+                  {[event.ageGate ? t.category[event.category] : eventKind(event, t), event.ongoing ? `${t.until} ${formatDay(event.lastDay, locale)}` : event.openingHours].filter(Boolean).join(", ")}
                 </span>
               </span>
               <ChevronRightIcon className="size-4 text-muted" />

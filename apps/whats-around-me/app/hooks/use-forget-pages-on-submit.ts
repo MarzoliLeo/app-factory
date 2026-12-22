@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useFetchers, useNavigation } from "react-router";
 
 import { pageData } from "../services/page-data-cache";
+import { eventContents } from "../services/search/event-contents";
 import { markSaved } from "../services/search/remembered-search";
 
 /**
@@ -17,7 +18,9 @@ export function useForgetPagesOnSubmit(): void {
   const hearts = JSON.stringify(fetchers.map((fetcher) => savedChange(fetcher.formData)).filter((change) => change !== null));
 
   useEffect(() => {
-    if (submitting) pageData.clear();
+    if (!submitting) return;
+    pageData.clear();
+    eventContents.clear();
   }, [submitting]);
   useEffect(() => {
     for (const { eventId, saved } of JSON.parse(hearts) as SavedChange[]) markSaved(eventId, saved);

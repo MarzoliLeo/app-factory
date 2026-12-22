@@ -1,4 +1,4 @@
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 import type { Coordinates } from "../../models/location";
 import { SEARCH_RADIUS_KM } from "../../models/search-area";
 import { boxAround, KM_PER_DEGREE_OF_LATITUDE } from "../../services/geo/distance";
@@ -11,7 +11,7 @@ export const MAP_DISTANCES_KM = [5, 10, 20, SEARCH_RADIUS_KM] as const;
 export type MapDistance = (typeof MAP_DISTANCES_KM)[number];
 
 /** The events within that distance of the searched place (the same straight-line distance shown on the cards). */
-export function eventsWithin(events: EventListing[], km: MapDistance): EventListing[] {
+export function eventsWithin(events: EventOutline[], km: MapDistance): EventOutline[] {
   return events.filter((event) => event.distanceKm <= km);
 }
 

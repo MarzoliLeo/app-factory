@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, InputGroup, Label, Spinner, TextField } from "@heroui/react";
-import { Form, useNavigate, useSearchParams } from "react-router";
+import { Form, useNavigate, useSearchParams, type NavigateOptions } from "react-router";
 
 import { useDeviceLocation } from "../../hooks/use-device-location";
 import { useMessages } from "../../hooks/use-messages";
 import { usePageLoading } from "../../hooks/use-page-loading";
 import type { DayRange } from "../../models/day-range";
+import { readFilter, writeFilter, type FilterChoice } from "../../models/event-filter";
 import { CloseIcon, NavigateIcon, SearchIcon } from "../icons";
 import { DateChoices } from "./date-choices";
 import { DateRangePopover } from "./date-range-popover";
+import { EventFilterPopover } from "./event-filter-popover";
 import { searchUrl, type SearchPlace } from "./search-url";
 import { Notice } from "../ui/notice";
 
@@ -36,18 +38,22 @@ const DATES_BESIDE_BAR = "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:g
 export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false, alone = false }: Props) {
   const t = useMessages();
   const navigate = useNavigate();
-  const loading = usePageLoading() !== null;
+  const next = usePageLoading();
+  const loading = next !== null;
   const [searchParams] = useSearchParams();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(defaultValue);
   const [range, setRange] = useState(chosenRange);
+  // Read from the address, the coming one while it loads: a quick second choice adds to the first instead of replacing it.
+  const filter = readFilter((next ? new URLSearchParams(next.search) : searchParams).get("kind"));
 
   // After each search the page tells us which dates were really used, and which place (e.g. after "Location").
   useEffect(() => setRange(chosenRange), [chosenRange?.from, chosenRange?.to]);
   useEffect(() => setText(defaultValue), [defaultValue]);
 
-  const search = (place: SearchPlace, nextRange: DayRange | null) => navigate(searchUrl(place, nextRange, page), { viewTransition: true });
-  const { state, requestLocation, forgetRefusal } = useDeviceLocation((latitude, longitude) => search({ latitude, longitude }, range));
+  const search = (place: SearchPlace | null, range: DayRange | null, filter: FilterChoice[], options: NavigateOptions = { viewTransition: true }) =>
+    navigate(searchUrl({ place, range, filter }, page), options);
+  const { state, requestLocation, forgetRefusal } = useDeviceLocation((latitude, longitude) => search({ latitude, longitude }, range, filter));
   const busy = state === "locating" || loading;
   // The warning about the position does not follow people into the next search.
   useEffect(forgetRefusal, [searchParams]);
@@ -64,8 +70,13 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
   function applyDates(nextRange: DayRange | null) {
     setRange(nextRange);
     const place = currentPlace();
-    if (place) search(place, nextRange);
+    if (place) search(place, nextRange, filter);
     else input.current?.focus(); // nothing to search yet: the dates wait for a place
+  }
+
+  /** The panel stays open over the list, so nothing slides; and going back leaves the search, not one choice at a time. */
+  function applyFilter(choices: FilterChoice[]) {
+    void search(currentPlace(), range, choices, { replace: true, preventScrollReset: true });
   }
 
   function clearText() {
@@ -108,6 +119,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
                 </Button>
               )}
               {onMap && <DateRangePopover current={range} onApply={applyDates} look="in-bar" />}
+              {onMap && <EventFilterPopover current={filter} onApply={applyFilter} inBar />}
               <Button
                 type="submit"
                 isIconOnly
@@ -128,9 +140,14 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
             <input type="hidden" name="to" value={range.to} />
           </>
         )}
+        {filter.length > 0 && <input type="hidden" name="kind" value={writeFilter(filter)} />}
       </Form>
 
-      {!onMap && <DateChoices current={range} onApply={applyDates} large={alone} />}
+      {!onMap && (
+        <DateChoices current={range} onApply={applyDates} large={alone}>
+          <EventFilterPopover current={filter} onApply={applyFilter} />
+        </DateChoices>
+      )}
 
       {state === "denied" && (
         <div className="md:col-span-full">

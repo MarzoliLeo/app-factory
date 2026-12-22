@@ -1,8 +1,10 @@
+import { memo } from "react";
 import { Link } from "react-router";
 
 import type { EventListing } from "../../../models/event-listing";
 import { useEventLink } from "../../../hooks/use-open-event";
 import { useMessages } from "../../../hooks/use-messages";
+import { eventKind } from "../../../i18n/event-kind";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
 import { besideSign, EventCover } from "./event-cover";
@@ -26,7 +28,7 @@ type Props = {
  * The whole card opens the event (EventDetails): the title's link covers it, and the heart sits above that link,
  * so tapping the heart saves without opening. An event for adults closed to this visitor has no heart, title or place.
  */
-export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
+export const EventCard = memo(function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
   const distanceText = useDistanceText(event);
   const link = useEventLink(event.id);
@@ -54,10 +56,9 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           </p>
         )}
         <p className="text-sm text-muted">
-          {t.category[event.category]}, {event.adultsOnly && !event.ageGate && `${t.adults.mark}, `}
-          {distanceText}
+          {event.ageGate ? t.category[event.category] : eventKind(event, t)}, {distanceText}
         </p>
       </div>
     </article>
   );
-}
+});

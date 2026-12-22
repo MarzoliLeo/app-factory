@@ -81,3 +81,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Modulo: "Altro" al posto di "Extra", tolta la frase sulle immagini pornografiche.
 - 2026-12-22 — Mappa: gli eventi nello stesso punto divisi per giorno, con un avviso se si conosce solo il paese.
 - 2026-12-22 — 800 immagini illustrative nuove (1154 in tutto) e originali tolti da R2.
+- 2026-12-22 — Filtro nella pagina Eventi e sulla mappa: un pulsante apre la finestra con i tipi di evento, "Eventi privati" ed "Eventi 18+".
+- 2026-12-22 — Eventi pubblicati dalle persone chiamati "Evento privato" ovunque.
+- 2026-12-22 — Accesa la Lombardia; nuove fonti per Trentino-Alto Adige, Veneto, Friuli, Piemonte, Liguria e resto della Svizzera (migrazione `0022_northern_sources`).
+- 2026-12-22 — Con un account si vedono tutti gli eventi della ricerca: la lista si carica scorrendo, la mappa zona per zona.

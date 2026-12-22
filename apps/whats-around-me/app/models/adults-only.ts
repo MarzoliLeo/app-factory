@@ -1,7 +1,7 @@
 // Events for adults (18+): who may see them, and what everyone else receives instead.
 
 import { isDay } from "./day-range";
-import type { EventListing } from "./event-listing";
+import type { EventContent, EventListing } from "./event-listing";
 import { illustrationImage, illustrationsOf } from "./illustration";
 
 const ADULT_AGE = 18;
@@ -34,20 +34,28 @@ export function closedListing(event: EventListing, gate: AgeGate): EventListing 
   const [image] = illustrationsOf(event.category);
   return {
     ...event,
+    ...closedContent(event),
     title: "",
+    latitude: Number(event.latitude.toFixed(AREA_DECIMALS)),
+    longitude: Number(event.longitude.toFixed(AREA_DECIMALS)),
+    distanceKm: Math.round(event.distanceKm),
+    image: illustrationImage(image),
+    ageGate: gate,
+  };
+}
+
+/** The same for the part of an event that is sent on its own (pages/event-contents.ts). */
+export function closedContent(event: Pick<EventContent, "source" | "adultsOnly">): EventContent {
+  return {
     description: null,
     openingHours: null,
     venueName: null,
     address: null,
-    latitude: Number(event.latitude.toFixed(AREA_DECIMALS)),
-    longitude: Number(event.longitude.toFixed(AREA_DECIMALS)),
-    distanceKm: Math.round(event.distanceKm),
     edition: null,
     suggestedCompany: [],
     admission: null,
-    image: illustrationImage(image),
     source: { provider: event.source.provider, url: "" },
     organiser: null,
-    ageGate: gate,
+    adultsOnly: event.adultsOnly,
   };
 }

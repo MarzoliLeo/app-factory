@@ -3,6 +3,7 @@ import { Button, Modal } from "@heroui/react";
 
 import type { EventListing } from "../../../models/event-listing";
 import { useMessages } from "../../../hooks/use-messages";
+import { eventKind } from "../../../i18n/event-kind";
 import { useReportEngagement } from "../../../hooks/use-report-engagement";
 import { ArrowLeftIcon } from "../../icons";
 import { AgeGate } from "../age-gate/age-gate";
@@ -68,7 +69,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           <div className="flex items-center gap-3.5">
             {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
             <div className="grid min-w-0 gap-0.5">
-              <span className="text-[0.9375rem] font-semibold text-accent-soft-foreground">{[t.category[event.category], event.adultsOnly && t.adults.mark].filter(Boolean).join(", ")}</span>
+              <span className="text-[0.9375rem] font-semibold text-accent-soft-foreground">{eventKind(event, t)}</span>
               <Modal.Heading className="text-[1.4375rem] leading-tight font-extrabold tracking-tight text-balance">{event.title}</Modal.Heading>
             </div>
           </div>

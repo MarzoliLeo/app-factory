@@ -14,6 +14,13 @@ const TOWNS: TownList = {
   "emilia-romagna": { "Forlì-Cesena": [["Cesena", 44.139, 12.243], ["Gambettola", 44.117, 12.34], ["Gatteo", 44.11, 12.385]], Parma: [["Bore", 44.72, 9.79]] },
   lombardy: { Como: [["Como", 45.81, 9.08]] },
   ticino: { Mendrisio: [["Chiasso", 45.832, 9.031]] },
+  "trentino-south-tyrol": {},
+  veneto: {},
+  "friuli-venezia-giulia": {},
+  piedmont: {},
+  liguria: {},
+  "aosta-valley": {},
+  switzerland: {},
 };
 
 function database() {
@@ -54,9 +61,8 @@ describe("CoverageRecorder", () => {
     const recorder = new CoverageRecorder(new SourceFactsRepository(db), new CoverageHistoryRepository(db), TOWNS);
     await recorder.run(NOW);
     await recorder.run(NOW);
-    expect(sqlite.prepare("SELECT * FROM area_coverage ORDER BY area").all().map((row) => ({ ...row }))).toEqual([
+    expect(sqlite.prepare("SELECT * FROM area_coverage WHERE covered_towns > 0 ORDER BY area").all().map((row) => ({ ...row }))).toEqual([
       { area: "emilia-romagna", day: "2026-12-22", covered_towns: 2, events: 2 },
-      { area: "lombardy", day: "2026-12-22", covered_towns: 0, events: 0 },
       { area: "ticino", day: "2026-12-22", covered_towns: 1, events: 1 },
     ]);
   });
@@ -84,7 +90,7 @@ describe("SourceReporter", () => {
     const towns = Object.fromEntries(sources.map(({ source, towns: own, started }) => [source.id, { ...own, started }]));
     expect(towns).toEqual({
       "emilia-romagna-tourism": { covered: 1, onlyHere: 0, started: false },
-      municipium: { covered: 2, onlyHere: 1, started: true },
+      "towns-emilia-romagna": { covered: 2, onlyHere: 1, started: true },
       "regional-fairs": { covered: 0, onlyHere: 0, started: false },
     });
   });
@@ -95,7 +101,7 @@ describe("SourceReporter", () => {
 
   it("counts the sites to contact and lists the work by hand", async () => {
     const { areas, manualTasks } = await report();
-    expect(areas.map(({ contacts }) => contacts.to_write)).toEqual([149, 57, 2]);
+    expect(areas.map(({ contacts }) => contacts.to_write)).toEqual([149, 57, 2, 1, 0, 0, 2, 0, 0, 6]);
     expect(manualTasks.length).toBeGreaterThan(0);
   });
 });

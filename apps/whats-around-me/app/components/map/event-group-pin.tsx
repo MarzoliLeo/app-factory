@@ -1,10 +1,10 @@
-import type { EventListing } from "../../models/event-listing";
+import type { EventOutline } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
 import { VeiledPhoto } from "../events/age-gate/veiled-photo";
 
 type Props = {
   /** The group's events, nearest first: the first one's picture is shown. */
-  events: EventListing[];
+  events: EventOutline[];
   /** They share one spot: tapping lists them instead of zooming in. */
   samePlace: boolean;
   /** Whether the event open in the panel is one of them. */

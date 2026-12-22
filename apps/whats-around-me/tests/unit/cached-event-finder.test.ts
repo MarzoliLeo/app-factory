@@ -38,6 +38,17 @@ describe("CachedEventFinder", () => {
     expect(inner.calls).toBe(3);
   });
 
+  it("keeps a limited number of events in memory, forgetting the oldest searches first", async () => {
+    const inner = counting({ listings: Array.from({ length: 4000 }), failedProviders: [] } as unknown as EventSearchResult);
+    const finder = new CachedEventFinder(inner, 3600, new Map() as SearchResultStore, undefined, FIXED_VERSION);
+    for (const latitude of [44, 45, 46]) await finder.findNear({ ...CESENA, latitude }, RANGE, "en");
+    await finder.findNear({ ...CESENA, latitude: 46 }, RANGE, "en");
+    await finder.findNear({ ...CESENA, latitude: 45 }, RANGE, "en");
+    expect(inner.calls).toBe(3);
+    await finder.findNear({ ...CESENA, latitude: 44 }, RANGE, "en");
+    expect(inner.calls).toBe(4);
+  });
+
   it("never keeps a result where a source failed", async () => {
     const inner = counting({ listings: [], failedProviders: ["emilia-romagna-tourism"] });
     const finder = new CachedEventFinder(inner, 3600, new Map() as SearchResultStore, undefined, FIXED_VERSION);
