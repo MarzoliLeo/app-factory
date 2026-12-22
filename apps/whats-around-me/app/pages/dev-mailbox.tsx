@@ -16,8 +16,8 @@ export default function DevMailboxPage({ loaderData }: Route.ComponentProps) {
     <section className="grid gap-4">
       <h1 className="text-xl font-extrabold">{t.devMailboxTitle}</h1>
       {loaderData.messages.length === 0 && <p className="text-muted">{t.devMailboxEmpty}</p>}
-      {loaderData.messages.map((message) => (
-        <article key={message.sentAt} className="grid gap-2 rounded-card border border-border bg-surface p-4 text-sm">
+      {loaderData.messages.map((message, index) => (
+        <article key={index} className="grid gap-2 rounded-card border border-border bg-surface p-4 text-sm">
           <p className="text-xs text-muted">
             {message.sentAt} · {message.to}
           </p>

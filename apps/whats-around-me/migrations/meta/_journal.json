@@ -148,6 +148,13 @@
       "when": 1797952103160,
       "tag": "0020_area_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1797969819110,
+      "tag": "0021_adults_only",
+      "breakpoints": true
     }
   ]
 }

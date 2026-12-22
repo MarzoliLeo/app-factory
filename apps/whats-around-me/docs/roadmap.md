@@ -55,7 +55,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
 - [x] **8. Immagini degli eventi**: immagine animata su card, mappa e Salvati; senza immagine un'icona segnaposto. Le foto
   delle fonti, mostrate fino al 2026-12-21, sono state sostituite dalle immagini illustrative (8b).
-- [x] **8b. Immagini illustrative**: 354 immagini generate da Leo con ChatGPT (30-40 per tipo di evento), in WebP su
+- [x] **8b. Immagini illustrative**: immagini generate da Leo con ChatGPT, in WebP su
   Cloudflare R2, sempre segnate "Immagine illustrativa", al posto delle foto delle fonti. Ogni evento ha la sua, la meno
   usata tra gli eventi dello stesso tipo nel raggio di 15 km ([event-images.md](event-images.md)). Aggiungerne altre è
   solo caricarle; la scelta dell'immagine da parte dell'organizzatore è nella fase 15.

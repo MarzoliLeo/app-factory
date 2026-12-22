@@ -1,10 +1,11 @@
 import type { CloudflareRequestContext } from "../../../server/cloudflare-context";
 import { localeFromRequest } from "../../i18n/locale-cookie";
 import { reportedPath } from "../../models/error-report";
+import { closedListing } from "../../models/adults-only";
 import { SHARED_EVENT_PARAM } from "../../models/event-address";
 import { dayIn } from "../../models/time-zone";
-import { getCurrentUser } from "../auth/current-user";
-import { createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../container";
+import { getCurrentUser, type CurrentUser } from "../auth/current-user";
+import { createAgeCheck, createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../container";
 import { FindEventsUseCase, type FindEventsResult } from "../find-events-use-case";
 import { readSearchRequest } from "../search-request";
 import { visitorTimeZone } from "../visitor-time-zone";
@@ -32,7 +33,18 @@ export async function answerSearch(request: Request, cloudflare: CloudflareReque
     user ? createSavedEventRepository(env).savedIds(user.id) : ([] as string[]),
   ]);
   reportDegradedSearch(result, request);
-  return { ...result, signedIn, query: search.query, chosenRange, savedIds };
+  return { ...(await closeAdultsOnly(result, user, today, env)), signedIn, query: search.query, chosenRange, savedIds };
+}
+
+/**
+ * Takes the details off the events for adults, for whoever may not see them. After the search, whose answer is kept for
+ * all visitors alike: here it becomes this visitor's own.
+ */
+async function closeAdultsOnly(result: FindEventsResult, user: CurrentUser | null, today: string, env: Env): Promise<FindEventsResult> {
+  if (result.status !== "found" || !result.visible.some((event) => event.adultsOnly)) return result;
+  const gate = await createAgeCheck(env).gateOf(user, today);
+  if (!gate) return result;
+  return { ...result, visible: result.visible.map((event) => (event.adultsOnly ? closedListing(event, gate) : event)) };
 }
 
 /** A search that half-worked is not an exception, but we want to know: logged like an error. */

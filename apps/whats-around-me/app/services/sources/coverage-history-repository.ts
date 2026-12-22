@@ -1,4 +1,4 @@
-import { asc, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
 import type { SourceArea } from "../../models/data-source";
 import type { Database } from "../database/database";
@@ -25,10 +25,5 @@ export class CoverageHistoryRepository {
         target: [areaCoverage.area, areaCoverage.day],
         set: { coveredTowns: sql`excluded.covered_towns`, events: sql`excluded.events` },
       });
-  }
-
-  /** From the oldest day. */
-  async all(): Promise<DayCoverage[]> {
-    return this.db.select().from(areaCoverage).orderBy(asc(areaCoverage.day));
   }
 }

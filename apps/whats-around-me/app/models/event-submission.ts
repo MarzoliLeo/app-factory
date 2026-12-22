@@ -29,6 +29,8 @@ export interface SubmissionDetails extends Coordinates {
   phone?: string | null;
   /** The picture is upright, like a poster: the open event shows it whole. Decided from its size, not asked. */
   poster: boolean;
+  /** For adults only, as the author or the reviewer marked it; missing in the events sent before 2026-12-22. */
+  adultsOnly?: boolean;
 }
 
 /** What the author writes; whether the picture is a poster comes from the picture itself. */

@@ -24,7 +24,7 @@ In un database **Cloudflare D1** (SQLite). Tabelle in [`app/services/database/sc
 
 | Tabella | Cosa contiene |
 |---|---|
-| `user` | email, email confermata sì/no, date. Nessun nome: il profilo è anonimo |
+| `user` | email, email confermata sì/no, date; data di nascita solo se la persona ha aperto un evento per adulti. Nessun nome: il profilo è anonimo |
 | `account` | come si accede: per email e password solo l'**hash** della password; per Google/Microsoft il collegamento all'account |
 | `session` | i dispositivi collegati (scadenza un anno) |
 | `verification` | codici temporanei (es. conferma email) |

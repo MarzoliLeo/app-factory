@@ -28,7 +28,7 @@ export async function action({ request, context }: Route.ActionArgs): Promise<Ou
   const seenAt = new Date(Number(form.get("seenAt")));
   const intent = form.get("intent");
 
-  if (intent === "approve") return { id, outcome: (await review.approve(id, seenAt)) === "done" ? "approved" : "changed" };
+  if (intent === "approve") return { id, outcome: (await review.approve(id, seenAt, form.get("adultsOnly") === "on")) === "done" ? "approved" : "changed" };
   if (intent !== "reject" && intent !== "takeOffline") throw data(null, { status: 400 });
   const reason = String(form.get("reason") ?? "").trim().slice(0, 1000);
   if (reason === "") return { id, outcome: "reasonMissing" };

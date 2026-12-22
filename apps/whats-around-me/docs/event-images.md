@@ -64,32 +64,29 @@ inventa altre.
 | `family` | eventi per bambini | laboratorio creativo, giostre, spettacolo di bolle di sapone, caccia al tesoro nel parco |
 | `other` | tutto il resto | conferenza in una sala storica, passeggiata guidata, mercato dei fiori, osservazione delle stelle |
 
-Quante: almeno 30 per tipo (300 in tutto) prima del 17 gennaio 2027, quando finisce ChatGPT Pro. Prima `fair`,
-`food-festival` e `celebration` (i più numerosi in Emilia-Romagna, quasi tutti senza foto), poi `art`, `theatre`, `other`,
-`music` e `film`: gli eventi del Ticino, tutti senza foto. Per ultimi `family` e `sport`.
-
 ## Dove sono
 
-Nel bucket R2 privato `whats-around-me-sources` (Europa occidentale), caricate il 2026-12-21:
+Nel bucket R2 privato `whats-around-me-sources` (Europa occidentale). Si tengono **solo le versioni compresse**
+(decisione di Leo, 2026-12-22): niente originali su Cloudflare.
 
 | Cartella | Contenuto |
 |---|---|
-| `event-images/<tipo>/<nome>.webp` | le immagini per l'app: 1536×1024, WebP qualità 80 (da circa 770 MB di originali a 48 MB), cache di un anno |
-| `event-images/scenes.md`, `scene-catalogue.md`, `manifest.json` | la descrizione di ogni scena, in inglese (utile come testo alternativo) |
-| `event-images-originals/<tipo>/<nome>.png` o `.jpg` | gli originali di ChatGPT, solo archivio: da qui si rifanno i WebP se serve un'altra misura |
+| `event-images/<tipo>/<nome>.webp` | le immagini per l'app, WebP, cache di un anno: le prime 354 a 1536×1024, le altre 800 a 1200×800 |
+| `event-images/scenes.md`, `scene-catalogue.md`, `manifest.json`, `manifest-v2.json` | la descrizione di ogni scena, in inglese (utile come testo alternativo) |
 
-Sono 354, controllate da Claude prima di caricarle (nessuna scritta leggibile, logo, targa o difetto evidente):
+Sono 1154, guardate tutte da Claude prima di caricarle:
 
 | Tipo | Serie | Totale |
 |---|---|---|
-| `music`, `theatre`, `film`, `art`, `sport`, `family` | `<tipo>-01` … `-30` | 30 ciascuno |
-| `fair` | `fair-01…30`, `fiere-01…05` | 35 |
-| `food-festival` | `food-festival-01…29`, `sagre-01…05` | 34 |
-| `celebration` | `celebration-01…30`, `luoghi-di-festa-01…05` | 35 |
-| `other` | `other-01…30`, `borghi-01…05`, `eventi-turistici-01…05` | 40 |
+| `music`, `theatre`, `film`, `art`, `sport`, `family` | `<tipo>-01` … `-80` | 80 ciascuno |
+| `fair` | `fair-01…80`, più i temi | 135 |
+| `food-festival` | `food-festival-01…79`, più i temi | 134 |
+| `celebration` | `celebration-01…80`, più i temi | 135 |
+| `other` | `other-01…80`, più i temi | 190 |
+| `party` | `party-01…80` | 80, non usate |
 
 Le serie di temi (`fiere`, `sagre`, `luoghi-di-festa`, `borghi`, `eventi-turistici`) sono nel tipo che ChatGPT ha
-suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non è un tipo dell'app. La serie `party-01…30`
+suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non è un tipo dell'app. La serie `party-01…80`
 è caricata ma non usata: servirà per il tipo "Serata", deciso da Leo ma non ancora fatto.
 
 ## Come l'app le usa
@@ -108,8 +105,8 @@ suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non �
 
 ## Aggiungerne altre
 
-1. Stessi nomi, numerati dopo l'ultima (`fair-31.png`, …); controllarle come sopra.
-2. Convertirle in WebP (1536×1024, qualità 80) e caricarle in `event-images/<tipo>/`, gli originali in
-   `event-images-originals/<tipo>/`.
+1. Stessi nomi, numerati dopo l'ultima (`fair-81`, …); controllarle come sopra.
+2. Convertirle in WebP (1200×800, qualità 70) e caricarle in `event-images/<tipo>/`. Gli originali non si caricano.
 3. Alzare il numero della serie in `app/models/illustration.ts` (mai rinumerare o togliere un'immagine: gli eventi
    tengono quella ricevuta). Le nuove vengono scelte subito, perché sono le meno usate.
+4. Mettere online l'app **prima** di dare le immagini nuove agli eventi: accetta solo i nomi del suo elenco.

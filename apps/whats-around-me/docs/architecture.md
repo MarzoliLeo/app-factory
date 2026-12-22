@@ -434,14 +434,28 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Diritti**: per inviare bisogna dichiarare di avere i diritti su testi e immagini, di risponderne e di autorizzarne l'uso,
   anche a fini commerciali; senza la spunta il server rifiuta l'invio. `submitted_at` è
   anche il momento di questa conferma.
-- **Immagini pornografiche**: mai, neanche per un evento per adulti (decisione di Leo, 2026-12-21). Il modulo lo dice, il
-  revisore le rimanda indietro.
+- **Immagini pornografiche**: mai, neanche per un evento per adulti (decisione di Leo, 2026-12-21): il revisore le rimanda
+  indietro. Il modulo non lo scrive (2026-12-22).
 - **Pagamento**: non c'è ancora (decisione di Leo). Il suo posto sarà tra l'invio e la revisione, con i dati di
   fatturazione chiesti solo lì.
 
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
 | `event_submission` | id | chi l'ha inviato, stato (`pending`, `approved`, `rejected`), dati del modulo (JSON), immagine inviata e immagine online, motivo del rifiuto, lingua delle email |
+
+### Eventi per adulti
+
+Chi pubblica spunta "Solo per adulti (18+)"; l'ultima parola è del revisore, che può cambiare la spunta
+(`event.adults_only`). Solo chi ha almeno 18 anni vede l'evento.
+
+- **Per tutti gli altri** la card c'è ma è sfocata, con "18+". Il server non manda titolo, testo, foto, indirizzo,
+  organizzatore e link, e arrotonda la posizione a circa 1 km (`closedListing`): non basta guardare il codice della
+  pagina per scoprirli. Anche la foto si scarica solo se si è maggiorenni, autore o revisore.
+- **Aprendolo**: chi non ha fatto l'accesso è invitato a farlo; chi non ha detto l'età dà la data di nascita, una volta
+  sola (`user.birth_date`, `POST /birth-date`); chi è minorenne legge che non può vederlo. La prima data data resta:
+  cambiarla permetterebbe di riprovare.
+- **La cache delle ricerche è uguale per tutti**: la chiusura si fa dopo, persona per persona (`search-answer.ts`).
+- L'età è quella dichiarata dalla persona, non verificata con un documento.
 
 ## Mappa
 

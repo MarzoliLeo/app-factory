@@ -76,3 +76,8 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Tabella D1 `source_contact` con i 208 siti da contattare (`pnpm contacts`).
 - 2026-12-22 — Pagina riservata `/admin/sources`: copertura per regione e provincia, andamento, strada e tabella delle fonti.
 - 2026-12-22 — Copertura salvata ogni giorno (tabella `area_coverage`), con il grafico della crescita in `/admin/sources`.
+- 2026-12-22 — `/admin/sources`: colonne e pallini che rispondono subito al tocco, righe che si vedono apribili, "Cose da fare"; tolto il grafico dei Comuni nel tempo.
+- 2026-12-22 — Eventi per adulti (18+): spunta nel modulo e nella revisione, sfocati per chi non è maggiorenne (migrazione `0021_adults_only`).
+- 2026-12-22 — Modulo: "Altro" al posto di "Extra", tolta la frase sulle immagini pornografiche.
+- 2026-12-22 — Mappa: gli eventi nello stesso punto divisi per giorno, con un avviso se si conosce solo il paese.
+- 2026-12-22 — 800 immagini illustrative nuove (1154 in tutto) e originali tolti da R2.

@@ -139,6 +139,71 @@ test("the open event shows the whole poster and who published it", async ({ page
   await expect(page.getByText(/Published by/).first()).toBeAttached();
 });
 
+test("an event for adults: hidden details for everyone else, open after a birth date of an adult", async ({ page, browser }) => {
+  await organiser.goto("/my-events");
+  await organiser.waitForLoadState("networkidle");
+  await organiser.getByRole("link", { name: "New event" }).click();
+  await organiser.waitForLoadState("networkidle");
+  const photo = await organiser.screenshot();
+  await organiser.getByLabel("Upload a photo or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await organiser.getByLabel("Title").fill("Serata riservata");
+  await organiser.getByText("Other", { exact: true }).click();
+  await chooseToday(organiser);
+  await findPlace(organiser);
+  await organiser.getByLabel("Description").fill("Un testo riservato.");
+  await organiser.getByText("Adults only (18+)").click();
+  await organiser.getByText(/I declare that I have the rights/).click();
+  await organiser.getByRole("button", { name: "Send for review" }).click();
+  await expect(organiser.getByText(/Got it/)).toBeVisible();
+  const picture = (await organiser.locator("article", { hasText: "Serata riservata" }).locator("img").first().getAttribute("src"))!;
+
+  // The author's tick reaches the reviewer already set.
+  await reviewer.goto("/review");
+  await reviewer.waitForLoadState("networkidle");
+  const card = reviewer.locator("article", { hasText: "Serata riservata" });
+  await expect(card.getByRole("checkbox", { name: "Adults only (18+)" })).toBeChecked();
+  await card.getByRole("button", { name: "Approve" }).click();
+  await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();
+
+  // Signed out: the event is there, but nothing about it is in the page, nor is its picture served.
+  await page.goto(searchTonight);
+  await page.waitForLoadState("networkidle");
+  expect(await page.content()).not.toMatch(/riservat/);
+  expect((await page.request.get(picture)).status()).toBe(404);
+  await page.getByRole("link", { name: "Event for adults" }).click();
+  const closed = page.getByRole("dialog", { name: "Event for adults" });
+  await expect(closed.getByRole("link", { name: "Sign in" })).toBeVisible();
+
+  // Someone under 18: told so, also after trying again.
+  const from = (address: string) => browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": address } });
+  const young = await (await from("192.0.2.3")).newPage();
+  await signUp(young, "young@example.com");
+  await giveBirthDate(young, localDay(-365 * 15));
+  await expect(young.getByText("Only people aged 18 or over can see it.")).toBeVisible();
+  expect((await young.request.post("/birth-date", { form: { birthDate: "1990-01-01" } })).status()).toBe(200);
+  await young.reload();
+  await expect(young.getByText("Only people aged 18 or over can see it.")).toBeVisible();
+  expect((await young.request.get(picture)).status()).toBe(404);
+
+  // An adult: the same event opens, with its title, text and picture.
+  const adult = await (await from("192.0.2.4")).newPage();
+  await signUp(adult, "adult@example.com");
+  await giveBirthDate(adult, "1990-01-01");
+  const open = adult.getByRole("dialog", { name: "Serata riservata" });
+  await expect(open.getByText("Un testo riservato.")).toBeVisible();
+  expect((await adult.request.get(picture)).status()).toBe(200);
+});
+
+async function giveBirthDate(page: Page, birthDate: string) {
+  await page.goto(searchTonight);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Event for adults" }).click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Enter your date of birth.")).toBeVisible();
+  await page.getByLabel("Date of birth").fill(birthDate);
+  await page.getByRole("button", { name: "Confirm" }).click();
+}
+
 test("a rejected event comes back with the reason, and the reviewer saw the phone number", async () => {
   await organiser.goto("/my-events/new");
   await organiser.waitForLoadState("networkidle");

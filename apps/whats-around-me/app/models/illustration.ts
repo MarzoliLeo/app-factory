@@ -4,7 +4,7 @@
 
 import type { EventCategory, EventImage } from "./event";
 
-/** A numbered series of images: "fair" with 30 is fair-01 … fair-30. */
+/** A numbered series of images: "fair" with 80 is fair-01 … fair-80. */
 type Series = readonly [prefix: string, count: number];
 
 /**
@@ -12,34 +12,34 @@ type Series = readonly [prefix: string, count: number];
  * Never renumber or remove one: events keep the image they were given.
  */
 const SERIES: Record<EventCategory, readonly Series[]> = {
-  music: [["music", 30]],
-  theatre: [["theatre", 30]],
-  film: [["film", 30]],
-  art: [["art", 30]],
+  music: [["music", 80]],
+  theatre: [["theatre", 80]],
+  film: [["film", 80]],
+  art: [["art", 80]],
   fair: [
-    ["fair", 30],
-    ["fiere", 5],
+    ["fair", 80],
+    ["fiere", 55],
   ],
   "food-festival": [
-    ["food-festival", 29],
-    ["sagre", 5],
+    ["food-festival", 79],
+    ["sagre", 55],
   ],
   celebration: [
-    ["celebration", 30],
-    ["luoghi-di-festa", 5],
+    ["celebration", 80],
+    ["luoghi-di-festa", 55],
   ],
-  sport: [["sport", 30]],
-  family: [["family", 30]],
+  sport: [["sport", 80]],
+  family: [["family", 80]],
   other: [
-    ["other", 30],
-    ["borghi", 5],
-    ["eventi-turistici", 5],
+    ["other", 80],
+    ["borghi", 55],
+    ["eventi-turistici", 55],
   ],
 };
 
-/** Every image is 1536 × 1024 (3:2). */
-export const ILLUSTRATION_WIDTH = 1536;
-export const ILLUSTRATION_HEIGHT = 1024;
+/** Every image has this shape (3:2). The first 354 are larger, 1536 × 1024: the browser only needs the proportions. */
+export const ILLUSTRATION_WIDTH = 1200;
+export const ILLUSTRATION_HEIGHT = 800;
 
 /** "<type>/<name>", e.g. "fair/fiere-03": what the event table keeps in its "illustration" column. */
 export type IllustrationKey = `${EventCategory}/${string}`;

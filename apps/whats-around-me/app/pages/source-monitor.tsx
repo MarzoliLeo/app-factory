@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/source-monitor";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -22,11 +21,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return (await createSourceReporter(cloudflare.env)).report();
 }
 
-/** Following a sign to its row changes only the part after "#": nothing new to read. */
-export function shouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
-  return currentUrl.pathname !== nextUrl.pathname && defaultShouldRevalidate;
-}
-
 export default function SourceMonitorPage({ loaderData: { areas, manualTasks } }: Route.ComponentProps) {
   const locale = useLocale();
   const title = useMessages().sourceMonitor;
@@ -47,13 +41,6 @@ export default function SourceMonitorPage({ loaderData: { areas, manualTasks } }
       <div key={chosen} className="animate-fade-in grid gap-8 md:gap-10">
         <AreaFigures t={t} report={report} />
         <section className="grid gap-3">
-          <h2 className="flex items-center gap-1 text-lg font-bold">
-            {t.historyTitle}
-            <InfoTip label={t.historyTitle}>{t.historyInfo}</InfoTip>
-          </h2>
-          <DayTrend t={t} days={report.history} full={report.coverage.towns} />
-        </section>
-        <section className="grid gap-3">
           <h2 className="text-lg font-bold">{t.trendTitle}</h2>
           <DayTrend t={t} days={report.trend} />
         </section>
@@ -65,7 +52,10 @@ export default function SourceMonitorPage({ loaderData: { areas, manualTasks } }
           <SourceRoad t={t} sources={report.sources} />
         </section>
         <section className="grid gap-3">
-          <h2 className="text-lg font-bold">{t.tableTitle}</h2>
+          <div>
+            <h2 className="text-lg font-bold">{t.tableTitle}</h2>
+            <p className="text-muted">{t.tableHint}</p>
+          </div>
           <SourceTable t={t} sources={report.sources} />
         </section>
       </div>

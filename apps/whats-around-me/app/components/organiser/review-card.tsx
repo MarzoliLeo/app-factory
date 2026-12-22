@@ -5,6 +5,7 @@ import { Form } from "react-router";
 import { useMessages } from "../../hooks/use-messages";
 import { pictureUrl } from "../../models/event-submission";
 import type { ReviewedSubmission } from "../../services/submissions/submission-repository";
+import { CheckField } from "../forms/check-field";
 import { TextAreaField } from "../forms/text-area-field";
 import { ExternalIcon } from "../icons";
 import { SubmissionSummary } from "./submission-summary";
@@ -63,6 +64,11 @@ export function ReviewCard({ submission, list, reasonMissing }: Props) {
             <div className="animate-fade-in">
               <TextAreaField name="reason" label={t.review.reason} rows={3} maxLength={1000} required error={reasonMissing ? t.review.reasonMissing : null} />
             </div>
+          )}
+          {list === "waiting" && !askReason && (
+            <CheckField name="adultsOnly" defaultSelected={details.adultsOnly}>
+              {t.adultsOnly}
+            </CheckField>
           )}
           <div className="flex flex-wrap gap-2">
             {askReason ? (

@@ -24,11 +24,15 @@ export class SubmissionReview {
     return this.submissions.online();
   }
 
-  /** `seenAt`: when the version on the reviewer's screen was sent, so only what they read can go online. */
-  async approve(id: string, seenAt: Date): Promise<ReviewResult> {
-    const submission = await this.submissions.findWithAuthor(id);
-    if (submission?.submittedAt.getTime() !== seenAt.getTime()) return "changed";
-    const approved = { status: "approved", publishedAt: this.now(), publishedPicture: submission.picture, rejectionReason: null } as const;
+  /**
+   * `seenAt`: when the version on the reviewer's screen was sent, so only what they read can go online.
+   * `adultsOnly`: the reviewer has the last word on it, whatever the author ticked.
+   */
+  async approve(id: string, seenAt: Date, adultsOnly: boolean): Promise<ReviewResult> {
+    const found = await this.submissions.findWithAuthor(id);
+    if (found?.submittedAt.getTime() !== seenAt.getTime()) return "changed";
+    const submission = { ...found, details: { ...found.details, adultsOnly } };
+    const approved = { details: submission.details, status: "approved", publishedAt: this.now(), publishedPicture: submission.picture, rejectionReason: null } as const;
     if (!(await this.submissions.answer(id, seenAt, approved))) return "changed";
     try {
       await this.publisher.publish(submission);

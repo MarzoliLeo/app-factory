@@ -24,7 +24,7 @@ type Props = {
 /**
  * One event in the list: the picture with the date sign and the heart, then title, where it is, category and distance.
  * The whole card opens the event (EventDetails): the title's link covers it, and the heart sits above that link,
- * so tapping the heart saves without opening.
+ * so tapping the heart saves without opening. An event for adults closed to this visitor has no heart, title or place.
  */
 export function EventCard({ event, day, index, saved, showEnd = false }: Props) {
   const t = useMessages();
@@ -34,15 +34,17 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
 
   return (
     <article className="event-card relative content-start" style={{ "--index": index } as React.CSSProperties}>
-      <EventCover image={event.image} sign={showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}>
-        <div className="absolute top-1 right-1 z-10">
-          <SaveButton event={event} day={day} saved={saved} onPhoto />
-        </div>
+      <EventCover event={event} sign={showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}>
+        {!event.ageGate && (
+          <div className="absolute top-1 right-1 z-10">
+            <SaveButton event={event} day={day} saved={saved} onPhoto />
+          </div>
+        )}
       </EventCover>
       <div className={`grid min-h-16 min-w-0 content-start gap-1 ${besideSign}`}>
         <h3 className="text-lg leading-snug font-bold tracking-tight text-pretty">
           <Link {...link} className="after:absolute after:inset-0 after:rounded-card">
-            {event.title}
+            {event.ageGate ? t.adults.title : event.title}
           </Link>
         </h3>
         {place && (
@@ -52,7 +54,8 @@ export function EventCard({ event, day, index, saved, showEnd = false }: Props) 
           </p>
         )}
         <p className="text-sm text-muted">
-          {t.category[event.category]}, {distanceText}
+          {t.category[event.category]}, {event.adultsOnly && !event.ageGate && `${t.adults.mark}, `}
+          {distanceText}
         </p>
       </div>
     </article>

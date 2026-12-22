@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Checkbox } from "@heroui/react";
 import { Form } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
@@ -8,6 +7,7 @@ import { EVENT_CATEGORIES } from "../../models/event";
 import { pictureUrl, type Submission } from "../../models/event-submission";
 import type { SubmissionErrors } from "../../services/submissions/submission-input";
 import type { SubmissionProblem } from "../../services/submissions/submission-request";
+import { CheckField } from "../forms/check-field";
 import { ChoiceField } from "../forms/choice-field";
 import { SubmitButton } from "../forms/submit-button";
 import { TextField } from "../forms/text-field";
@@ -76,17 +76,12 @@ export function SubmissionForm({ title, submission, known, problem }: Props) {
             <TextField name="contact" type="email" label={t.contact} hint={t.contactHint} required maxLength={200} defaultValue={known.contact} error={errors.contact && t.errors.contact} />
             <TextField name="phone" type="tel" label={t.phone} hint={t.contactHint} maxLength={30} defaultValue={known.phone} error={errors.phone && t.errors.phone} />
           </div>
-          <div data-invalid={errors.rights} className="grid gap-1">
-            <Checkbox name="rights" value="on" onChange={() => correct("rights")} isInvalid={Boolean(errors.rights)}>
-              <Checkbox.Content className="items-start">
-                <Checkbox.Control className="mt-0.5 border border-border-strong">
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <span className="text-sm leading-snug">{t.rights}</span>
-              </Checkbox.Content>
-            </Checkbox>
-            {errors.rights && <p className="ps-7 text-xs text-danger">{t.errors.rights}</p>}
-          </div>
+          <CheckField name="adultsOnly" hint={t.adultsOnlyHint} defaultSelected={sent?.adultsOnly}>
+            {t.adultsOnly}
+          </CheckField>
+          <CheckField name="rights" onChange={() => correct("rights")} error={errors.rights && t.errors.rights}>
+            {t.rights}
+          </CheckField>
 
           {problem && (problem.tooManyWaiting || problem.picture || Object.keys(errors).length > 0) && (
             <Notice tone="warning" role="alert">

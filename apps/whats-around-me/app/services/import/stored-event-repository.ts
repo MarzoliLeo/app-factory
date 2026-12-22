@@ -15,6 +15,8 @@ export interface EventToWrite {
   contentHash: string;
   /** Only for the events people publish themselves. */
   organiser?: EventOrganiser;
+  /** For adults only; the sources do not say it. */
+  adultsOnly?: boolean;
 }
 
 /**
@@ -52,6 +54,12 @@ export class StoredEventRepository {
     for (const chunk of chunks(ids)) {
       await this.db.delete(event).where(inArray(event.id, chunk));
     }
+  }
+
+  /** Whether the event online is for adults only. */
+  async isAdultsOnly(id: string): Promise<boolean> {
+    const [row] = await this.db.select({ adultsOnly: event.adultsOnly }).from(event).where(eq(event.id, id));
+    return row?.adultsOnly ?? false;
   }
 
   /** Events to show: inside the box, with days overlapping [fromDay, toDay], without the copies of other sources. */
@@ -153,10 +161,10 @@ export function storedEventId(source: string, sourceId: string): string {
   return `${source}:${sourceId}`;
 }
 
-function toRow(source: string, { imported, contentHash, organiser }: EventToWrite): typeof event.$inferInsert {
+function toRow(source: string, { imported, contentHash, organiser, adultsOnly }: EventToWrite): typeof event.$inferInsert {
   const { sourceId, ...fields } = imported;
   // Importers on contract 1.0 leave admission out: null, so a rewrite clears an old value instead of keeping it.
-  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, organiser: organiser ?? null, contentHash };
+  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, organiser: organiser ?? null, adultsOnly: adultsOnly ?? false, contentHash };
 }
 
 function chunks<T>(items: T[]): T[][] {

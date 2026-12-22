@@ -70,7 +70,7 @@ async function setUp() {
   const online = () => events.inBox({ south: 44, north: 45, west: 11, east: 12 }, "2026-12-21", "2027-02-21");
   const approveFirst = async () => {
     const [first] = await repository.waiting();
-    return review.approve(first.id, first.submittedAt);
+    return review.approve(first.id, first.submittedAt, first.details.adultsOnly ?? false);
   };
   return { submissions, review, repository, notifier, events, runs, files, emails, online, approveFirst, settled };
 }
@@ -109,6 +109,20 @@ describe("publishing an event", () => {
     await app.approveFirst();
     expect((await app.online()).map((event) => event.title)).toEqual(["Festa rimandata"]);
     expect([...app.files.keys()]).toEqual([(await app.submissions.find("anna", id))?.picture?.key]);
+  });
+
+  it("is for adults only when its author or the reviewer says so, and the reviewer has the last word", async () => {
+    await send({ adultsOnly: true });
+    await app.approveFirst();
+    const [event] = await app.online();
+    expect(event.adultsOnly).toBe(true);
+    expect(await app.events.isAdultsOnly(event.id)).toBe(true);
+
+    await send({ adultsOnly: false }, "bruno");
+    const [second] = await app.repository.waiting();
+    await app.review.approve(second.id, second.submittedAt, true);
+    expect((await app.online()).map(({ adultsOnly }) => adultsOnly)).toEqual([true, true]);
+    expect((await app.submissions.find("bruno", second.id))?.details.adultsOnly).toBe(true);
   });
 
   it("drops a waiting picture as soon as it is replaced", async () => {
@@ -176,7 +190,7 @@ describe("the review", () => {
     await send();
     const [seen] = await app.review.waiting();
     await app.submissions.change("anna", seen.id, { details: { ...party, title: "Altro" }, picture: "keep", locale: "it" });
-    expect(await app.review.approve(seen.id, seen.submittedAt)).toBe("changed");
+    expect(await app.review.approve(seen.id, seen.submittedAt, false)).toBe("changed");
     expect(await app.review.reject(seen.id, seen.submittedAt, "No")).toBe("changed");
     expect([await app.online(), app.emails]).toEqual([[], []]);
   });
@@ -248,7 +262,7 @@ describe("the form", () => {
 
   it("needs title, description, type, day, place, organiser and email", () => {
     const { poster: _poster, ...written } = party;
-    expect(parse()).toEqual({ ...written, startTime: null, venueName: null });
+    expect(parse()).toEqual({ ...written, adultsOnly: false, startTime: null, venueName: null });
   });
 
   it("keeps an optional phone number", () => {

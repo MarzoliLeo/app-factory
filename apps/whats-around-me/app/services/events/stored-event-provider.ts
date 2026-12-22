@@ -54,6 +54,7 @@ function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
     admission: row.admission ?? null,
     source: { provider: row.source, url: translated?.url ?? row.url },
     organiser: row.organiser ?? null,
+    ...(row.adultsOnly && { adultsOnly: true }),
   };
 }
 

@@ -1,14 +1,14 @@
 import type { MonitorMessages } from "../../i18n/monitor-messages";
 import type { ReportedSource } from "../../services/sources/source-report";
+import { ChevronDownIcon } from "../icons";
 import { percent } from "./meter";
-import { rowId } from "./source-road";
 
 const PARTS = ["interest", "contribution", "quality", "reliability"] as const;
 /** Under this a part is highlighted: it is what holds the source back. */
 const LOW = 35;
-const COLUMNS = "md:grid-cols-[minmax(0,1fr)_3.5rem_8.5rem_repeat(4,5.5rem)_4rem_4.5rem_4.5rem]";
+const COLUMNS = "md:grid-cols-[minmax(0,1fr)_3.5rem_8.5rem_repeat(4,5.25rem)_4rem_4rem_4rem_1.25rem]";
 
-/** Every source in a row, best first; a row opens on what its score is made of. On a phone the columns become a small grid. */
+/** Every source in a row, best first; a row opens (its arrow says so) on what its score is made of. On a phone the columns become a small grid. */
 export function SourceTable({ t, sources }: { t: MonitorMessages; sources: ReportedSource[] }) {
   const { source, ...others } = t.columns;
   return (
@@ -23,10 +23,13 @@ export function SourceTable({ t, sources }: { t: MonitorMessages; sources: Repor
       </div>
       <ul className="grid divide-y divide-separator">
         {sources.map((source) => (
-          <li key={source.source.id} id={rowId(source.source.id)} className="scroll-mt-4 target:bg-accent-soft">
-            <details>
-              <summary className={`grid cursor-pointer list-none grid-cols-4 items-center gap-x-3 gap-y-2.5 py-3.5 [&::-webkit-details-marker]:hidden ${COLUMNS}`}>
-                <span className="col-span-4 font-bold md:col-span-1">{source.source.name}</span>
+          <li key={source.source.id} id={rowId(source.source.id)} className="scroll-mt-4">
+            <details className="group">
+              <summary className={`grid cursor-pointer list-none grid-cols-4 items-center gap-x-3 gap-y-2.5 rounded-lg py-3.5 transition-colors hover:bg-surface-secondary ${COLUMNS}`}>
+                <span className="col-span-4 flex items-center justify-between gap-3 font-bold md:col-span-1">
+                  {source.source.name}
+                  <Arrow className="md:hidden" />
+                </span>
                 <Cell label={t.columns.total}>
                   <span className="text-xl leading-none font-extrabold">{source.score.total ?? "–"}</span>
                 </Cell>
@@ -41,6 +44,7 @@ export function SourceTable({ t, sources }: { t: MonitorMessages; sources: Repor
                 <Cell label={t.columns.events}>{source.measures.events}</Cell>
                 <Cell label={t.columns.towns}>{source.towns.covered}</Cell>
                 <Cell label={t.columns.onlyHere}>{source.towns.onlyHere}</Cell>
+                <Arrow className="hidden md:block" />
               </summary>
               <Details t={t} source={source} />
             </details>
@@ -49,6 +53,21 @@ export function SourceTable({ t, sources }: { t: MonitorMessages; sources: Repor
       </ul>
     </div>
   );
+}
+
+const rowId = (sourceId: string) => `source-${sourceId}`;
+
+/** Opens the row of a source and brings it into view: what a dot of the road does (source-road.tsx). */
+export function openSourceRow(sourceId: string): void {
+  const row = document.getElementById(rowId(sourceId))?.querySelector("details");
+  if (!row) return;
+  row.open = true;
+  row.scrollIntoView({ block: "start", behavior: "smooth" });
+  row.querySelector("summary")?.focus({ preventScroll: true });
+}
+
+function Arrow({ className }: { className: string }) {
+  return <ChevronDownIcon className={`size-5 shrink-0 text-muted transition-transform group-open:rotate-180 ${className}`} />;
 }
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {

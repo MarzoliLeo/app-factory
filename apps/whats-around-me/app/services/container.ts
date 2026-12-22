@@ -3,6 +3,7 @@
 // so swapping a source, a cache or a geocoder means changing this file only.
 
 import { AccountSecurityRepository } from "./auth/account-security";
+import { AgeCheck } from "./auth/age-check";
 import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
 import { CalendarLinks } from "./calendar/calendar-links";
@@ -85,6 +86,10 @@ export function createAccountSecurity(env: Env): AccountSecurityRepository {
   return new AccountSecurityRepository(createDatabase(env.DB));
 }
 
+export function createAgeCheck(env: Env): AgeCheck {
+  return new AgeCheck(createDatabase(env.DB));
+}
+
 /** Signed with the same secret as the accounts: changing it only means new links on the next visit. */
 export function createCalendarLinks(env: Env): CalendarLinks {
   return new CalendarLinks(requireSecret(env));
@@ -130,6 +135,10 @@ export function createEventImportService(env: Env): EventImportService {
   const db = createDatabase(env.DB);
   const events = new StoredEventRepository(db);
   return new EventImportService(events, new ImportRunRepository(db), new DuplicateHider(events), new IllustrationAssigner(events));
+}
+
+export function createStoredEvents(env: Env): StoredEventRepository {
+  return new StoredEventRepository(createDatabase(env.DB));
 }
 
 /** The events people publish themselves, from their side. */
@@ -183,7 +192,7 @@ export function createEngagementRepository(env: Env): EngagementRepository {
 
 export async function createSourceReporter(env: Env): Promise<SourceReporter> {
   const db = createDatabase(env.DB);
-  return new SourceReporter(new SourceFactsRepository(db), new CoverageHistoryRepository(db), new SourceBenchmark(), await loadTowns());
+  return new SourceReporter(new SourceFactsRepository(db), new SourceBenchmark(), await loadTowns());
 }
 
 export async function createCoverageRecorder(env: Env): Promise<CoverageRecorder> {

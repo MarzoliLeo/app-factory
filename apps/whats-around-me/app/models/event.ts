@@ -66,4 +66,6 @@ export interface Event extends Coordinates {
   source: EventSource;
   /** Missing or null for the events that come from a source. */
   organiser?: EventOrganiser | null;
+  /** For adults only: everyone else gets it without its details (models/adults-only.ts). */
+  adultsOnly?: boolean;
 }

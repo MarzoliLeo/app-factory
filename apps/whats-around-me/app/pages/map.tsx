@@ -65,19 +65,21 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const navigate = useNavigate();
   const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const found = data.signedIn && data.status === "found" ? data : null;
   // Events sharing one spot, listed in a panel after their group pin is tapped.
   const [group, setGroup] = useState<EventListing[] | null>(null);
   const choose = (id: string | null) => {
     setSelectedId(id);
     setGroup(null);
-    // On a computer a pin opens the whole event at once; on a phone first the short panel (EventSheet).
-    if (id && wide) navigate({ pathname, search, hash: eventHash(id) }, { state: { openedHere: true }, preventScrollReset: true });
+    // On a computer a pin opens the whole event at once; on a phone first the short panel (EventSheet), which has
+    // nothing to say about an event closed to this visitor.
+    const closed = found?.visible.some((event) => event.id === id && event.ageGate);
+    if (id && (wide || closed)) navigate({ pathname, search, hash: eventHash(id) }, { state: { openedHere: true }, preventScrollReset: true });
   };
   // The zone the visitor focuses on. It stays across searches: it is how far they want to go.
   const [distance, setDistance] = useState<MapDistance | null>(null);
   useEffect(() => rememberSearch(search), [search]);
   useEffect(() => choose(null), [search]);
-  const found = data.signedIn && data.status === "found" ? data : null;
   const { openEvent, closeEvent } = useOpenEvent(found?.visible ?? []);
 
   if (!data.signedIn) return <SignInRequired title={t.gate.mapTitle} body={t.gate.mapBody} />;
@@ -109,7 +111,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
           </Suspense>
         )}
         {(!hydrated || searching) && <MapLoading />}
-        {selected && !wide && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
+        {selected && !wide && !selected.ageGate && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
         {!selected && group && <EventGroupSheet events={group} onChoose={choose} onClose={() => choose(null)} />}
       </div>
 

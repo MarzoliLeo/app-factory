@@ -9,7 +9,7 @@ export function SubmissionSummary({ details }: { details: SubmissionDetails }) {
   const times = [details.startTime, details.endTime].filter(Boolean).join("–");
   return (
     <div className="grid gap-0.5 text-sm text-muted">
-      <p>{[t.category[details.category], formatDayRange(details.firstDay, details.lastDay, locale), times].filter(Boolean).join(", ")}</p>
+      <p>{[t.category[details.category], formatDayRange(details.firstDay, details.lastDay, locale), times, details.adultsOnly && t.adults.mark].filter(Boolean).join(", ")}</p>
       <p>{[details.venueName, details.address].filter(Boolean).join(", ")}</p>
     </div>
   );

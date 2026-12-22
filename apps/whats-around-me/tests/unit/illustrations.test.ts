@@ -17,22 +17,22 @@ const placed = (id: string, category: EventCategory = "fair", at = BOLOGNA): Pla
 describe("illustration catalogue", () => {
   it("lists every image of a type, extra series included, and accepts only those", () => {
     const fair = illustrationsOf("fair");
-    expect(fair).toHaveLength(35);
+    expect(fair).toHaveLength(135);
     expect(fair[0]).toBe("fair/fair-01");
-    expect(fair).toContain("fair/fiere-05");
-    expect(illustrationsOf("food-festival")).toHaveLength(34);
-    expect(isIllustration("fair/fair-30")).toBe(true);
-    expect(isIllustration("fair/fair-31")).toBe(false);
+    expect(fair).toContain("fair/fiere-55");
+    expect(illustrationsOf("food-festival")).toHaveLength(134);
+    expect(isIllustration("fair/fair-80")).toBe(true);
+    expect(isIllustration("fair/fair-81")).toBe(false);
     expect(isIllustration("../secrets")).toBe(false);
-    expect(illustrationImage("fair/fair-01")).toMatchObject({ url: "/illustrations/fair/fair-01.webp", illustrative: true, width: 1536 });
+    expect(illustrationImage("fair/fair-01")).toMatchObject({ url: "/illustrations/fair/fair-01.webp", illustrative: true, width: 1200 });
   });
 });
 
 describe("pickIllustrations", () => {
   it("gives different images to events of the same type in the same place while there are enough", () => {
-    const events = Array.from({ length: 35 }, (_, index) => placed(`src:${index}`));
+    const events = Array.from({ length: 135 }, (_, index) => placed(`src:${index}`));
     const chosen = pickIllustrations(events, []);
-    expect(new Set(chosen.values()).size).toBe(35);
+    expect(new Set(chosen.values()).size).toBe(135);
     expect([...chosen.values()].every((key) => key.startsWith("fair/"))).toBe(true);
   });
 
@@ -43,10 +43,10 @@ describe("pickIllustrations", () => {
 
   it("avoids the images already used nearby, and ignores those far away or of another type", () => {
     const nearby: IllustratedEvent[] = illustrationsOf("fair")
-      .slice(0, 34)
+      .slice(0, 134)
       .map((illustration, index) => ({ ...placed(`old:${index}`), illustration }));
     const [only] = pickIllustrations([placed("src:new")], nearby).values();
-    expect(only).toBe("fair/fiere-05");
+    expect(only).toBe("fair/fiere-55");
 
     const farAway = nearby.map((event) => ({ ...event, ...RIMINI }));
     const otherType = nearby.map((event) => ({ ...event, category: "music" as const }));
@@ -94,7 +94,7 @@ describe("IllustrationAssigner", () => {
   });
 
   it("lets an image used by an event that is over be used again", async () => {
-    const used = illustrationsOf("fair").slice(0, 34);
+    const used = illustrationsOf("fair").slice(0, 134);
     const over = used.map((illustration, index) => row(`other:${index}`, illustration, { source: "other", lastDay: "2026-12-01" }));
     const table = new MemoryIllustrations([...over, row("src:new", null)]);
     await new IllustrationAssigner(table, () => "2027-01-01").assignMissing("src");

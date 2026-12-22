@@ -8,6 +8,8 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 |---|---|
 | Eventi delle fonti, e quelli approvati delle persone | D1, tabella `event` |
 | Eventi scritti dalle persone, con lo stato della revisione | D1, tabella `event_submission` |
+| Se un evento è per adulti | D1, tabella `event`, colonna `adults_only` |
+| Data di nascita, solo di chi ha aperto un evento per adulti | D1, tabella `user`, colonna `birth_date` |
 | Eventi salvati e promemoria | D1, tabelle `saved_event` e `reminder` |
 | Esito degli import di ogni notte (30 giorni) | D1, tabella `import_run` |
 | Aperture, salvataggi e clic per fonte e giorno (13 mesi) | D1, tabella `source_engagement` |
@@ -17,7 +19,6 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Lavori da fare a mano, con la scadenza | D1, tabella `manual_task` |
 | Pagine delle licenze salvate come prova | R2 `whats-around-me-sources`, `licences/<pagina>/<giorno>.html` |
 | Immagini illustrative mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
-| Immagini illustrative originali | R2 `whats-around-me-sources`, `event-images-originals/` |
 | Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures` |
 | Pagine dei Comuni già lette dagli importatori | KV `whats-around-me-event-pages` |
 | Quali fonti si importano, e quali sono in attesa (`ON_HOLD`) | repository `whats-around-me-data`, `src/sources.ts` |

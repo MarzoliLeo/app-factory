@@ -30,6 +30,8 @@ export const user = sqliteTable("user", {
   image: text("image"),
   /** Two-step verification on (see twoFactor): signing in with the password also asks for a code from an app. */
   twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).default(false),
+  /** YYYY-MM-DD, given the first time they open an event for adults; null until then (services/auth/age-check.ts). */
+  birthDate: text("birth_date"),
   ...timestamps,
 });
 
@@ -189,6 +191,8 @@ export const event = sqliteTable(
     admission: text("admission", { mode: "json" }).$type<Admission | null>(),
     /** Who published it, for the events that come from people and not from a source (event_submission). */
     organiser: text("organiser", { mode: "json" }).$type<EventOrganiser | null>(),
+    /** For adults only: who may not see it gets it without details (models/adults-only.ts). */
+    adultsOnly: integer("adults_only", { mode: "boolean" }).notNull().default(false),
     url: text("url").notNull(),
     translations: text("translations", { mode: "json" }).$type<Partial<Record<TranslationLanguage, TranslatedTexts>>>().notNull(),
     /** SHA-256 of the event as imported: the next import rewrites the row only if this changes. */

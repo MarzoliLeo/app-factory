@@ -44,10 +44,10 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   return (
     <article className={`event-card row-span-2 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-3 ${past ? "opacity-70" : ""}`} style={{ "--index": index } as React.CSSProperties}>
       <div>
-        <EventCover image={event.image} sign={<DateSign day={saved.day} />} />
+        <EventCover event={event} sign={<DateSign day={saved.day} />} />
         <div className={`grid min-h-16 content-start gap-1 ${besideSign}`}>
           <h2 className="text-lg leading-snug font-bold tracking-tight text-pretty">{event.title}</h2>
-          <p className="text-sm leading-snug text-muted">{place || t.category[event.category]}</p>
+          <p className="text-sm leading-snug text-muted">{place || t.category[event.category]}{event.adultsOnly && `, ${t.adults.mark}`}</p>
           {event.openingHours && <p className="text-sm text-muted">{event.openingHours}</p>}
           {gaps.length > 0 && !past && <p className="text-sm leading-snug text-muted">{t.notStated(formatList(gaps, locale))}</p>}
           {saved.reminder && reminderDay(saved.day, firstSendDay) !== null && (

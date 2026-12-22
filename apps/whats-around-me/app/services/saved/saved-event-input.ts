@@ -42,6 +42,7 @@ const eventSchema = z.object({
   admission: z.object({ kind: z.enum(ADMISSION_KINDS), prices: text(500).nullable() }).nullable().optional(),
   source: z.object({ provider: text(50), url: webUrl }),
   organiser: z.object({ name: text(100).min(1), link: webUrl.nullable(), poster: z.boolean() }).nullable().optional(),
+  adultsOnly: z.boolean().optional(),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 });

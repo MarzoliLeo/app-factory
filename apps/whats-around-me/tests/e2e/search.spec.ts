@@ -36,8 +36,7 @@ test("the dates beside the heading open the events per day, and a day shows only
   const panel = page.getByRole("dialog", { name: "Events by day" });
   await expect(panel).toBeHidden();
   const datesButton = page.getByRole("button", { name: /^Events by day/ });
-  await datesButton.click();
-  await expect(panel).toBeVisible();
+  await tapUntil(datesButton, panel);
 
   const days = panel.getByRole("button", { name: /: \d+ events?$/ });
   await expect(days).toHaveCount(7);

@@ -5,6 +5,7 @@ import type { EventListing } from "../../../models/event-listing";
 import { useMessages } from "../../../hooks/use-messages";
 import { useReportEngagement } from "../../../hooks/use-report-engagement";
 import { ArrowLeftIcon } from "../../icons";
+import { AgeGate } from "../age-gate/age-gate";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "../event-card/date-sign";
 import { EventActions } from "../event-card/event-actions";
@@ -38,7 +39,8 @@ export function EventDetails({ event, saved, onClose }: Props) {
     <Modal.Backdrop isOpen={event !== null} onOpenChange={(open) => !open && onClose()}>
       <Modal.Container placement="bottom" className="p-0 sm:w-full sm:p-8">
         <Modal.Dialog className="event-details h-full max-w-none gap-0 overflow-hidden rounded-none bg-background p-0 sm:my-auto sm:h-auto sm:max-w-xl sm:rounded-3xl">
-          {shown && <Details key={shown.id} event={shown} saved={saved} onClose={onClose} />}
+          {shown &&
+            (shown.ageGate ? <AgeGate event={shown} gate={shown.ageGate} onClose={onClose} /> : <Details key={shown.id} event={shown} saved={saved} onClose={onClose} />)}
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>
@@ -66,7 +68,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           <div className="flex items-center gap-3.5">
             {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
             <div className="grid min-w-0 gap-0.5">
-              <span className="text-[0.9375rem] font-semibold text-accent-soft-foreground">{t.category[event.category]}</span>
+              <span className="text-[0.9375rem] font-semibold text-accent-soft-foreground">{[t.category[event.category], event.adultsOnly && t.adults.mark].filter(Boolean).join(", ")}</span>
               <Modal.Heading className="text-[1.4375rem] leading-tight font-extrabold tracking-tight text-balance">{event.title}</Modal.Heading>
             </div>
           </div>

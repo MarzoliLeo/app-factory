@@ -1,6 +1,6 @@
 import type { EventListing } from "../../models/event-listing";
 import { useMessages } from "../../hooks/use-messages";
-import { EventPhoto } from "../events/event-card/event-photo";
+import { VeiledPhoto } from "../events/age-gate/veiled-photo";
 
 type Props = {
   /** The group's events, nearest first: the first one's picture is shown. */
@@ -39,7 +39,7 @@ export function EventGroupPin({ events, samePlace, selected, onOpen }: Props) {
             <span key={place} className={`absolute inset-0 rounded-full border border-border-strong bg-surface shadow-sm ${place}`} />
           ))}
         <span className="relative grid size-full place-items-center rounded-full border-[3px] border-surface bg-surface shadow-md transition-colors group-data-[selected=true]:border-accent">
-          <EventPhoto image={first.image} className="size-full rounded-full" />
+          <VeiledPhoto event={first} className="size-full rounded-full" markClass="text-xs" />
         </span>
         <span className="absolute -top-1.5 -right-3 grid h-5.5 min-w-5.5 place-items-center rounded-full border-2 border-surface bg-accent px-1 text-xs leading-none font-extrabold text-accent-foreground tabular-nums shadow-sm">
           {events.length}

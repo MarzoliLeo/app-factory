@@ -24,7 +24,7 @@ class MemoryEvents {
       const id = `${source}:${sourceId}`;
       const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
       const illustration = this.rows.get(id)?.illustration ?? null;
-      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, duplicateOf, illustration });
+      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, duplicateOf, illustration, adultsOnly: false });
       this.writes++;
     }
   }

@@ -26,7 +26,7 @@ export class SubmissionPublisher {
 
   async publish(submission: Submission): Promise<void> {
     const { imported, organiser } = toEvent(submission, this.origin);
-    await this.events.write(ORGANISER_SOURCE, [{ imported, organiser, contentHash: await fingerprint(imported) }]);
+    await this.events.write(ORGANISER_SOURCE, [{ imported, organiser, adultsOnly: submission.details.adultsOnly, contentHash: await fingerprint(imported) }]);
     await this.duplicates.hideAround([imported]);
     await this.illustrations.assignMissing(ORGANISER_SOURCE);
     await this.log({ received: 1, added: 1, removed: 0 });

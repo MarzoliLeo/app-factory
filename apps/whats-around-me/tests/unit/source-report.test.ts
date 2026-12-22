@@ -44,7 +44,7 @@ function database() {
 
 function report(sqlite = database()) {
   const db = memoryDatabase(sqlite);
-  return new SourceReporter(new SourceFactsRepository(db), new CoverageHistoryRepository(db), new SourceBenchmark(), TOWNS, () => NOW).report();
+  return new SourceReporter(new SourceFactsRepository(db), new SourceBenchmark(), TOWNS, () => NOW).report();
 }
 
 describe("CoverageRecorder", () => {
@@ -91,21 +91,6 @@ describe("SourceReporter", () => {
 
   it("keeps the events of the day before when an import fails", async () => {
     expect((await report()).areas[0]!.trend).toEqual([{ day: "2026-12-20", value: 15 }, { day: "2026-12-21", value: 17 }]);
-  });
-
-  it("shows the saved days, then how it is now in place of this morning", async () => {
-    const sqlite = database();
-    sqlite.exec("INSERT INTO area_coverage VALUES ('emilia-romagna', '2026-12-21', 1, 1), ('emilia-romagna', '2026-12-22', 1, 1), ('ticino', '2026-12-21', 0, 0)");
-    expect((await report(sqlite)).areas[0]!.history).toEqual([{ day: "2026-12-21", value: 1 }, { day: "2026-12-22", value: 2 }]);
-  });
-
-  it("spaces a long history out, always ending with today", async () => {
-    const sqlite = database();
-    const insert = sqlite.prepare("INSERT INTO area_coverage VALUES ('emilia-romagna', ?, 1, 1)");
-    for (let ago = 1; ago <= 100; ago += 1) insert.run(new Date(NOW.getTime() - ago * 86_400_000).toISOString().slice(0, 10));
-    const { history } = (await report(sqlite)).areas[0]!;
-    expect(history).toHaveLength(51);
-    expect(history.slice(-2)).toEqual([{ day: "2026-12-20", value: 1 }, { day: "2026-12-22", value: 2 }]);
   });
 
   it("counts the sites to contact and lists the work by hand", async () => {

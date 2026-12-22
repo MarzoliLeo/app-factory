@@ -44,6 +44,7 @@ const formSchema = z.object({
   contact: line(200).pipe(z.email()),
   /** Digits, spaces and the usual signs: "+41 79 123 45 67", "(02) 1234-567". */
   phone: line(30).pipe(z.union([z.literal(""), z.string().regex(/^\+?[\d\s()./-]{6,}$/)])),
+  adultsOnly: z.enum(["", "on"]),
   rights: z.literal("on"),
 });
 type FormField = keyof z.infer<typeof formSchema>;
@@ -57,6 +58,7 @@ const SHOWN_AT: Partial<Record<FormField, SubmissionField>> = {
   endTime: "firstDay",
   admission: "description",
   prices: "description",
+  adultsOnly: "description",
 };
 
 /** Reads the form. `today` is the author's: an event can start before today only when it is still running. */
@@ -77,7 +79,7 @@ export function parseSubmission(form: FormData, today: string): ParsedSubmission
   }
   if (!parsed.success || Object.keys(errors).length > 0) return { ok: false, errors };
 
-  const { rights: _rights, admission, prices, ...values } = parsed.data;
+  const { rights: _rights, admission, prices, adultsOnly, ...values } = parsed.data;
   return {
     ok: true,
     details: {
@@ -91,6 +93,7 @@ export function parseSubmission(form: FormData, today: string): ParsedSubmission
       admission: admission === "" ? null : { kind: admission, prices: admission === "paid" ? orNull(prices) : null },
       link: orNull(values.link),
       phone: orNull(values.phone),
+      adultsOnly: adultsOnly === "on",
     },
   };
 }

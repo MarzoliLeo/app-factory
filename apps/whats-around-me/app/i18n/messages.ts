@@ -1,4 +1,5 @@
 import type { EventCategory, SuggestedCompany } from "../models/event";
+import type { AgeGate } from "../models/adults-only";
 import { organiserEn, organiserIt } from "./organiser-messages";
 
 export const LOCALES = ["en", "it"] as const;
@@ -222,8 +223,24 @@ const it = {
     none: "Nessun evento intorno a questo luogo nei giorni scelti.",
     groupLabel: (n: number) => `${n} eventi vicini: avvicina la mappa`,
     samePlace: (n: number) => `${n} eventi nello stesso posto`,
+    sameSpot: (n: number) => `${n} eventi in questo punto`,
+    townOnly: (n: number, all: number) =>
+      `${n === all ? "Di questi eventi" : n === 1 ? "Di un evento" : `Di ${n} eventi`} sappiamo solo il paese: li mostriamo in centro, ma il luogo esatto può essere altrove.`,
     startingView: "Torna alla vista iniziale",
     allDetails: "Tocca per vedere tutti i dettagli",
+  },
+  adults: {
+    mark: "18+",
+    title: "Evento per maggiorenni",
+    why: {
+      "sign-in": "Per vederlo serve un account, e devi avere almeno 18 anni.",
+      "birth-date": "Per vederlo devi avere almeno 18 anni. Dicci quando sei nato.",
+      minor: "Lo può vedere solo chi ha almeno 18 anni.",
+    } satisfies Record<AgeGate, string>,
+    birthDate: "Data di nascita",
+    birthDateHint: "La chiediamo una volta sola, solo per questo, e poi non si può cambiare.",
+    birthDateInvalid: "Scrivi la tua data di nascita.",
+    confirm: "Conferma",
   },
   organiser: organiserIt,
   sourceFrom: "Informazioni rielaborate da",
@@ -468,8 +485,24 @@ const en: Messages = {
     none: "No events around this place on the chosen days.",
     groupLabel: (n: number) => `${n} events close together: zoom in`,
     samePlace: (n: number) => `${n} events at the same place`,
+    sameSpot: (n) => `${n} events at this spot`,
+    townOnly: (n, all) =>
+      `${n === all ? "For these events" : n === 1 ? "For one event" : `For ${n} events`} we only know the town: they are shown at its centre, but the exact place may be elsewhere.`,
     startingView: "Back to the starting view",
     allDetails: "Tap to see all the details",
+  },
+  adults: {
+    mark: "18+",
+    title: "Event for adults",
+    why: {
+      "sign-in": "To see it you need an account, and you must be at least 18.",
+      "birth-date": "To see it you must be at least 18. Tell us when you were born.",
+      minor: "Only people aged 18 or over can see it.",
+    },
+    birthDate: "Date of birth",
+    birthDateHint: "We ask it once, only for this, and it can't be changed later.",
+    birthDateInvalid: "Enter your date of birth.",
+    confirm: "Confirm",
   },
   organiser: organiserEn,
   sourceFrom: "Information adapted from",
