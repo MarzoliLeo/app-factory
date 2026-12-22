@@ -128,7 +128,6 @@ export const savedEvent = sqliteTable(
     /** The day the user plans to go, YYYY-MM-DD. */
     day: text("day").notNull(),
     event: text("event", { mode: "json" }).$type<Event>().notNull(),
-    createdAt: timestamps.createdAt,
   },
   (table) => [primaryKey({ columns: [table.userId, table.eventId] })],
 );
@@ -193,8 +192,6 @@ export const event = sqliteTable(
     translations: text("translations", { mode: "json" }).$type<Partial<Record<TranslationLanguage, TranslatedTexts>>>().notNull(),
     /** SHA-256 of the event as imported: the next import rewrites the row only if this changes. */
     contentHash: text("content_hash").notNull(),
-    /** When the row was last written (added or changed). */
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
     /**
      * Another source publishes the same event, better: the search shows only that one (see duplicate-finder.ts).
      * When that one is deleted this goes back to null by itself, and the event is shown again.
@@ -299,8 +296,6 @@ export const sourceLicence = sqliteTable("source_licence", {
   obligations: text("obligations").notNull(),
   /** active: its data are in the app; not_used: read, not imported. */
   status: text("status", { enum: ["active", "not_used"] }).notNull(),
-  /** YYYY-MM-DD: when this row was last checked against the proofs. */
-  checkedOn: text("checked_on").notNull(),
 });
 
 /**
@@ -312,7 +307,8 @@ export const sourceLicence = sqliteTable("source_licence", {
 export const licenceProof = sqliteTable(
   "licence_proof",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** "licences/<page>/<day>.html" in the R2 bucket. */
+    fileKey: text("file_key").primaryKey(),
     licenceId: text("licence_id")
       .notNull()
       .references(() => sourceLicence.id),
@@ -322,8 +318,6 @@ export const licenceProof = sqliteTable(
     url: text("url").notNull(),
     /** The words we rely on, as the page writes them. */
     words: text("words").notNull(),
-    /** "licences/<page>/<day>.html" in the R2 bucket. */
-    fileKey: text("file_key").notNull().unique(),
     sha256: text("sha256").notNull(),
   },
   (table) => [index("licence_proof_licence_id_idx").on(table.licenceId, table.savedAt)],

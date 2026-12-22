@@ -153,7 +153,7 @@ describe("publishing an event", () => {
 
   it("is shown instead of the same event from a source, which comes back when it is deleted", async () => {
     const imported = { sourceId: "1", groupId: null, title: party.title, description: "Dal sito", category: "celebration", firstDay: party.firstDay, lastDay: party.lastDay, days: [], openingHours: null, venueName: null, address: null, latitude: 44.84, longitude: 11.62, edition: null, suggestedCompany: [], image: { url: "https://x.example/a.jpg", width: null, height: null, credit: null, licence: null, licenceUrl: null }, url: "https://x.example/1", translations: {} } as const;
-    await app.events.write("town", [{ imported: { ...imported, days: [], suggestedCompany: [] }, contentHash: "x" }], new Date());
+    await app.events.write("town", [{ imported: { ...imported, days: [], suggestedCompany: [] }, contentHash: "x" }]);
     await send({}, "anna");
     await app.approveFirst();
     const [{ id }] = await app.submissions.list("anna");

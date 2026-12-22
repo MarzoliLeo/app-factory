@@ -43,7 +43,7 @@ export class EventImportService {
     const changes = await compare(source, events, stored);
     const suspicious = stored.size >= EventImportService.MIN_EVENTS_FOR_DROP_CHECK && events.length < stored.size / 2;
 
-    await this.events.write(source, [...changes.added, ...changes.updated], startedAt);
+    await this.events.write(source, [...changes.added, ...changes.updated]);
     if (!suspicious) await this.events.remove(changes.gone);
     if (changes.added.length + changes.updated.length > 0) await this.duplicates.hideAround(events);
     // Every run, not only with changes: it also gives an image to the events stored before the images existed.

@@ -407,7 +407,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.
 - **Tempi**: approvazioni ed eliminazioni si vedono nella ricerca entro un minuto (`EventDataVersion`).
 - **Revisori**: gli account elencati nel segreto `REVIEWER_EMAILS` (separati da virgole). Senza segreto, nessuno.
-  Oggi solo Leo. Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
+  Oggi solo l'account dell'app (whatsaroundme.app, dal 2026-12-22). Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
   sul server, sia per la pagina sia per ogni azione (`pages/review.tsx`), e lo verifica `tests/e2e/publish-event.spec.ts`.
 - **Email**: a chi pubblica quando l'evento è online, da correggere o tolto. Ai revisori **subito** quando arriva un evento,
   se è l'unico dell'ultima mezz'ora; gli altri di una mezz'ora affollata finiscono nel riassunto dell'ora. Così nessuno

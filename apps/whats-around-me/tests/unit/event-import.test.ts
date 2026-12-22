@@ -18,13 +18,13 @@ class MemoryEvents {
     const rows = [...this.rows.values()].filter((row) => row.source === source);
     return new Map(rows.map((row) => [row.id, row.contentHash]));
   }
-  async write(source: string, events: EventToWrite[], now: Date) {
+  async write(source: string, events: EventToWrite[]) {
     for (const { imported, contentHash } of events) {
       const { sourceId, ...fields } = imported;
       const id = `${source}:${sourceId}`;
       const duplicateOf = this.rows.get(id)?.duplicateOf ?? null;
       const illustration = this.rows.get(id)?.illustration ?? null;
-      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, updatedAt: now, duplicateOf, illustration });
+      this.rows.set(id, { id, source, ...fields, admission: fields.admission ?? null, organiser: null, contentHash, duplicateOf, illustration });
       this.writes++;
     }
   }
@@ -176,7 +176,6 @@ describe("StoredEventProvider", () => {
         event("far-2", { groupId: "g", latitude: 44.3, longitude: 12.4 }),
         event("bologna", { latitude: 44.49, longitude: 11.34 }),
       ] satisfies ImportedEvent[]).map((imported) => ({ imported, contentHash: "x" })),
-      new Date(),
     );
     const found = await new StoredEventProvider(events as unknown as StoredEventRepository).search(query);
     expect(found.map((e) => [e.id, e.title])).toEqual([["test-source:near-1", "Christmas"]]);

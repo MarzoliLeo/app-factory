@@ -66,3 +66,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Modulo evento unico: foto o locandina obbligatoria (verticale = locandina), descrizione obbligatoria, "Extra" al posto di "Altro", calendario con orari che parte da più giorni, luogo cercato da solo, "Punto di ritrovo", telefono facoltativo.
 - 2026-12-22 — Ai revisori un'email appena arriva un evento (una ogni mezz'ora al massimo, poi il riassunto dell'ora).
 - 2026-12-22 — Licenze e prove su Cloudflare: tabelle D1 `source_licence` e `licence_proof`, pagine su R2 `licences/`; `pnpm licences`.
+- 2026-12-22 — Database ripulito: tolte le colonne mai lette (`event.updated_at`, `saved_event.created_at`, `source_licence.checked_on`); in `licence_proof` la chiave è `file_key`. Revisore: solo l'account dell'app.

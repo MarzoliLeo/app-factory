@@ -37,9 +37,9 @@ export class StoredEventRepository {
   }
 
   /** Inserts new events and rewrites changed ones. */
-  async write(source: string, events: EventToWrite[], now: Date): Promise<void> {
+  async write(source: string, events: EventToWrite[]): Promise<void> {
     const statements = events.map((toWrite) => {
-      const row = toRow(source, toWrite, now);
+      const row = toRow(source, toWrite);
       const { id: _id, ...changes } = row;
       return this.db.insert(event).values(row).onConflictDoUpdate({ target: event.id, set: changes });
     });
@@ -153,10 +153,10 @@ export function storedEventId(source: string, sourceId: string): string {
   return `${source}:${sourceId}`;
 }
 
-function toRow(source: string, { imported, contentHash, organiser }: EventToWrite, now: Date): typeof event.$inferInsert {
+function toRow(source: string, { imported, contentHash, organiser }: EventToWrite): typeof event.$inferInsert {
   const { sourceId, ...fields } = imported;
   // Importers on contract 1.0 leave admission out: null, so a rewrite clears an old value instead of keeping it.
-  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, organiser: organiser ?? null, contentHash, updatedAt: now };
+  return { id: storedEventId(source, sourceId), source, ...fields, admission: fields.admission ?? null, organiser: organiser ?? null, contentHash };
 }
 
 function chunks<T>(items: T[]): T[][] {

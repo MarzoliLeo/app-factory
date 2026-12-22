@@ -113,6 +113,13 @@
       "when": 1797898478100,
       "tag": "0015_source_licences",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797924145578,
+      "tag": "0016_drop_unused_columns",
+      "breakpoints": true
     }
   ]
 }

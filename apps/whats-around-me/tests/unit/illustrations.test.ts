@@ -129,7 +129,7 @@ describe("the pictures people see", () => {
     const sqlite = migratedSqlite();
     const db = memoryDatabase(sqlite);
     const events = new StoredEventRepository(db);
-    await events.write("src", [{ imported, contentHash: "h" }], new Date());
+    await events.write("src", [{ imported, contentHash: "h" }]);
     await new IllustrationAssigner(events, () => "2027-01-01").assignMissing("src");
 
     const [found] = await new StoredEventProvider(events).search({ location: { name: "Bologna", ...BOLOGNA }, radiusKm: 5, fromDay: "2027-01-05", toDay: "2027-01-05", language: "it" });
