@@ -282,3 +282,49 @@ export const manualTask = sqliteTable("manual_task", {
   /** YYYY-MM-DD; null when there is nothing left to do. */
   nextDueOn: text("next_due_on"),
 });
+
+/**
+ * What each source lets us do with its data: one row per licence (the 35 Comuni on Municipium share one). It is the
+ * place to look before using a source, and what an agent or a scheduled check reads. The app itself never reads it:
+ * `pnpm licences` lists it. Changed only with a migration, after Leo's yes.
+ */
+export const sourceLicence = sqliteTable("source_licence", {
+  /** "municipium", "eventfrog"…: the name the proofs refer to. */
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  licence: text("licence").notNull(),
+  /** yes: written in the licence; unclear: not forbidden but not written either (Leo decided to use it anyway). */
+  commercialUse: text("commercial_use", { enum: ["yes", "unclear"] }).notNull(),
+  /** What we must do in return: credit, no photos, same licence… */
+  obligations: text("obligations").notNull(),
+  /** active: its data are in the app; not_used: read, not imported. */
+  status: text("status", { enum: ["active", "not_used"] }).notNull(),
+  /** YYYY-MM-DD: when this row was last checked against the proofs. */
+  checkedOn: text("checked_on").notNull(),
+});
+
+/**
+ * The proof of each licence: the page as a program saved it on a given day, kept in R2 (`whats-around-me-sources`, key
+ * in `fileKey`) with its SHA-256, so that a changed file would no longer match. Rows and files are never changed nor
+ * deleted, not even when a source is dropped: they cover the time we used it. Written by `pnpm save:licences` in the
+ * whats-around-me-data repository.
+ */
+export const licenceProof = sqliteTable(
+  "licence_proof",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    licenceId: text("licence_id")
+      .notNull()
+      .references(() => sourceLicence.id),
+    /** The page's own name: "municipium-forli", "eventfrog-api-offer"… */
+    page: text("page").notNull(),
+    savedAt: integer("saved_at", { mode: "timestamp_ms" }).notNull(),
+    url: text("url").notNull(),
+    /** The words we rely on, as the page writes them. */
+    words: text("words").notNull(),
+    /** "licences/<page>/<day>.html" in the R2 bucket. */
+    fileKey: text("file_key").notNull().unique(),
+    sha256: text("sha256").notNull(),
+  },
+  (table) => [index("licence_proof_licence_id_idx").on(table.licenceId, table.savedAt)],
+);

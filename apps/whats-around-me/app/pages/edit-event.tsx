@@ -7,7 +7,7 @@ import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { dayIn } from "../models/time-zone";
 import { requireUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions } from "../services/container";
+import { createAuthService, createEventSubmissions, createReviewers, createSubmissionNotifier, createSubmissionRepository } from "../services/container";
 import { problemOf, readDraft } from "../services/submissions/submission-request";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -26,11 +26,15 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const draft = await readDraft(request, dayIn(new Date(), visitorTimeZone(cloudflare, request)), await localeFromRequest(request));
   if ("errors" in draft) return draft;
   const result = await createEventSubmissions(cloudflare.env).change(user.id, params.id, draft);
+  if (result === "sent") {
+    const { env, ctx } = cloudflare;
+    createSubmissionNotifier(env, ctx).arrived(draft.details.title, createReviewers(env).emails, createSubmissionRepository(env), new Date());
+  }
   if (result === "notFound") throw data(null, { status: 404 });
   return problemOf(result) ?? redirect("/my-events?sent=1");
 }
 
 export default function EditEventPage({ loaderData: { submission }, actionData }: Route.ComponentProps) {
   const t = useMessages().organiser;
-  return <SubmissionForm title={t.editTitle} submission={submission} known={submission.details} problem={actionData} />;
+  return <SubmissionForm title={t.editTitle} submission={submission} known={{ ...submission.details, phone: submission.details.phone ?? "" }} problem={actionData} />;
 }

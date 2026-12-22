@@ -58,7 +58,7 @@ test("the Events tab brings back the last search after visiting Map and Saved", 
     const url = new URL(request.url());
     if (url.searchParams.get("q") === "Cesena" && url.searchParams.get("_routes") !== "root") searchedAgain = true;
   });
-  await tabs.getByRole("link", { name: "Events" }).click();
+  await tabs.getByRole("link", { name: "Events", exact: true }).click();
   await expect(page).toHaveURL(/\/\?q=Cesena$/);
   await expect(page.getByRole("heading", { name: /near Cesena/i })).toBeVisible();
   expect(searchedAgain).toBe(false);

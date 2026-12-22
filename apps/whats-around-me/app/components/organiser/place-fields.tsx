@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Button, Spinner } from "@heroui/react";
+import { useEffect, useState } from "react";
+import { Spinner } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
@@ -13,8 +13,9 @@ type Props = { sent: SubmissionDetails | null; error: string | null };
 type Point = Pick<AddressMatch, "latitude" | "longitude" | "streetOnly">;
 
 /**
- * Where the event is. People type a venue or an address, press Find and choose the right one: its position is what puts
- * the event on the map, so changing the text afterwards asks to find it again.
+ * Where the event is. People type a venue or an address; the search starts by itself when they leave the field or press
+ * Enter, and a single answer is taken at once (otherwise they choose). Its position is what puts the event on the map,
+ * so changing the text afterwards searches again. Not while typing: Nominatim's policy forbids suggestions as you type.
  */
 export function PlaceFields({ sent, error }: Props) {
   const t = useMessages().organiser;
@@ -30,10 +31,16 @@ export function PlaceFields({ sent, error }: Props) {
 
   function find() {
     const text = address.trim();
-    if (text === "") return;
+    if (text === "" || point || asked === address) return;
     setAsked(address);
     finder.load(`/find-address?q=${encodeURIComponent(text)}`);
   }
+
+  // One place found: nothing to choose.
+  const only = answer?.status === "found" && answer.places.length === 1 ? answer.places[0] : null;
+  useEffect(() => {
+    if (only) choose(only);
+  }, [only]);
 
   function choose(match: AddressMatch) {
     setPoint(match);
@@ -55,6 +62,7 @@ export function PlaceFields({ sent, error }: Props) {
           setAddress(text);
           setPoint(null);
         }}
+        onBlur={find}
         onKeyDown={(event) => {
           // Enter looks for the place instead of sending the whole form.
           if (event.key !== "Enter") return;
@@ -63,14 +71,7 @@ export function PlaceFields({ sent, error }: Props) {
         }}
         error={point || answer || finding ? null : error}
         icon={<PinIcon className="size-4" />}
-        suffix={
-          !point && (
-            <Button size="sm" variant="secondary" onPress={find} isPending={finding} isDisabled={address.trim() === ""}>
-              {finding && <Spinner color="current" size="sm" />}
-              {t.find}
-            </Button>
-          )
-        }
+        suffix={finding && <Spinner size="sm" aria-label={t.searching} className="me-2" />}
       />
       {point && (
         <>
@@ -95,7 +96,7 @@ export function PlaceFields({ sent, error }: Props) {
         </>
       )}
 
-      {answer?.status === "found" && answer.places.length > 0 && (
+      {answer?.status === "found" && answer.places.length > 1 && (
         <div className="animate-fade-in grid gap-1.5" role="group" aria-label={t.choosePlace}>
           <p className="text-sm font-medium">{t.choosePlace}</p>
           <ul className="overflow-hidden rounded-card border border-border">
@@ -119,7 +120,7 @@ export function PlaceFields({ sent, error }: Props) {
         </p>
       )}
 
-      <TextField name="venueName" label={t.venueName} value={venueName} onChange={setVenueName} maxLength={150} />
+      <TextField name="venueName" label={t.venueName} hint={t.venueNameHint} value={venueName} onChange={setVenueName} maxLength={150} />
     </div>
   );
 }

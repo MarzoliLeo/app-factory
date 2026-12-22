@@ -46,6 +46,10 @@ export function takenOfflineEmail({ email, locale, details }: ReviewedSubmission
   };
 }
 
+export function arrivedEmail(to: string, title: string, siteUrl: string): Email {
+  return { to, subject: `Nuovo evento da approvare: ${title}`, text: `Ciao,\n\nè appena arrivato "${title}" da approvare su What's around me?.\n\n${siteUrl}/review` };
+}
+
 export function waitingEmail(to: string, arrived: number, siteUrl: string): Email {
   const count = arrived === 1 ? "1 nuovo evento" : `${arrived} nuovi eventi`;
   return { to, subject: `${count} da approvare`, text: `Ciao,\n\nnell'ultima ora: ${count} da approvare su What's around me?.\n\n${siteUrl}/review` };

@@ -2,13 +2,13 @@ import { z } from "zod";
 
 import { addDays, isDay, MAX_RANGE_DAYS } from "../../models/day-range";
 import { EVENT_CATEGORIES } from "../../models/event";
-import type { SubmissionDetails } from "../../models/event-submission";
+import type { DraftDetails } from "../../models/event-submission";
 
 /** The fields that can be wrong; each has its own message (i18n: organiser.errors). */
-export type SubmissionField = "title" | "description" | "category" | "firstDay" | "lastDay" | "address" | "link" | "organiserName" | "contact" | "rights";
+export type SubmissionField = "title" | "description" | "category" | "firstDay" | "lastDay" | "address" | "link" | "organiserName" | "contact" | "phone" | "rights";
 export type SubmissionErrors = Partial<Record<SubmissionField, true>>;
 
-export type ParsedSubmission = { ok: true; details: SubmissionDetails } | { ok: false; errors: SubmissionErrors };
+export type ParsedSubmission = { ok: true; details: DraftDetails } | { ok: false; errors: SubmissionErrors };
 
 /** One line: a title with line breaks would also break the subject of the emails. */
 const line = (max: number, min = 0) =>
@@ -41,7 +41,9 @@ const formSchema = z.object({
   prices: line(200),
   link,
   organiserName: line(100, 2),
-  contact: line(200, 5),
+  contact: line(200).pipe(z.email()),
+  /** Digits, spaces and the usual signs: "+41 79 123 45 67", "(02) 1234-567". */
+  phone: line(30).pipe(z.union([z.literal(""), z.string().regex(/^\+?[\d\s()./-]{6,}$/)])),
   rights: z.literal("on"),
 });
 type FormField = keyof z.infer<typeof formSchema>;
@@ -57,20 +59,16 @@ const SHOWN_AT: Partial<Record<FormField, SubmissionField>> = {
   prices: "description",
 };
 
-/**
- * Reads the form. `today` is the author's: an event can start before today only when it is still running.
- * An event made from scratch has no poster to explain it, so its description is required.
- */
+/** Reads the form. `today` is the author's: an event can start before today only when it is still running. */
 export function parseSubmission(form: FormData, today: string): ParsedSubmission {
   const fields = Object.fromEntries(Object.keys(formSchema.shape).map((name) => [name, String(form.get(name) ?? "")])) as Record<FormField, string>;
-  const poster = form.get("poster") === "1";
   const parsed = formSchema.safeParse(fields);
   const errors: SubmissionErrors = {};
   for (const issue of parsed.error?.issues ?? []) {
     const field = issue.path[0] as FormField;
     errors[SHOWN_AT[field] ?? (field as SubmissionField)] = true;
   }
-  if (!poster && fields.description.trim() === "") errors.description = true;
+  if (fields.description.trim() === "") errors.description = true;
   const firstDay = fields.firstDay;
   const lastDay = fields.lastDay || firstDay;
   if (isDay(firstDay) && isDay(lastDay)) {
@@ -92,7 +90,7 @@ export function parseSubmission(form: FormData, today: string): ParsedSubmission
       venueName: orNull(values.venueName),
       admission: admission === "" ? null : { kind: admission, prices: admission === "paid" ? orNull(prices) : null },
       link: orNull(values.link),
-      poster,
+      phone: orNull(values.phone),
     },
   };
 }

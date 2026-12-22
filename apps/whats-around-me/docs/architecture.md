@@ -138,7 +138,7 @@ app/                        codice dell'app (React)
 ├── entry.server.tsx        come il server trasforma React in HTML, nella versione adatta a Cloudflare
 └── env.d.ts                tipi dei segreti
 server/                     IL SERVER CLOUDFLARE
-├── worker.ts               richieste → React Router; ogni ora → promemoria e avvisi ai revisori; ogni mattina → pulizia del database
+├── worker.ts               richieste → React Router; ogni ora → promemoria e riassunto ai revisori; ogni mattina → pulizia del database
 ├── event-import-entrypoint.ts  EventImport: gli importatori salvano gli eventi qui (service binding)
 └── cloudflare-context.ts   chiave tipizzata con cui le pagine leggono `env`
 tests/                      TEST, separati dall'app
@@ -389,8 +389,10 @@ Salvati, dà 404.
 ## Eventi pubblicati dalle persone
 
 Chi ha un account pubblica un evento dalla scheda **I miei eventi**, tra Mappa e Salvati.
-Il modulo ha due partenze: **Ho la locandina** (immagine, titolo, tipo, giorno, luogo; il resto è facoltativo) e
-**Parto da zero** (foto facoltativa, descrizione obbligatoria). Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
+Il modulo è uno solo (Leo, 2026-12-22): foto o locandina, titolo, tipo, quando, dove e descrizione sono obbligatori;
+ingresso, link, punto di ritrovo e telefono no. Un'immagine verticale vale come locandina e l'evento aperto la mostra
+intera; una orizzontale è una foto. **Quando**: un calendario con gli orari sotto, che parte da un intervallo di giorni
+perché quasi ogni evento dura più di un giorno. Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
 
 ```
 modulo ──► event_submission (pending) ──► /review ──► approvato: copia in event ("organiser:<id>") ──► ricerca, mappa, Salvati
@@ -405,16 +407,19 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.
 - **Tempi**: approvazioni ed eliminazioni si vedono nella ricerca entro un minuto (`EventDataVersion`).
 - **Revisori**: gli account elencati nel segreto `REVIEWER_EMAILS` (separati da virgole). Senza segreto, nessuno.
-  Oggi solo Leo. Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
+  Oggi Leo e l'account dell'app. Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
   sul server, sia per la pagina sia per ogni azione (`pages/review.tsx`), e lo verifica `tests/e2e/publish-event.spec.ts`.
-- **Email**: a chi pubblica quando l'evento è online, da correggere o tolto; ai revisori **una sola email all'ora** se è
-  arrivato qualcosa, così nessuno può esaurire le circa 500 email al giorno dell'app inviando eventi.
+- **Email**: a chi pubblica quando l'evento è online, da correggere o tolto. Ai revisori **subito** quando arriva un evento,
+  se è l'unico dell'ultima mezz'ora; gli altri di una mezz'ora affollata finiscono nel riassunto dell'ora. Così nessuno
+  può esaurire le circa 500 email al giorno dell'app inviando eventi (al massimo circa 70 al giorno per revisore).
+- **Dove sono le revisioni**: nella tabella `event_submission` (stato, motivo del rifiuto, quando è stato inviato e
+  approvato). Non c'è ancora uno storico di chi ha deciso e quando: servirà per un agente revisore.
 - **Limiti**: 10 eventi in attesa per persona; dopo 30 giorni dalla fine dell'evento si cancella tutto (`EventSubmissions`).
 - **Immagini**: il browser le riduce a 1800 px e le converte in JPEG prima di mandarle (`prepare-picture.ts`); così
   sparisce anche la posizione GPS della foto. Il server accetta solo veri JPEG fino a 4 MB (`jpeg.ts`) e li tiene nel
   bucket R2 `EVENT_PICTURES`, separato da quello delle fonti. Prima dell'approvazione le vedono solo l'autore e i revisori.
-- **Luogo**: Nominatim, solo quando si preme "Trova" (le sue regole vietano i suggerimenti mentre si scrive); le
-  risposte restano in cache 30 giorni. Il nome di un paese da solo non basta: il centro non è il luogo dell'evento.
+- **Luogo**: Nominatim, cercato da solo quando si lascia il campo o si preme Invio, mai mentre si scrive (le sue regole
+  vietano i suggerimenti); con una sola risposta la sceglie da solo. Le risposte restano in cache 30 giorni. Il nome di un paese da solo non basta: il centro non è il luogo dell'evento.
 - **Diritti**: per inviare bisogna dichiarare di avere i diritti su testi e immagini, di risponderne e di autorizzarne l'uso,
   anche a fini commerciali; senza la spunta il server rifiuta l'invio. `submitted_at` è
   anche il momento di questa conferma.

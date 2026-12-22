@@ -1,19 +1,19 @@
 import type { Locale } from "../../i18n/messages";
 import { addDays } from "../../models/day-range";
-import type { Submission, SubmissionDetails } from "../../models/event-submission";
+import type { DraftDetails, Submission, SubmissionPicture } from "../../models/event-submission";
 import type { Jpeg } from "./jpeg";
 import type { PictureStore } from "./picture-store";
 import type { SubmissionPublisher } from "./submission-publisher";
 import type { SubmissionRepository } from "./submission-repository";
 
 export interface Draft {
-  details: SubmissionDetails;
-  /** A new picture, "keep" for the one already sent, null for none. */
+  details: DraftDetails;
+  /** A new picture, "keep" for the one already sent, null for none (refused: every event needs one). */
   picture: Jpeg | "keep" | null;
   locale: Locale;
 }
 
-export type SendResult = "sent" | "tooManyWaiting" | "posterMissing" | "notFound";
+export type SendResult = "sent" | "tooManyWaiting" | "pictureMissing" | "notFound";
 
 /** What people can do with the events they publish: send, change, delete. Always and only their own. */
 export class EventSubmissions {
@@ -40,12 +40,11 @@ export class EventSubmissions {
   }
 
   async send(userId: string, { details, picture, locale }: Draft): Promise<SendResult> {
-    const jpeg = picture === "keep" ? null : picture;
-    if (details.poster && !jpeg) return "posterMissing";
+    if (picture === null || picture === "keep") return "pictureMissing";
     if (await this.hasTooManyWaiting(userId)) return "tooManyWaiting";
     const id = crypto.randomUUID();
-    const kept = jpeg && (await this.pictures.add(id, jpeg));
-    await this.submissions.add(id, userId, { details, picture: kept, locale, submittedAt: this.now() });
+    const kept = await this.pictures.add(id, picture);
+    await this.submissions.add(id, userId, { details: withPoster(details, kept), picture: kept, locale, submittedAt: this.now() });
     return "sent";
   }
 
@@ -53,11 +52,11 @@ export class EventSubmissions {
   async change(userId: string, id: string, { details, picture, locale }: Draft): Promise<SendResult> {
     const before = await this.find(userId, id);
     if (!before) return "notFound";
-    if (details.poster && (picture === null || (picture === "keep" && !before.picture))) return "posterMissing";
+    if (picture === null || (picture === "keep" && !before.picture)) return "pictureMissing";
     if (before.status !== "pending" && (await this.hasTooManyWaiting(userId))) return "tooManyWaiting";
 
     const next = picture === "keep" ? before.picture : picture && (await this.pictures.add(id, picture));
-    await this.submissions.replace(id, { details, picture: next, locale, submittedAt: this.now() });
+    await this.submissions.replace(id, { details: withPoster(details, next), picture: next, locale, submittedAt: this.now() });
     if (![next?.key, before.publishedPicture?.key].includes(before.picture?.key)) await this.pictures.remove([before.picture]);
     return "sent";
   }
@@ -83,4 +82,9 @@ export class EventSubmissions {
     await this.pictures.remove([picture, publishedPicture]);
     await this.submissions.remove(id);
   }
+}
+
+/** An upright picture is read as a poster: the open event shows it whole instead of cutting it like on the cards. */
+function withPoster(details: DraftDetails, picture: SubmissionPicture | null) {
+  return { ...details, poster: picture !== null && picture.height > picture.width };
 }

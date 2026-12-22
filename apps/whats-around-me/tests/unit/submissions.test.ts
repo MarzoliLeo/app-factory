@@ -21,7 +21,7 @@ import { memoryDatabase, migratedSqlite } from "./memory-database";
 
 const party: SubmissionDetails = {
   title: "Festa di fine anno",
-  description: null,
+  description: "Musica fino all'alba.",
   category: "celebration",
   firstDay: "2026-12-31",
   lastDay: "2026-12-31",
@@ -35,11 +35,12 @@ const party: SubmissionDetails = {
   link: null,
   organiserName: "Madame",
   contact: "me@example.com",
+  phone: null,
   poster: true,
 };
-/** The smallest file with a JPEG's beginning: 800 × 1000 pixels. */
-const jpegBytes = () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x03, 0xe8, 0x03, 0x20, 1, 1, 0x11, 0]);
-const jpeg = () => readJpeg(jpegBytes()) as Jpeg;
+/** The smallest file with a JPEG's beginning: 800 × 1000 pixels, upright like a poster (or turned, 1000 × 800). */
+const jpegBytes = (upright = true) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, ...(upright ? [0x03, 0xe8, 0x03, 0x20] : [0x03, 0x20, 0x03, 0xe8]), 1, 1, 0x11, 0]);
+const jpeg = (upright = true) => readJpeg(jpegBytes(upright)) as Jpeg;
 
 /** Everything real on a database in memory, except the file storage and the emails. */
 async function setUp() {
@@ -61,7 +62,9 @@ async function setUp() {
   const pictures = new PictureStore(bucket as unknown as R2Bucket);
   const runs = new ImportRunRepository(db);
   const publisher = new SubmissionPublisher(events, new DuplicateHider(events), new IllustrationAssigner(events), runs, "https://app.example", () => {}, now);
-  const notifier = new SubmissionNotifier({ send: async (email) => void emails.push(email) }, "https://app.example", () => {});
+  const background: Promise<void>[] = [];
+  const notifier = new SubmissionNotifier({ send: async (email) => void emails.push(email) }, "https://app.example", (work) => void background.push(work));
+  const settled = () => Promise.all(background);
   const review = new SubmissionReview(repository, pictures, publisher, notifier, now);
   const submissions = new EventSubmissions(repository, pictures, publisher, now);
   const online = () => events.inBox({ south: 44, north: 45, west: 11, east: 12 }, "2026-12-21", "2027-02-21");
@@ -69,7 +72,7 @@ async function setUp() {
     const [first] = await repository.waiting();
     return review.approve(first.id, first.submittedAt);
   };
-  return { submissions, review, repository, notifier, events, runs, files, emails, online, approveFirst };
+  return { submissions, review, repository, notifier, events, runs, files, emails, online, approveFirst, settled };
 }
 
 let app: Awaited<ReturnType<typeof setUp>>;
@@ -133,8 +136,15 @@ describe("publishing an event", () => {
     expect(await app.submissions.list("bruno")).toEqual([]);
   });
 
-  it("needs the poster when there is one to read, and stops at ten waiting events", async () => {
-    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" })).toBe("posterMissing");
+  it("reads an upright picture as a poster and a wide one as a photo", async () => {
+    await send();
+    await app.submissions.send("bruno", { details: party, picture: jpeg(false), locale: "it" });
+    const posters = [...(await app.submissions.list("anna")), ...(await app.submissions.list("bruno"))].map((mine) => mine.details.poster);
+    expect(posters).toEqual([true, false]);
+  });
+
+  it("needs a picture, and stops at ten waiting events", async () => {
+    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" })).toBe("pictureMissing");
     for (let sent = 0; sent < 10; sent++) await send();
     expect(await send()).toBe("tooManyWaiting");
     expect(await send({}, "bruno")).toBe("sent");
@@ -198,8 +208,19 @@ describe("the review", () => {
     expect(app.emails).toEqual([]);
   });
 
-  it("is announced with one email an hour, only if something arrived", async () => {
+  it("is announced at once when it is the only one of the last half hour", async () => {
+    const at = new Date("2026-12-21T10:01:00Z");
     await send();
+    app.notifier.arrived(party.title, ["leo@example.com"], app.repository, at);
+    await send({}, "bruno");
+    app.notifier.arrived(party.title, ["leo@example.com"], app.repository, at);
+    await app.settled();
+    expect(app.emails.map((email) => email.subject)).toEqual(["Nuovo evento da approvare: Festa di fine anno"]);
+  });
+
+  it("is summed up once an hour when more than one arrived", async () => {
+    await send();
+    await app.notifier.tellReviewers(["leo@example.com"], app.repository, new Date("2026-12-21T10:30:00Z"));
     await send({}, "bruno");
     await app.notifier.tellReviewers(["leo@example.com"], app.repository, new Date("2026-12-21T10:30:00Z"));
     await app.notifier.tellReviewers(["leo@example.com"], app.repository, new Date("2026-12-21T12:00:00Z"));
@@ -217,7 +238,7 @@ describe("the review", () => {
 
 describe("the form", () => {
   const today = dayIn(new Date("2026-12-21T10:00:00Z"), "Europe/Rome");
-  const filled = { poster: "1", title: " Festa \n di fine anno ", category: "celebration", firstDay: "2026-12-31", address: "Via Pomposa 1, Ferrara", latitude: "44.84", longitude: "11.62", organiserName: "Madame", contact: "me@example.com", rights: "on" };
+  const filled = { title: " Festa \n di fine anno ", description: "Musica fino all'alba.", category: "celebration", firstDay: "2026-12-31", address: "Via Pomposa 1, Ferrara", latitude: "44.84", longitude: "11.62", organiserName: "Madame", contact: "me@example.com", rights: "on" };
   const parse = (changes: Record<string, string> = {}) => {
     const form = new FormData();
     for (const [name, value] of Object.entries({ ...filled, ...changes })) form.set(name, value);
@@ -225,8 +246,13 @@ describe("the form", () => {
     return result.ok ? result.details : Object.keys(result.errors);
   };
 
-  it("needs only title, type, day, place and organiser when there is a poster", () => {
-    expect(parse()).toEqual({ ...party, startTime: null, venueName: null });
+  it("needs title, description, type, day, place, organiser and email", () => {
+    const { poster: _poster, ...written } = party;
+    expect(parse()).toEqual({ ...written, startTime: null, venueName: null });
+  });
+
+  it("keeps an optional phone number", () => {
+    expect(parse({ phone: "+41 79 123 45 67" })).toMatchObject({ phone: "+41 79 123 45 67" });
   });
 
   it("completes a link written without https and keeps the prices of a paid event", () => {
@@ -235,7 +261,9 @@ describe("the form", () => {
   });
 
   it.each([
-    ["description", { poster: "" }],
+    ["description", { description: " " }],
+    ["contact", { contact: "079 123 45 67" }],
+    ["phone", { phone: "chiamami" }],
     ["title", { title: "a" }],
     ["category", { category: "rave" }],
     ["firstDay", { firstDay: "2026-12-20" }],

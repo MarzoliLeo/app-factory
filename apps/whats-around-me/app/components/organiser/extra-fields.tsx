@@ -7,10 +7,10 @@ import { ChoiceField } from "../forms/choice-field";
 import { TextAreaField } from "../forms/text-area-field";
 import { TextField } from "../forms/text-field";
 
-type Props = { sent: SubmissionDetails | null; errors: SubmissionErrors; descriptionRequired: boolean };
+type Props = { sent: SubmissionDetails | null; errors: SubmissionErrors };
 
-/** Description, entry and link: what a poster already tells, and an event made from scratch has to say. */
-export function ExtraFields({ sent, errors, descriptionRequired }: Props) {
+/** Description (required), entry and link. */
+export function ExtraFields({ sent, errors }: Props) {
   const t = useMessages().organiser;
   const [admission, setAdmission] = useState<"" | "free" | "paid">(sent?.admission?.kind === "free" ? "free" : sent?.admission ? "paid" : "");
   return (
@@ -19,7 +19,7 @@ export function ExtraFields({ sent, errors, descriptionRequired }: Props) {
         name="description"
         label={t.description}
         hint={t.descriptionHint}
-        required={descriptionRequired}
+        required
         maxLength={4000}
         defaultValue={sent?.description ?? undefined}
         error={errors.description && t.errors.description}

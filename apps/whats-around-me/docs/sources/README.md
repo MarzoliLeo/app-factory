@@ -4,7 +4,7 @@ I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna
 
 - **Accesso**: `API` · `feed` (iCal, RSS) · `dati` (eventi già strutturati nella pagina) · `HTML` (da leggere dalla pagina).
 - **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
-- Prove delle licenze, con la data: [licences/](licences/README.md).
+- Licenze e prove, con la data: su Cloudflare, spiegato in [licences.md](licences.md).
 - Prima di integrarne una: rileggere le condizioni, salvarne la prova, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
 
 ## ✉️ Email da inviare

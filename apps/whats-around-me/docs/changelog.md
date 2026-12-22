@@ -56,9 +56,13 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-21 — "Pubblica un evento": con la locandina o da zero, revisione prima di comparire, email a chi pubblica e ai revisori (tabella `event_submission`, bucket R2 per le immagini).
 - 2026-12-21 — Revisione degli eventi raggiungibile solo dal suo indirizzo; niente immagini pornografiche negli eventi pubblicati dalle persone.
 - 2026-12-21 — Primo importatore per il Ticino: Agenda culturale del Cantone, CC BY-SA 4.0 (concerti, teatro, mostre, cinema, conferenze).
-- 2026-12-21 — Prove delle licenze di tutte le fonti, con data e impronta ([sources/licences](sources/licences/README.md)). MySwitzerland provata e scartata: la sua API non ha eventi.
+- 2026-12-21 — Prove delle licenze di tutte le fonti, con data e impronta (ora su Cloudflare, vedi [sources/licences.md](sources/licences.md)). MySwitzerland provata e scartata: la sua API non ha eventi.
 - 2026-12-21 — Eventfrog per il Ticino: feste, concerti, carnevali, sport e corsi. Scadenza della chiave e salvataggio annuale delle licenze nei lavori manuali.
 - 2026-12-21 — 300 immagini illustrative (10 tipi × 30) controllate, convertite in WebP e caricate in R2, con gli originali in archivio.
 - 2026-12-21 — Altre 54 immagini (sagre e temi): 354 in tutto. Ogni evento mostra la sua immagine illustrativa, la meno usata nei dintorni, al posto della foto della fonte.
 - 2026-12-21 — Verifica in due passaggi facoltativa per chi accede con email e password: app di autenticazione e 10 codici di riserva.
 - 2026-12-22 — "I miei eventi" diventa una scheda tra Mappa e Salvati (tolti dal menu account e dal fondo pagina); la pagina vuota spiega i tre passi per pubblicare.
+- 2026-12-22 — Pagina Account come una lista di impostazioni (Email, Verifica in due passaggi, Esci con l'icona); niente Fonti in fondo.
+- 2026-12-22 — Modulo evento unico: foto o locandina obbligatoria (verticale = locandina), descrizione obbligatoria, "Extra" al posto di "Altro", calendario con orari che parte da più giorni, luogo cercato da solo, "Punto di ritrovo", telefono facoltativo.
+- 2026-12-22 — Ai revisori un'email appena arriva un evento (una ogni mezz'ora al massimo, poi il riassunto dell'ora).
+- 2026-12-22 — Licenze e prove su Cloudflare: tabelle D1 `source_licence` e `licence_proof`, pagine su R2 `licences/`; `pnpm licences`.

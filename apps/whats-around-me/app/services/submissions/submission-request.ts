@@ -20,14 +20,14 @@ export async function readDraft(request: Request, today: string, locale: Locale)
   const parsed = parseSubmission(form, today);
   const picture = await readPicture(form);
   if (!parsed.ok || picture === "unreadable") {
-    return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : isMissing(form, picture) ? { picture: "missing" } : {}) };
+    return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : picture === null ? { picture: "missing" } : {}) };
   }
   return { details: parsed.details, picture, locale };
 }
 
 /** Turns the answer of EventSubmissions into what the form shows; null when it was sent. */
 export function problemOf(result: Exclude<SendResult, "notFound">): SubmissionProblem | null {
-  if (result === "posterMissing") return { errors: {}, picture: "missing" };
+  if (result === "pictureMissing") return { errors: {}, picture: "missing" };
   if (result === "tooManyWaiting") return { errors: {}, tooManyWaiting: true };
   return null;
 }
@@ -37,5 +37,3 @@ async function readPicture(form: FormData): Promise<Jpeg | "keep" | "unreadable"
   if (file instanceof File && file.size > 0) return readJpeg(new Uint8Array(await file.arrayBuffer())) ?? "unreadable";
   return form.get("keepPicture") === "1" ? "keep" : null;
 }
-
-const isMissing = (form: FormData, picture: Draft["picture"]) => form.get("poster") === "1" && picture === null;

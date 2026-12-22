@@ -46,6 +46,12 @@ export function ReviewCard({ submission, list, reasonMissing }: Props) {
           <dd>{details.organiserName}</dd>
           <dt className="text-muted">{t.review.contact}</dt>
           <dd>{details.contact}</dd>
+          {details.phone && (
+            <>
+              <dt className="text-muted">{t.review.phone}</dt>
+              <dd>{details.phone}</dd>
+            </>
+          )}
           <dt className="text-muted">{t.review.account}</dt>
           <dd>{email}</dd>
         </dl>

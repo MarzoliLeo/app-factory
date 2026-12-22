@@ -31,7 +31,7 @@ export default function AppShell() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
         <Outlet />
-        <footer className="mt-10 flex flex-wrap justify-center gap-x-2 group-has-[.map-page]/shell:hidden">
+        <footer className="mt-10 flex flex-wrap justify-center gap-x-2 group-has-[.map-page]/shell:hidden group-has-[.account-page]/shell:hidden">
           <SourcesPanel />
         </footer>
       </main>

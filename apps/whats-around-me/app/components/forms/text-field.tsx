@@ -3,7 +3,7 @@ import { Description, FieldError, InputGroup, Label, TextField as HeroTextField 
 type Props = {
   name: string;
   label: string;
-  type?: "text" | "email" | "url" | "date" | "time";
+  type?: "text" | "email" | "tel" | "url" | "date" | "time";
   hint?: string;
   /** Small icon inside the field, on the left. */
   icon?: React.ReactNode;
@@ -22,6 +22,7 @@ type Props = {
   /** After the text, inside the field, e.g. a button. */
   suffix?: React.ReactNode;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
   /** Which keyboard phones show, e.g. "numeric" for codes. */
   inputMode?: "numeric" | "text";
 };
@@ -30,7 +31,7 @@ type Props = {
  * A labelled input (HeroUI TextField). Forms are checked on the server and use noValidate, so the field only marks
  * itself as required for screen readers ("aria" validation) and never blocks the submit with a browser bubble.
  */
-export function TextField({ name, label, type = "text", hint, icon, required = false, error, suffix, placeholder, min, onKeyDown, inputMode, ...field }: Props) {
+export function TextField({ name, label, type = "text", hint, icon, required = false, error, suffix, placeholder, min, onKeyDown, onBlur, inputMode, ...field }: Props) {
   return (
     <HeroTextField
       name={name}
@@ -44,7 +45,7 @@ export function TextField({ name, label, type = "text", hint, icon, required = f
       <Label>{label}</Label>
       <InputGroup fullWidth>
         {icon && <InputGroup.Prefix className="text-muted">{icon}</InputGroup.Prefix>}
-        <InputGroup.Input placeholder={placeholder} min={min} onKeyDown={onKeyDown} inputMode={inputMode} className={type === "date" || type === "time" ? "min-w-0 appearance-none" : undefined} />
+        <InputGroup.Input placeholder={placeholder} min={min} onKeyDown={onKeyDown} onBlur={onBlur} inputMode={inputMode} className={type === "date" || type === "time" ? "min-w-0 appearance-none" : undefined} />
         {suffix && <InputGroup.Suffix className="pr-1">{suffix}</InputGroup.Suffix>}
       </InputGroup>
       {hint && !error && <Description>{hint}</Description>}

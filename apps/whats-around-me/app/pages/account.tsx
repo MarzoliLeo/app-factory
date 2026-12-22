@@ -1,10 +1,9 @@
-import { Button, Card, Chip } from "@heroui/react";
 import { data, Form, redirect, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/account";
 import { cloudflareContext } from "../../server/cloudflare-context";
-import { TwoFactorSettings, type TwoFactorStep } from "../components/auth/two-factor-settings";
-import { CheckIcon, LogOutIcon, UserIcon } from "../components/icons";
+import { SignInSettings, type TwoFactorStep } from "../components/auth/sign-in-settings";
+import { LogOutIcon } from "../components/icons";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { callAuthEndpoint, cookieHeaders } from "../services/auth/auth-endpoint";
@@ -62,32 +61,18 @@ export default function AccountPage({ loaderData, actionData }: Route.ComponentP
   const t = useMessages();
   const [searchParams] = useSearchParams();
 
+  // "account-page" hides the shell's footer (sources, publish an event): it has nothing to do with the account.
   return (
-    <section className="animate-fade-in mx-auto grid w-full max-w-md gap-5">
+    <section className="account-page animate-fade-in mx-auto grid w-full max-w-md gap-6">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
       {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
-      <Card className="gap-4 p-5">
-        <Card.Header className="flex-row items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-soft-foreground">
-            <UserIcon className="size-5" />
-          </span>
-          <dl className="grid min-w-0 gap-0.5">
-            <dt className="text-xs text-muted">{t.auth.email}</dt>
-            <dd className="font-semibold break-all">{loaderData.email}</dd>
-          </dl>
-        </Card.Header>
-        <Chip color="success" variant="soft" size="sm" className="justify-self-start">
-          <CheckIcon className="size-3.5" />
-          {t.auth.emailConfirmed}
-        </Chip>
-      </Card>
-      <TwoFactorSettings security={loaderData.security} result={actionData} />
-      <Form method="post">
+      <SignInSettings email={loaderData.email} security={loaderData.security} result={actionData} />
+      <Form method="post" className="overflow-hidden rounded-card border border-border">
         <input type="hidden" name="intent" value="sign-out" />
-        <Button type="submit" variant="danger-soft" fullWidth>
-          <LogOutIcon className="size-4" />
+        <button type="submit" className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 font-semibold text-danger transition-colors hover:bg-danger-soft focus-visible:bg-danger-soft">
+          <LogOutIcon className="size-5" />
           {t.auth.signOut}
-        </Button>
+        </button>
       </Form>
     </section>
   );

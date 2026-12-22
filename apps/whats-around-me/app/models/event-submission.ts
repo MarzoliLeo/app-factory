@@ -23,11 +23,16 @@ export interface SubmissionDetails extends Coordinates {
   link: string | null;
   /** Shown with the event. */
   organiserName: string;
-  /** Email or phone, only for the reviewer. */
+  /** Email, only for the reviewer. Before 2026-12-22 it could also be a phone number. */
   contact: string;
-  /** The picture is the poster of the event, not a photo. */
+  /** Optional, only for the reviewer; missing in the events sent before 2026-12-22. */
+  phone?: string | null;
+  /** The picture is upright, like a poster: the open event shows it whole. Decided from its size, not asked. */
   poster: boolean;
 }
+
+/** What the author writes; whether the picture is a poster comes from the picture itself. */
+export type DraftDetails = Omit<SubmissionDetails, "poster">;
 
 export interface SubmissionPicture {
   /** "<submission id>/<random>.jpg" in the picture store. */

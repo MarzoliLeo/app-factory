@@ -35,21 +35,21 @@ async function signOut(page: Page) {
 
 test("a person turns on two-step verification with the password, the QR code and a first code", async ({ page }) => {
   await signUp(page, email);
-  await page.getByRole("link", { name: "Turn on two-step verification" }).click();
+  await page.getByRole("link", { name: /Two-step verification/ }).click();
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("img", { name: "QR code for the authenticator app" })).toBeVisible();
   key = (await page.locator("code").textContent()) ?? "";
-  backupCodes = await page.getByRole("list", { name: "2. Keep the backup codes" }).getByRole("listitem").allTextContents();
+  backupCodes = await page.getByRole("list", { name: "Backup codes" }).getByRole("listitem").allTextContents();
   expect(backupCodes).toHaveLength(10);
 
   // A wrong first code keeps the QR code on screen.
-  await page.getByLabel("App code").fill("000000");
+  await page.getByLabel("3. Type the code the app shows now").fill("000000");
   await page.getByRole("button", { name: "Turn on", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("That code isn't right. Check it and try again.");
+  await expect(page.getByText("That code isn't right. Check it and try again.")).toBeVisible();
   await expect(page.getByRole("img", { name: "QR code for the authenticator app" })).toBeVisible();
-  await page.getByLabel("App code").fill(totp(key));
+  await page.getByLabel("3. Type the code the app shows now").fill(totp(key));
   await page.getByRole("button", { name: "Turn on", exact: true }).click();
   await expect(page.getByText("Two-step verification is on: from your next sign-in")).toBeVisible();
   await page.reload();
@@ -90,9 +90,9 @@ test("turning it off needs the password, and then signing in asks only for the p
   await expect(page).toHaveURL(/\/saved$/);
 
   await page.goto("/account");
-  await page.getByRole("link", { name: "Turn off", exact: true }).click();
+  await page.getByRole("link", { name: /Two-step verification/ }).click();
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Turn off two-step verification" }).click();
+  await page.getByRole("button", { name: "Turn off" }).click();
   await expect(page.getByText("Two-step verification is off.")).toBeVisible();
   await signOut(page);
 

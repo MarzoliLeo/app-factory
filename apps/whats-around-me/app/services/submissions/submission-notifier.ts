@@ -1,9 +1,11 @@
 import { publishedEventUrl } from "../../models/event-submission";
 import type { Email, Mailer } from "../mail/mailer";
-import { approvedEmail, rejectedEmail, takenOfflineEmail, waitingEmail } from "../mail/submission-emails";
+import { approvedEmail, arrivedEmail, rejectedEmail, takenOfflineEmail, waitingEmail } from "../mail/submission-emails";
 import type { ReviewedSubmission, SubmissionRepository } from "./submission-repository";
 
 const HOUR_MS = 60 * 60 * 1000;
+/** After an email about a new event, the next ones wait for the hourly summary. */
+const QUIET_MS = 30 * 60 * 1000;
 
 /** The emails about submissions. A failed email is logged and never undoes what the reviewer decided. */
 export class SubmissionNotifier {
@@ -27,13 +29,27 @@ export class SubmissionNotifier {
   }
 
   /**
-   * Hourly (Cron Trigger): one email to the reviewers if events arrived in the last hour, however many. One for each
-   * event would let anyone use up the emails the app can send in a day (about 500), the ones for signing up included.
+   * Right after an event is sent: an email to the reviewers at once, if it is the only one of the last half hour.
+   * An email for every event would let anyone use up the emails the app can send in a day (about 500), the ones for
+   * signing up included: the others of a busy half hour are in the hourly summary.
+   */
+  arrived(title: string, reviewers: string[], submissions: Pick<SubmissionRepository, "waitingSince">, now: Date): void {
+    this.inBackground(
+      (async () => {
+        if (reviewers.length === 0 || (await submissions.waitingSince(new Date(now.getTime() - QUIET_MS))) !== 1) return;
+        for (const to of reviewers) await this.send(arrivedEmail(to, title, this.siteUrl));
+      })(),
+    );
+  }
+
+  /**
+   * Hourly (Cron Trigger): one email if more than one event arrived in the last hour, however many. A single one
+   * already had its own email; with several, some may have waited for this summary.
    */
   async tellReviewers(reviewers: string[], submissions: Pick<SubmissionRepository, "waitingSince">, now: Date): Promise<void> {
     if (reviewers.length === 0) return;
     const arrived = await submissions.waitingSince(new Date(now.getTime() - HOUR_MS));
-    if (arrived === 0) return;
+    if (arrived < 2) return;
     for (const to of reviewers) await this.send(waitingEmail(to, arrived, this.siteUrl));
   }
 

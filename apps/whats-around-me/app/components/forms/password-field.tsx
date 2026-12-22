@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Description, InputGroup, Label, TextField } from "@heroui/react";
+import { Button, Description, FieldError, InputGroup, Label, TextField } from "@heroui/react";
 
 import { useMessages } from "../../hooks/use-messages";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../../services/auth/credentials";
@@ -8,10 +8,12 @@ import { EyeIcon, EyeOffIcon, LockIcon } from "../icons";
 type Props = {
   autoComplete: "new-password" | "current-password";
   hint?: string;
+  /** What is wrong, shown under the field (e.g. a wrong password on the account page). */
+  error?: string | null;
 };
 
 /** Password input with a show/hide toggle, so people can check what they typed on a phone. */
-export function PasswordField({ autoComplete, hint }: Props) {
+export function PasswordField({ autoComplete, hint, error }: Props) {
   const t = useMessages();
   const [visible, setVisible] = useState(false);
 
@@ -20,6 +22,7 @@ export function PasswordField({ autoComplete, hint }: Props) {
       name="password"
       type={visible ? "text" : "password"}
       isRequired
+      isInvalid={Boolean(error)}
       minLength={PASSWORD_MIN_LENGTH}
       maxLength={PASSWORD_MAX_LENGTH}
       autoComplete={autoComplete}
@@ -45,7 +48,8 @@ export function PasswordField({ autoComplete, hint }: Props) {
           </Button>
         </InputGroup.Suffix>
       </InputGroup>
-      {hint && <Description>{hint}</Description>}
+      {hint && !error && <Description>{hint}</Description>}
+      {error && <FieldError>{error}</FieldError>}
     </TextField>
   );
 }
