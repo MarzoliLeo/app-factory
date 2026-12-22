@@ -7,10 +7,24 @@ I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna
 - Licenze e prove, con la data: su Cloudflare, spiegato in [licences.md](licences.md).
 - Prima di integrarne una: rileggere le condizioni, salvarne la prova, misurare il rate limit, poi una riga in `docs/sources.md` del repository `whats-around-me-data`.
 
-## ✉️ Email da inviare
+## ✉️ Siti da contattare
 
-Fonti che si possono importare solo dopo una risposta scritta. **Leo, 2026-12-21: si scrivono più avanti, solo dopo la
-sua conferma**; Claude prepara i testi, Leo li invia. Stato: `da scrivere` · `inviata il …` · `sì` / `no` (con la risposta salvata).
+Leo, 2026-12-22: quando resteranno solo loro da inserire, si farà un sistema che manda le email. Fino ad allora **non si
+scrive a nessuno** (Leo, 2026-12-21). L'elenco completo è questa pagina, e si aggiorna quando un sito cambia tabella:
+
+| Gruppo | Quanti | Che cosa chiedere |
+|---|---|---|
+| 🟡 [Nessun divieto trovato](#-nessun-divieto-trovato) | 95 siti, più 49 Comuni su Plone | permesso di mostrare gli eventi, anche in un'app che guadagna |
+| 🟠 [Solo con permesso](#-solo-con-permesso-o-uso-non-commerciale) | 4 siti, più 18 Comuni ticinesi | permesso per l'uso commerciale |
+| ❔ [Da verificare](#-da-verificare) | 11 siti | prima leggere le condizioni; se restano chiuse o dubbie, permesso |
+| ⛔ [Vietano l'uso](#-vietano-luso) | 19 voci | accordo scritto: per ultimi, solo se manca un'altra fonte |
+| [Lombardia](#lombardia) | YesMilano, in-lombardia, E015 | permesso o adesione |
+
+Non serve scrivere ai Comuni con la licenza già letta: a loro manca solo il lettore. Restano da controllare 97 Comuni
+emiliano-romagnoli (altre piattaforme o non raggiungibili) e i Comuni lombardi fuori da Municipium: chi risulterà senza
+licenza entra in questo elenco.
+
+Casi con una richiesta diversa dal solito, o già studiati. Stato: `da scrivere` · `inviata il …` · `sì` / `no`.
 
 | A chi | Cosa chiedere | Contatto | Stato |
 |---|---|---|---|
@@ -22,8 +36,9 @@ sua conferma**; Claude prepara i testi, Leo li invia. Stato: `da scrivere` · `i
 | inagenda.ch | accordo per i suoi eventi (alimenta anche tio.ch) | da trovare | da scrivere |
 | Comuni su Plone (49) | quale licenza hanno i dati dell'API ³ | un indirizzo per Comune, da trovare | da scrivere |
 | Comuni ticinesi, stessa piattaforma (18) | permesso per l'uso commerciale | un indirizzo per Comune, da trovare | da scrivere |
+| in-lombardia.it (Regione Lombardia) | permesso di mostrare gli eventi turistici; condizioni per aderire a E015 | da trovare | da scrivere |
 
-Le altre fonti 🟡 vanno aggiunte qui quando si decide di integrarle.
+Gli indirizzi degli enti pubblici si possono prendere da [IndicePA](https://indicepa.gov.it/), l'elenco ufficiale.
 
 ## ✅ Permesso esplicito
 
@@ -241,8 +256,8 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 
 | Sito | Tipo | Zona | Eventi | Accesso | Stato |
 |---|---|---|---|---|---|
-| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva dopo la pubblicazione |
-| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva dopo la pubblicazione |
+| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva |
+| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva |
 | Comuni su altre piattaforme | Comune | Pavia, Cremona, Lecco: CC BY 4.0 letta; gli altri da leggere | eventi comunali | HTML, `/api/` chiusa a Lecco | nuova |
 | YesMilano | Turismo | Milano | concerti, mostre, fiere | il sito rifiuta i programmi (403) | serve un permesso |
 | Comune di Milano, open data | Comune | Milano | nessun elenco di eventi aggiornato | | scartata |

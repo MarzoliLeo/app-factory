@@ -5,11 +5,12 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
+- [ ] **Primo import della Lombardia** (notte del 2026-12-23, 03:00 UTC): controllare 112 Comuni e le fiere in `import_run`.
 - [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **Grafica del modulo "Pubblica un evento"** (Leo, 2026-12-22): tre proposte con la skill `proposte-design`, sceglie
   Leo. Le modifiche ai campi sono già online.
-- [ ] **Confronto tra le fonti**: manca la pagina riservata `/admin/sources` ([source-benchmark.md](source-benchmark.md)); la grafica la sceglie Leo tra tre proposte.
+- [ ] **Confronto tra le fonti**: manca la pagina riservata `/admin/sources` ([source-benchmark.md](source-benchmark.md)); la grafica la sceglie Leo tra [tre proposte](https://claude.ai/artifact/9X7m4Z7w1M2fcJMFZ9VMKq).
 - [ ] **Comuni WordPress dell'Emilia-Romagna** (Ravenna, Cesena, Carpi…): licenza verificata, da scrivere i lettori
   ([sources/README.md](sources/README.md)).
 - [ ] **Bologna Agenda Cultura**: importatore pronto nello `git stash` di `whats-around-me-data`, fermo finché il Comune
@@ -18,8 +19,9 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
 - [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
-- [ ] **Email alle fonti**: l'elenco è in [sources/README.md](sources/README.md#️-email-da-inviare). Ferme finché Leo
-  non dà la conferma.
+- [ ] **Siti da contattare**: l'elenco è in [sources/README.md](sources/README.md#️-siti-da-contattare). Quando resteranno
+  solo loro si fa il sistema di invio email; ferme finché Leo non dà la conferma. Da proporre a Leo: tabella
+  `source_contact` in D1 (chi, sito, richiesta, indirizzo, stato, date).
 - [ ] **Nomi di Leo anche nel codice**: le classi degli importatori usano ancora i nomi vecchi (es. `PlaceLocatorJob`
   per il **Find event place locator**); allinearle alla tabella dei nomi nel README degli importatori.
 
