@@ -1,3 +1,5 @@
+export type SourceArea = "emilia-romagna" | "lombardy" | "ticino";
+
 /** A service we take information from, credited in the "Sources" panel as its licence requires. */
 export interface DataSource {
   id: string;
@@ -7,6 +9,8 @@ export interface DataSource {
   licenceUrl: string;
   /** What we use it for; the label is translated in app/i18n. */
   usedFor: "events" | "places";
+  /** Where its events are: sources are compared only with others of the same area. */
+  area?: SourceArea;
   /** The source gives the day an event is on the calendar, never how long it lasts. */
   startDayOnly?: true;
   /** Its terms forbid changing the contents: the event page does not say that we adapted them. */
@@ -22,14 +26,26 @@ export const DATA_SOURCES: DataSource[] = [
     licence: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     usedFor: "events",
+    area: "emilia-romagna",
   },
   {
-    id: "municipium",
-    name: "Comuni di Emilia-Romagna e Lombardia",
+    // Before "municipium", which its names also begin with.
+    id: "municipium-lombardy",
+    name: "Comuni della Lombardia",
     url: "https://creativecommons.org/licenses/by/4.0/",
     licence: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     usedFor: "events",
+    area: "lombardy",
+  },
+  {
+    id: "municipium",
+    name: "Comuni dell'Emilia-Romagna",
+    url: "https://creativecommons.org/licenses/by/4.0/",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    usedFor: "events",
+    area: "emilia-romagna",
   },
   {
     id: "regional-fairs",
@@ -38,6 +54,7 @@ export const DATA_SOURCES: DataSource[] = [
     licence: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     usedFor: "events",
+    area: "emilia-romagna",
     startDayOnly: true,
   },
   {
@@ -47,6 +64,7 @@ export const DATA_SOURCES: DataSource[] = [
     licence: "CC0 1.0",
     licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     usedFor: "events",
+    area: "lombardy",
   },
   {
     id: "ticino-cultural-agenda",
@@ -55,6 +73,7 @@ export const DATA_SOURCES: DataSource[] = [
     licence: "CC BY-SA 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     usedFor: "events",
+    area: "ticino",
   },
   {
     // No open licence: its terms (§ 18) let the events be shown as they are.
@@ -64,6 +83,7 @@ export const DATA_SOURCES: DataSource[] = [
     licence: "AGB § 18",
     licenceUrl: "https://eventfrog.ch/en/agb.html",
     usedFor: "events",
+    area: "ticino",
     publishedAsIs: true,
   },
   {
@@ -87,7 +107,7 @@ export const DATA_SOURCES: DataSource[] = [
 
 /**
  * The source an event comes from, by the name of its provider. Providers that share a licence share an entry:
- * "municipium-forli" is under "municipium".
+ * "municipium-forli" is under "municipium", "municipium-lombardy-monza" under "municipium-lombardy".
  */
 export function eventDataSource(provider: string): DataSource | undefined {
   return DATA_SOURCES.find(({ id }) => provider === id || provider.startsWith(`${id}-`));

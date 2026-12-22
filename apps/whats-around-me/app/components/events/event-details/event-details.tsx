@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button, Modal } from "@heroui/react";
 
 import type { EventListing } from "../../../models/event-listing";
 import { useMessages } from "../../../hooks/use-messages";
+import { useReportEngagement } from "../../../hooks/use-report-engagement";
 import { ArrowLeftIcon } from "../../icons";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "../event-card/date-sign";
@@ -48,6 +49,8 @@ const onPicture = "absolute top-[max(0.875rem,env(safe-area-inset-top))] z-10 si
 
 function Details({ event, saved, onClose }: { event: EventListing; saved: boolean; onClose: () => void }) {
   const t = useMessages();
+  const report = useReportEngagement();
+  useEffect(() => report(event.id, "opened"), [report, event.id]);
   return (
     <>
       <Button isIconOnly variant="ghost" onPress={onClose} aria-label={t.backToEvents} className={`left-3.5 ${onPicture}`}>
@@ -72,7 +75,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           {event.organiser?.poster && event.image && (
             <img src={event.image.url} alt={t.organiser.posterAlt(event.title)} width={event.image.width ?? undefined} height={event.image.height ?? undefined} loading="lazy" className="h-auto w-full rounded-card bg-border" />
           )}
-          {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine source={event.source} />}
+          {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine event={event} />}
         </div>
       </div>
 

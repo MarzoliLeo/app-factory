@@ -103,6 +103,7 @@ gli importatori; si pubblica su npm, pubblico (deciso da Leo il 2026-12-13: cont
   esito, messaggio d'errore). Serve agli allarmi (punto 7) e a capire, quando ne arriva uno, se il problema è nuovo o
   cresce da giorni. Una riga per fonte al giorno: le righe più vecchie di 30 giorni si cancellano. (Diversa dalla tabella di log scartata
   da Leo: senza di essa il monitoraggio che Leo vuole non è possibile.)
+- `source_engagement`: quante volte si aprono, salvano o seguono gli eventi di ogni fonte ([source-benchmark.md](source-benchmark.md)).
 - `manual_task`: i lavori sui dati che un programma non può o non deve fare, con motivo, passi, controllo finale e
   scadenza. È scritta per essere letta da una persona oggi e da un agente domani (`pnpm manual-tasks`). Quando un lavoro
   è fatto si aggiornano `last_done_on` e `next_due_on`.

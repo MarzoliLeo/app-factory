@@ -1,4 +1,5 @@
 import { useLocale, useMessages } from "../../../hooks/use-messages";
+import { useReportEngagement } from "../../../hooks/use-report-engagement";
 import { formatList } from "../../../i18n/format";
 import type { Event } from "../../../models/event";
 import { eventGaps } from "../../../models/event-gaps";
@@ -13,6 +14,7 @@ import { Fact } from "./fact";
 export function MissingDetails({ event }: { event: Event }) {
   const t = useMessages();
   const locale = useLocale();
+  const report = useReportEngagement();
   const gaps = eventGaps(event);
   if (gaps.length === 0) return null;
   const { organiser } = event;
@@ -23,7 +25,7 @@ export function MissingDetails({ event }: { event: Event }) {
   }
   return (
     <Fact icon={<AlertIcon />} note={organiser ? t.organiser.notStated(list) : t.notStated(list)}>
-      <a href={event.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-3">
+      <a href={event.source.url} target="_blank" rel="noopener noreferrer" onClick={() => report(event.id, "website")} className="underline underline-offset-3">
         {t.checkBeforeGoing}
       </a>
     </Fact>

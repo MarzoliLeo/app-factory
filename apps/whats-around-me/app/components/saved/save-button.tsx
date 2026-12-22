@@ -2,6 +2,7 @@ import { Button, buttonVariants } from "@heroui/react";
 import { Link, useFetcher, useLocation } from "react-router";
 
 import { useMessages, useSignedIn } from "../../hooks/use-messages";
+import { useReportEngagement } from "../../hooks/use-report-engagement";
 import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
 import { HeartIcon } from "../icons";
@@ -22,6 +23,7 @@ type Props = {
 export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   const t = useMessages();
   const signedIn = useSignedIn();
+  const report = useReportEngagement();
   // One request per event, shared by every heart of that event on the page (the card and the open event).
   const fetcher = useFetcher<{ saved?: boolean }>({ key: `save:${event.id}` });
   const location = useLocation();
@@ -51,7 +53,7 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   const isSaved = pending ? pending === "save" : (fetcher.data?.saved ?? saved);
 
   return (
-    <fetcher.Form method="post" action="/saved">
+    <fetcher.Form method="post" action="/saved" onSubmit={() => void (isSaved || report(event.id, "saved"))}>
       <input type="hidden" name="intent" value={isSaved ? "remove" : "save"} />
       <input type="hidden" name="eventId" value={event.id} />
       <input type="hidden" name="event" value={JSON.stringify(eventOnly(event))} />

@@ -68,3 +68,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Licenze e prove su Cloudflare: tabelle D1 `source_licence` e `licence_proof`, pagine su R2 `licences/`; `pnpm licences`.
 - 2026-12-22 — Database ripulito: tolte le colonne mai lette (`event.updated_at`, `saved_event.created_at`, `source_licence.checked_on`); in `licence_proof` la chiave è `file_key`. Revisore: solo l'account dell'app.
 - 2026-12-22 — Lombardia pronta: 112 Comuni e il registro regionale delle sagre (462 eventi). Un indirizzo con il solo CAP non passa più per un luogo preciso.
+- 2026-12-22 — Confronto tra le fonti, prima parte: conteggio di aperture, salvataggi, sito e indicazioni per fonte e giorno (tabella `source_engagement`, nessun dato sulle persone) e calcolo del voto. I Comuni lombardi sono una fonte a sé.

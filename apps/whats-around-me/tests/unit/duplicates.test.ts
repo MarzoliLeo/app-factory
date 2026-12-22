@@ -75,6 +75,8 @@ describe("findDuplicateMarks", () => {
 describe("eventDataSource", () => {
   it("finds the licence of a municipality under its platform", () => {
     expect(eventDataSource("municipium-forli")?.licence).toBe("CC BY 4.0");
+    expect(eventDataSource("municipium-forli")?.area).toBe("emilia-romagna");
+    expect(eventDataSource("municipium-lombardy-monza")?.area).toBe("lombardy");
     expect(eventDataSource("emilia-romagna-tourism")?.name).toBe("Emilia-Romagna Turismo");
     expect(eventDataSource("unknown")).toBeUndefined();
   });

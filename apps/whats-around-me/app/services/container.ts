@@ -20,6 +20,7 @@ import { FallbackGeocoder } from "./geo/fallback-geocoder";
 import type { Geocoder } from "./geo/geocoder";
 import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
+import { EngagementRepository } from "./engagement/engagement-repository";
 import { ErrorLogger } from "./logging/error-logger";
 import { ReminderSender } from "./saved/reminder-sender";
 import { SavedEventRepository } from "./saved/saved-event-repository";
@@ -30,6 +31,8 @@ import { DuplicateHider } from "./import/duplicate-hider";
 import { IllustrationAssigner } from "./illustrations/illustration-assigner";
 import { NominatimAddressFinder, type AddressFinder } from "./geo/address-finder";
 import { FixedAddressFinder } from "./geo/fixed-address-finder";
+import { SourceBenchmark } from "./sources/source-benchmark";
+import { SourceFactsRepository } from "./sources/source-facts-repository";
 import { EventSubmissions } from "./submissions/event-submissions";
 import { PictureStore } from "./submissions/picture-store";
 import { Reviewers } from "./submissions/reviewers";
@@ -168,6 +171,14 @@ export function createAddressFinder(): AddressFinder {
 
 export function createSavedEventRepository(env: Env): SavedEventRepository {
   return new SavedEventRepository(createDatabase(env.DB));
+}
+
+export function createEngagementRepository(env: Env): EngagementRepository {
+  return new EngagementRepository(createDatabase(env.DB));
+}
+
+export function createSourceBenchmark(env: Env): SourceBenchmark {
+  return new SourceBenchmark(new SourceFactsRepository(createDatabase(env.DB)));
 }
 
 /** For the links in emails and events: locally the dev server, online the published site. */

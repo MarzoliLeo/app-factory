@@ -11,7 +11,7 @@ import { useQuietEventChanges } from "./hooks/use-quiet-event-changes";
 import { localeFromRequest } from "./i18n/locale-cookie";
 import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
-import { createAuthService } from "./services/container";
+import { createAuthService, createReviewers } from "./services/container";
 import { visitorTimeZone } from "./services/visitor-time-zone";
 import { BROWSER_BAR_COLORS, themeFromCookies } from "./models/theme";
 import { dayIn, TIME_ZONE_UNKNOWN } from "./models/time-zone";
@@ -26,14 +26,14 @@ export const links: Route.LinksFunction = () => [
 ];
 
 /**
- * Shared by every page: the language, the theme (null: the device's), whether someone is signed in (for the header) and the visitor's today
+ * Shared by every page: the language, the theme (null: the device's), whether someone is signed in and is the reviewer (for the header) and the visitor's today
  * (for the date panel: useToday). Without the visitor's time zone every page stops on the error below.
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
   const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
   const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
-  return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), signedIn: user !== null, today };
+  return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), signedIn: user !== null, reviewer: createReviewers(cloudflare.env).includes(user), today };
 }
 
 /** Opening an event changes only the address: the shared data stays the same. */

@@ -5,6 +5,7 @@ export default [
   route("api/auth/*", "pages/auth-api.ts"),
   route("language", "pages/set-language.ts"),
   route("log", "pages/client-error.ts"),
+  route("engagement", "pages/engagement.ts"),
   route("saved/:eventId/calendar.ics", "pages/saved-calendar.ts"),
   route("find-address", "pages/find-address.ts"),
   route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),

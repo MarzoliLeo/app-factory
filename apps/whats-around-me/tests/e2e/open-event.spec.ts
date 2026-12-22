@@ -126,3 +126,22 @@ test("an event says whether it is free or paid only when the source says so", as
   await expect(unknown.getByRole("link", { name: "Directions" })).toBeVisible();
   await expect(unknown.getByText(/entry/)).toHaveCount(0);
 });
+
+test("opening an event is counted once, without the person", async ({ page }) => {
+  const counted: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/engagement")) counted.push(request.postData() ?? "");
+  });
+  await page.goto("/?q=Cesena");
+  const title = await firstTitle(page);
+  const event = page.getByRole("dialog", { name: title });
+  for (let time = 0; time < 2; time++) {
+    await page.getByRole("link", { name: title }).click();
+    await expect(event).toBeVisible();
+    await event.getByRole("button", { name: "Back to events" }).click();
+    await expect(event).toBeHidden();
+  }
+  await expect.poll(() => counted.length).toBe(1);
+  expect(Object.keys(JSON.parse(counted[0]))).toEqual(["eventId", "action"]);
+  expect(JSON.parse(counted[0]).action).toBe("opened");
+});

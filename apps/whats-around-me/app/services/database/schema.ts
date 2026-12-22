@@ -259,6 +259,24 @@ export const importRun = sqliteTable(
 );
 
 /**
+ * What people do with the events of each source: one row per source and day (UTC), totals only, nothing about who.
+ * Written by EngagementRepository, read by the comparison between sources; kept 13 months (DatabaseCleanup).
+ */
+export const sourceEngagement = sqliteTable(
+  "source_engagement",
+  {
+    source: text("source").notNull(),
+    day: text("day").notNull(),
+    opened: integer("opened").notNull(),
+    saved: integer("saved").notNull(),
+    /** Went to the event's page at the source. */
+    website: integer("website").notNull(),
+    directions: integer("directions").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.source, table.day] })],
+);
+
+/**
  * Work on the data that only a person can do for now: a page closed to programs, a legal text to understand. One row
  * per task, written so that whoever reads it (Leo today, an agent one day) knows why, when and exactly what to do.
  * The app itself never reads it: `pnpm manual-tasks` lists it.

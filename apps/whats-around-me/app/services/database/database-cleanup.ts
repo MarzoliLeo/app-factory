@@ -2,7 +2,7 @@ import { and, eq, lt } from "drizzle-orm";
 
 import type { Database } from "./database";
 import { dayIn } from "../../models/time-zone";
-import { event, importRun, rateLimit, session, user, verification } from "./schema";
+import { event, importRun, rateLimit, session, sourceEngagement, user, verification } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Time given to confirm the email before an unconfirmed sign-up is removed. */
@@ -12,6 +12,8 @@ const UNVERIFIED_GRACE_DAYS = 7;
  * when an alert arrives, whether the problem is new or has been growing (fewer events each day, failures every Monday).
  */
 const IMPORT_LOG_DAYS = 30;
+/** Thirteen months: a season can be compared with the one of the year before. */
+const ENGAGEMENT_DAYS = 396;
 
 /**
  * Removes data that has no further use, so the database holds only live information.
@@ -39,6 +41,7 @@ export class DatabaseCleanup {
       // for a source that keeps them, or an importer that stopped. Saved events are copies and are not touched.
       this.db.delete(event).where(lt(event.lastDay, dayIn(oneDayAgo, "UTC"))),
       this.db.delete(importRun).where(lt(importRun.startedAt, importLogLimit)),
+      this.db.delete(sourceEngagement).where(lt(sourceEngagement.day, dayIn(new Date(now.getTime() - ENGAGEMENT_DAYS * DAY_MS), "UTC"))),
     ]);
   }
 }
