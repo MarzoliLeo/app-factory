@@ -21,7 +21,7 @@ continuo scritto male ("Forlì che brilla", 8 dicembre – 6 gennaio). Regola in
 
 ## Copertura attuale
 
-Fonti attive: **Emilia-Romagna Turismo** e, dal 2026-12-18, **35 Comuni su Municipium** le **fiere su aree pubbliche** della Regione l'**Agenda culturale del Cantone Ticino** ed **Eventfrog** (Ticketmaster si accende con
+Fonti attive: **Emilia-Romagna Turismo** e, dal 2026-12-18, **35 Comuni su Municipium**, le **fiere su aree pubbliche** della Regione, l'**Agenda culturale del Cantone Ticino** ed **Eventfrog**; pronte per la Lombardia **112 Comuni** e le **sagre e fiere** della Regione (Ticketmaster si accende con
 la chiave). Tabella misurata il 2026-11-28, prima dei Comuni: eventi trovati entro 40 km nei prossimi 60 giorni.
 
 | Zona | Eventi | Note |

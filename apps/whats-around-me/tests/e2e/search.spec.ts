@@ -23,8 +23,9 @@ test("picking dates before a place keeps them for the search", async ({ page }) 
 
 test("removing the dates searches again over the default window", async ({ page }) => {
   await page.goto("/?q=Cesena&from=2099-01-01&to=2099-01-02");
-  await page.getByRole("button", { name: "Any date" }).click();
-  await expect(page).toHaveURL(/\/\?q=Cesena$/);
+  await tapUntil(page.getByRole("button", { name: "Any date" }), page.getByRole("button", { name: "Any date", pressed: true }));
+  // As above: the first search of a fresh server is slower.
+  await expect(page).toHaveURL(/\/\?q=Cesena$/, { timeout: 10_000 });
   await expect(page.getByRole("heading", { name: /near Cesena$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Any date" })).toHaveAttribute("aria-pressed", "true");
 });

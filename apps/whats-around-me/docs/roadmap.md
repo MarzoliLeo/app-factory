@@ -74,6 +74,8 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [x] **11. Mappa**: ogni evento un segnaposto con la sua foto, la tua posizione, pannello con la card e le indicazioni. Più avanti forse Apple MapKit.
 - [ ] **12. Ticino**: stessa struttura, fonti svizzere; stato nel passo 9.7 di [event-import.md](event-import.md).
 - [ ] **12b. Milano e Lombardia** (Leo, 2026-12-21): stessa struttura, fonti lombarde con permessi verificati.
+  Pronti 112 Comuni e il registro delle sagre; manca la città di Milano, per cui serve un permesso
+  ([sources/README.md](sources/README.md#lombardia)).
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
 - [ ] **14. App negli store** (Expo), quando la web app ha utenti.
 - [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un

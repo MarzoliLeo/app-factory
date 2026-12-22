@@ -7,7 +7,7 @@ cui leggono Leo, un controllo automatico o un agente. Qui c'è solo come sono fa
 
 | Cosa | Dove | Che cosa contiene |
 |---|---|---|
-| Le licenze | D1 `whats-around-me`, tabella `source_licence` | una riga per licenza (i 35 Comuni di Municipium ne hanno una sola): licenza, uso commerciale (`yes` scritto nella licenza, `unclear` non vietato ma nemmeno scritto), che cosa dobbiamo fare in cambio, se la usiamo (`active`) o no (`not_used`), giorno dell'ultimo controllo |
+| Le licenze | D1 `whats-around-me`, tabella `source_licence` | una riga per licenza (i Comuni di Municipium ne hanno una sola): licenza, uso commerciale (`yes` scritto nella licenza, `unclear` non vietato ma nemmeno scritto), che cosa dobbiamo fare in cambio, se la usiamo (`active`) o no (`not_used`), giorno dell'ultimo controllo |
 | Le prove | D1, tabella `licence_proof` | una riga per pagina salvata: licenza, pagina, giorno e ora, indirizzo, la frase su cui ci basiamo, l'impronta SHA-256 del file |
 | Le pagine salvate | R2 `whats-around-me-sources`, cartella `licences/<pagina>/<giorno>.html` | la pagina della licenza com'era quel giorno, salvata da un programma |
 | Il promemoria annuale | D1, tabella `manual_task`, riga `licence-proofs` | quando salvare di nuovo tutte le prove |

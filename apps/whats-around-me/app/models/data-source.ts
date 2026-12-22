@@ -25,7 +25,7 @@ export const DATA_SOURCES: DataSource[] = [
   },
   {
     id: "municipium",
-    name: "Comuni dell'Emilia-Romagna",
+    name: "Comuni di Emilia-Romagna e Lombardia",
     url: "https://creativecommons.org/licenses/by/4.0/",
     licence: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
@@ -39,6 +39,14 @@ export const DATA_SOURCES: DataSource[] = [
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     usedFor: "events",
     startDayOnly: true,
+  },
+  {
+    id: "lombardy-fairs",
+    name: "Regione Lombardia, sagre e fiere su area pubblica",
+    url: "https://www.dati.lombardia.it/d/hs8z-dcey",
+    licence: "CC0 1.0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    usedFor: "events",
   },
   {
     id: "ticino-cultural-agenda",

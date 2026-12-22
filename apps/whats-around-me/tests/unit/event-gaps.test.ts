@@ -35,7 +35,7 @@ describe("eventGaps", () => {
 });
 
 describe("hasExactPlace", () => {
-  it.each(["Faenza", "Castelnovo ne' Monti", "Reggio nell'Emilia", null])("only a town: %s", (address) => {
+  it.each(["Faenza", "Castelnovo ne' Monti", "Reggio nell'Emilia", "20900 Monza MB, Italia", null])("only a town: %s", (address) => {
     expect(hasExactPlace({ venueName: null, address })).toBe(false);
   });
   it.each(["Piazza Cavalli Piacenza", "Viale Pubblico Passeggio, Piacenza PC, Italia", "Corso Garibaldi Piacenza", "Lido 3, Cervia"])(

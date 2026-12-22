@@ -67,3 +67,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Ai revisori un'email appena arriva un evento (una ogni mezz'ora al massimo, poi il riassunto dell'ora).
 - 2026-12-22 — Licenze e prove su Cloudflare: tabelle D1 `source_licence` e `licence_proof`, pagine su R2 `licences/`; `pnpm licences`.
 - 2026-12-22 — Database ripulito: tolte le colonne mai lette (`event.updated_at`, `saved_event.created_at`, `source_licence.checked_on`); in `licence_proof` la chiave è `file_key`. Revisore: solo l'account dell'app.
+- 2026-12-22 — Lombardia pronta: 112 Comuni e il registro regionale delle sagre (462 eventi). Un indirizzo con il solo CAP non passa più per un luogo preciso.

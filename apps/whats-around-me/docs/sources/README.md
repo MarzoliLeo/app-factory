@@ -1,6 +1,6 @@
 # Sorgenti
 
-I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna** e **Ticino**. Controllati il 2026-12-15.
+I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna**, **Ticino** e **Lombardia**. Controllati il 2026-12-15 (Lombardia: 2026-12-22).
 
 - **Accesso**: `API` · `feed` (iCal, RSS) · `dati` (eventi già strutturati nella pagina) · `HTML` (da leggere dalla pagina).
 - **Stato**: `attiva` (la importiamo) · `nuova` (trovata, da integrare) · `scartata`.
@@ -17,6 +17,8 @@ sua conferma**; Claude prepara i testi, Leo li invia. Stato: `da scrivere` · `i
 | Emilia-Romagna Turismo (già attiva) | **non un permesso, un'informazione**: le loro note legali chiedono di essere avvisati di come si usano i dati | emiliaromagnaturismo@aptservizi.com | da scrivere |
 | ticino.ch (Ticino Turismo) | permesso di mostrare gli eventi (feste, sagre, sport), anche in un'app che guadagna | da trovare | da scrivere |
 | Music Event sas (Madame Butterfly, SuperMarket, Palax Arena) | permesso di mostrare date, luoghi e prezzi dal sito, e le locandine | da trovare | da scrivere |
+| Comune di Bologna (open data) | conferma che un programma può leggere ogni notte l'API dell'Agenda Cultura, visto che `robots.txt` chiude `/api/` | da trovare | da scrivere |
+| YesMilano (Comune di Milano) | permesso di mostrare gli eventi di Milano, anche in un'app che guadagna | da trovare | da scrivere |
 | inagenda.ch | accordo per i suoi eventi (alimenta anche tio.ch) | da trovare | da scrivere |
 | Comuni su Plone (49) | quale licenza hanno i dati dell'API ³ | un indirizzo per Comune, da trovare | da scrivere |
 | Comuni ticinesi, stessa piattaforma (18) | permesso per l'uso commerciale | un indirizzo per Comune, da trovare | da scrivere |
@@ -41,6 +43,10 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [EmiliaRomagnaCultura](https://www.emiliaromagnacultura.it/) | Cultura | tutta la regione | mostre, teatro, musica, cinema | HTML | nuova |
 | [Visit Romagna](https://www.visitromagna.it/eventi) | Turismo | Romagna, Ferrara | feste, sagre, eventi in riviera | HTML | nuova |
 | [Ravenna Turismo](https://www.turismo.ra.it/eventi/) | Turismo | Ravenna | cultura, visite, feste | HTML | nuova |
+
+Provati il 2026-12-22 i Comuni WordPress: 50 hanno la licenza e l'elenco in `/vivere-il-comune/eventi/`, ma con almeno quattro temi grafici diversi, e in alcuni l'elenco si carica solo nel browser. Servono più lettori: prima i 20 con tema `design-comuni-wordpress-theme` (Ravenna, Cesena, Copparo…).
+
+**Bologna, [Agenda Cultura](https://opendata.comune.bologna.it/explore/dataset/eventi-bologna-agenda-cultura/)** (letta il 2026-12-22): 740 eventi futuri con coordinate, CC BY 4.0, ogni giorno. **Ferma**: il `robots.txt` del portale chiude `/api/` ai programmi. L'importatore è pronto ma non attivo; serve un sì scritto del Comune.
 
 Licenza CC BY 4.0 trovata su 54 dei 59 Comuni WordPress, 9 dei 10 OpenCity e 35 dei 39 Municipium (questi letti uno per uno il 2026-12-18: fuori Castell'Arquato, Gatteo e Piozzano, senza note legali, e Rimini, sito non raggiungibile); per Lepida controllata solo su Bologna e Faenza.
 
@@ -230,6 +236,20 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 | [AnimeClick](https://www.animeclick.it/fiere) | Comics | Italia | fiere, cosplay | rifiuta i programmi | nuova |
 | [LAC](https://www.luganolac.ch/), [MASI](https://www.masilugano.ch/) | Cultura | Lugano | teatro, concerti, mostre | rifiutano i programmi (molti eventi sono già nell'agenda del Cantone) | nuova |
 | [Locarno Film Festival](https://www.locarnofestival.ch/) | Cinema | Locarno | festival, rassegne | rifiuta i programmi | nuova |
+
+## Lombardia
+
+| Sito | Tipo | Zona | Eventi | Accesso | Stato |
+|---|---|---|---|---|---|
+| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva dopo la pubblicazione |
+| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva dopo la pubblicazione |
+| Comuni su altre piattaforme | Comune | Pavia, Cremona, Lecco: CC BY 4.0 letta; gli altri da leggere | eventi comunali | HTML, `/api/` chiusa a Lecco | nuova |
+| YesMilano | Turismo | Milano | concerti, mostre, fiere | il sito rifiuta i programmi (403) | serve un permesso |
+| Comune di Milano, open data | Comune | Milano | nessun elenco di eventi aggiornato | | scartata |
+| in-lombardia.it ed E015 | Turismo | tutta la regione | eventi turistici | diritti riservati sul sito; E015 richiede l'adesione | da valutare con Leo |
+| Ticketmaster | Biglietti | Milano, tutta Italia | concerti, sport, teatro | API con chiave; condizioni che limitano i guadagni, da leggere con attenzione | da valutare con Leo |
+
+Municipium: controllati il 2026-12-22 i siti di 1.498 Comuni lombardi; 292 usano la piattaforma con la licenza, 112 avevano eventi.
 
 ## Comuni per piattaforma
 

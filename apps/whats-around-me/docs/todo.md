@@ -9,6 +9,11 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **Grafica del modulo "Pubblica un evento"** (Leo, 2026-12-22): tre proposte con la skill `proposte-design`, sceglie
   Leo. Le modifiche ai campi sono già online.
+- [ ] **Confronto tra le fonti** (KPI, tabella e pagina riservata): [proposta](source-benchmark.md) in attesa del sì di Leo.
+- [ ] **Comuni WordPress dell'Emilia-Romagna** (Ravenna, Cesena, Carpi…): licenza verificata, da scrivere i lettori
+  ([sources/README.md](sources/README.md)).
+- [ ] **Bologna Agenda Cultura**: importatore pronto nello `git stash` di `whats-around-me-data`, fermo finché il Comune
+  non dà il permesso.
 - [ ] **Storico delle revisioni** (da proporre a Leo): una tabella con chi ha deciso, che cosa e quando, per ogni evento;
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
 - [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.

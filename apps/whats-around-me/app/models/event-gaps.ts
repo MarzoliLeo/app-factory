@@ -13,6 +13,8 @@ export function eventGaps(event: Pick<Event, "source" | "openingHours" | "venueN
   return gaps;
 }
 
+/** "20900 Monza MB": a number, but of the whole town. */
+const POSTCODE = /\b\d{5}\b/g;
 /** The words that begin an Italian or Ticino street address. */
 const STREET = /\b(via|viale|v\.le|vicolo|piazza|piazzale|piazzetta|p\.zza|corso|largo|strada|borgo|contrada|lungomare|galleria|parco|località|loc\.)\b/i;
 
@@ -22,5 +24,5 @@ const STREET = /\b(via|viale|v\.le|vicolo|piazza|piazzale|piazzetta|p\.zza|corso
  * An organiser chose the place on the map themselves (PlaceFields refuses a plain town).
  */
 export function hasExactPlace({ venueName, address, organiser }: Pick<Event, "venueName" | "address" | "organiser">): boolean {
-  return Boolean(organiser) || venueName !== null || (address !== null && (/\d/.test(address) || STREET.test(address)));
+  return Boolean(organiser) || venueName !== null || (address !== null && (/\d/.test(address.replace(POSTCODE, "")) || STREET.test(address)));
 }

@@ -136,7 +136,8 @@ estratto della risposta, ultimo import riuscito), più un'email riassuntiva a Le
 sistema futuro: un agente la legge, indaga, prepara la correzione in una pull request e Leo la approva dal telefono.
 I log di ogni esecuzione restano in Workers Observability.
 
-Più avanti: una pagina `/admin/sources`, riservata a Leo, con lo stato di ogni fonte.
+Più avanti: una pagina `/admin/sources`, riservata al revisore, con lo stato e il voto di ogni fonte: proposta in
+[source-benchmark.md](source-benchmark.md).
 
 ### 8. Altri punti da non dimenticare
 

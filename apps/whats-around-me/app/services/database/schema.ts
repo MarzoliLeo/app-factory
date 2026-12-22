@@ -281,7 +281,7 @@ export const manualTask = sqliteTable("manual_task", {
 });
 
 /**
- * What each source lets us do with its data: one row per licence (the 35 Comuni on Municipium share one). It is the
+ * What each source lets us do with its data: one row per licence (the Comuni on Municipium share one). It is the
  * place to look before using a source, and what an agent or a scheduled check reads. The app itself never reads it:
  * `pnpm licences` lists it. Changed only with a migration, after Leo's yes.
  */
