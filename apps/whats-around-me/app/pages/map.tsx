@@ -18,13 +18,9 @@ import { onlyOpensEvent, useOpenEvent } from "../hooks/use-open-event";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
 import { usePageLoading } from "../hooks/use-page-loading";
-import { localeFromRequest } from "../i18n/locale-cookie";
-import { getCurrentUser } from "../services/auth/current-user";
-import { createAuthService, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
-import { readSearchRequest } from "../services/search-request";
-import { visitorTimeZone } from "../services/visitor-time-zone";
-import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
+import { rememberedSearch } from "../services/search/remembered-search";
+import { answerSearch, type SearchAnswer } from "../services/search/search-answer";
 import type { EventListing } from "../models/event-listing";
 import { eventHash } from "../models/event-address";
 import { useWideScreen } from "../hooks/use-wide-screen";
@@ -42,21 +38,18 @@ const EventMap = lazy<ComponentType<EventMapProps>>(() =>
  * (/map?q=Cesena&from=…), so the two tabs always show the same place and dates; on the map every event is shown.
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const cloudflare = context.get(cloudflareContext);
-  const env = cloudflare.env;
-  const user = await getCurrentUser(createAuthService(env, request), request);
-  if (!user) return { signedIn: false as const };
+  const answer = await answerSearch(request, context.get(cloudflareContext));
+  return forSignedIn(answer);
+}
 
-  const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
-  const search = readSearchRequest(new URL(request.url), await localeFromRequest(request), today);
-  const chosenRange = search.datesChosen ? search.range : null;
-  if (!search.place) return { signedIn: true as const, status: "idle" as const, query: "", chosenRange };
+/** The Events page may have the same search already: then no request at all. */
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return forSignedIn(await rememberedSearch(request, serverLoader));
+}
+clientLoader.hydrate = true as const;
 
-  const [result, savedIds] = await Promise.all([
-    createFindEventsUseCase(env).execute(search.place, search.range, Number.POSITIVE_INFINITY),
-    createSavedEventRepository(env).savedIds(user.id),
-  ]);
-  return { signedIn: true as const, ...result, query: search.query, chosenRange, savedIds };
+function forSignedIn(answer: SearchAnswer | { signedIn: false }) {
+  return answer.signedIn && "status" in answer ? { ...answer, signedIn: true as const } : { signedIn: false as const };
 }
 
 /** Opening an event over the map changes only the address: no need to run the search again. */

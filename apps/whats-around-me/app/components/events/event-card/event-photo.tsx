@@ -3,16 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { useMessages } from "../../../hooks/use-messages";
 import type { EventImage } from "../../../models/event";
 import { EventPlaceholderIcon } from "../../icons";
+import { InfoTip } from "../../info-tip";
 
 type Props = {
   image: EventImage | null;
   /** Size and shape of the frame, e.g. "size-18 rounded-field". */
   className: string;
   /**
-   * Where to say "Illustrative image" on our generated images, e.g. "right-2.5 bottom-2.5"; left out on frames too small
-   * to read it (map pins).
+   * Where the "i" of our generated images stands, e.g. "right-1 bottom-1": tapped, it says that the picture is not of the
+   * event. Left out on frames too small for it (map pins).
    */
-  labelAt?: string;
+  noteAt?: string;
 };
 
 type LoadState = "loading" | "loaded" | "failed";
@@ -21,12 +22,12 @@ type LoadState = "loading" | "loaded" | "failed";
  * The event's picture: our illustrative image or the organiser's own. While it downloads the frame shimmers, then the
  * picture comes into focus. Without a picture, or if it fails to load, a placeholder icon takes its place.
  */
-export function EventPhoto({ image, className, labelAt }: Props) {
+export function EventPhoto({ image, className, noteAt }: Props) {
   // A new picture (another event, another language) starts again from "loading".
-  return <Photo key={image?.url ?? "none"} image={image} className={className} labelAt={labelAt} />;
+  return <Photo key={image?.url ?? "none"} image={image} className={className} noteAt={noteAt} />;
 }
 
-function Photo({ image, className, labelAt }: Props) {
+function Photo({ image, className, noteAt }: Props) {
   const t = useMessages();
   const [state, setState] = useState<LoadState>("loading");
   const picture = useRef<HTMLImageElement>(null);
@@ -69,10 +70,13 @@ function Photo({ image, className, labelAt }: Props) {
         decoding="async"
         className="event-photo size-full object-cover"
       />
-      {labelAt && image.illustrative && (
-        <span className={`pointer-events-none absolute ${labelAt} rounded-full bg-black/55 px-2 py-0.5 text-[0.6875rem] leading-4 font-medium text-white backdrop-blur-sm`}>
-          {t.illustrativeImage}
-        </span>
+      {noteAt && image.illustrative && (
+        <div className={`absolute z-10 ${noteAt}`}>
+          <InfoTip label={t.illustrativeImage} onPhoto>
+            <span className="block font-semibold">{t.illustrativeImage}</span>
+            {t.illustrativeImageInfo}
+          </InfoTip>
+        </div>
       )}
     </div>
   );

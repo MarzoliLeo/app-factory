@@ -10,35 +10,22 @@ I siti da cui prendiamo, o potremmo prendere, gli eventi. Zone: **Emilia-Romagna
 ## ✉️ Siti da contattare
 
 Leo, 2026-12-22: quando resteranno solo loro da inserire, si farà un sistema che manda le email. Fino ad allora **non si
-scrive a nessuno** (Leo, 2026-12-21). L'elenco completo è questa pagina, e si aggiorna quando un sito cambia tabella:
+scrive a nessuno** (Leo, 2026-12-21).
 
-| Gruppo | Quanti | Che cosa chiedere |
-|---|---|---|
-| 🟡 [Nessun divieto trovato](#-nessun-divieto-trovato) | 95 siti, più 49 Comuni su Plone | permesso di mostrare gli eventi, anche in un'app che guadagna |
-| 🟠 [Solo con permesso](#-solo-con-permesso-o-uso-non-commerciale) | 4 siti, più 18 Comuni ticinesi | permesso per l'uso commerciale |
-| ❔ [Da verificare](#-da-verificare) | 11 siti | prima leggere le condizioni; se restano chiuse o dubbie, permesso |
-| ⛔ [Vietano l'uso](#-vietano-luso) | 19 voci | accordo scritto: per ultimi, solo se manca un'altra fonte |
-| [Lombardia](#lombardia) | YesMilano, in-lombardia, E015 | permesso o adesione |
+A chi scrivere, che cosa chiedere e la risposta stanno nel **database D1 `whats-around-me`, tabella `source_contact`**:
+208 siti il 2026-12-22. Si legge con `pnpm contacts`, o dalla dashboard di Cloudflare; i totali per regione sono nella
+pagina `/admin/sources`. Le tabelle qui sotto dicono solo che cosa offre ogni sito.
+
+| Colonna | Che cosa dice |
+|---|---|
+| `terms` | che cosa dicono oggi le condizioni: `no_ban` (🟡), `needs_permission` (🟠), `to_check` (❔: prima leggerle), `forbidden` (⛔: per ultimi, solo se manca un'altra fonte) |
+| `request` | la richiesta, solo se diversa dal solito permesso di mostrare gli eventi, anche in un'app che guadagna |
+| `email` | vuota finché non si trova. Per gli enti pubblici: [IndicePA](https://indicepa.gov.it/), l'elenco ufficiale |
+| `status` | `to_write`, `sent`, `granted`, `refused`, con i giorni in `sent_on` e `answered_on` |
 
 Non serve scrivere ai Comuni con la licenza già letta: a loro manca solo il lettore. Restano da controllare 97 Comuni
 emiliano-romagnoli (altre piattaforme o non raggiungibili) e i Comuni lombardi fuori da Municipium: chi risulterà senza
-licenza entra in questo elenco.
-
-Casi con una richiesta diversa dal solito, o già studiati. Stato: `da scrivere` · `inviata il …` · `sì` / `no`.
-
-| A chi | Cosa chiedere | Contatto | Stato |
-|---|---|---|---|
-| Emilia-Romagna Turismo (già attiva) | **non un permesso, un'informazione**: le loro note legali chiedono di essere avvisati di come si usano i dati | emiliaromagnaturismo@aptservizi.com | da scrivere |
-| ticino.ch (Ticino Turismo) | permesso di mostrare gli eventi (feste, sagre, sport), anche in un'app che guadagna | da trovare | da scrivere |
-| Music Event sas (Madame Butterfly, SuperMarket, Palax Arena) | permesso di mostrare date, luoghi e prezzi dal sito, e le locandine | da trovare | da scrivere |
-| Comune di Bologna (open data) | conferma che un programma può leggere ogni notte l'API dell'Agenda Cultura, visto che `robots.txt` chiude `/api/` | da trovare | da scrivere |
-| YesMilano (Comune di Milano) | permesso di mostrare gli eventi di Milano, anche in un'app che guadagna | da trovare | da scrivere |
-| inagenda.ch | accordo per i suoi eventi (alimenta anche tio.ch) | da trovare | da scrivere |
-| Comuni su Plone (49) | quale licenza hanno i dati dell'API ³ | un indirizzo per Comune, da trovare | da scrivere |
-| Comuni ticinesi, stessa piattaforma (18) | permesso per l'uso commerciale | un indirizzo per Comune, da trovare | da scrivere |
-| in-lombardia.it (Regione Lombardia) | permesso di mostrare gli eventi turistici; condizioni per aderire a E015 | da trovare | da scrivere |
-
-Gli indirizzi degli enti pubblici si possono prendere da [IndicePA](https://indicepa.gov.it/), l'elenco ufficiale.
+licenza entra nella tabella.
 
 ## ✅ Permesso esplicito
 
@@ -256,13 +243,15 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 
 | Sito | Tipo | Zona | Eventi | Accesso | Stato |
 |---|---|---|---|---|---|
-| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva |
-| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva |
+| [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | pronta, in attesa ⁷ |
+| Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | pronta, in attesa ⁷ |
 | Comuni su altre piattaforme | Comune | Pavia, Cremona, Lecco: CC BY 4.0 letta; gli altri da leggere | eventi comunali | HTML, `/api/` chiusa a Lecco | nuova |
 | YesMilano | Turismo | Milano | concerti, mostre, fiere | il sito rifiuta i programmi (403) | serve un permesso |
 | Comune di Milano, open data | Comune | Milano | nessun elenco di eventi aggiornato | | scartata |
 | in-lombardia.it ed E015 | Turismo | tutta la regione | eventi turistici | diritti riservati sul sito; E015 richiede l'adesione | da valutare con Leo |
 | Ticketmaster | Biglietti | Milano, tutta Italia | concerti, sport, teatro | API con chiave; condizioni che limitano i guadagni, da leggere con attenzione | da valutare con Leo |
+
+⁷ Ferme finché non arrivano le nuove immagini illustrative (Leo, 2026-12-22): si accendono svuotando `ON_HOLD` in `src/sources.ts` del repository `whats-around-me-data`.
 
 Municipium: controllati il 2026-12-22 i siti di 1.498 Comuni lombardi; 292 usano la piattaforma con la licenza, 112 avevano eventi.
 

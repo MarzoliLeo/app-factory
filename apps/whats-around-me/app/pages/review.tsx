@@ -1,25 +1,17 @@
 import { data } from "react-router";
 
 import type { Route } from "./+types/review";
-import { cloudflareContext, type CloudflareRequestContext } from "../../server/cloudflare-context";
+import { cloudflareContext } from "../../server/cloudflare-context";
 import { ReviewCard } from "../components/organiser/review-card";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
-import { requireUser, requireUserOrRefuse, type CurrentUser } from "../services/auth/current-user";
-import { createAuthService, createReviewers, createSubmissionReview } from "../services/container";
+import { requireReviewer, requireReviewerOrRefuse } from "../services/auth/require-reviewer";
+import { createSubmissionReview } from "../services/container";
 
-/**
- * The reviewer's page, reached only by its address (it is also in the reviewer's email): nothing in the app links to
- * it. For any other account it does not exist (404), and neither do its actions.
- */
-function requireReviewer({ env }: CloudflareRequestContext, user: CurrentUser): void {
-  if (!createReviewers(env).includes(user)) throw data(null, { status: 404 });
-}
-
+/** The reviewer's page, reached only by its address (it is also in the reviewer's email): nothing in the app links to it. */
 export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
-  // Signed out, for example from the link in the email: sign in first, then back here.
-  requireReviewer(cloudflare, await requireUser(createAuthService(cloudflare.env, request), request));
+  await requireReviewer(cloudflare, request);
   const review = createSubmissionReview(cloudflare.env, cloudflare.ctx);
   const [waiting, online] = await Promise.all([review.waiting(), review.online()]);
   return { waiting, online };
@@ -29,7 +21,7 @@ type Outcome = { id: string; outcome: "approved" | "done" | "changed" | "reasonM
 
 export async function action({ request, context }: Route.ActionArgs): Promise<Outcome> {
   const cloudflare = context.get(cloudflareContext);
-  requireReviewer(cloudflare, await requireUserOrRefuse(createAuthService(cloudflare.env, request), request));
+  await requireReviewerOrRefuse(cloudflare, request);
   const review = createSubmissionReview(cloudflare.env, cloudflare.ctx);
   const form = await request.formData();
   const id = String(form.get("id") ?? "");

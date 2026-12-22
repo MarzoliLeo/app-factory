@@ -60,7 +60,7 @@ describe("SourceBenchmark", () => {
     imported("municipium-cento", 3, "failed", 0, 0);
     imported("municipium-cento", 2, "ok", 6, 1);
     sqlite.exec("INSERT INTO source_engagement VALUES ('municipium-forli', '2026-12-20', 30, 2, 3, 4), ('municipium-cento', '2026-12-21', 5, 0, 0, 1), ('municipium-forli', '2026-01-01', 999, 0, 0, 0)");
-    const sources = await new SourceBenchmark(new SourceFactsRepository(memoryDatabase(sqlite)), () => NOW).run();
+    const sources = new SourceBenchmark().run(await new SourceFactsRepository(memoryDatabase(sqlite)).read("2026-10-23"), NOW);
     return (id: string) => sources.find(({ source }) => source.id === id)!;
   }
 

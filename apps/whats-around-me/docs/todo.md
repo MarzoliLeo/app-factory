@@ -5,12 +5,12 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Primo import della Lombardia** (notte del 2026-12-23, 03:00 UTC): controllare 112 Comuni e le fiere in `import_run`.
+- [ ] **Accendere la Lombardia** dopo le nuove immagini illustrative (Leo, 2026-12-22): svuotare `ON_HOLD` in `src/sources.ts` di
+  `whats-around-me-data`, poi controllare 112 Comuni e le fiere in `import_run`.
 - [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
 - [ ] **Grafica del modulo "Pubblica un evento"** (Leo, 2026-12-22): tre proposte con la skill `proposte-design`, sceglie
   Leo. Le modifiche ai campi sono già online.
-- [ ] **Confronto tra le fonti**: manca la pagina riservata `/admin/sources` ([source-benchmark.md](source-benchmark.md)); la grafica la sceglie Leo tra [tre proposte](https://claude.ai/artifact/9X7m4Z7w1M2fcJMFZ9VMKq).
 - [ ] **Comuni WordPress dell'Emilia-Romagna** (Ravenna, Cesena, Carpi…): licenza verificata, da scrivere i lettori
   ([sources/README.md](sources/README.md)).
 - [ ] **Bologna Agenda Cultura**: importatore pronto nello `git stash` di `whats-around-me-data`, fermo finché il Comune
@@ -19,9 +19,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
 - [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
-- [ ] **Siti da contattare**: l'elenco è in [sources/README.md](sources/README.md#️-siti-da-contattare). Quando resteranno
-  solo loro si fa il sistema di invio email; ferme finché Leo non dà la conferma. Da proporre a Leo: tabella
-  `source_contact` in D1 (chi, sito, richiesta, indirizzo, stato, date).
+- [ ] **Siti da contattare**: tabella D1 `source_contact` (`pnpm contacts`, [sources/README.md](sources/README.md#️-siti-da-contattare)).
+  Mancano quasi tutti gli indirizzi email. Quando resteranno solo loro si fa il sistema di invio; ferme finché Leo non dà la conferma.
 - [ ] **Nomi di Leo anche nel codice**: le classi degli importatori usano ancora i nomi vecchi (es. `PlaceLocatorJob`
   per il **Find event place locator**); allinearle alla tabella dei nomi nel README degli importatori.
 
@@ -83,13 +82,13 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
-| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` `0011_event_submissions` e `0012_eventfrog_key_task` (2026-12-21) |
+| Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` `0011_event_submissions` e `0012_eventfrog_key_task` (2026-12-21), da `0013_event_illustration` a `0020_area_coverage` (2026-12-22) |
 | Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) e immagini illustrative ([event-images.md](event-images.md)); binding `EVENT_IMAGES` del Worker `whats-around-me` per leggerle |
 | Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone. Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09); `REVIEWER_EMAILS`: account che approvano gli eventi (solo l'account dell'app dal 2026-12-22) |
-| Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso, pulizia del database alle 06:00 UTC; in `wrangler.json`, online dal 2026-12-14 |
+| Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email alle 7:00 di ogni fuso; alle 06:00 UTC pulizia del database e copertura del giorno; in `wrangler.json`, online dal 2026-12-14 |
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |
 | Swizzonic | Dominio `app-factory.ch` | registrato da Leo il 2026-12-12 (cliente LM2194-CH), offerta gratis 1 anno, **scade il 12/12/2027** con rinnovo automatico a prezzo pieno: prima della scadenza decidere se rinnovare o trasferire (codice di trasferimento). Nameserver da puntare su Cloudflare. Hosting, caselle email e WordPress dell'offerta: non usati |

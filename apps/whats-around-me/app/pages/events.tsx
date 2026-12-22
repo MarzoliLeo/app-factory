@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/events";
@@ -8,20 +8,13 @@ import { SearchingState } from "../components/events/searching-state";
 import { LocationSearch } from "../components/search/location-search";
 import { SearchProblem } from "../components/search/search-problem";
 import { useLocale, useMessages } from "../hooks/use-messages";
+import { usePreloadedMap } from "../hooks/use-preloaded-map";
 import { usePageLoading } from "../hooks/use-page-loading";
 import { onlyOpensEvent } from "../hooks/use-open-event";
-import { SHARED_EVENT_PARAM } from "../models/event-address";
 import { formatDayRange } from "../i18n/format";
-import { localeFromRequest } from "../i18n/locale-cookie";
-import { getCurrentUser } from "../services/auth/current-user";
-import { reportedPath } from "../models/error-report";
-import { createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../services/container";
-import { FindEventsUseCase } from "../services/find-events-use-case";
-import { readSearchRequest } from "../services/search-request";
-import { visitorTimeZone } from "../services/visitor-time-zone";
-import { dayIn } from "../models/time-zone";
 import { rememberSearch } from "../services/search/last-search";
-import { searchResults } from "../services/search/search-result-cache";
+import { rememberedSearch } from "../services/search/remembered-search";
+import { answerSearch } from "../services/search/search-answer";
 import { centredPage } from "../components/ui/centred-page";
 
 export function meta({}: Route.MetaArgs) {
@@ -31,63 +24,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-/**
- * Runs on the server for every visit to "/". The URL says where and, optionally, when:
- * see readSearchRequest for the accepted forms.
- */
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const cloudflare = context.get(cloudflareContext);
-  const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
-  const search = readSearchRequest(new URL(request.url), await localeFromRequest(request), today);
-  const chosenRange = search.datesChosen ? search.range : null;
-  if (!search.place) return { status: "idle" as const, query: "", chosenRange };
-
-  const env = cloudflare.env;
-  const user = await getCurrentUser(createAuthService(env, request), request);
-  // Signed-in people see every event; anonymous visitors see the first ones (limit applied on the server).
-  const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;
-
-  const [result, savedIds] = await Promise.all([
-    createFindEventsUseCase(env).execute(search.place, search.range, limit, new URL(request.url).searchParams.get(SHARED_EVENT_PARAM)),
-    user ? createSavedEventRepository(env).savedIds(user.id) : [],
-  ]);
-  reportDegradedSearch(result, request);
-  return { ...result, query: search.query, chosenRange, savedIds };
+export function loader({ request, context }: Route.LoaderArgs) {
+  return answerSearch(request, context.get(cloudflareContext));
 }
 
-/**
- * In the browser: a search seen in the last minutes comes from memory, so coming back from Map or Saved is instant.
- * Also runs when the page first loads, to keep that first answer (no extra request: it reuses the server's).
- * A search where a source failed is not kept, so coming back tries again.
- */
-export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
-  const search = new URL(request.url).search;
-  if (!search) return serverLoader();
-  const result = await searchResults.remember(search, serverLoader, isComplete);
-  return result as Awaited<ReturnType<typeof serverLoader>>;
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return rememberedSearch(request, serverLoader);
 }
 clientLoader.hydrate = true as const;
-
-function isComplete(result: unknown): boolean {
-  const data = result as Awaited<ReturnType<typeof loader>>;
-  return data.status === "place-not-found" || (data.status === "found" && !data.incomplete);
-}
-
-/** A search that half-worked is not an exception, but we want to know: logged like an error. */
-function reportDegradedSearch(
-  result: Awaited<ReturnType<FindEventsUseCase["execute"]>>,
-  request: Request,
-) {
-  const message =
-    result.status === "location-service-unavailable"
-      ? "No geocoding service answered"
-      : result.status === "found" && result.failedProviders.length > 0
-        ? `Event sources failed: ${result.failedProviders.join(", ")}`
-        : null;
-  if (!message) return;
-  const report = { source: "server" as const, kind: "search-degraded", message, path: reportedPath(new URL(request.url)) };
-  createErrorLogger().report({ ...report, userAgent: request.headers.get("user-agent") });
-}
 
 /** Saving an event changes only its heart, opening one only the address: no need to run the whole search again. */
 export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
@@ -112,6 +56,10 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
   useEffect(() => rememberSearch(search), [search]);
   const searching = next !== null && next.pathname === "/" && next.search !== "";
   const idle = data.status === "idle";
+  usePreloadedMap(data.signedIn && data.status === "found");
+  // The list that was already there when the page opened (from another tab, for example) appears at once: the cards rise
+  // one after the other only when a search brings new ones.
+  const [first] = useState(data);
 
   return (
     <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${idle ? `mx-auto min-h-[62dvh] w-full max-w-2xl content-center md:max-w-4xl md:gap-6 ${centredPage}` : ""}`}>
@@ -136,6 +84,7 @@ export default function EventsPage({ loaderData: data }: Route.ComponentProps) {
               savedIds={data.savedIds}
               hiddenCount={data.hiddenCount}
               incomplete={data.incomplete}
+              atOnce={data === first}
             />
           )}
         </>

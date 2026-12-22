@@ -1,0 +1,27 @@
+# Dove è salvata ogni cosa
+
+La mappa dei contenuti. Tutto ciò che cambia nel tempo sta su **Cloudflare**; nel codice solo regole ed elenchi fissi.
+Le tabelle si vedono da: dashboard di Cloudflare → Storage & databases → D1 → `whats-around-me` → Explore data. I file da:
+R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schema.ts`.
+
+| Cosa | Dove, esattamente |
+|---|---|
+| Eventi delle fonti, e quelli approvati delle persone | D1, tabella `event` |
+| Eventi scritti dalle persone, con lo stato della revisione | D1, tabella `event_submission` |
+| Eventi salvati e promemoria | D1, tabelle `saved_event` e `reminder` |
+| Esito degli import di ogni notte (30 giorni) | D1, tabella `import_run` |
+| Aperture, salvataggi e clic per fonte e giorno (13 mesi) | D1, tabella `source_engagement` |
+| Copertura di ogni giorno: Comuni coperti ed eventi per regione (per sempre) | D1, tabella `area_coverage` |
+| Siti da contattare, richiesta e risposta | D1, tabella `source_contact` |
+| Licenze delle fonti, e indice delle prove | D1, tabelle `source_licence` e `licence_proof` |
+| Lavori da fare a mano, con la scadenza | D1, tabella `manual_task` |
+| Pagine delle licenze salvate come prova | R2 `whats-around-me-sources`, `licences/<pagina>/<giorno>.html` |
+| Immagini illustrative mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
+| Immagini illustrative originali | R2 `whats-around-me-sources`, `event-images-originals/` |
+| Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures` |
+| Pagine dei Comuni già lette dagli importatori | KV `whats-around-me-event-pages` |
+| Quali fonti si importano, e quali sono in attesa (`ON_HOLD`) | repository `whats-around-me-data`, `src/sources.ts` |
+| Nome, sito e licenza delle fonti mostrati nell'app | `app/models/data-source.ts` |
+| Che cosa offre ogni sito valutato | [sources/README.md](sources/README.md) |
+| Elenco dei Comuni per la copertura | `app/services/sources/towns.json` |
+| Copertura di adesso per provincia, e voti delle fonti | da nessuna parte: la pagina `/admin/sources` li calcola quando si apre |

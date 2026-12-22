@@ -16,6 +16,7 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "licences": "wrangler d1 execute DB --remote --command \"SELECT l.id, l.licence, l.commercial_use, l.status, max(date(p.saved_at / 1000, 'unixepoch')) AS last_proof, count(p.file_key) AS proofs FROM source_licence l LEFT JOIN licence_proof p ON p.licence_id = l.id GROUP BY l.id ORDER BY l.id\"",
+    "contacts": "wrangler d1 execute DB --remote --command \"SELECT status, terms, area, name, website, email, request, sent_on, answered_on FROM source_contact ORDER BY status, terms, area, name\"",
     "manual-tasks": "wrangler d1 execute DB --remote --command \"SELECT next_due_on, title, reason, steps, done_when FROM manual_task ORDER BY next_due_on\"",
     "logs:live": "wrangler tail --format pretty",
     "test:unit": "vitest run --config tests/unit/vitest.config.ts",

@@ -25,6 +25,7 @@ export default [
     route("my-events/new", "pages/new-event.tsx"),
     route("my-events/:id", "pages/edit-event.tsx"),
     route("review", "pages/review.tsx"),
+    route("admin/sources", "pages/source-monitor.tsx"),
     route("dev/mailbox", "pages/dev-mailbox.tsx"),
     // Any other address: a real 404 page instead of a router error.
     route("*", "pages/not-found.tsx"),

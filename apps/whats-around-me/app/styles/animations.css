@@ -57,6 +57,21 @@
   animation-delay: calc(0.18s + var(--index, 0) * 0.05s);
 }
 
+/* A bar that fills up when it appears. */
+.animate-grow {
+  animation: grow 0.5s var(--ease-out-soft) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Coming back to a list seen a moment ago: only a quick fade, nothing to wait for. */
+.event-list[data-at-once] .event-card {
+  animation: fade-in 0.15s var(--ease-out-soft) both;
+}
+
 /* 3. Pointing at a card brings its picture a little closer; the open event's window moves with HeroUI's own motion. */
 @media (hover: hover) {
   .event-card:hover .photo-frame[data-state="loaded"] .event-photo {

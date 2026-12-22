@@ -3,6 +3,7 @@ import { Button, Popover } from "@heroui/react";
 import { useLocation } from "react-router";
 
 import { useLocale, useMessages, useSignedIn } from "../../hooks/use-messages";
+import { useIsReviewer } from "../../hooks/use-report-engagement";
 import { UserIcon } from "../icons";
 import { ButtonLink } from "../ui/button-link";
 import { LanguageSwitcher } from "./language-switcher";
@@ -13,6 +14,7 @@ export function AccountMenu() {
   const t = useMessages();
   const locale = useLocale();
   const signedIn = useSignedIn();
+  const reviewer = useIsReviewer();
   const { key } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   // Following one of its links, or changing language, closes it.
@@ -30,6 +32,11 @@ export function AccountMenu() {
               <ButtonLink to="/account" variant="secondary" fullWidth>
                 {t.auth.account}
               </ButtonLink>
+              {reviewer && (
+                <ButtonLink to="/admin/sources" variant="secondary" fullWidth>
+                  {t.sourceMonitor}
+                </ButtonLink>
+              )}
             </>
           ) : (
             <>

@@ -10,6 +10,7 @@ import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createCalendarLinks, createSavedEventRepository } from "../services/container";
 import { nextSendDay, reminderDay, reminderMoment } from "../models/reminder-day";
+import { pageData, TEN_MINUTES } from "../services/page-data-cache";
 import { parseSaveRequest } from "../services/saved/saved-event-input";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -29,6 +30,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     firstSendDay: nextSendDay(now, timeZone),
   };
 }
+
+export function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  return pageData.remember("/saved", serverLoader, { maxAgeMs: TEN_MINUTES });
+}
+clientLoader.hydrate = true as const;
 
 /** Save, remove, reminder on / off. Every request is checked against the session on the server. */
 export async function action({ request, context }: Route.ActionArgs) {

@@ -37,8 +37,28 @@ I pesi e le soglie sono un punto di partenza ragionato, non una misura: si corre
 3. **Il calcolo**: `SourceBenchmark` legge `event`, `import_run` e `source_engagement` quando serve; pesi, soglie e
    valori da punteggio pieno stanno in `app/models/source-score.ts`. L'interesse guarda gli ultimi 60 giorni; gli eventi
    nuovi al mese si dicono solo dopo 7 giorni di import, senza contare il primo, che porta tutto il catalogo.
-4. **La pagina `/admin/sources`** (da fare): voce nel menu account visibile solo a chi è in `REVIEWER_EMAILS`; per tutti
-   gli altri non esiste (404), come `/review`. La grafica la sceglie Leo tra tre proposte.
+4. **La pagina `/admin/sources`**, "Monitoraggio delle fonti": voce nel menu account visibile solo a chi è in
+   `REVIEWER_EMAILS`; per tutti gli altri non esiste (404), come `/review`. Per ogni regione: copertura, andamento, la
+   strada con i cartelli e la tabella dei numeri (proposte B e A unite, scelta di Leo del 2026-12-22). Tutto è calcolato
+   quando si apre (`SourceReporter`), tranne la copertura dei giorni passati.
+
+## La copertura
+
+**Un Comune è coperto se ha almeno un evento in arrivo.** Per ogni regione e provincia la pagina dice quanti lo sono, e
+toccando una provincia quali mancano; per ogni fonte, in quanti Comuni ha eventi e in quanti è l'unica ad averne: è
+quello che si perderebbe togliendola, e quello che si guadagna aggiungendone una.
+
+- **È una stima**: il Comune di un evento è, tra quelli entro 12 km, il primo il cui nome compare nell'indirizzo,
+  altrimenti il più vicino (`TownCoverage`).
+- **L'elenco dei Comuni** è nel codice, `app/services/sources/towns.json`: 330 in Emilia-Romagna (OpenStreetMap), 1502 in
+  Lombardia e 100 in Ticino (Wikidata, CC0). Si rifà solo se cambiano i Comuni.
+- **La crescita nel tempo** è nella tabella `area_coverage`: ogni giorno alle 06:00 UTC, dopo gli import della notte,
+  `CoverageRecorder` scrive una riga per regione con i Comuni coperti e gli eventi in arrivo. Si tiene per sempre (circa
+  1100 righe l'anno). L'ultima colonna del grafico è la copertura di adesso; oltre 60 giorni se ne mostra uno ogni tanto.
+- **Gli eventi ricevuti** dalle fonti giorno per giorno vengono da `import_run`, che tiene 30 giorni.
+
+Il 2026-12-22, con gli eventi online: **Emilia-Romagna 204 Comuni su 330 (62%)**, **Ticino 36 su 100 (36%)**,
+**Lombardia 0 su 1502**, con le fonti pronte ma ferme.
 
 ## Prima misura (2026-12-22, senza l'interesse)
 

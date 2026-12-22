@@ -4,7 +4,9 @@ import { useMessages } from "../../hooks/use-messages";
 import { DATA_SOURCES } from "../../models/data-source";
 import { ExternalIcon, InfoIcon } from "../icons";
 
-/** A discreet "Sources" button that opens a sheet from the bottom with every source and its licence. */
+/**
+ * A discreet "Sources" button that opens a sheet from the bottom with every source and its licence: a short window whose list scrolls,
+ * however many the sources become. */
 export function SourcesPanel() {
   const t = useMessages();
 
@@ -18,30 +20,29 @@ export function SourcesPanel() {
       </Sheet.Trigger>
       <Sheet.Backdrop>
         <Sheet.Content className="mx-auto w-full max-w-xl">
-          <Sheet.Dialog>
+          <Sheet.Dialog className="max-h-[min(60dvh,30rem)]">
             <Sheet.Handle />
             <Sheet.CloseTrigger aria-label={t.close} />
             <Sheet.Header>
               <Sheet.Heading>{t.sourcesTitle}</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body className="pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-              <ul className="grid divide-y divide-separator">
-                {DATA_SOURCES.map((source) => (
-                  <li key={source.id} className="grid gap-0.5 py-3 first:pt-0">
-                    <span className="text-xs font-medium text-accent-soft-foreground">{t.sourceUsedFor[source.usedFor]}</span>
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link flex items-center gap-1.5 justify-self-start font-semibold"
-                    >
-                      {source.name}
-                      <ExternalIcon className="size-3.5" />
-                    </a>
-                    <span className="text-xs text-muted">{t.sourceLicence(source.licence)}</span>
-                  </li>
-                ))}
-              </ul>
+              {(["events", "places"] as const).map((use) => (
+                <section key={use} className="grid pb-4">
+                  <h3 className="text-sm font-semibold text-muted">{t.sourceUsedFor[use]}</h3>
+                  <ul className="grid divide-y divide-separator">
+                    {DATA_SOURCES.filter((source) => source.usedFor === use).map((source) => (
+                      <li key={source.id} className="grid gap-0.5 py-2.5">
+                        <a href={source.url} target="_blank" rel="noopener noreferrer" className="link flex items-center gap-1.5 justify-self-start font-semibold">
+                          {source.name}
+                          <ExternalIcon className="size-3.5 shrink-0" />
+                        </a>
+                        <span className="text-xs text-muted">{t.sourceLicence(source.licence)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </Sheet.Body>
           </Sheet.Dialog>
         </Sheet.Content>

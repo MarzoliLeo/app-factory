@@ -13,7 +13,7 @@ type Props = {
 export function EventCover({ image, sign, children }: Props) {
   return (
     <div className="relative">
-      <EventPhoto image={image} className="aspect-[5/3] w-full rounded-card" labelAt="right-2.5 bottom-2.5" />
+      <EventPhoto image={image} className="aspect-[5/3] w-full rounded-card" noteAt="right-0.5 bottom-0.5" />
       {children}
       <div className="absolute -bottom-3.5 left-3.5 rounded-[11px] bg-background p-[3px]">{sign}</div>
     </div>

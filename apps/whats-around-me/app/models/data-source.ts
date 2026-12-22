@@ -1,4 +1,6 @@
-export type SourceArea = "emilia-romagna" | "lombardy" | "ticino";
+/** In the order the page of the sources shows them. */
+export const SOURCE_AREAS = ["emilia-romagna", "ticino", "lombardy"] as const;
+export type SourceArea = (typeof SOURCE_AREAS)[number];
 
 /** A service we take information from, credited in the "Sources" panel as its licence requires. */
 export interface DataSource {

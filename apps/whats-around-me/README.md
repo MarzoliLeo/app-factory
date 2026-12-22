@@ -13,6 +13,8 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
 | [docs/changelog.md](docs/changelog.md) | cosa è cambiato, una riga per cambiamento |
 | [docs/sources/README.md](docs/sources/README.md) | le sorgenti: lista dei siti di eventi, con permessi e stato |
+| [docs/where-data-is.md](docs/where-data-is.md) | **dove è salvata ogni cosa**: tabelle D1, cartelle R2, file |
+| [docs/source-benchmark.md](docs/source-benchmark.md) | copertura per regione e voto di ogni fonte |
 | [docs/event-sources.md](docs/event-sources.md) | come usiamo le fonti: copertura, geocoding, rate limit |
 | [docs/event-import.md](docs/event-import.md) | importatori degli eventi (fase 9): architettura su Cloudflare, database, allarmi, passi |
 | [docs/event-images.md](docs/event-images.md) | immagini illustrative degli eventi: regole e prompt da riusare su ChatGPT |

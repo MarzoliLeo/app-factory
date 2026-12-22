@@ -23,7 +23,7 @@ Il prompt è in inglese: i modelli di immagini lo seguono meglio. Le spiegazioni
 
 ```text
 You are making a series of illustrative photos for an events app in Emilia-Romagna (Italy) and Ticino
-(Switzerland). Each photo goes on an event card, labelled "Illustrative image".
+(Switzerland). Each photo goes on an event card, marked as an illustrative image.
 
 TYPE: food-festival
 
@@ -99,8 +99,8 @@ suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non �
   tipo nel raggio di 15 km che non sono ancora finiti. A parità decide l'id dell'evento, così la scelta non cade sempre
   sulla prima. La scelta resta nella colonna `illustration` della tabella `event`: lo stesso evento ha sempre la stessa
   immagine. Se cambia tipo ne riceve una nuova. Codice: `app/services/illustrations/`.
-- **Cosa si vede**: le card, l'evento aperto, la mappa e Salvati mostrano l'immagine illustrativa con la scritta
-  "Immagine illustrativa". Le foto delle fonti restano nel database ma non si mostrano più. Un evento pubblicato da una
+- **Cosa si vede**: le card, l'evento aperto, la mappa e Salvati mostrano l'immagine illustrativa con una "i": toccandola dice
+  che dà un'idea del tipo di evento e non è una foto di quell'evento. Le foto delle fonti restano nel database ma non si mostrano più. Un evento pubblicato da una
   persona mostra la sua foto, se l'ha caricata.
 - **Da dove arriva**: `/illustrations/<tipo>/<nome>.webp`, letta dal bucket con il binding R2 `EVENT_IMAGES` del Worker
   `whats-around-me`. Si leggono solo i nomi dell'elenco in `app/models/illustration.ts`; il browser la tiene un anno e

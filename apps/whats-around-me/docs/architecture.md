@@ -53,6 +53,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /illustrations/… pages/illustration.ts   solo file: le immagini illustrative, dal bucket R2 ([event-images.md](event-images.md))
 layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 4 schede (Eventi, Mappa, I miei eventi, Salvati) in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
+├── /admin/sources pages/source-monitor.tsx  Monitoraggio delle fonti: solo per il revisore ([source-benchmark.md](source-benchmark.md))
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
 ├── /saved        pages/saved.tsx        Salvati (solo con account)
 ├── /sign-up      pages/sign-up.tsx      registrazione
@@ -198,9 +199,18 @@ Indietro chiude l'evento, un ricaricamento lo riapre, e `shouldRevalidate` evita
 
 **Cambiare scheda non perde la ricerca.** La scheda Eventi porta all'ultima ricerca fatta (`services/search/last-search.ts`,
 tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clientLoader` di `pages/events.tsx` tiene per
-10 minuti le ricerche già caricate (`SearchResultCache`): tornando da Mappa o Salvati la lista appare subito, senza
-chiedere di nuovo la ricerca al server. Non tiene le ricerche in cui una fonte non ha risposto, e si svuota a ogni form
-inviato (salva, accedi, esci, lingua: `hooks/use-forget-searches-on-submit.ts`), così cuori e limiti restano giusti.
+10 minuti le ricerche già caricate, senza chiedere di nuovo al server. Non tiene quelle in cui una fonte non ha risposto.
+
+**Cambiare scheda è immediato.** Tre cose lo permettono:
+
+- **I dati**: `PageDataCache` (`services/page-data-cache.ts`) tiene nella memoria della scheda ciò che le pagine hanno già
+  caricato. Eventi e Mappa hanno la stessa risposta (`answerSearch`), quindi dall'una all'altra non parte nessuna
+  richiesta; Salvati dura 10 minuti, I miei eventi 1. Ogni form inviato la svuota (`hooks/use-forget-pages-on-submit.ts`);
+  il cuore invece cambia solo quell'evento nelle ricerche tenute.
+- **Il codice**: quello delle quattro schede si scarica in anticipo (`prefetch="render"`); quello della mappa mentre si
+  guarda la lista, solo con account e non con il risparmio dati (`hooks/use-preloaded-map.ts`).
+- **Il disegno**: la mappa si crea una volta per scheda del browser e si riappende alla pagina (`map/live-map.ts`); di una
+  lista lunga si disegnano prima 12 card, subito dopo le altre.
 
 ## Fuso orario
 
@@ -341,7 +351,8 @@ controllo dell'origine valgono anche per loro.
 
 **Pulizia**: una volta al giorno, all'esecuzione delle 06:00 UTC del Cron Trigger (`wrangler.json`, funzione
 `scheduled` in `server/worker.ts`), `DatabaseCleanup`
-cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai confermate dopo 7 giorni.
+cancella sessioni e codici scaduti, contatori vecchi e registrazioni mai confermate dopo 7 giorni. Alla stessa ora `CoverageRecorder` salva la copertura del
+giorno ([source-benchmark.md](source-benchmark.md#la-copertura)).
 
 ## Pagine riservate e eventi salvati
 
@@ -438,7 +449,7 @@ La pagina `/map` usa lo stesso indirizzo e la stessa ricerca di Eventi (`/map?q=
 mostrano sempre luogo e date dell'ultima ricerca. Con un account non c'è limite: sulla mappa ci sono tutti gli eventi.
 
 - **MapLibre GL** (libreria open source, licenza BSD) disegna la mappa con WebGL nel browser. Pesa 310 KB compressi:
-  si scarica solo aprendo la Mappa e non entra nel codice del server (`import.meta.env.SSR`). Il suo *web worker*
+  si scarica a parte e non entra nel codice del server (`import.meta.env.SSR`). Il suo *web worker*
   (decodifica delle mappe fuori dal thread principale) è un file a parte, indicato con `setWorkerUrl`.
 - **OpenFreeMap** (`tiles.openfreemap.org`) fornisce le mappe: dati OpenStreetMap, gratis, senza chiave e senza
   limite dichiarato di richieste (si regge su donazioni: niente uso fuori misura, nessuna richiesta dai nostri server,

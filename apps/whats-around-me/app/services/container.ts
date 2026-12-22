@@ -31,8 +31,12 @@ import { DuplicateHider } from "./import/duplicate-hider";
 import { IllustrationAssigner } from "./illustrations/illustration-assigner";
 import { NominatimAddressFinder, type AddressFinder } from "./geo/address-finder";
 import { FixedAddressFinder } from "./geo/fixed-address-finder";
+import { CoverageHistoryRepository } from "./sources/coverage-history-repository";
+import { CoverageRecorder } from "./sources/coverage-recorder";
 import { SourceBenchmark } from "./sources/source-benchmark";
 import { SourceFactsRepository } from "./sources/source-facts-repository";
+import { SourceReporter } from "./sources/source-report";
+import type { TownList } from "./sources/town-coverage";
 import { EventSubmissions } from "./submissions/event-submissions";
 import { PictureStore } from "./submissions/picture-store";
 import { Reviewers } from "./submissions/reviewers";
@@ -177,8 +181,19 @@ export function createEngagementRepository(env: Env): EngagementRepository {
   return new EngagementRepository(createDatabase(env.DB));
 }
 
-export function createSourceBenchmark(env: Env): SourceBenchmark {
-  return new SourceBenchmark(new SourceFactsRepository(createDatabase(env.DB)));
+export async function createSourceReporter(env: Env): Promise<SourceReporter> {
+  const db = createDatabase(env.DB);
+  return new SourceReporter(new SourceFactsRepository(db), new CoverageHistoryRepository(db), new SourceBenchmark(), await loadTowns());
+}
+
+export async function createCoverageRecorder(env: Env): Promise<CoverageRecorder> {
+  const db = createDatabase(env.DB);
+  return new CoverageRecorder(new SourceFactsRepository(db), new CoverageHistoryRepository(db), await loadTowns());
+}
+
+/** The list of towns (56 KB) is loaded only when the coverage is worked out: no other page needs it. */
+async function loadTowns(): Promise<TownList> {
+  return (await import("./sources/towns.json")).default as unknown as TownList;
 }
 
 /** For the links in emails and events: locally the dev server, online the published site. */

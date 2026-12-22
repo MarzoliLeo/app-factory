@@ -1,18 +1,22 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { BrandMark, CalendarIcon, HeartIcon, ListIcon, PinIcon } from "../components/icons";
 import { AccountMenu } from "../components/layout/account-menu";
 import { SourcesPanel } from "../components/layout/sources-panel";
 import { useLastSearch } from "../hooks/use-last-search";
+import { usePageLoading } from "../hooks/use-page-loading";
 import { useMessages } from "../hooks/use-messages";
+
+/** The pages that list events taken from the sources: the others have nothing to credit. */
+const SOURCES_ON = ["/", "/saved"];
 
 /**
  * Shared frame for every page: brand and account on top. The four main pages are tabs at the bottom on a phone,
- * in the header on a computer. The map (.map-page) fills the screen: it takes the header's place on a phone and has
- * no footer.
+ * in the header on a computer. The map (.map-page) fills the screen: it takes the header's place on a phone.
  */
 export default function AppShell() {
   const t = useMessages();
+  const { pathname } = useLocation();
   return (
     <div className="group/shell flex min-h-dvh flex-col">
       <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
@@ -31,9 +35,11 @@ export default function AppShell() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
         <Outlet />
-        <footer className="mt-10 flex flex-wrap justify-center gap-x-2 group-has-[.map-page]/shell:hidden group-has-[.account-page]/shell:hidden">
-          <SourcesPanel />
-        </footer>
+        {SOURCES_ON.includes(pathname) && (
+          <footer className="mt-10 flex justify-center">
+            <SourcesPanel />
+          </footer>
+        )}
       </main>
 
       <nav
@@ -52,25 +58,32 @@ export default function AppShell() {
 
 type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
 
-/** Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and dates), so changing tab never loses it. */
+/**
+ * Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and
+ * dates), so changing tab never loses it. The tapped tab lights up at once, and the code of every tab is downloaded in
+ * advance (prefetch), so only the data of a page never seen is waited for.
+ */
 function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
   const t = useMessages();
   const lastSearch = useLastSearch();
+  const here = useLocation().pathname;
+  const page = usePageLoading()?.pathname ?? here;
   const tabs = [
-    { to: `/${lastSearch}`, label: t.tabs.events, Icon: ListIcon },
-    { to: `/map${lastSearch}`, label: t.tabs.map, Icon: PinIcon },
-    { to: "/my-events", label: t.tabs.myEvents, Icon: CalendarIcon },
-    { to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
+    { path: "/", to: `/${lastSearch}`, label: t.tabs.events, Icon: ListIcon },
+    { path: "/map", to: `/map${lastSearch}`, label: t.tabs.map, Icon: PinIcon },
+    { path: "/my-events", to: "/my-events", label: t.tabs.myEvents, Icon: CalendarIcon },
+    { path: "/saved", to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
   ];
   return (
     <ul className={listClass}>
-      {tabs.map(({ to, label, Icon }) => (
+      {tabs.map(({ path, to, label, Icon }) => (
         <li key={label}>
           <NavLink
             to={to}
             end={to !== "/my-events"}
-            className={({ isActive }) =>
-              `${tabClass} ${isActive ? `font-bold text-accent-soft-foreground ${activeClass}` : "font-medium text-muted hover:text-foreground"}`
+            prefetch="render"
+            className={
+              `${tabClass} ${page === path || (path !== "/" && page.startsWith(`${path}/`)) ? `font-bold text-accent-soft-foreground ${activeClass}` : "font-medium text-muted hover:text-foreground"}`
             }
           >
             <Icon className={iconClass} />

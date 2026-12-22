@@ -52,11 +52,11 @@ test("the Events tab brings back the last search after visiting Map and Saved", 
   await tabs.getByRole("link", { name: "Saved" }).click();
   await expect(page).toHaveURL(/\/saved$/);
 
-  // Back from memory: the search is not asked again (only the shared header data, "_routes=root", is).
+  // Back from memory: nothing at all is asked to the server.
   let searchedAgain = false;
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.searchParams.get("q") === "Cesena" && url.searchParams.get("_routes") !== "root") searchedAgain = true;
+    if (url.searchParams.get("q") === "Cesena") searchedAgain = true;
   });
   await tabs.getByRole("link", { name: "Events", exact: true }).click();
   await expect(page).toHaveURL(/\/\?q=Cesena$/);

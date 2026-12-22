@@ -69,3 +69,10 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Database ripulito: tolte le colonne mai lette (`event.updated_at`, `saved_event.created_at`, `source_licence.checked_on`); in `licence_proof` la chiave è `file_key`. Revisore: solo l'account dell'app.
 - 2026-12-22 — Lombardia pronta: 112 Comuni e il registro regionale delle sagre (462 eventi). Un indirizzo con il solo CAP non passa più per un luogo preciso.
 - 2026-12-22 — Confronto tra le fonti, prima parte: conteggio di aperture, salvataggi, sito e indicazioni per fonte e giorno (tabella `source_engagement`, nessun dato sulle persone) e calcolo del voto. I Comuni lombardi sono una fonte a sé.
+- 2026-12-22 — Lombardia pronta ma in attesa delle nuove immagini illustrative.
+- 2026-12-22 — Passaggio tra le schede immediato: dati, codice e mappa restano pronti (da circa 1 s a circa 0,1 s su un telefono lento).
+- 2026-12-22 — Calendario del modulo in un foglio dal basso sul telefono; Fonti in un elenco che scorre, solo in Eventi e Salvati; "I miei eventi" in una schermata.
+- 2026-12-22 — "Immagine illustrativa" dentro una "i" sull'immagine.
+- 2026-12-22 — Tabella D1 `source_contact` con i 208 siti da contattare (`pnpm contacts`).
+- 2026-12-22 — Pagina riservata `/admin/sources`: copertura per regione e provincia, andamento, strada e tabella delle fonti.
+- 2026-12-22 — Copertura salvata ogni giorno (tabella `area_coverage`), con il grafico della crescita in `/admin/sources`.

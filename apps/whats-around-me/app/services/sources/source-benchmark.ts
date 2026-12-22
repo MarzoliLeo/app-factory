@@ -1,8 +1,8 @@
 import { DATA_SOURCES, eventDataSource, type DataSource } from "../../models/data-source";
 import { hasExactPlace } from "../../models/event-gaps";
-import { INTEREST_DAYS, scoreOf, type SourceMeasures, type SourceScore } from "../../models/source-score";
+import { scoreOf, type SourceMeasures, type SourceScore } from "../../models/source-score";
 import { dayIn } from "../../models/time-zone";
-import type { AllSourceFacts, EventFacts, SourceFactsRepository } from "./source-facts-repository";
+import type { AllSourceFacts, EventFacts } from "./source-facts-repository";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Fewer days of imports say nothing about how many new events a month brings. */
@@ -22,14 +22,7 @@ export interface BenchmarkedSource extends MeasuredSource {
 
 /** How the sources do, one against the other (docs/source-benchmark.md). Everything is worked out when asked. */
 export class SourceBenchmark {
-  constructor(
-    private readonly repository: Pick<SourceFactsRepository, "read">,
-    private readonly now: () => Date = () => new Date(),
-  ) {}
-
-  async run(): Promise<BenchmarkedSource[]> {
-    const now = this.now();
-    const facts = await this.repository.read(dayIn(new Date(now.getTime() - INTEREST_DAYS * DAY_MS), "UTC"));
+  run(facts: AllSourceFacts, now: Date): BenchmarkedSource[] {
     const doubled = new Set(facts.events.flatMap(({ id, duplicateOf }) => (duplicateOf ? [id, duplicateOf] : [])));
     const names = new Set([...facts.events, ...facts.imports].map(({ source }) => source));
 

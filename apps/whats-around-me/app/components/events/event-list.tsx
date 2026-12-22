@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { Card } from "@heroui/react";
+import { useNavigationType } from "react-router";
 
 import { daysOf, type DayRange } from "../../models/day-range";
 import type { EventListing } from "../../models/event-listing";
@@ -28,10 +29,15 @@ type Props = {
   savedIds: string[];
   hiddenCount: number;
   incomplete: boolean;
+  /** Without the cards rising one after the other: for a list seen a moment ago. */
+  atOnce: boolean;
 };
 
+/** The cards drawn first when the page opens from a tab: about three screens of a phone. The others follow at once. */
+const FIRST_CARDS = 12;
+
 /** The results under the search bar: heading, cards, and the sign-up teaser when there are more. */
-export function EventList({ placeName, datesLabel, chosenRange, events, savedIds, hiddenCount, incomplete }: Props) {
+export function EventList({ placeName, datesLabel, chosenRange, events, savedIds, hiddenCount, incomplete, atOnce }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const days = chosenRange ? daysOf(chosenRange) : [];
@@ -42,6 +48,10 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
   const shown = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events.filter((event) => !event.ongoing);
   const ongoing = day ? [] : events.filter((event) => event.ongoing);
   const { openEvent, closeEvent } = useOpenEvent(events);
+  // Hundreds of cards take a phone up to a second: the first ones appear, the rest is drawn right after. Not when going
+  // back, where the browser needs the whole list to return to the same point.
+  const whole = useDeferredValue(true, useNavigationType() === "POP");
+  const now = <T,>(list: T[], before: number) => (whole ? list : list.slice(0, Math.max(0, FIRST_CARDS - before)));
   // Anonymous visitors see only the first events: the heading counts them all.
   const total = day ? shown.length : events.length + hiddenCount;
 
@@ -51,7 +61,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
   }
 
   return (
-    <section aria-labelledby="results-heading" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <section aria-labelledby="results-heading" data-at-once={atOnce || undefined} className="event-list grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="animate-fade-in flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
         <h2 id="results-heading" className="text-[1.625rem] leading-tight font-extrabold tracking-tight text-balance md:text-[2rem]">
           {total > 0 ? t.resultsHeading(total, placeName) : t.nearHeading(placeName)}
@@ -83,7 +93,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
       {events.length === 0 && <p className="text-muted">{datesLabel ? t.noEventsInRange : t.noEvents}</p>}
       {shown.length > 0 && (
         <div className={cardGrid}>
-          {shown.map((event, index) => (
+          {now(shown, 0).map((event, index) => (
             <EventCard
               key={`${day ?? "all"}:${event.id}`}
               event={event}
@@ -102,7 +112,7 @@ export function EventList({ placeName, datesLabel, chosenRange, events, savedIds
       )}
       {ongoing.length > 0 && (
         <div className={cardGrid}>
-          {ongoing.map((event, index) => (
+          {now(ongoing, shown.length).map((event, index) => (
             <EventCard
               key={`ongoing:${event.id}`}
               event={event}

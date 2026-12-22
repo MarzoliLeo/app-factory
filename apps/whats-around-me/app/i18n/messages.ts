@@ -228,7 +228,9 @@ const it = {
   organiser: organiserIt,
   sourceFrom: "Informazioni rielaborate da",
   sourceAsIs: "Informazioni di",
+  sourceMonitor: "Monitoraggio delle fonti",
   illustrativeImage: "Immagine illustrativa",
+  illustrativeImageInfo: "Dà un'idea del tipo di evento: non è una foto di questo evento.",
   category: {
     music: "Musica",
     theatre: "Teatro",
@@ -472,7 +474,9 @@ const en: Messages = {
   organiser: organiserEn,
   sourceFrom: "Information adapted from",
   sourceAsIs: "Information from",
+  sourceMonitor: "Source monitoring",
   illustrativeImage: "Illustrative image",
+  illustrativeImageInfo: "It gives an idea of the kind of event: it is not a photo of this event.",
   category: {
     music: "Music",
     theatre: "Theatre",

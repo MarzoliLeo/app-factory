@@ -4,7 +4,7 @@ import { I18nProvider } from "react-aria-components";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/root";
-import { useForgetSearchesOnSubmit } from "./hooks/use-forget-searches-on-submit";
+import { useForgetPagesOnSubmit } from "./hooks/use-forget-pages-on-submit";
 import { useMessages } from "./hooks/use-messages";
 import { onlyOpensEvent } from "./hooks/use-open-event";
 import { useQuietEventChanges } from "./hooks/use-quiet-event-changes";
@@ -36,9 +36,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), signedIn: user !== null, reviewer: createReviewers(cloudflare.env).includes(user), today };
 }
 
-/** Opening an event changes only the address: the shared data stays the same. */
+/**
+ * Opening an event or going to another page changes nothing here: asking the server again would only make the change of
+ * page wait. After a form (sign in, language…) and with a new search it is read again.
+ */
 export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
-  return onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
+  const changesPage = !args.formMethod && args.currentUrl.pathname !== args.nextUrl.pathname;
+  return changesPage || onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
 }
 
 /** The full locale for React Aria: Italian as in Italy; English with Monday-first weeks and day/month dates. */
@@ -71,7 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   useEffect(listenForBrowserErrors, []);
-  useForgetSearchesOnSubmit();
+  useForgetPagesOnSubmit();
   useQuietEventChanges();
   return <Outlet />;
 }

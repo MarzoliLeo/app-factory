@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
+import { SOURCE_AREAS } from "../../models/data-source";
 import type { Event, EventOrganiser } from "../../models/event";
 import type { SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
 
@@ -277,6 +278,24 @@ export const sourceEngagement = sqliteTable(
 );
 
 /**
+ * How much of each area the app covered on each day (UTC): the progress over the months, which the other tables cannot
+ * tell because past events are deleted. Written once a day by CoverageRecorder, read by the page /admin/sources; kept
+ * for good, one row a day per area. How many towns an area has is in services/sources/towns.json.
+ */
+export const areaCoverage = sqliteTable(
+  "area_coverage",
+  {
+    area: text("area", { enum: SOURCE_AREAS }).notNull(),
+    day: text("day").notNull(),
+    /** Towns with at least one event to come. */
+    coveredTowns: integer("covered_towns").notNull(),
+    /** Events to come, without the double ones. */
+    events: integer("events").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.area, table.day] })],
+);
+
+/**
  * Work on the data that only a person can do for now: a page closed to programs, a legal text to understand. One row
  * per task, written so that whoever reads it (Leo today, an agent one day) knows why, when and exactly what to do.
  * The app itself never reads it: `pnpm manual-tasks` lists it.
@@ -340,3 +359,29 @@ export const licenceProof = sqliteTable(
   },
   (table) => [index("licence_proof_licence_id_idx").on(table.licenceId, table.savedAt)],
 );
+
+/**
+ * The sites we have to write to before using their events, and how it went. Read by the page /admin/sources and, one
+ * day, by the program that sends the emails: until then nobody is written to (docs/sources/README.md). A site leaves
+ * the list when its licence is read and lets us use it: from then on it is in `source_licence`.
+ */
+export const sourceContact = sqliteTable("source_contact", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Null for the towns whose address is not collected yet. */
+  website: text("website"),
+  area: text("area", { enum: SOURCE_AREAS }).notNull(),
+  /**
+   * What its terms say today. no_ban: neither yes nor no; needs_permission: only with permission, or not commercially;
+   * to_check: not read yet; forbidden: only with a written agreement, so last.
+   */
+  terms: text("terms", { enum: ["no_ban", "needs_permission", "to_check", "forbidden"] }).notNull(),
+  /** Only when we ask something else than the usual permission to show the events, also in an app that earns. */
+  request: text("request"),
+  /** Null until found. */
+  email: text("email"),
+  status: text("status", { enum: ["to_write", "sent", "granted", "refused"] }).notNull().default("to_write"),
+  /** YYYY-MM-DD. */
+  sentOn: text("sent_on"),
+  answeredOn: text("answered_on"),
+});

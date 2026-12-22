@@ -1,13 +1,14 @@
 // Entry point of the server. On Cloudflare, a "Worker" is a small program that receives every HTTP request
 // to the site and returns the response. This one hands each request to React Router, which runs the matching
 // route's loader and renders the page to HTML. Every hour it also sends the reminder emails that are due, and
-// once a day it cleans the database (scheduled).
+// once a day it saves the coverage and cleans the database (scheduled).
 
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import * as serverBuild from "virtual:react-router/server-build";
 
 import { dayIn } from "../app/models/time-zone";
 import {
+  createCoverageRecorder,
   createEventSubmissions,
   createReminderSender,
   createReviewers,
@@ -26,8 +27,8 @@ export { EventImport } from "./event-import-entrypoint";
 // budget, while code loaded during a request counts against the 10 ms of CPU each request is allowed.
 const handleRequest = createRequestHandler(serverBuild, import.meta.env.MODE);
 
-/** The database is cleaned once a day, at the run of this hour (UTC). */
-const CLEANUP_HOUR_UTC = 6;
+/** What happens once a day is done at the run of this hour (UTC): the imports of the night, at 03:00, are over. */
+const DAILY_HOUR_UTC = 6;
 
 /** Header in which Cloudflare puts the visitor's IP address (used to limit sign-in attempts per person). */
 const CLIENT_IP_HEADER = "cf-connecting-ip";
@@ -44,11 +45,12 @@ export default {
   /**
    * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
    * has come (07:00 in each person's own time zone) and tells the reviewers about the events that arrived; the run at
-   * CLEANUP_HOUR_UTC also cleans the database.
+   * DAILY_HOUR_UTC also saves how much of each area is covered and cleans the database.
    */
   scheduled(controller, env, ctx) {
     const now = new Date(controller.scheduledTime);
-    if (now.getUTCHours() === CLEANUP_HOUR_UTC) {
+    if (now.getUTCHours() === DAILY_HOUR_UTC) {
+      ctx.waitUntil(createCoverageRecorder(env).then((recorder) => recorder.run(now)));
       ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run(now));
       ctx.waitUntil(createEventSubmissions(env).removeOld(dayIn(now, "UTC")));
     }

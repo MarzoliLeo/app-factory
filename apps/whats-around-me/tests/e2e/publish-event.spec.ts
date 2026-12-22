@@ -112,6 +112,25 @@ test("nobody sees it, picture included, until the reviewer approves it", async (
   await expect(organiser.locator("article", { hasText: "Online: Festa con la locandina" })).toBeVisible();
 });
 
+test("the page of the sources exists only for the reviewer, from the account menu", async () => {
+  expect((await organiser.goto("/admin/sources"))?.status()).toBe(404);
+  await organiser.goto("/my-events");
+  await organiser.waitForLoadState("networkidle");
+  await organiser.getByRole("button", { name: "Account and language" }).click();
+  await expect(organiser.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+  await expect(organiser.getByRole("link", { name: "Source monitoring" })).toHaveCount(0);
+
+  await reviewer.goto("/my-events");
+  await reviewer.waitForLoadState("networkidle");
+  await reviewer.getByRole("button", { name: "Account and language" }).click();
+  await reviewer.getByRole("link", { name: "Source monitoring" }).click();
+  await expect(reviewer.getByRole("heading", { name: "Source monitoring" })).toBeVisible();
+  await expect(reviewer.getByRole("button", { name: /Emilia-Romagna .* of 330 towns/ })).toHaveAttribute("aria-pressed", "true");
+  await reviewer.getByRole("button", { name: /Lombardy/ }).click();
+  await expect(reviewer.getByRole("heading", { name: "By province" })).toBeVisible();
+  await expect(reviewer.getByText("On hold").first()).toBeVisible();
+});
+
 test("the open event shows the whole poster and who published it", async ({ page }) => {
   await organiser.goto("/my-events");
   const link = await organiser.getByRole("link", { name: "See it in the app" }).getAttribute("href");

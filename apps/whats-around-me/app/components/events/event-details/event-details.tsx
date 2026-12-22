@@ -60,7 +60,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
         <div className="relative">
-          <EventPhoto image={event.image} className="h-[min(38dvh,21rem)] w-full" labelAt="right-3.5 bottom-10" />
+          <EventPhoto image={event.image} className="h-[min(38dvh,21rem)] w-full" noteAt="right-1.5 bottom-8" />
         </div>
         <div className="relative -mt-7 grid gap-4 rounded-t-3xl bg-background px-4 pt-5 pb-5 sm:px-6">
           <div className="flex items-center gap-3.5">

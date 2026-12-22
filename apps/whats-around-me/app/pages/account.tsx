@@ -61,9 +61,8 @@ export default function AccountPage({ loaderData, actionData }: Route.ComponentP
   const t = useMessages();
   const [searchParams] = useSearchParams();
 
-  // "account-page" hides the shell's footer (sources, publish an event): it has nothing to do with the account.
   return (
-    <section className="account-page animate-fade-in mx-auto grid w-full max-w-md gap-6">
+    <section className="animate-fade-in mx-auto grid w-full max-w-md gap-6">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
       {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
       <SignInSettings email={loaderData.email} security={loaderData.security} result={actionData} />
