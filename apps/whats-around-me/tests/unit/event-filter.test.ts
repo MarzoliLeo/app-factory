@@ -20,7 +20,11 @@ describe("what the filter shows", () => {
   it("shows any of the chosen types", () => expect(matching("music", "celebration")).toEqual(all));
   it("shows the events published by people", () => expect(matching("private")).toEqual([privateConcert, adultsParty]));
   it("shows the events for adults", () => expect(matching("adults")).toEqual([adultsParty]));
-  it("narrows a type to its private events", () => expect(matching("music", "private")).toEqual([privateConcert]));
+  it("treats private events as one more type", () => expect(matching("music", "private")).toEqual(all));
+  it("narrows the chosen types to the events for adults", () => {
+    expect(matching("music", "adults")).toEqual([]);
+    expect(matching("private", "adults")).toEqual([adultsParty]);
+  });
 });
 
 describe("the filter in the address", () => {

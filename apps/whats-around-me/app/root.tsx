@@ -25,6 +25,12 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" },
 ];
 
+/** For every page: the browser's tab always has the app's name. */
+export const meta: Route.MetaFunction = () => [
+  { title: "What's around me?" },
+  { name: "description", content: "Concerts, fairs, food festivals, exhibitions and celebrations near you." },
+];
+
 /**
  * Shared by every page: the language, the theme (null: the device's), whether someone is signed in and is the reviewer (for the header) and the visitor's today
  * (for the date panel: useToday). Without the visitor's time zone every page stops on the error below.

@@ -42,7 +42,7 @@ export function AddToCalendar({ saved, firstSendDay }: Props) {
   }
 
   return (
-    <div className="date-panel grid divide-y divide-separator overflow-hidden rounded-control border border-border">
+    <div className="grid divide-y divide-separator overflow-hidden rounded-control border border-border">
       <a href={saved.calendarUrl} className={rowClass}>
         <PhoneCalendarIcon day={saved.day} />
         <RowText title={isIphone ? t.savedTab.iphoneCalendar : t.savedTab.phoneCalendar} hint={t.savedTab.phoneCalendarHint} />

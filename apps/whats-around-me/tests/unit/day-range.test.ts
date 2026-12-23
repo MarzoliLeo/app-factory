@@ -52,8 +52,4 @@ describe("presetRange", () => {
     expect(presetRange("weekend", "2026-12-12")).toEqual({ from: "2026-12-12", to: "2026-12-13" });
     expect(presetRange("weekend", "2026-12-13")).toEqual({ from: "2026-12-13", to: "2026-12-13" });
   });
-
-  it("next 7 days includes today", () => {
-    expect(presetRange("nextWeek", TODAY)).toEqual({ from: TODAY, to: "2026-12-15" });
-  });
 });

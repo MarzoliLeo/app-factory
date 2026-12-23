@@ -68,11 +68,15 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const found = data.signedIn && data.status === "found" ? data : null;
-  // Events sharing one spot, listed in a panel after their group pin is tapped.
+  // Events sharing one spot, listed in a panel after their group pin is tapped, until it is closed.
   const [group, setGroup] = useState<EventOutline[] | null>(null);
   const choose = (id: string | null) => {
-    setSelectedId(id);
     setGroup(null);
+    show(id);
+  };
+  /** From the list of a group, which stays: closing the event goes back to it. */
+  const show = (id: string | null) => {
+    setSelectedId(id);
     // On a computer a pin opens the whole event at once; on a phone first the short panel (EventSheet), which has
     // nothing to say about an event closed to this visitor.
     const closed = found?.events.some((event) => event.id === id && event.ageGate);
@@ -82,13 +86,19 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const [distance, setDistance] = useState<MapDistance | null>(null);
   useEffect(() => rememberSearch(search), [search]);
   useEffect(() => choose(null), [search]);
+  /** An event chosen earlier would keep the list hidden. */
+  const openGroup = (events: EventOutline[]) => {
+    setSelectedId(null);
+    setGroup(events);
+  };
+  useEffect(() => setGroup(null), [distance]);
   const { openEvent, closeEvent } = useOpenEvent(found?.events ?? []);
 
   const shown = found ? (distance ? eventsWithin(found.events, distance) : found.events) : [];
   // The panels open with everything in them: usually it is here already (keepReady).
   const chosen = shown.find((event) => event.id === selectedId);
   const [selected = null] = useWholeEvents(chosen ? [chosen] : []) ?? [];
-  const wholeGroup = useWholeEvents(group ?? []);
+  const sheet = selected && !wide && !selected.ageGate ? selected : null;
 
   if (!data.signedIn) return <SignInRequired title={t.gate.mapTitle} body={t.gate.mapBody} />;
 
@@ -113,12 +123,12 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
       <div className="map-frame absolute inset-0 overflow-hidden bg-default">
         {hydrated && (
           <Suspense fallback={<MapLoading />}>
-            <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={setGroup} onInSight={keepReady} />
+            <EventMap center={found.location} events={shown} distance={distance} selectedId={selectedId} onSelect={choose} onOpenGroup={openGroup} onInSight={keepReady} />
           </Suspense>
         )}
         {(!hydrated || searching) && <MapLoading />}
-        {selected && !wide && !selected.ageGate && <EventSheet event={selected} saved={found.savedIds.includes(selected.id)} onClose={() => choose(null)} />}
-        {!chosen && group && wholeGroup && <EventGroupSheet events={wholeGroup} onChoose={choose} onClose={() => choose(null)} />}
+        {group && <EventGroupSheet key={group.map((event) => event.id).join()} events={group} covered={sheet !== null} onChoose={show} onClose={() => choose(null)} />}
+        {sheet && <EventSheet event={sheet} saved={found.savedIds.includes(sheet.id)} onClose={() => show(null)} />}
       </div>
 
       {/* Laid over the map; the empty space between its parts lets taps through. */}

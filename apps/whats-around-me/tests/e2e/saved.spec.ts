@@ -63,7 +63,8 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await expect(saved.locator(".photo-frame img")).toHaveAttribute("src", "/illustrations/fair/fair-01.webp");
 
   await saved.getByRole("button", { name: "Remind me" }).click();
-  const icsLink = saved.getByRole("link", { name: /Phone calendar/ });
+  const reminders = page.getByRole("dialog", { name: "Remind me" });
+  const icsLink = reminders.getByRole("link", { name: /Phone calendar/ });
   const icsPath = (await icsLink.getAttribute("href")) ?? "";
   // As an iPhone does it: the file is opened where the person is not signed in, so without any cookie.
   const signedOut = await playwright.request.newContext({ baseURL });
@@ -71,13 +72,13 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   expect(ics.status()).toBe(200);
   expect(ics.headers()["content-type"]).toContain("text/calendar");
   expect(await ics.text()).toContain("BEGIN:VEVENT");
-  await expect(saved.getByRole("link", { name: /^Outlook/ })).toHaveAttribute("href", /outlook\.live\.com/);
+  await expect(reminders.getByRole("link", { name: /^Outlook/ })).toHaveAttribute("href", /outlook\.live\.com/);
 
   // Tapped on the drawn switch itself (the real checkbox is invisible), not on the text beside it.
-  const reminder = saved.getByRole("switch", { name: /Email reminder/ });
+  const reminder = reminders.getByRole("switch", { name: /Email reminder/ });
   // The switch moves at once: the reload must wait for the server to have kept it.
   const kept = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
-  await saved.locator(".switch__control").click();
+  await reminders.locator(".switch__control").click();
   await expect(reminder).toBeChecked();
   await kept;
   await page.reload();
@@ -112,8 +113,14 @@ test("the map shows every event of the search, on the same place as the Events t
   await page.getByRole("button", { name: "2 events at the same place" }).click();
   await expect(page.locator(".event-sheet h2")).toHaveText("2 events at the same place");
   await page.locator(".event-sheet").getByRole("button", { name: /Theatre show 1/ }).click();
-  await expect(page.locator(".event-sheet h3")).toHaveText("Theatre show 1");
-  await page.locator(".event-sheet").getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".event-sheet article h3")).toHaveText("Theatre show 1");
+  // Closing the event goes back to the list, and closing the list to the map.
+  const closePanel = page.locator(".event-sheet").getByRole("button", { name: "Close" });
+  await closePanel.click();
+  await expect(page.locator(".event-sheet article")).toHaveCount(0);
+  await expect(page.locator(".event-sheet h2")).toBeVisible();
+  await closePanel.click();
+  await expect(page.locator(".event-sheet")).toHaveCount(0);
 
   // Pins never overlap: events too close at this zoom are one group pin. Tapping a group zooms in and splits it.
   const firstPins = await page.locator(".event-pin").count();
@@ -229,7 +236,38 @@ async function signUp(page: Page) {
   await expect(page).toHaveURL(/\/account\?welcome=1/);
 }
 
-test("on a computer, the buttons of saved events side by side line up, whatever the title and with a reminder open", async ({ page }) => {
+for (const { screen, width } of [
+  { screen: "phone", width: 412 },
+  { screen: "computer", width: 1366 },
+])
+  test(`events at one spot always open as a list, also after another event was opened (${screen})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await signIn(page);
+    await page.goto("/map?lat=46.0&lon=8.95");
+    const spot = page.getByRole("button", { name: "4 events at the same place" });
+    const list = page.locator(".event-sheet").filter({ has: page.getByRole("heading", { name: /^4 events/ }) });
+    const close = async (title: string) => {
+      if (screen === "computer") await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Back to events" }).click();
+      else await page.locator(".event-sheet", { hasText: title }).filter({ visible: true }).getByRole("button", { name: "Close" }).click();
+    };
+
+    // Another event first, then the group: its list used to stay hidden.
+    await page.getByRole("button", { name: "Near the spot" }).click();
+    await close("Near the spot");
+    await spot.dblclick();
+    await expect(list).toBeVisible();
+
+    // Closing one of its events goes back to the list; closed, it opens again.
+    await list.getByRole("button", { name: /At the spot 2/ }).click();
+    await close("At the spot 2");
+    await expect(list).toBeVisible();
+    await list.getByRole("button", { name: "Close" }).click();
+    await expect(list).toHaveCount(0);
+    await spot.click();
+    await expect(list).toBeVisible();
+  });
+
+test("on a computer, the buttons of saved events side by side line up, whatever the title, and the reminders open in their own window", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 });
   await signIn(page);
 
@@ -244,8 +282,14 @@ test("on a computer, the buttons of saved events side by side line up, whatever 
   const cards = page.locator(".event-card");
   await expect(cards).toHaveCount(2);
   await cards.nth(0).locator("h2").evaluate((title) => (title.textContent = "A very long title ".repeat(8)));
+  // The height in the layout: the entrance animation still scales the cards.
+  const height = () => cards.nth(0).evaluate((card) => (card as unknown as { offsetHeight: number }).offsetHeight);
+  const before = await height();
   await cards.nth(0).getByRole("button", { name: "Remind me" }).click();
-  await expect(cards.nth(0).getByRole("button", { name: "Remind me" })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("dialog", { name: "Remind me" })).toBeVisible();
+  expect(await height()).toBe(before);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Remind me" })).toBeHidden();
 
   for (const button of [cards.getByRole("link", { name: "Directions" }), cards.getByRole("button", { name: "Remind me" })]) {
     await expect(async () => {

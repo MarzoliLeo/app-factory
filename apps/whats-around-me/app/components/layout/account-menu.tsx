@@ -33,9 +33,14 @@ export function AccountMenu() {
                 {t.auth.account}
               </ButtonLink>
               {reviewer && (
-                <ButtonLink to="/admin/sources" variant="secondary" fullWidth>
-                  {t.sourceMonitor}
-                </ButtonLink>
+                <>
+                  <ButtonLink to="/review" variant="secondary" fullWidth>
+                    {t.reviewEvents}
+                  </ButtonLink>
+                  <ButtonLink to="/admin/sources" variant="secondary" fullWidth>
+                    {t.sourceMonitor}
+                  </ButtonLink>
+                </>
               )}
             </>
           ) : (

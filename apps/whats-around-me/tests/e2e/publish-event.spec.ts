@@ -95,12 +95,18 @@ test("nobody sees it, picture included, until the reviewer approves it", async (
   expect((await organiser.request.get(picture!)).status()).toBe(200);
   expect((await page.request.get(picture!)).status()).toBe(404);
 
-  // Reached only by its address: nothing in the app leads there, not even for the reviewer.
-  for (const path of ["/account", "/my-events"]) {
-    await reviewer.goto(path);
-    await expect(reviewer.locator("a[href*='/review']")).toHaveCount(0);
-  }
-  await reviewer.goto("/review");
+  // The account menu leads there, for the reviewer only.
+  const toReview = (person: Page) => person.getByRole("dialog", { name: "Account and language" }).getByRole("link", { name: "Events to approve" });
+  await organiser.getByRole("button", { name: "Account and language" }).click();
+  await expect(organiser.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+  await expect(toReview(organiser)).toHaveCount(0);
+  await organiser.keyboard.press("Escape");
+  await reviewer.goto("/my-events");
+  await reviewer.waitForLoadState("networkidle");
+  await reviewer.getByRole("button", { name: "Account and language" }).click();
+  await toReview(reviewer).click();
+  await expect(reviewer).toHaveURL(/\/review$/);
+  await expect(reviewer).toHaveTitle("What's around me?");
   await reviewer.waitForLoadState("networkidle");
   await reviewer.locator("article", { hasText: "Festa con la locandina" }).getByRole("button", { name: "Approve" }).click();
   await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();

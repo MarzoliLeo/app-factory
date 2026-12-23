@@ -32,7 +32,7 @@ const DATES_BESIDE_BAR = "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:g
 /**
  * The search: where (typed place or device position) and, optionally, when (DateChoices under the bar, or the calendar
  * inside it on the map). The magnifying glass is the submit button, at the end of the bar, where people look for it;
- * the position is at the start. On a phone, the keyboard's own "search" key works too.
+ * the position is at the start, with the filter beside it. On a phone, the keyboard's own "search" key works too.
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
 export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false, alone = false }: Props) {
@@ -90,7 +90,9 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
         <TextField type="search" name="q" value={text} onChange={setText} fullWidth>
           <Label className="sr-only">{t.searchLabel}</Label>
           <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"} ${alone ? ALONE_BAR : ""}`}>
-            <InputGroup.Prefix className="pr-0 pl-1">
+            {/* HeroUI moves the cursor into the text at any tap in the bar, even in the panels that open from it: on a phone
+                the keyboard would open over them. The buttons keep their taps to themselves. */}
+            <InputGroup.Prefix className="gap-0 pr-0 pl-1" onClick={(event) => event.stopPropagation()}>
               <Button
                 isIconOnly
                 variant="ghost"
@@ -101,6 +103,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
               >
                 {state === "locating" ? <Spinner color="current" size="sm" /> : <NavigateIcon className="size-5" />}
               </Button>
+              <EventFilterPopover current={filter} onApply={applyFilter} />
             </InputGroup.Prefix>
             <InputGroup.Input
               ref={input}
@@ -110,8 +113,6 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
               enterKeyHint="search"
               className="pl-1 text-[1.0625rem] font-semibold placeholder:font-normal"
             />
-            {/* HeroUI moves the cursor into the text at any tap in the bar, even in the calendar panel: on a phone the
-                keyboard would open over it. These buttons keep their taps to themselves. */}
             <InputGroup.Suffix className="gap-0 pr-1 pl-0" onClick={(event) => event.stopPropagation()}>
               {text !== "" && (
                 <Button isIconOnly variant="ghost" onPress={clearText} aria-label={t.clearSearch} className="animate-fade-in size-11 min-w-9 w-9 text-muted">
@@ -119,7 +120,6 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
                 </Button>
               )}
               {onMap && <DateRangePopover current={range} onApply={applyDates} look="in-bar" />}
-              {onMap && <EventFilterPopover current={filter} onApply={applyFilter} inBar />}
               <Button
                 type="submit"
                 isIconOnly
@@ -144,9 +144,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
       </Form>
 
       {!onMap && (
-        <DateChoices current={range} onApply={applyDates} large={alone}>
-          <EventFilterPopover current={filter} onApply={applyFilter} />
-        </DateChoices>
+        <DateChoices current={range} onApply={applyDates} large={alone} />
       )}
 
       {state === "denied" && (

@@ -136,7 +136,7 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
       for (const mark of marks) {
         const kept = drawn.get(mark.key);
         if (kept) kept.marker.setLngLat([mark.at.longitude, mark.at.latitude]);
-        const element = kept?.element ?? document.createElement("div");
+        const element = kept?.element ?? pinElement();
         const marker = kept?.marker ?? makeMarker(element).setLngLat([mark.at.longitude, mark.at.latitude]).addTo(instance);
         next.set(mark.key, { mark, element, marker });
       }
@@ -212,6 +212,13 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
       )}
     </>
   );
+}
+
+/** A quick second click on a pin is still for the pin: it must not reach the map, which would zoom under the panel. */
+function pinElement(): HTMLElement {
+  const element = document.createElement("div");
+  element.addEventListener("dblclick", (event) => event.stopPropagation());
+  return element;
 }
 
 function visibleBox(map: LiveMap["map"]): MapBox {

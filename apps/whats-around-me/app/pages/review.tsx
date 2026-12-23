@@ -8,7 +8,7 @@ import { useMessages } from "../hooks/use-messages";
 import { requireReviewer, requireReviewerOrRefuse } from "../services/auth/require-reviewer";
 import { createSubmissionReview } from "../services/container";
 
-/** The reviewer's page, reached only by its address (it is also in the reviewer's email): nothing in the app links to it. */
+/** The reviewer's page: from the account menu, which shows it only to reviewers, or from their email. */
 export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
   await requireReviewer(cloudflare, request);

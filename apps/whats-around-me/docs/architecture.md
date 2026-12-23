@@ -258,7 +258,7 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
     [app/styles/heroui.css](../app/styles/heroui.css) importa solo il CSS dei componenti usati: **usando un
     componente nuovo, va aggiunto lì**, altrimenti appare senza stile.
   - I link di React Router con l'aspetto di un pulsante usano `buttonVariants` (`components/ui/button-link.tsx`).
-  - Il calendario è un *popover*: un pannello ancorato al pulsante che lo apre (`date-range-popover.tsx`).
+  - Il calendario è un *popover*: un pannello ancorato al pulsante che lo apre (`date-range-popover.tsx`). "Oggi" e "Weekend" sono solo accanto alla barra (`date-choices.tsx`).
   - Nell'interruttore (`Switch`) reagisce ai tocchi solo `Switch.Content`: il disegno del bottone va messo lì dentro.
   - Il pannello dell'evento sulla mappa **non** è uno Sheet: lo Sheet copre la pagina, e la mappa deve restare usabile.
   - La grafica di prima ("Segnaletica", senza HeroUI) è salvata nel tag git `whats-around-me/ui-segnaletica-v1`:
@@ -433,7 +433,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.
 - **Tempi**: approvazioni ed eliminazioni si vedono nella ricerca entro un minuto (`EventDataVersion`).
 - **Revisori**: gli account elencati nel segreto `REVIEWER_EMAILS` (separati da virgole). Senza segreto, nessuno.
-  Oggi solo l'account dell'app (whatsaroundme.app, dal 2026-12-22). Ci si arriva **solo dall'indirizzo** `/review` (è anche nell'email d'avviso): nessuna pagina ha un link (decisione di Leo, 2026-12-21). Il controllo è
+  Oggi solo l'account dell'app (whatsaroundme.app, dal 2026-12-22). Ci si arriva dal menu del profilo, "Eventi da approvare", che vedono solo i revisori, e dall'email d'avviso (`/review`). Il controllo è
   sul server, sia per la pagina sia per ogni azione (`pages/review.tsx`), e lo verifica `tests/e2e/publish-event.spec.ts`.
 - **Email**: a chi pubblica quando l'evento è online, da correggere o tolto. Ai revisori **subito** quando arriva un evento,
   se è l'unico dell'ultima mezz'ora; gli altri di una mezz'ora affollata finiscono nel riassunto dell'ora. Così nessuno
@@ -460,9 +460,9 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 
 ### Filtro e eventi privati
 
-Un pulsante accanto alle date (dentro la barra, sulla mappa) apre una finestra: i tipi di evento, "Eventi privati" ed
-"Eventi 18+". All'inizio niente è scelto; ogni scelta aggiorna subito la lista e resta nell'indirizzo (`?kind=music,private`).
-Le regole sono in `models/event-filter.ts`: più tipi si sommano, "privati" e "18+" restringono. Si filtra sul server prima
+Un pulsante nella barra di ricerca, accanto alla posizione, apre una finestra: una griglia con "Tutti" e gli undici tipi di
+evento ("Privati" è uno di loro) e sotto l'interruttore "Solo eventi 18+". All'inizio vale "Tutti"; ogni scelta aggiorna subito la lista e resta nell'indirizzo (`?kind=music,private`).
+Le regole sono in `models/event-filter.ts`: i tipi si sommano (Musica + Privati = tutta la musica e tutti gli eventi privati), "18+" restringe. Si filtra sul server prima
 del limite per chi non ha un account, quindi si cerca sempre su tutti.
 
 **Evento privato** = pubblicato da una persona con il suo account (`event.organiser` non vuoto). Non è una colonna in più: il
@@ -509,7 +509,8 @@ dettagli zona per zona ("Tutti gli eventi, un po' alla volta").
   Un segnaposto che resta uguale tiene il suo elemento (nessuno sfarfallio); solo i nuovi cadono al loro posto.
 - **Eventi nello stesso posto** (un teatro, più spettacoli) hanno le stesse coordinate: nessuno zoom li separa. Il
   loro gruppo dice "N eventi nello stesso posto" e, toccato, apre un pannello con l'elenco (`EventGroupSheet`);
-  toccando una riga si apre il pannello di quell'evento.
+  toccando una riga si apre quell'evento, e chiudendolo si torna all'elenco dov'era. L'elenco si apre subito, anche se i
+  dettagli stanno ancora arrivando; un evento aperto prima non deve mai tenerlo nascosto (test "events at one spot always open").
 - La mappa si apre sul luogo cercato e i 12 eventi più vicini (`event-points.ts`), con più spazio in alto perché lì
   ci sono i comandi e il segnaposto sta sopra il suo punto: con più eventi la vista si allargherebbe e quasi tutto diventerebbe gruppi.
 - **Filtro della distanza** (solo sulla mappa; la lista Eventi mostra sempre tutta la ricerca): "Entro 5 / 10 / 20 /

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Chip } from "@heroui/react";
+import { Button, Chip, Modal } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useLocale, useMessages } from "../../hooks/use-messages";
@@ -11,7 +11,7 @@ import { reminderDay } from "../../models/reminder-day";
 import { DateSign } from "../events/event-card/date-sign";
 import { besideSign, EventCover } from "../events/event-card/event-cover";
 import { EventActions } from "../events/event-card/event-actions";
-import { BellIcon, ChevronDownIcon, MailIcon, TrashIcon } from "../icons";
+import { BellIcon, MailIcon, TrashIcon } from "../icons";
 import { AddToCalendar } from "./add-to-calendar";
 
 type Props = {
@@ -27,14 +27,14 @@ type Props = {
 /**
  * A saved event: the day the user plans to go, where, and what they can do with it.
  * The card takes two rows of the list's grid (subgrid): the event and its buttons. Cards side by side share those rows,
- * so the buttons line up even when one title is longer, and opening a reminder does not move the neighbours' buttons.
+ * so the buttons line up even when one title is longer.
  */
 export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const gaps = eventGaps(saved.event).map((gap) => t.gap[gap]);
   const remover = useFetcher();
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
   const { event } = saved;
   const past = saved.day < today;
   const place = [event.venueName, event.address].filter(Boolean).join(", ");
@@ -73,13 +73,24 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
         </div>
 
         {!past && (
-          <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setCalendarOpen((open) => !open)} aria-expanded={calendarOpen}>
+          <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setRemindersOpen(true)} aria-haspopup="dialog">
             <BellIcon className="size-4" />
             {t.savedTab.remindMe}
-            <ChevronDownIcon className={`size-4 transition-transform ${calendarOpen ? "rotate-180" : ""}`} />
           </Button>
         )}
-        {calendarOpen && !past && <AddToCalendar saved={saved} firstSendDay={firstSendDay} />}
+        {/* A window of its own: the cards below stay where they are. */}
+        <Modal.Backdrop isOpen={remindersOpen && !past} onOpenChange={setRemindersOpen}>
+          <Modal.Container placement="center" className="p-4">
+            <Modal.Dialog className="grid w-full max-w-md gap-4 rounded-card p-4">
+              <div className="grid gap-0.5 pr-10">
+                <Modal.Heading className="text-lg font-bold tracking-tight">{t.savedTab.remindMe}</Modal.Heading>
+                <p className="line-clamp-2 text-sm leading-snug text-muted">{event.title}</p>
+              </div>
+              <Modal.CloseTrigger aria-label={t.map.close} />
+              <AddToCalendar saved={saved} firstSendDay={firstSendDay} />
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       </div>
     </article>
   );

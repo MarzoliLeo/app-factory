@@ -85,3 +85,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-22 — Eventi pubblicati dalle persone chiamati "Evento privato" ovunque.
 - 2026-12-22 — Accesa la Lombardia; nuove fonti per Trentino-Alto Adige, Veneto, Friuli, Piemonte, Liguria e resto della Svizzera (migrazione `0022_northern_sources`).
 - 2026-12-22 — Con un account si vedono tutti gli eventi della ricerca: la lista si carica scorrendo, la mappa zona per zona.
+- 2026-12-23 — Mappa: il gruppo di eventi nello stesso punto si apre sempre (restava nascosto dopo aver aperto un altro evento) e, chiuso un evento, si torna all'elenco.
+- 2026-12-23 — Filtro nella barra di ricerca, con i tipi in una griglia e "Privati" tra i tipi; tolte dal calendario le scelte già presenti fuori.
+- 2026-12-23 — "Ricordamelo" in una finestra; "Eventi da approvare" nel menu dei revisori; nome dell'app nella scheda del browser in ogni pagina.

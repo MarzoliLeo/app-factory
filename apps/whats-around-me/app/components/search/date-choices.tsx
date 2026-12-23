@@ -11,18 +11,16 @@ type Props = {
   onApply: (range: DayRange | null) => void;
   /** A little larger on a computer, beside the search bar that stands alone on the page. */
   large?: boolean;
-  /** The button at the end of the row, always in sight while the dates scroll: the filter. */
-  children?: React.ReactNode;
 };
 
-/** The dates scroll on narrow phones, up to the button beside them. */
+/** They scroll on narrow phones. */
 const DATES = "-ml-4 flex min-w-0 grow items-center gap-1.5 overflow-x-auto py-1 pl-4 [scrollbar-width:none] md:gap-2";
 const LARGE = "md:[&_button]:h-11 md:[&_button]:px-4 md:[&_button]:text-base";
 
 const QUICK: DatePreset[] = ["today", "weekend"];
 
 /** "When?", under the search bar on a phone and beside it on a computer: the usual answers one tap away, and the calendar for any other dates. */
-export function DateChoices({ current, onApply, large = false, children }: Props) {
+export function DateChoices({ current, onApply, large = false }: Props) {
   const t = useMessages();
   const today = useToday();
   // On a Sunday "today" and "weekend" are the same day: only the first one is marked.
@@ -43,7 +41,6 @@ export function DateChoices({ current, onApply, large = false, children }: Props
           <DateRangePopover current={current} onApply={onApply} look={current && !chosen ? "chosen" : "plain"} />
         </div>
       </div>
-      {children}
     </div>
   );
 }

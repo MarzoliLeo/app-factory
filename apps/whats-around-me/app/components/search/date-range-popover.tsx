@@ -7,7 +7,6 @@ import { useToday } from "../../hooks/use-today";
 import { formatDayRange } from "../../i18n/format";
 import { addDays, MAX_RANGE_DAYS, type DayRange } from "../../models/day-range";
 import { CalendarIcon } from "../icons";
-import { presetRange, type DatePreset } from "./date-presets";
 
 type Props = {
   current: DayRange | null;
@@ -26,11 +25,8 @@ const LOOKS: Record<Props["look"], string> = {
   "in-bar": "size-11 min-w-11 px-0 md:h-11",
 };
 
-const PRESETS: DatePreset[] = ["today", "weekend", "nextWeek"];
-
 /**
- * The calendar button and the panel that opens right at it, with quick choices (each
- * searches at once) and a calendar for any two dates. Past days cannot be picked, nor ranges longer than the search
+ * The calendar button and the panel that opens right at it, for any two dates (the quick choices are in DateChoices). Past days cannot be picked, nor ranges longer than the search
  * allows. Dates travel as YYYY-MM-DD strings; the calendar works with @internationalized/date values, converted only here.
  */
 export function DateRangePopover({ current, onApply, look }: Props) {
@@ -64,13 +60,6 @@ export function DateRangePopover({ current, onApply, look }: Props) {
         <Popover.Dialog className="grid gap-4 p-4">
           <Popover.Arrow />
           <Popover.Heading className="sr-only">{t.dates.title}</Popover.Heading>
-          <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map((preset) => (
-              <Button key={preset} variant="secondary" size="sm" className="px-3" onPress={() => apply(presetRange(preset, today))}>
-                {t.dates[preset]}
-              </Button>
-            ))}
-          </div>
           <RangeCalendar
             aria-label={t.dates.title}
             className="w-full max-w-full"

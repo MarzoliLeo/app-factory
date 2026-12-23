@@ -89,7 +89,7 @@ export const PinIcon = (p: IconProps) => (
 
 export const HeartIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    <path d="M12 19s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 9c0 5.6-7 10-7 10z" />
   </Svg>
 );
 
@@ -107,8 +107,8 @@ export const ExternalIcon = (p: IconProps) => (
 
 export const ListIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="3" y="4" width="18" height="7" rx="1" />
-    <rect x="3" y="14" width="18" height="7" rx="1" />
+    <rect x="3" y="3" width="18" height="7.5" rx="1" />
+    <rect x="3" y="13.5" width="18" height="7.5" rx="1" />
   </Svg>
 );
 

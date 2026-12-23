@@ -17,13 +17,6 @@ import { rememberedSearch } from "../services/search/remembered-search";
 import { answerSearch } from "../services/search/search-answer";
 import { centredPage } from "../components/ui/centred-page";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "What's around me?" },
-    { name: "description", content: "Concerts, fairs, food festivals, exhibitions and celebrations near you." },
-  ];
-}
-
 export function loader({ request, context }: Route.LoaderArgs) {
   return answerSearch(request, context.get(cloudflareContext));
 }

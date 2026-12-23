@@ -67,6 +67,11 @@ for (let n = 0; n < 150; n++) {
     image: true,
   });
 }
+// Four events at the very same spot and one 400 m away, far from the others.
+for (let n = 0; n < 5; n++) {
+  const title = n === 0 ? "Near the spot" : `At the spot ${n}`;
+  events.push({ id: `spot-${n}`, title, english: title, firstDay: localDay(n), lastDay: localDay(n), latitude: n === 0 ? 46.004 : 46, longitude: 8.95, image: true });
+}
 
 const quote = (value) => (value === null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
 const image = { url: PICTURE, width: 1920, height: 1080, credit: "Archivio di prova", licence: "CC BY-NC-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-nc-sa/3.0/" };

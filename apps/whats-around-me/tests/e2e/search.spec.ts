@@ -8,9 +8,13 @@ import { tapUntil } from "./tap-until";
 
 test("picking dates before a place keeps them for the search", async ({ page }) => {
   await page.goto("/");
-  await tapUntil(page.getByRole("button", { name: "Choose dates" }), page.getByRole("button", { name: "Next 7 days" }));
-  await page.getByRole("button", { name: "Next 7 days" }).click();
-  await expect(page.getByRole("dialog", { name: "When?" })).toBeHidden();
+  await tapUntil(page.getByRole("button", { name: "Choose dates" }), page.getByRole("dialog", { name: "When?" }));
+  const calendar = page.getByRole("dialog", { name: "When?" });
+  const days = calendar.getByRole("gridcell").getByRole("button", { disabled: false });
+  await days.nth(0).click();
+  await days.nth(1).click();
+  await calendar.getByRole("button", { name: "Apply" }).click();
+  await expect(calendar).toBeHidden();
 
   await page.getByRole("searchbox", { name: "Where are you?" }).fill("Cesena");
   await page.getByRole("button", { name: "Search" }).click();
@@ -60,20 +64,20 @@ test("the filter opens in a panel, starts empty, and each choice changes the lis
   await page.goto("/?q=Cesena");
   const panel = page.getByRole("dialog", { name: "What are you looking for?" });
   await tapUntil(page.getByRole("button", { name: "Filter events" }), panel);
-  await expect(panel.getByRole("button", { pressed: true })).toHaveCount(0);
+  await expect(panel.getByRole("button", { pressed: true })).toHaveText(["All"]);
 
   // The test events are all fairs from a source.
-  await panel.getByRole("button", { name: "Private events" }).click();
+  await panel.getByRole("button", { name: "Private" }).click();
   await expect(page).toHaveURL(/\?q=Cesena&kind=private$/);
   await expect(page.getByText("No events with these filters")).toBeVisible();
 
-  await panel.getByRole("button", { name: "Private events" }).click();
+  await panel.getByRole("button", { name: "Private" }).click();
   await panel.getByRole("button", { name: "Fairs", exact: true }).click();
   await expect(page).toHaveURL(/\?q=Cesena&kind=fair$/);
   await expect(page.locator(".event-card").first()).toBeVisible();
   await expect(panel).toBeVisible();
 
-  await panel.getByRole("button", { name: "Clear filters" }).click();
+  await panel.getByRole("button", { name: "All" }).click();
   await expect(page).toHaveURL(/\?q=Cesena$/);
   await panel.getByRole("button", { name: "Done" }).click();
   await expect(panel).toBeHidden();

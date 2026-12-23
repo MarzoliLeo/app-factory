@@ -26,7 +26,14 @@ export default function AppShell() {
           <span className="truncate text-lg font-extrabold tracking-tight">{t.appName}</span>
         </Link>
         <nav aria-label={t.appName} className="hidden md:block">
-          <Tabs listClass="flex gap-1" tabClass="flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors" activeClass="bg-accent-soft" iconClass="size-5" />
+          {/* Overpass draws its letters above the middle of the line: moved down, they stand level with the icon. */}
+          <Tabs
+            listClass="flex gap-1"
+            tabClass="flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors"
+            activeClass="bg-accent-soft"
+            iconClass="size-5"
+            labelClass="relative top-[0.11em]"
+          />
         </nav>
         <div className="justify-self-end">
           <AccountMenu />
@@ -56,14 +63,14 @@ export default function AppShell() {
   );
 }
 
-type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
+type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string; labelClass?: string };
 
 /**
  * Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and
  * dates), so changing tab never loses it. The tapped tab lights up at once, and the code of every tab is downloaded in
  * advance (prefetch), so only the data of a page never seen is waited for.
  */
-function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
+function Tabs({ listClass, tabClass, activeClass = "", iconClass, labelClass }: TabsProps) {
   const t = useMessages();
   const lastSearch = useLastSearch();
   const here = useLocation().pathname;
@@ -87,7 +94,7 @@ function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
             }
           >
             <Icon className={iconClass} />
-            {label}
+            <span className={labelClass}>{label}</span>
           </NavLink>
         </li>
       ))}

@@ -2,13 +2,15 @@
 
 import { EVENT_CATEGORIES, type Event, type EventCategory } from "./event";
 
-/** "private": published by a person with an account, not by a source. */
-export const FILTER_GROUPS = ["private", "adults"] as const;
-export type FilterGroup = (typeof FILTER_GROUPS)[number];
-export type FilterChoice = EventCategory | FilterGroup;
+/** "private": published by a person with an account, not by a source. To a visitor it is one more type of event. */
+export type FilterKind = EventCategory | "private";
+/** "adults" is not a type but a mark that events of any type can have. */
+export type FilterChoice = FilterKind | "adults";
+
+export const FILTER_KINDS: readonly FilterKind[] = [...EVENT_CATEGORIES, "private"];
 
 /** In the order of the panel. */
-export const FILTER_CHOICES: readonly FilterChoice[] = [...EVENT_CATEGORIES, ...FILTER_GROUPS];
+export const FILTER_CHOICES: readonly FilterChoice[] = [...FILTER_KINDS, "adults"];
 
 /** The address keeps the choices as "kind=music,private". Unknown words are ignored; always in the same order. */
 export function readFilter(written: string | null): FilterChoice[] {
@@ -20,10 +22,9 @@ export function writeFilter(choices: readonly FilterChoice[]): string {
   return FILTER_CHOICES.filter((choice) => choices.includes(choice)).join(",");
 }
 
-/** Any of the chosen types; "private" and "adults" narrow them: music + private is the music published by people. */
+/** Any of the chosen types: music + private is all the music and all the private events. "adults" narrows them. */
 export function matchesFilter(event: Pick<Event, "category" | "organiser" | "adultsOnly">, choices: readonly FilterChoice[]): boolean {
-  if (choices.includes("private") && !event.organiser) return false;
   if (choices.includes("adults") && !event.adultsOnly) return false;
-  const types = EVENT_CATEGORIES.filter((category) => choices.includes(category));
-  return types.length === 0 || types.includes(event.category);
+  const kinds = choices.filter((choice) => choice !== "adults");
+  return kinds.length === 0 || kinds.includes(event.category) || (kinds.includes("private") && Boolean(event.organiser));
 }
