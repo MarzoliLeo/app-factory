@@ -141,7 +141,7 @@ export const reminder = sqliteTable(
   {
     userId: text("user_id").notNull(),
     eventId: text("event_id").notNull(),
-    /** The moment the email goes out: 07:00 on the day before the event, in the user's time zone. */
+    /** The moment the email goes out: the day and hour the person chose (models/reminder-time.ts), in their time zone. */
     sendAt: integer("send_at", { mode: "timestamp_ms" }).notNull(),
     /** The user's time zone when turning the reminder on ("Europe/Rome"): for "today" or "tomorrow" in the email. */
     timeZone: text("time_zone").notNull(),

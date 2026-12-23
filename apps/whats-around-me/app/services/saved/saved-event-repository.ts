@@ -3,6 +3,7 @@ import { and, asc, eq, lte, type SQL } from "drizzle-orm";
 import type { Locale } from "../../i18n/messages";
 import type { Event, EventImage } from "../../models/event";
 import { illustrationImage, isIllustration } from "../../models/illustration";
+import { reminderTimeAt } from "../../models/reminder-time";
 import type { SavedEvent } from "../../models/saved-event";
 import type { Database } from "../database/database";
 import { event as storedEvent, reminder, savedEvent, user } from "../database/schema";
@@ -41,13 +42,17 @@ export class SavedEventRepository {
 
   private async select(where: SQL | undefined): Promise<SavedEvent[]> {
     const rows = await this.db
-      .select({ event: savedEvent.event, day: savedEvent.day, sendAt: reminder.sendAt, illustration: storedEvent.illustration })
+      .select({ event: savedEvent.event, day: savedEvent.day, sendAt: reminder.sendAt, timeZone: reminder.timeZone, illustration: storedEvent.illustration })
       .from(savedEvent)
       .leftJoin(reminder, and(eq(reminder.userId, savedEvent.userId), eq(reminder.eventId, savedEvent.eventId)))
       .leftJoin(storedEvent, eq(storedEvent.id, savedEvent.eventId))
       .where(where)
       .orderBy(asc(savedEvent.day));
-    return rows.map((row) => ({ event: { ...row.event, image: savedCover(row.event.image, row.illustration) }, day: row.day, reminder: row.sendAt !== null }));
+    return rows.map((row) => ({
+      event: { ...row.event, image: savedCover(row.event.image, row.illustration) },
+      day: row.day,
+      reminder: row.sendAt && row.timeZone ? reminderTimeAt(row.sendAt, row.day, row.timeZone) : null,
+    }));
   }
 
   /** Ids of the user's saved events, to show "Saved" on the cards of a search. */
@@ -69,7 +74,7 @@ export class SavedEventRepository {
     await this.db.delete(savedEvent).where(and(eq(savedEvent.userId, userId), eq(savedEvent.eventId, eventId)));
   }
 
-  /** Turns the email reminder on. The event must be saved first (the foreign key refuses it otherwise). */
+  /** Turns the email reminder on, or moves it to another time. The event must be saved first (the foreign key refuses it otherwise). */
   async setReminder(userId: string, eventId: string, next: NewReminder): Promise<void> {
     await this.db
       .insert(reminder)

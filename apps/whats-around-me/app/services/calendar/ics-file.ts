@@ -1,11 +1,12 @@
 import { addDays } from "../../models/day-range";
 import type { CalendarEntry } from "../../models/calendar-entry";
+import type { ReminderTime } from "../../models/reminder-time";
 
 /**
  * The entry as an iCalendar file (RFC 5545): the format iPhone, Mac, Outlook and Google Calendar all open.
- * On iPhone, opening it shows "Add to Calendar". It carries its own alert at 9:00 the day before.
+ * On iPhone, opening it shows "Add to Calendar". It carries its own alert, at the time the person chose, unless it is too late for any (null).
  */
-export function icsFile(entry: CalendarEntry, now: Date = new Date()): string {
+export function icsFile(entry: CalendarEntry, alert: ReminderTime | null, now: Date = new Date()): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -20,16 +21,17 @@ export function icsFile(entry: CalendarEntry, now: Date = new Date()): string {
     `SUMMARY:${escape(entry.title)}`,
     entry.location && `LOCATION:${escape(entry.location)}`,
     entry.notes && `DESCRIPTION:${escape(entry.notes)}`,
-    "BEGIN:VALARM",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${escape(entry.title)}`,
-    // An all-day event starts at midnight: 15 hours earlier is 9:00 the day before.
-    "TRIGGER:-PT15H",
-    "END:VALARM",
+    ...(alert ? ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escape(entry.title)}`, `TRIGGER:${trigger(alert)}`, "END:VALARM"] : []),
     "END:VEVENT",
     "END:VCALENDAR",
   ];
   return lines.filter(Boolean).map((line) => fold(line as string)).join("\r\n") + "\r\n";
+}
+
+/** Hours from the midnight an all-day event starts at: 18:00 the day before is -PT6H, 8:00 on the day is PT8H. */
+function trigger({ daysBefore, hour }: ReminderTime): string {
+  const hours = hour - daysBefore * 24;
+  return `${hours < 0 ? "-" : ""}PT${Math.abs(hours)}H`;
 }
 
 function compact(day: string): string {

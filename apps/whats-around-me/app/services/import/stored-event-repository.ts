@@ -96,8 +96,8 @@ export class StoredEventRepository {
         latitude: event.latitude,
         longitude: event.longitude,
         duplicateOf: event.duplicateOf,
-        hasImage: sql<number>`coalesce(${event.image}, 'null') <> 'null'`.mapWith(Boolean),
-        hasDescription: sql<number>`${event.description} is not null`.mapWith(Boolean),
+        descriptionLength: sql<number>`coalesce(length(${event.description}), 0)`,
+        facts: sql<number>`(${event.openingHours} is not null) + (${event.venueName} is not null) + (${event.address} is not null) + (coalesce(${event.admission}, 'null') <> 'null')`,
       })
       .from(event)
       .where(and(between(event.latitude, box.south, box.north), between(event.longitude, box.west, box.east)));

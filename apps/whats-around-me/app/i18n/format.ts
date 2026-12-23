@@ -53,6 +53,11 @@ export function formatDayRange(from: string, to: string, locale: Locale): string
   return from === to ? format.format(asDate(from)) : format.formatRange(asDate(from), asDate(to));
 }
 
+/** "18:00". */
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
 /** "850 m", "4,2 km", "27 km". */
 export function formatKm(km: number, locale: Locale): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;

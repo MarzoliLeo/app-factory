@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useMessages } from "../../hooks/use-messages";
+import type { LocalHour } from "../../models/reminder-time";
 import type { ListedSavedEvent } from "../../models/saved-event";
 import { SearchField } from "@heroui/react";
 
@@ -10,23 +11,21 @@ import { SavedEventCard } from "./saved-event-card";
 
 type Props = {
   saved: ListedSavedEvent[];
-  /** Today on the server, YYYY-MM-DD: an event is past when the day saved is before today. */
-  today: string;
-  /** The first day a reminder email can still go out (see models/reminder-day.ts). */
-  firstSendDay: string;
+  /** The visitor's day and hour, from the server: an event is past when the day saved is before today. */
+  now: LocalHour;
 };
 
 /**
  * The Saved tab: a search field to find an event by name or place, the upcoming events by date,
  * and the past ones folded away at the bottom. Search runs in the browser: a person's list is small.
  */
-export function SavedList({ saved, today, firstSendDay }: Props) {
+export function SavedList({ saved, now }: Props) {
   const t = useMessages();
   const [query, setQuery] = useState("");
 
   const found = saved.filter((item) => matches(item, query));
-  const upcoming = found.filter((item) => item.day >= today);
-  const past = found.filter((item) => item.day < today).reverse();
+  const upcoming = found.filter((item) => item.day >= now.day);
+  const past = found.filter((item) => item.day < now.day).reverse();
 
   return (
     <section aria-labelledby="saved-heading" className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -51,7 +50,7 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
           {upcoming.length > 0 && (
             <div className={cardGrid}>
               {upcoming.map((item, index) => (
-                <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
+                <SavedEventCard key={item.event.id} saved={item} now={now} index={index} />
               ))}
             </div>
           )}
@@ -64,7 +63,7 @@ export function SavedList({ saved, today, firstSendDay }: Props) {
               </summary>
               <div className={`pt-2 ${cardGrid}`}>
                 {past.map((item, index) => (
-                  <SavedEventCard key={item.event.id} saved={item} today={today} firstSendDay={firstSendDay} index={index} />
+                  <SavedEventCard key={item.event.id} saved={item} now={now} index={index} />
                 ))}
               </div>
             </details>

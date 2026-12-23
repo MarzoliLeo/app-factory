@@ -1,25 +1,23 @@
 import { useState } from "react";
-import { Button, Chip, Modal } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import { useFetcher } from "react-router";
 
 import { useLocale, useMessages } from "../../hooks/use-messages";
 import { eventKind } from "../../i18n/event-kind";
-import { formatList } from "../../i18n/format";
+import { formatHour, formatList, formatWeekdayDay } from "../../i18n/format";
 import { eventGaps } from "../../models/event-gaps";
 import type { ListedSavedEvent } from "../../models/saved-event";
-import { reminderDay } from "../../models/reminder-day";
+import { isStillToCome, reminderDay, type LocalHour } from "../../models/reminder-time";
 import { DateSign } from "../events/event-card/date-sign";
 import { besideSign, EventCover } from "../events/event-card/event-cover";
 import { EventActions } from "../events/event-card/event-actions";
 import { BellIcon, MailIcon, TrashIcon } from "../icons";
-import { AddToCalendar } from "./add-to-calendar";
+import { ReminderWindow } from "./reminder-window";
 
 type Props = {
   saved: ListedSavedEvent;
-  /** Today, YYYY-MM-DD: a past event has no calendar or reminder any more. */
-  today: string;
-  /** The first day a reminder email can still go out. */
-  firstSendDay: string;
+  /** The visitor's day and hour: a past event has no calendar or reminder any more. */
+  now: LocalHour;
   /** Position in the list, used to stagger the entrance animation. */
   index: number;
 };
@@ -29,14 +27,14 @@ type Props = {
  * The card takes two rows of the list's grid (subgrid): the event and its buttons. Cards side by side share those rows,
  * so the buttons line up even when one title is longer.
  */
-export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
+export function SavedEventCard({ saved, now, index }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const gaps = eventGaps(saved.event).map((gap) => t.gap[gap]);
   const remover = useFetcher();
   const [remindersOpen, setRemindersOpen] = useState(false);
   const { event } = saved;
-  const past = saved.day < today;
+  const past = saved.day < now.day;
   const place = [event.venueName, event.address].filter(Boolean).join(", ");
 
   // Removed at once; the list reloads in the background.
@@ -51,10 +49,10 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
           <p className="text-sm leading-snug text-muted">{[place, eventKind(event, t)].filter(Boolean).join(", ")}</p>
           {event.openingHours && <p className="text-sm text-muted">{event.openingHours}</p>}
           {gaps.length > 0 && !past && <p className="text-sm leading-snug text-muted">{t.notStated(formatList(gaps, locale))}</p>}
-          {saved.reminder && reminderDay(saved.day, firstSendDay) !== null && (
+          {saved.reminder && isStillToCome(saved.day, saved.reminder, now) && (
             <Chip size="sm" variant="soft" color="accent" className="mt-1 justify-self-start">
               <MailIcon className="size-3.5" />
-              {t.savedTab.reminderOn}
+              {t.savedTab.reminderOn(t.savedTab.atHour(formatWeekdayDay(reminderDay(saved.day, saved.reminder), locale), formatHour(saved.reminder.hour)))}
             </Chip>
           )}
         </div>
@@ -78,19 +76,7 @@ export function SavedEventCard({ saved, today, firstSendDay, index }: Props) {
             {t.savedTab.remindMe}
           </Button>
         )}
-        {/* A window of its own: the cards below stay where they are. */}
-        <Modal.Backdrop isOpen={remindersOpen && !past} onOpenChange={setRemindersOpen}>
-          <Modal.Container placement="center" className="p-4">
-            <Modal.Dialog className="grid w-full max-w-md gap-4 rounded-card p-4">
-              <div className="grid gap-0.5 pr-10">
-                <Modal.Heading className="text-lg font-bold tracking-tight">{t.savedTab.remindMe}</Modal.Heading>
-                <p className="line-clamp-2 text-sm leading-snug text-muted">{event.title}</p>
-              </div>
-              <Modal.CloseTrigger aria-label={t.map.close} />
-              <AddToCalendar saved={saved} firstSendDay={firstSendDay} />
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
+        <ReminderWindow saved={saved} now={now} isOpen={remindersOpen && !past} onOpenChange={setRemindersOpen} />
       </div>
     </article>
   );

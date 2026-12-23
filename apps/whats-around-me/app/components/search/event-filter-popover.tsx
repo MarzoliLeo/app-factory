@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Label, Popover, Switch, ToggleButton } from "@heroui/react";
 
 import { useMessages } from "../../hooks/use-messages";
-import { FILTER_KINDS, type FilterChoice } from "../../models/event-filter";
+import { FILTER_KINDS, withChoice, type FilterChoice } from "../../models/event-filter";
 import { FilterIcon } from "../icons";
 
 type Props = {
@@ -24,7 +24,7 @@ export function EventFilterPopover({ current, onApply }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const count = current.length;
   const adults = current.filter((choice) => choice === "adults");
-  const set = (choice: FilterChoice, on: boolean) => onApply(on ? [...current, choice] : current.filter((other) => other !== choice));
+  const set = (choice: FilterChoice, on: boolean) => onApply(withChoice(current, choice, on));
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
@@ -40,7 +40,7 @@ export function EventFilterPopover({ current, onApply }: Props) {
           </span>
         )}
       </Button>
-      <Popover.Content placement="bottom start" className="w-92 max-w-[calc(100vw-1.5rem)]">
+      <Popover.Content placement="bottom end" className="w-92 max-w-[calc(100vw-1.5rem)]">
         <Popover.Dialog className="grid max-h-[inherit] gap-4 overflow-y-auto p-4">
           <Popover.Arrow />
           <Popover.Heading className="text-lg font-bold tracking-tight">{t.filter.title}</Popover.Heading>

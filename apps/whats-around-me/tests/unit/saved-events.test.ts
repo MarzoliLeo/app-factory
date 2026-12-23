@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { calendarEntry, outlookLink } from "../../app/models/calendar-entry";
 import type { Event } from "../../app/models/event";
 import { icsFile } from "../../app/services/calendar/ics-file";
-import { nextSendDay, reminderDay, reminderMoment } from "../../app/models/reminder-day";
+import { isStillToCome, readReminderTime, reminderMoment, reminderTimeAt, suggestedTime, writeReminderTime } from "../../app/models/reminder-time";
 import { parseSaveRequest } from "../../app/services/saved/saved-event-input";
 
 const event: Event = {
@@ -39,20 +39,37 @@ function form(fields: Record<string, string>): FormData {
 }
 
 describe("reminders", () => {
-  it("go out the morning before the event", () => expect(reminderDay("2026-12-13", "2026-12-01")).toBe("2026-12-12"));
-  it("go out the morning of the event when the morning before has gone", () => {
-    expect(reminderDay("2026-12-13", "2026-12-13")).toBe("2026-12-13");
+  const evening = { daysBefore: 1, hour: 18 } as const;
+
+  it("go out at the chosen hour of the person's clock, winter and summer", () => {
+    expect(reminderMoment("2026-12-13", evening, "Europe/Rome").toISOString()).toBe("2026-12-12T17:00:00.000Z");
+    expect(reminderMoment("2026-07-13", evening, "Europe/Rome").toISOString()).toBe("2026-07-12T16:00:00.000Z");
+    expect(reminderMoment("2026-12-13", { daysBefore: 0, hour: 0 }, "America/New_York").toISOString()).toBe("2026-12-13T05:00:00.000Z");
   });
-  it("cannot be set when no run comes before the event ends", () => expect(reminderDay("2026-12-13", "2026-12-14")).toBeNull());
-  it("next run is today before 07:00 in the user's zone, tomorrow after", () => {
-    expect(nextSendDay(new Date("2026-12-11T05:59:00Z"), "Europe/Rome")).toBe("2026-12-11"); // 06:59 in Rome
-    expect(nextSendDay(new Date("2026-12-11T06:00:00Z"), "Europe/Rome")).toBe("2026-12-12"); // 07:00 in Rome
-    expect(nextSendDay(new Date("2026-12-11T06:00:00Z"), "America/New_York")).toBe("2026-12-11"); // 01:00 in New York
+
+  it("read back from the moment kept as they were chosen", () => {
+    for (const time of [evening, { daysBefore: 0, hour: 23 }, { daysBefore: 0, hour: 0 }] as const) {
+      expect(reminderTimeAt(reminderMoment("2026-12-13", time, "Europe/Rome"), "2026-12-13", "Europe/Rome")).toEqual(time);
+    }
   });
-  it("go out at 07:00 local, winter and summer", () => {
-    expect(reminderMoment("2026-12-12", "Europe/Rome").toISOString()).toBe("2026-12-12T06:00:00.000Z");
-    expect(reminderMoment("2026-07-12", "Europe/Rome").toISOString()).toBe("2026-07-12T05:00:00.000Z");
-    expect(reminderMoment("2026-12-12", "America/New_York").toISOString()).toBe("2026-12-12T12:00:00.000Z");
+
+  it("only at hours still to come", () => {
+    expect(isStillToCome("2026-12-13", evening, { day: "2026-12-12", hour: 17 })).toBe(true);
+    expect(isStillToCome("2026-12-13", evening, { day: "2026-12-12", hour: 18 })).toBe(false);
+  });
+
+  it("start from the evening before, then that morning, then the next hour, then nothing", () => {
+    expect(suggestedTime("2026-12-13", { day: "2026-12-01", hour: 20 })).toEqual(evening);
+    expect(suggestedTime("2026-12-13", { day: "2026-12-12", hour: 20 })).toEqual({ daysBefore: 0, hour: 8 });
+    expect(suggestedTime("2026-12-13", { day: "2026-12-13", hour: 15 })).toEqual({ daysBefore: 0, hour: 16 });
+    expect(suggestedTime("2026-12-13", { day: "2026-12-13", hour: 23 })).toBeNull();
+  });
+
+  it("refuse a time that makes no sense", () => {
+    expect(readReminderTime(new URLSearchParams(writeReminderTime(evening)))).toEqual(evening);
+    for (const query of ["", "daysBefore=1", "daysBefore=2&hour=8", "daysBefore=1&hour=24", "daysBefore=1&hour=8.5"]) {
+      expect(readReminderTime(new URLSearchParams(query))).toBeNull();
+    }
   });
 });
 
@@ -87,19 +104,21 @@ describe("parseSaveRequest", () => {
 });
 
 describe("calendar", () => {
-  const entry = calendarEntry({ event, day: "2026-12-13", reminder: false });
+  const entry = calendarEntry({ event, day: "2026-12-13", reminder: null });
 
-  it("writes an all-day iCalendar event with an alert the day before", () => {
-    const ics = icsFile(entry, new Date("2026-12-11T10:00:00Z"));
+  it("writes an all-day iCalendar event with the alert at the chosen time", () => {
+    const ics = icsFile(entry, { daysBefore: 1, hour: 18 }, new Date("2026-12-11T10:00:00Z"));
     expect(ics).toContain("DTSTART;VALUE=DATE:20261213\r\n");
     expect(ics).toContain("DTEND;VALUE=DATE:20261214\r\n");
     expect(ics).toContain("UID:ert:42@whats-around-me\r\n");
-    expect(ics).toContain("TRIGGER:-PT15H\r\n");
+    expect(ics).toContain("TRIGGER:-PT6H\r\n");
+    expect(icsFile(entry, { daysBefore: 0, hour: 8 })).toContain("TRIGGER:PT8H\r\n");
+    expect(icsFile(entry, null)).not.toContain("VALARM");
     expect(ics).toContain("LOCATION:Piazza del Popolo\\, Cesena\r\n");
   });
 
   it("keeps every line within 75 bytes", () => {
-    const ics = icsFile(entry, new Date("2026-12-11T10:00:00Z"));
+    const ics = icsFile(entry, { daysBefore: 1, hour: 18 }, new Date("2026-12-11T10:00:00Z"));
     for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
   });
 

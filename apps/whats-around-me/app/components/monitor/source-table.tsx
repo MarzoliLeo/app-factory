@@ -1,4 +1,5 @@
 import type { MonitorMessages } from "../../i18n/monitor-messages";
+import { providerTown } from "../../models/data-source";
 import type { ReportedSource } from "../../services/sources/source-report";
 import { ChevronDownIcon } from "../icons";
 import { percent } from "./meter";
@@ -120,14 +121,9 @@ function Details({ t, source: { source, measures, members } }: { t: MonitorMessa
       {members.length > 0 && (
         <p className="text-sm text-muted">
           <span className="font-semibold text-foreground">{t.members(members.length)}: </span>
-          {members.map(({ name, measures: own }) => `${townName(name, source.id)} ${own.events}`).join(", ")}
+          {members.map(({ name, measures: own }) => `${providerTown(name)} ${own.events}`).join(", ")}
         </p>
       )}
     </div>
   );
-}
-
-/** "municipium-san-mauro-pascoli" → "San Mauro Pascoli". */
-function townName(member: string, sourceId: string): string {
-  return member.slice(sourceId.length + 1).replace(/(^|-)(\p{L})/gu, (_, dash: string, letter: string) => (dash ? " " : "") + letter.toUpperCase());
 }

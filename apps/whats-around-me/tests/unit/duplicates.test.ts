@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { eventDataSource } from "../../app/models/data-source";
+import { eventDataSource, providerTown } from "../../app/models/data-source";
 import { findDuplicateMarks, type DuplicateCandidate } from "../../app/services/import/duplicate-finder";
 import { isSameEvent, titleWords } from "../../app/services/import/same-event";
 
 const PIACENZA = { latitude: 45.0525, longitude: 9.6934 };
 
 function candidate(source: string, title: string, firstDay: string, lastDay = firstDay, more: Partial<DuplicateCandidate> = {}): DuplicateCandidate {
-  return { id: `${source}:${title}`, source, title, firstDay, lastDay, days: [], ...PIACENZA, hasImage: false, hasDescription: false, duplicateOf: null, ...more };
+  return { id: `${source}:${title}`, source, title, firstDay, lastDay, days: [], ...PIACENZA, descriptionLength: 0, facts: 0, duplicateOf: null, ...more };
 }
 
 describe("titleWords", () => {
@@ -44,12 +44,21 @@ describe("isSameEvent", () => {
 
 describe("findDuplicateMarks", () => {
   const town = candidate("town", "Armi e Bagagli", "2027-03-20");
-  const region = candidate("region", "Armi e bagagli", "2027-03-20", "2027-03-20", { hasImage: true });
+  const region = candidate("region", "Armi e bagagli", "2027-03-20", "2027-03-20", { facts: 1 });
 
   it("hides the poorer one, whatever the order", () => {
     const expected = [{ id: town.id, duplicateOf: region.id }];
     expect(findDuplicateMarks([town, region])).toEqual(expected);
     expect(findDuplicateMarks([region, town])).toEqual(expected);
+  });
+
+  it.each([
+    ["a real description beats one more fact", { descriptionLength: 400 }, { facts: 1 }],
+    ["more facts beat a single line", { facts: 3 }, { descriptionLength: 40, facts: 1 }],
+    ["with the same facts, the longer description wins", { descriptionLength: 900, facts: 2 }, { descriptionLength: 300, facts: 2 }],
+  ])("%s", (_name, richer, poorer) => {
+    const [a, b] = [{ ...town, ...richer }, { ...region, ...{ facts: 0 }, ...poorer }];
+    expect(findDuplicateMarks([b, a])).toEqual([{ id: b.id, duplicateOf: a.id }]);
   });
 
   it("returns nothing when the marks are already right", () => {
@@ -72,12 +81,24 @@ describe("findDuplicateMarks", () => {
   });
 });
 
+describe("providerTown", () => {
+  it.each([
+    ["municipium-san-mauro-pascoli", "San Mauro Pascoli"],
+    ["municipium-lombardy-monza", "Monza"],
+    ["town-friuli-venezia-giulia-sacile", "Sacile"],
+    ["opencity-trentino-rovereto", "Rovereto"],
+  ])("%s is %s", (provider, town) => expect(providerTown(provider)).toBe(town));
+});
+
 describe("eventDataSource", () => {
   it("finds the licence of a municipality under its platform", () => {
     expect(eventDataSource("municipium-forli")?.licence).toBe("CC BY 4.0");
     expect(eventDataSource("municipium-forli")?.area).toBe("emilia-romagna");
     expect(eventDataSource("municipium-lombardy-monza")?.area).toBe("lombardy");
     expect(eventDataSource("opencity-trentino-rovereto")?.id).toBe("towns-trentino-south-tyrol");
+    expect(eventDataSource("town-piedmont-torino")?.id).toBe("towns-piedmont");
+    expect(eventDataSource("town-emilia-romagna-cesena")?.id).toBe("towns-emilia-romagna");
+    expect(eventDataSource("town-aosta-valley-gressan")?.area).toBe("aosta-valley");
     expect(eventDataSource("eventfrog-switzerland")?.area).toBe("switzerland");
     expect(eventDataSource("eventfrog")?.area).toBe("ticino");
     expect(eventDataSource("emilia-romagna-tourism")?.name).toBe("Emilia-Romagna Turismo");

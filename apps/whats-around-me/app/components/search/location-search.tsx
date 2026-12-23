@@ -31,8 +31,8 @@ const DATES_BESIDE_BAR = "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:g
 
 /**
  * The search: where (typed place or device position) and, optionally, when (DateChoices under the bar, or the calendar
- * inside it on the map). The magnifying glass is the submit button, at the end of the bar, where people look for it;
- * the position is at the start, with the filter beside it. On a phone, the keyboard's own "search" key works too.
+ * inside it on the map). The magnifying glass is the submit button, at the end of the bar, where people look for it, with
+ * the filter beside it; the position is at the start. On a phone, the keyboard's own "search" key works too.
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
 export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false, alone = false }: Props) {
@@ -103,7 +103,6 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
               >
                 {state === "locating" ? <Spinner color="current" size="sm" /> : <NavigateIcon className="size-5" />}
               </Button>
-              <EventFilterPopover current={filter} onApply={applyFilter} />
             </InputGroup.Prefix>
             <InputGroup.Input
               ref={input}
@@ -120,6 +119,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
                 </Button>
               )}
               {onMap && <DateRangePopover current={range} onApply={applyDates} look="in-bar" />}
+              <EventFilterPopover current={filter} onApply={applyFilter} />
               <Button
                 type="submit"
                 isIconOnly

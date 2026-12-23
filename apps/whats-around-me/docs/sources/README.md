@@ -13,7 +13,7 @@ Leo, 2026-12-22: quando resteranno solo loro da inserire, si farà un sistema ch
 scrive a nessuno** (Leo, 2026-12-21).
 
 A chi scrivere, che cosa chiedere e la risposta stanno nel **database D1 `whats-around-me`, tabella `source_contact`**:
-208 siti il 2026-12-22. Si legge con `pnpm contacts`, o dalla dashboard di Cloudflare; i totali per regione sono nella
+227 siti il 2026-12-23. Si legge con `pnpm contacts`, o dalla dashboard di Cloudflare; i totali per regione sono nella
 pagina `/admin/sources`. Le tabelle qui sotto dicono solo che cosa offre ogni sito.
 
 | Colonna | Che cosa dice |
@@ -24,8 +24,7 @@ pagina `/admin/sources`. Le tabelle qui sotto dicono solo che cosa offre ogni si
 | `status` | `to_write`, `sent`, `granted`, `refused`, con i giorni in `sent_on` e `answered_on` |
 
 Non serve scrivere ai Comuni con la licenza già letta: a loro manca solo il lettore. Restano da controllare 97 Comuni
-emiliano-romagnoli (altre piattaforme o non raggiungibili) e i Comuni lombardi fuori da Municipium: chi risulterà senza
-licenza entra nella tabella.
+emiliano-romagnoli (altre piattaforme o non raggiungibili): chi risulterà senza licenza entra nella tabella.
 
 ## ✅ Permesso esplicito
 
@@ -39,7 +38,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 10 Comuni (Lugo e Bassa Romagna, Brescello) | eventi comunali (55 futuri su 3.155) | API | nuova |
 | [Comuni su Municipium](#comuni-per-piattaforma) | Comune | 35 Comuni (Forlì, Piacenza, Riccione, Cento, Bellaria…) | eventi comunali, mostre, teatro | HTML | attiva |
 | [Comuni su OpenCity](#comuni-per-piattaforma) | Comune | 9 Comuni (Lugo, Massa Lombarda, Alfonsine…) | 44 eventi il 2026-12-22 | API (CC BY 4.0) | attiva |
-| [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML | nuova |
+| [Comuni su WordPress](#comuni-per-piattaforma) | Comune | 59 Comuni (Ravenna, Cesena, Carpi, Fidenza…) | eventi comunali | HTML (CC BY 4.0) | 28 pronti ³ |
 | [Comuni su Lepida](#comuni-per-piattaforma) | Comune | 69 Comuni (Bologna, Faenza, Casalecchio…) | eventi comunali | HTML ¹ | nuova |
 | [Fiere su aree pubbliche](https://wwwservizi.regione.emilia-romagna.it/sagre/ris_ricerca_sagre.asp) | Sagre | tutta la regione | 408 fiere e sagre, 163 Comuni, solo giorno di inizio | pagina salvata a mano (robots.txt chiuso ai programmi) | attiva |
 | [Bollettino Ufficiale](https://bur.regione.emilia-romagna.it/) | Sagre | tutta la regione | calendari annuali: fiere, rievocazioni storiche, carnevali | HTML | nuova |
@@ -47,7 +46,7 @@ Licenza aperta, o API offerta a terzi. Serve sempre citare la fonte. Le foto han
 | [Visit Romagna](https://www.visitromagna.it/eventi) | Turismo | Romagna, Ferrara | feste, sagre, eventi in riviera | HTML | nuova |
 | [Ravenna Turismo](https://www.turismo.ra.it/eventi/) | Turismo | Ravenna | cultura, visite, feste | HTML | nuova |
 
-Provati il 2026-12-22 i Comuni WordPress: 50 hanno la licenza e l'elenco in `/vivere-il-comune/eventi/`, ma con almeno quattro temi grafici diversi, e in alcuni l'elenco si carica solo nel browser. Servono più lettori: prima i 20 con tema `design-comuni-wordpress-theme` (Ravenna, Cesena, Copparo…).
+Comuni WordPress, letti il 2026-12-22 e 23: il lettore c'è per quelli con l'elenco in `/vivere-il-comune/eventi/` e almeno un evento recente. Ravenna ha la licenza, ma il suo elenco si carica solo nel browser.
 
 **Bologna, [Agenda Cultura](https://opendata.comune.bologna.it/explore/dataset/eventi-bologna-agenda-cultura/)** (letta il 2026-12-22): 740 eventi futuri con coordinate, CC BY 4.0, ogni giorno. **Ferma**: il `robots.txt` del portale chiude `/api/` ai programmi. L'importatore è pronto ma non attivo; serve un sì scritto del Comune.
 
@@ -246,13 +245,15 @@ Condizioni non leggibili in automatico, sito che rifiuta i programmi, o nessun m
 |---|---|---|---|---|---|
 | [Sagre e fiere su area pubblica](https://www.dati.lombardia.it/d/hs8z-dcey) | Sagre | tutta la regione | 462 eventi fino a gennaio 2028, più della metà nel Bresciano | API (CC0) | attiva |
 | Comuni su Municipium | Comune | 112 Comuni (Brescia, Monza, Mantova, Crema, Treviglio, Vimercate, Voghera…) | mostre, teatro, musica, feste | HTML (CC BY 4.0) | attiva |
-| Comuni su altre piattaforme | Comune | Pavia, Cremona, Lecco: CC BY 4.0 letta; gli altri da leggere | eventi comunali | HTML, `/api/` chiusa a Lecco | nuova |
+| Comuni con altri siti ³ | Comune | 74 Comuni (Pavia, Cremona, Codogno, Seriate, Asola…) | teatro, mostre, musica, feste | HTML (CC BY 4.0) | pronta |
+| Visit Bergamo, Visit Brescia, Varese #DoYouLake | Turismo | Bergamo, Brescia, Varese | eventi turistici | nessuna licenza trovata, condizioni da leggere | nuova |
 | YesMilano | Turismo | Milano | concerti, mostre, fiere | il sito rifiuta i programmi (403) | serve un permesso |
 | Comune di Milano, open data | Comune | Milano | nessun elenco di eventi aggiornato | | scartata |
 | in-lombardia.it ed E015 | Turismo | tutta la regione | eventi turistici | diritti riservati sul sito; E015 richiede l'adesione | da valutare con Leo |
 | Ticketmaster | Biglietti | Milano, tutta Italia | concerti, sport, teatro | API con chiave; condizioni che limitano i guadagni, da leggere con attenzione | da valutare con Leo |
 
 Municipium: controllati il 2026-12-22 i siti di 1.498 Comuni lombardi; 292 usano la piattaforma con la licenza, 112 avevano eventi.
+Gli altri 180 ricontrollati il 2026-12-23: nessun evento, né futuro né recente, quindi restano fuori.
 
 ## Resto del Nord Italia
 
@@ -265,8 +266,18 @@ CC BY 4.0 "per qualsiasi fine, anche commerciale". L'elenco esatto è nel codice
 | [Open Data Hub](https://opendatahub.com/) | Turismo | Alto Adige | 2177: concerti, sagre, sport, mercatini | API (CC0) | attiva |
 | Comuni su OpenCity | Comune | 162 in Trentino, 6 in Veneto, 4 in Piemonte, 2 in Friuli, 1 in Liguria | 595: concerti, teatro, feste | API (CC BY 4.0) | attiva |
 | Comuni su Municipium | Comune | 30 in Veneto, 13 in Piemonte, 8 in Liguria, 6 in Friuli, 1 in Trentino | mostre, teatro, feste | HTML (CC BY 4.0) | attiva |
-| Turismo Torino, VisitPiemonte, Visit Trentino | Turismo | Piemonte, Trentino | eventi turistici | condizioni da leggere | nuova |
-| Valle d'Aosta | | | nessuna fonte con licenza trovata finora | | da cercare |
+| Comuni con altri siti ³ | Comune | 161 in Piemonte (Torino, Asti, Novara, Pinerolo…), 48 in Veneto, 29 in Liguria, 13 in Valle d'Aosta | teatro, mostre, musica, feste | HTML (CC BY 4.0) | pronta |
+| [Piemonte Italia](https://www.piemonteitalia.eu) | Turismo | Piemonte | 674, con date e coordinate | HTML, nessuna licenza scritta | serve un permesso: la più utile per il Piemonte |
+| [Eventi a Torino](https://eventi.comune.torino.it) | Comune | Torino | il calendario della Città | "Copyright": la licenza del sito principale non lo copre | serve un permesso |
+| Turismo Torino, Visit Cuneese, Visit Genoa, La Mia Liguria, PromoTurismoFVG | Turismo | Piemonte, Liguria, Friuli | eventi turistici | nessuna licenza trovata, condizioni da leggere | nuova |
+| VisitPiemonte, veneto.eu | Turismo | Piemonte, Veneto | eventi turistici | uso commerciale escluso o da autorizzare | serve un permesso |
+| Visit Trentino | Turismo | Trentino | eventi turistici | uso vietato | per ultima |
+| [Ministero della Cultura](https://cultura.gov.it/eventi/cerca-evento) | Cultura | tutta Italia, pochi al Nord | mostre, visite | HTML (CC BY 3.0) | da valutare |
+
+³ Siti comunali su quattro prodotti: WordPress, CSI Piemonte, Siscom e Kibernetes. Il 2026-12-23 sono stati letti i siti di
+3.543 Comuni: 1.805 hanno la licenza e `robots.txt` aperto, ma la maggior parte non pubblica eventi o usa un prodotto di cui
+manca il lettore (ePublic, Drupal, MyCity: circa 60 Comuni con eventi). Senza licenza utilizzabile o chiusi ai programmi: Milano,
+Venezia, Padova, Treviso, Trieste, Lodi, La Spezia. L'elenco dei Comuni letti è `town-websites.json` negli importatori.
 
 ## Resto della Svizzera
 

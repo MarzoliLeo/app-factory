@@ -50,13 +50,14 @@ export const DATA_SOURCES: DataSource[] = [
     usedFor: "events",
     area: "emilia-romagna",
   },
-  towns("emilia-romagna", "Comuni dell'Emilia-Romagna", "municipium", "opencity-emilia-romagna"),
-  towns("lombardy", "Comuni della Lombardia", "municipium-lombardy"),
+  towns("emilia-romagna", "Comuni dell'Emilia-Romagna", "municipium", "opencity-emilia-romagna", "town-emilia-romagna"),
+  towns("lombardy", "Comuni della Lombardia", "municipium-lombardy", "town-lombardy"),
   towns("trentino-south-tyrol", "Comuni del Trentino", "opencity-trentino", "municipium-trentino"),
-  towns("veneto", "Comuni del Veneto", "opencity-veneto", "municipium-veneto"),
-  towns("friuli-venezia-giulia", "Comuni del Friuli-Venezia Giulia", "opencity-friuli-venezia-giulia", "municipium-friuli-venezia-giulia"),
-  towns("piedmont", "Comuni del Piemonte", "opencity-piedmont", "municipium-piedmont"),
-  towns("liguria", "Comuni della Liguria", "opencity-liguria", "municipium-liguria"),
+  towns("veneto", "Comuni del Veneto", "opencity-veneto", "municipium-veneto", "town-veneto"),
+  towns("friuli-venezia-giulia", "Comuni del Friuli-Venezia Giulia", "opencity-friuli-venezia-giulia", "municipium-friuli-venezia-giulia", "town-friuli-venezia-giulia"),
+  towns("piedmont", "Comuni del Piemonte", "opencity-piedmont", "municipium-piedmont", "town-piedmont"),
+  towns("liguria", "Comuni della Liguria", "opencity-liguria", "municipium-liguria", "town-liguria"),
+  towns("aosta-valley", "Comuni della Valle d'Aosta", "municipium-aosta-valley", "town-aosta-valley"),
   {
     id: "open-data-hub",
     name: "Open Data Hub Südtirol – Alto Adige",
@@ -138,6 +139,16 @@ export const DATA_SOURCES: DataSource[] = [
  * is one of the towns of Lombardy, "municipium-forli" one of those of Emilia-Romagna.
  */
 export function eventDataSource(provider: string): DataSource | undefined {
+  return matching(provider)?.source;
+}
+
+/** "town-piedmont-san-mauro" → "San Mauro": what follows the beginning shared by the towns of the same source. */
+export function providerTown(provider: string): string {
+  const town = provider.slice((matching(provider)?.length ?? -1) + 1);
+  return town.replace(/(^|-)(\p{L})/gu, (_, dash: string, letter: string) => (dash ? " " : "") + letter.toUpperCase());
+}
+
+function matching(provider: string): { source: DataSource; length: number } | undefined {
   let found: { source: DataSource; length: number } | undefined;
   for (const source of DATA_SOURCES) {
     for (const start of source.providers ?? [source.id]) {
@@ -145,7 +156,7 @@ export function eventDataSource(provider: string): DataSource | undefined {
       if (matches && start.length > (found?.length ?? 0)) found = { source, length: start.length };
     }
   }
-  return found?.source;
+  return found;
 }
 
 export function startDayOnly(provider: string): boolean {

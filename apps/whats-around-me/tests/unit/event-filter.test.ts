@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readFilter, writeFilter, matchesFilter, type FilterChoice } from "../../app/models/event-filter";
+import { FILTER_KINDS, readFilter, withChoice, writeFilter, matchesFilter, type FilterChoice } from "../../app/models/event-filter";
 import type { Event } from "../../app/models/event";
 import type { EventListing } from "../../app/models/event-listing";
 import { FindEventsUseCase } from "../../app/services/find-events-use-case";
@@ -24,6 +24,18 @@ describe("what the filter shows", () => {
   it("narrows the chosen types to the events for adults", () => {
     expect(matching("music", "adults")).toEqual([]);
     expect(matching("private", "adults")).toEqual([adultsParty]);
+  });
+});
+
+describe("choosing", () => {
+  it("adds and removes a type", () => {
+    expect(withChoice(["music"], "private", true)).toEqual(["music", "private"]);
+    expect(withChoice(["music", "private"], "music", false)).toEqual(["private"]);
+  });
+  it("goes back to all when the last type is chosen, keeping the mark for adults", () => {
+    const allButOne = FILTER_KINDS.filter((kind) => kind !== "private");
+    expect(withChoice(allButOne, "private", true)).toEqual([]);
+    expect(withChoice([...allButOne, "adults"], "private", true)).toEqual(["adults"]);
   });
 });
 

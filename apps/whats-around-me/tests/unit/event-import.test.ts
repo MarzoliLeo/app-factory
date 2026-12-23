@@ -39,7 +39,7 @@ class MemoryEvents {
   async duplicateCandidates(box: ReturnType<typeof boxContaining>) {
     return [...this.rows.values()]
       .filter((row) => row.latitude >= box.south && row.latitude <= box.north && row.longitude >= box.west && row.longitude <= box.east)
-      .map((row) => ({ ...row, hasImage: row.image !== null, hasDescription: row.description !== null }));
+      .map((row) => ({ ...row, descriptionLength: row.description?.length ?? 0, facts: 0 }));
   }
   async illustrationsOf(source: string) {
     return [...this.rows.values()].filter((row) => row.source === source) as IllustrationRow[];

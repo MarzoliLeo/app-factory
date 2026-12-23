@@ -153,8 +153,10 @@ Più avanti: una pagina `/admin/sources`, riservata al revisore, con lo stato e 
   `DELETE FROM event WHERE source = '<fonte>'`.
 - **Duplicati tra fonti**: dopo ogni import che ha cambiato qualcosa l'app confronta gli eventi delle diverse fonti nella
   stessa zona (`duplicate-finder.ts`). Sono lo stesso evento solo se titolo, date e luogo (entro 3 km) concordano: la
-  regola e gli esempi veri sono in `same-event.ts` e nei suoi test. Si mostra quello più ricco (con foto, poi con
-  descrizione); l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
+  regola e gli esempi veri sono in `same-event.ts` e nei suoi test. Chi organizza l'evento e lo pubblica da noi vince sempre
+  (Leo, 2026-12-23); poi si mostra quello che dice di più: orario,
+  luogo, indirizzo, prezzo e descrizione (una vera, da 200 caratteri, vale doppio); a pari informazioni, la descrizione più lunga. La foto della fonte
+  non conta, perché l'app non la mostra; l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
   restano due: un evento ripetuto è un errore più piccolo di un evento mancante.
 - **API JSON per l'app del telefono**: la ricerca va esposta anche come API, così l'app nativa userà lo stesso backend.
 

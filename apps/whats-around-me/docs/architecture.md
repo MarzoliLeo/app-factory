@@ -382,7 +382,7 @@ Nascondere un pulsante non è mai la protezione. Lo verificano i test end-to-end
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
 | `saved_event` | utente + evento | il giorno in cui la persona vuole andare e una **copia** dell'evento presa al salvataggio (JSON): le fonti si leggono dal vivo e possono cambiare o togliere un evento, la lista dei salvati non dipende da loro. Quando ci sarà il database degli eventi (fase 9) la copia potrà diventare un riferimento |
-| `reminder` | utente + evento (legata a `saved_event`) | istante d'invio (le 7:00 del giorno prima dell'evento, nel fuso della persona), fuso e lingua dell'email. La riga esiste solo finché il promemoria aspetta di partire: inviato, si cancella |
+| `reminder` | utente + evento (legata a `saved_event`) | istante d'invio (giorno e ora scelti dalla persona, nel suo fuso), fuso e lingua dell'email. La riga esiste solo finché il promemoria aspetta di partire: inviato, si cancella |
 
 Un evento salvato è "passato" quando il giorno salvato è prima dell'oggi del visitatore ([Fuso orario](#fuso-orario)). La ricerca dei Salvati lavora nel browser: la lista di una persona è piccola, quindi è istantanea e non fa
 richieste. L'evento mandato dal browser al salvataggio viene controllato campo per campo (`saved-event-input.ts`).
@@ -394,17 +394,17 @@ un server a parte: all'orario indicato Cloudflare chiama la funzione `scheduled`
 sull'indice di `send_at` quando non c'è niente da mandare: 24 al giorno costano pochissima CPU. In locale non parte da
 solo: con il server di sviluppo acceso si lancia aprendo `/cdn-cgi/handler/scheduled`.
 
-**Promemoria**: l'email parte alle **7:00 del fuso della persona** la mattina prima dell'evento, o la mattina stessa
-se quella del giorno prima è già passata. Quando la persona attiva il promemoria, il server calcola l'istante d'invio
-nel suo fuso ([Fuso orario](#fuso-orario)) e lo salva con il fuso stesso (`models/reminder-day.ts`); ogni ora il
-Cron Trigger manda le email il cui istante è arrivato, scrivendo "Oggi" o "Domani" secondo l'orologio della persona.
-Se nessun invio cade prima della fine dell'evento (es. evento di oggi, dopo le 7:00) il promemoria non si può attivare
-e la pagina lo dice. Al massimo 20 email per esecuzione (20 × 24 = 480): il Gmail dell'app ne manda circa 500 al
-giorno. Quelle non partite riprovano all'ora dopo; quando l'evento è passato si cancellano senza email.
+**Promemoria**: la persona sceglie quando, il giorno prima o il giorno stesso, a un'ora intera (il Cron parte ogni ora).
+La finestra propone le 18:00 del giorno prima e nasconde le ore già passate. Il server calcola l'istante d'invio nel suo
+fuso ([Fuso orario](#fuso-orario)) e lo salva con il fuso stesso; giorno e ora si ricavano da lì, senza altre colonne
+(`models/reminder-time.ts`). Ogni ora il Cron Trigger manda le email il cui istante è arrivato, scrivendo "Oggi" o
+"Domani" secondo l'orologio della persona. Se non resta nessuna ora prima della fine del giorno dell'evento, il promemoria
+non si può attivare e la pagina lo dice. Al massimo 20 email per esecuzione (20 × 24 = 480): il Gmail dell'app ne manda
+circa 500 al giorno. Quelle non partite riprovano all'ora dopo; quando l'evento è passato si cancellano senza email.
 
-**Calendario**: file `.ics` (su iPhone si apre "Aggiungi al calendario", con un avviso alle 9 del giorno prima),
-link di Outlook sul web già compilato, oppure il promemoria via email. L'evento è "tutto il giorno": le fonti
-raramente danno un orario preciso, gli orari vanno nelle note.
+**Calendario**: file `.ics` con l'avviso all'ora scelta (su iPhone si apre "Aggiungi al calendario"), oppure il link di
+Outlook sul web già compilato: Outlook non accetta l'ora dell'avviso dal link, si sceglie lì. L'evento è "tutto il
+giorno": le fonti raramente danno un orario preciso, gli orari vanno nelle note.
 
 **Link firmato del file `.ics`**: un iPhone può aprire il file fuori dal browser in cui la persona ha fatto l'accesso
 (app sulla schermata Home, browser dentro un'altra app), dove il cookie di sessione non esiste. Per questo il permesso
@@ -460,7 +460,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 
 ### Filtro e eventi privati
 
-Un pulsante nella barra di ricerca, accanto alla posizione, apre una finestra: una griglia con "Tutti" e gli undici tipi di
+Un pulsante nella barra di ricerca, accanto alla lente, apre una finestra: una griglia con "Tutti" e gli undici tipi di
 evento ("Privati" è uno di loro) e sotto l'interruttore "Solo eventi 18+". All'inizio vale "Tutti"; ogni scelta aggiorna subito la lista e resta nell'indirizzo (`?kind=music,private`).
 Le regole sono in `models/event-filter.ts`: i tipi si sommano (Musica + Privati = tutta la musica e tutti gli eventi privati), "18+" restringe. Si filtra sul server prima
 del limite per chi non ha un account, quindi si cerca sempre su tutti.

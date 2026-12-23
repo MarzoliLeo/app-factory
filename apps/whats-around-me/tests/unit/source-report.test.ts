@@ -101,7 +101,7 @@ describe("SourceReporter", () => {
 
   it("counts the sites to contact and lists the work by hand", async () => {
     const { areas, manualTasks } = await report();
-    expect(areas.map(({ contacts }) => contacts.to_write)).toEqual([149, 57, 2, 1, 0, 0, 2, 0, 0, 6]);
+    expect(areas.map(({ contacts }) => contacts.to_write)).toEqual([149, 57, 5, 1, 1, 1, 5, 2, 0, 6]);
     expect(manualTasks.length).toBeGreaterThan(0);
   });
 });

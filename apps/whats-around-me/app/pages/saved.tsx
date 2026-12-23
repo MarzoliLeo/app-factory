@@ -6,10 +6,9 @@ import { SignInRequired } from "../components/auth/sign-in-required";
 import { SavedList } from "../components/saved/saved-list";
 import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
-import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createCalendarLinks, createSavedEventRepository } from "../services/container";
-import { nextSendDay, reminderDay, reminderMoment } from "../models/reminder-day";
+import { isStillToCome, localHour, readReminderTime, reminderMoment } from "../models/reminder-time";
 import { pageData, TEN_MINUTES } from "../services/page-data-cache";
 import { parseSaveRequest } from "../services/saved/saved-event-input";
 import { visitorTimeZone } from "../services/visitor-time-zone";
@@ -20,14 +19,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
   if (!user) return { signedIn: false as const };
   const timeZone = visitorTimeZone(cloudflare, request);
-  const now = new Date();
   const links = createCalendarLinks(cloudflare.env);
   const saved = await createSavedEventRepository(cloudflare.env).list(user.id);
   return {
     signedIn: true as const,
     saved: await Promise.all(saved.map(async (item) => ({ ...item, calendarUrl: await links.create(user.id, item.event.id) }))),
-    today: dayIn(now, timeZone),
-    firstSendDay: nextSendDay(now, timeZone),
+    now: localHour(new Date(), timeZone),
   };
 }
 
@@ -36,7 +33,7 @@ export function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 }
 clientLoader.hydrate = true as const;
 
-/** Save, remove, reminder on / off. Every request is checked against the session on the server. */
+/** Save, remove, reminder on (or moved) / off. Every request is checked against the session on the server. */
 export async function action({ request, context }: Route.ActionArgs) {
   const cloudflare = context.get(cloudflareContext);
   const env = cloudflare.env;
@@ -58,12 +55,13 @@ export async function action({ request, context }: Route.ActionArgs) {
     case "remind": {
       const item = await saved.find(user.id, eventId);
       if (!item) return data({ error: "notFound" }, { status: 404 });
-      // The reminder keeps the zone it was turned on in: the email arrives at 07:00 there.
+      const time = readReminderTime(form);
+      if (!time) return data({ error: "invalidTime" }, { status: 400 });
+      // The reminder keeps the zone it was turned on in: the chosen hour is the one there.
       const timeZone = visitorTimeZone(cloudflare, request);
-      const sendOn = reminderDay(item.day, nextSendDay(new Date(), timeZone));
-      if (!sendOn) return data({ error: "tooLate" }, { status: 400 });
+      if (!isStillToCome(item.day, time, localHour(new Date(), timeZone))) return data({ error: "tooLate" }, { status: 400 });
       const locale = await localeFromRequest(request);
-      await saved.setReminder(user.id, eventId, { sendAt: reminderMoment(sendOn, timeZone), timeZone, locale });
+      await saved.setReminder(user.id, eventId, { sendAt: reminderMoment(item.day, time, timeZone), timeZone, locale });
       return { ok: true };
     }
     case "forget":
@@ -77,5 +75,5 @@ export async function action({ request, context }: Route.ActionArgs) {
 export default function SavedPage({ loaderData }: Route.ComponentProps) {
   const t = useMessages();
   if (!loaderData.signedIn) return <SignInRequired title={t.gate.savedTitle} body={t.gate.savedBody} />;
-  return <SavedList saved={loaderData.saved} today={loaderData.today} firstSendDay={loaderData.firstSendDay} />;
+  return <SavedList saved={loaderData.saved} now={loaderData.now} />;
 }

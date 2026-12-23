@@ -22,6 +22,12 @@ export function writeFilter(choices: readonly FilterChoice[]): string {
   return FILTER_CHOICES.filter((choice) => choices.includes(choice)).join(",");
 }
 
+/** The choices after one more, or one fewer. Every type chosen is the same as no type chosen: "all". */
+export function withChoice(choices: readonly FilterChoice[], choice: FilterChoice, on: boolean): FilterChoice[] {
+  const next = on ? [...choices, choice] : choices.filter((other) => other !== choice);
+  return FILTER_KINDS.every((kind) => next.includes(kind)) ? next.filter((other) => other === "adults") : next;
+}
+
 /** Any of the chosen types: music + private is all the music and all the private events. "adults" narrows them. */
 export function matchesFilter(event: Pick<Event, "category" | "organiser" | "adultsOnly">, choices: readonly FilterChoice[]): boolean {
   if (choices.includes("adults") && !event.adultsOnly) return false;

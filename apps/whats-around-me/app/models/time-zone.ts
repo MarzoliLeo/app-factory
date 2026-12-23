@@ -58,6 +58,11 @@ export function dayIn(moment: Date, timeZone: string): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+/** The hour, 0-23, that a clock in the zone shows at that moment. */
+export function hourIn(moment: Date, timeZone: string): number {
+  return wallClock(moment, timeZone).hour;
+}
+
 /** How far the zone's clock is ahead of UTC at that moment, in milliseconds (Rome: +1 h in winter, +2 h in summer). */
 function offsetAt(moment: Date, timeZone: string): number {
   const clock = wallClock(moment, timeZone);

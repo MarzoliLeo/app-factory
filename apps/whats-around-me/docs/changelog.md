@@ -88,3 +88,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-23 — Mappa: il gruppo di eventi nello stesso punto si apre sempre (restava nascosto dopo aver aperto un altro evento) e, chiuso un evento, si torna all'elenco.
 - 2026-12-23 — Filtro nella barra di ricerca, con i tipi in una griglia e "Privati" tra i tipi; tolte dal calendario le scelte già presenti fuori.
 - 2026-12-23 — "Ricordamelo" in una finestra; "Eventi da approvare" nel menu dei revisori; nome dell'app nella scheda del browser in ogni pagina.
+- 2026-12-23 — Promemoria a un'ora scelta dalla persona, email e calendario del telefono, in una finestra che mostra l'evento; filtro accanto alla lente, e scegliere tutti i tipi equivale a "Tutti".
+- 2026-12-23 — Pronti i lettori per altri 353 Comuni del Nord Italia (WordPress, CSI Piemonte, Siscom, Kibernetes), da pubblicare; 10 siti in più da contattare (migrazione `0023_town_websites`).
+- 2026-12-23 — Monitoraggio delle fonti: corretti i nomi dei Comuni nei dettagli, che uscivano tagliati.
+- 2026-12-23 — Tra due eventi uguali si mostra quello con più informazioni (prima contava per prima la foto della fonte, che l'app non mostra).

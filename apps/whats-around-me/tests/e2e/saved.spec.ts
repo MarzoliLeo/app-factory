@@ -64,6 +64,10 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
 
   await saved.getByRole("button", { name: "Remind me" }).click();
   const reminders = page.getByRole("dialog", { name: "Remind me" });
+  await expect(reminders.getByText(title)).toBeVisible();
+  // The person decides when: the same day at 9, instead of the evening before.
+  await reminders.getByText("The same day").click();
+  await reminders.getByRole("combobox", { name: "Time of the reminder" }).selectOption("09:00");
   const icsLink = reminders.getByRole("link", { name: /Phone calendar/ });
   const icsPath = (await icsLink.getAttribute("href")) ?? "";
   // As an iPhone does it: the file is opened where the person is not signed in, so without any cookie.
@@ -71,7 +75,7 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   const ics = await signedOut.get(icsPath, { maxRedirects: 0 });
   expect(ics.status()).toBe(200);
   expect(ics.headers()["content-type"]).toContain("text/calendar");
-  expect(await ics.text()).toContain("BEGIN:VEVENT");
+  expect(await ics.text()).toContain("TRIGGER:PT9H");
   await expect(reminders.getByRole("link", { name: /^Outlook/ })).toHaveAttribute("href", /outlook\.live\.com/);
 
   // Tapped on the drawn switch itself (the real checkbox is invisible), not on the text beside it.
@@ -82,7 +86,15 @@ test("a signed-in person saves an event, finds it, adds it to the calendar and r
   await expect(reminder).toBeChecked();
   await kept;
   await page.reload();
-  await expect(page.locator("article", { hasText: title }).getByText("Email reminder on")).toBeVisible();
+  await expect(page.locator("article", { hasText: title }).getByText(/^Email on .* at 09:00$/)).toBeVisible();
+
+  // Changing the hour moves the email, without turning it off and on.
+  await page.locator("article", { hasText: title }).getByRole("button", { name: "Remind me" }).click();
+  const moved = page.waitForResponse((response) => response.url().includes("/saved") && response.request().method() === "POST");
+  await reminders.getByRole("combobox", { name: "Time of the reminder" }).selectOption("11:00");
+  await moved;
+  await page.reload();
+  await expect(page.locator("article", { hasText: title }).getByText(/^Email on .* at 11:00$/)).toBeVisible();
 
   await page.locator("article", { hasText: title }).getByRole("button", { name: "Remove from saved" }).click();
   await expect(page.getByText("You haven't saved any events yet.")).toBeVisible();

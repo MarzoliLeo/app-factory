@@ -44,7 +44,7 @@ export default {
 
   /**
    * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
-   * has come (07:00 in each person's own time zone) and tells the reviewers about the events that arrived; the run at
+   * has come (the hour each person chose, in their own time zone) and tells the reviewers about the events that arrived; the run at
    * DAILY_HOUR_UTC also saves how much of each area is covered and cleans the database.
    */
   scheduled(controller, env, ctx) {
