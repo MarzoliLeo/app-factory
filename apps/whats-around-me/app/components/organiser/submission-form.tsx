@@ -52,7 +52,7 @@ export function SubmissionForm({ title, submission, known, problem }: Props) {
 
       <div className="grid gap-6 md:grid-cols-[19rem_minmax(0,1fr)] md:gap-10">
         <div className="md:sticky md:top-6 md:self-start">
-          <PictureField sentUrl={submission?.picture ? pictureUrl(submission.picture) : null} error={pictureError(problem, t.picture)} />
+          <PictureField sentUrl={submission?.picture ? pictureUrl(submission.picture) : null} error={problem?.picture === "unreadable" ? t.picture.unreadable : null} />
         </div>
 
         <div className="grid gap-5">
@@ -104,9 +104,4 @@ function useCorrections(problem: SubmissionProblem | undefined) {
   const fields = corrected.problem === problem ? corrected.fields : [];
   const errors = Object.fromEntries(Object.entries(problem?.errors ?? {}).filter(([field]) => !fields.includes(field))) as SubmissionErrors;
   return { errors, correct: (field: string) => problem && setCorrected({ problem, fields: [...fields, field] }) };
-}
-
-function pictureError(problem: SubmissionProblem | undefined, t: { missing: string; unreadable: string }): string | null {
-  if (problem?.picture === "unreadable") return t.unreadable;
-  return problem?.picture === "missing" ? t.missing : null;
 }

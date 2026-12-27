@@ -12,8 +12,9 @@ type Props = {
 };
 
 /**
- * Choose a picture (a photo or the poster: every event needs one), see it whole, change it. The chosen file is reduced by the browser (preparePicture) and put in the hidden
- * "picture" field, which is what the form sends; "keepPicture" says that the one already sent stays.
+ * Choose a picture (a photo or the poster), see it whole, change it or take it away. Without one the event shows an
+ * illustrative image, and the field says so before sending. The chosen file is reduced by the browser (preparePicture)
+ * and put in the hidden "picture" field, which is what the form sends; "keepPicture" says that the one already sent stays.
  */
 export function PictureField({ sentUrl, error }: Props) {
   const t = useMessages().organiser.picture;
@@ -49,10 +50,7 @@ export function PictureField({ sentUrl, error }: Props) {
 
   return (
     <div className="grid content-start gap-2" data-invalid={problem ? true : undefined}>
-      <span className="text-sm font-medium">
-        {t.label}
-        <span className="text-danger">*</span>
-      </span>
+      <span className="text-sm font-medium">{t.label}</span>
       <input ref={chooser} type="file" accept="image/*" aria-label={t.choose} onChange={(event) => choose(event.target.files?.[0])} className="sr-only" tabIndex={-1} />
       <input ref={toSend} type="file" name="picture" hidden />
       {preview !== null && preview === sentUrl && <input type="hidden" name="keepPicture" value="1" />}
@@ -60,7 +58,10 @@ export function PictureField({ sentUrl, error }: Props) {
       {preview ? (
         <div className="animate-fade-in relative overflow-hidden rounded-card bg-default">
           <img src={preview} alt="" className="max-h-[70dvh] w-full object-contain" />
-          <div className="absolute inset-x-0 bottom-0 flex justify-end p-3">
+          <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 p-3">
+            <Button size="sm" variant="secondary" onPress={() => show(null)} isDisabled={state === "preparing"} className="bg-white/95 text-[#171412]">
+              {t.remove}
+            </Button>
             <Button size="sm" variant="secondary" onPress={open} isPending={state === "preparing"} className="bg-white/95 text-[#171412]">
               {state === "preparing" ? t.preparing : t.change}
             </Button>
@@ -77,6 +78,9 @@ export function PictureField({ sentUrl, error }: Props) {
           <span className="font-semibold">{state === "preparing" ? t.preparing : t.choose}</span>
           <span className="text-sm text-muted">{t.hint}</span>
         </button>
+      )}
+      {!preview && (
+        <p className="animate-fade-in text-sm text-muted">{t.withoutPicture}</p>
       )}
       {problem && (
         <p role="alert" className="text-xs text-danger">

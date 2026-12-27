@@ -92,3 +92,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-23 — Pronti i lettori per altri 353 Comuni del Nord Italia (WordPress, CSI Piemonte, Siscom, Kibernetes), da pubblicare; 10 siti in più da contattare (migrazione `0023_town_websites`).
 - 2026-12-23 — Monitoraggio delle fonti: corretti i nomi dei Comuni nei dettagli, che uscivano tagliati.
 - 2026-12-23 — Tra due eventi uguali si mostra quello con più informazioni (prima contava per prima la foto della fonte, che l'app non mostra).
+- 2026-12-27 — Allarmi delle fonti: una sola segnalazione per tutti i siti che non rispondono, dopo 3 giorni, invece di un'email per sito ogni notte; secondo tentativo alle 10:00 UTC; 48 Comuni che non rispondono mai tolti dalle fonti e messi tra i siti da contattare (migrazione `0024_unreachable_town_websites`).
+- 2026-12-27 — "Immagine illustrativa" scritto sull'immagine, al posto della "i" da toccare.
+- 2026-12-27 — Modulo evento: la foto è facoltativa e si può togliere; una nota avvisa che senza foto l'evento mostra un'immagine illustrativa.

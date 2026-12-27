@@ -18,6 +18,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Licenze delle fonti, e indice delle prove | D1, tabelle `source_licence` e `licence_proof` |
 | Lavori da fare a mano, con la scadenza | D1, tabella `manual_task` |
 | Pagine delle licenze salvate come prova | R2 `whats-around-me-sources`, `licences/<pagina>/<giorno>.html` |
+| Analisi e strategie (monetizzazione, contatti delle fonti), un file per versione | R2 `whats-around-me-sources`, `strategy/<argomento>/<giorno>.md` |
 | Immagini illustrative mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
 | Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures` |
 | Pagine dei Comuni già lette dagli importatori | KV `whats-around-me-event-pages` |

@@ -13,7 +13,7 @@ type Props = {
 export function EventCover({ event, sign, children }: Props) {
   return (
     <div className="relative">
-      <VeiledPhoto event={event} className="aspect-[5/3] w-full rounded-card" noteAt="right-0.5 bottom-0.5" />
+      <VeiledPhoto event={event} className="aspect-[5/3] w-full rounded-card" noteAt="right-2.5 bottom-2.5" />
       {children}
       <div className="absolute -bottom-3.5 left-3.5 rounded-[11px] bg-background p-[3px]">{sign}</div>
     </div>

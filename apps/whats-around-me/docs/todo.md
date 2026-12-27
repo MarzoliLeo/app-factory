@@ -5,7 +5,12 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Monetizzazione** (Leo, 2026-12-22): il prossimo passo, ora che le fonti coprono Nord Italia e Svizzera.
+- [ ] **Immagini fedeli all'evento: priorità assoluta** (Leo, 2026-12-27), prima della monetizzazione. Strategia in
+  [event-images.md](event-images.md), aspetta il sì di Leo. Ordine: prova di stile, schede scritte guardando ogni immagine, regole; soggetti e
+  immagini astratte; più foto per evento (caricamento, galleria, foto delle fonti con licenza aperta).
+- [ ] **Monetizzazione** (Leo, 2026-12-23): solo studio, niente codice. In pausa: Leo definisce la sua idea. Analisi su R2 (`strategy/monetisation/`,
+  vedi [where-data-is.md](where-data-is.md)).
+- [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`), aspetta le decisioni di Leo.
 - [ ] **Zone ancora vuote**: Milano città (il sito rifiuta i programmi), Svizzera francese; Piemonte e Liguria restano deboli
   senza i permessi dei siti turistici ([sources/README.md](sources/README.md#resto-del-nord-italia)). Il primo a cui scrivere è Piemonte Italia.
 - [ ] **Altri prodotti di siti comunali** (ePublic, Drupal, MyCity): circa 60 Comuni con eventi, manca il lettore.

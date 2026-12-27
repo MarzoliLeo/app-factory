@@ -5,7 +5,7 @@ type Props = {
   event: Pick<EventListing, "image" | "ageGate">;
   /** Size and shape of the frame, as for EventPhoto. */
   className: string;
-  /** Where the "i" of our generated images stands: see EventPhoto. */
+  /** Where our generated images say what they are: see EventPhoto. */
   noteAt?: string;
   /** Size of the "18+", for the small frames (map pins). */
   markClass?: string;

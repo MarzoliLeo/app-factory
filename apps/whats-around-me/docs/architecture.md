@@ -415,7 +415,7 @@ Salvati, dà 404.
 ## Eventi pubblicati dalle persone
 
 Chi ha un account pubblica un evento dalla scheda **I miei eventi**, tra Mappa e Salvati.
-Il modulo è uno solo (Leo, 2026-12-22): foto o locandina, titolo, tipo, quando, dove e descrizione sono obbligatori;
+Il modulo è uno solo (Leo, 2026-12-22): titolo, tipo, quando, dove e descrizione sono obbligatori; foto o locandina è facoltativa (Leo, 2026-12-27): il campo avvisa che senza foto si vedrà un'immagine illustrativa;
 ingresso, link, punto di ritrovo e telefono no. Un'immagine verticale vale come locandina e l'evento aperto la mostra
 intera; una orizzontale è una foto. **Quando**: un calendario con gli orari sotto, che parte da un intervallo di giorni
 perché quasi ogni evento dura più di un giorno. Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).

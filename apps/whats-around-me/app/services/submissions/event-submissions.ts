@@ -8,12 +8,12 @@ import type { SubmissionRepository } from "./submission-repository";
 
 export interface Draft {
   details: DraftDetails;
-  /** A new picture, "keep" for the one already sent, null for none (refused: every event needs one). */
+  /** A new picture, "keep" for the one already sent, null for none: the event will show an illustrative image. */
   picture: Jpeg | "keep" | null;
   locale: Locale;
 }
 
-export type SendResult = "sent" | "tooManyWaiting" | "pictureMissing" | "notFound";
+export type SendResult = "sent" | "tooManyWaiting" | "notFound";
 
 /** What people can do with the events they publish: send, change, delete. Always and only their own. */
 export class EventSubmissions {
@@ -40,10 +40,9 @@ export class EventSubmissions {
   }
 
   async send(userId: string, { details, picture, locale }: Draft): Promise<SendResult> {
-    if (picture === null || picture === "keep") return "pictureMissing";
     if (await this.hasTooManyWaiting(userId)) return "tooManyWaiting";
     const id = crypto.randomUUID();
-    const kept = await this.pictures.add(id, picture);
+    const kept = picture && picture !== "keep" ? await this.pictures.add(id, picture) : null;
     await this.submissions.add(id, userId, { details: withPoster(details, kept), picture: kept, locale, submittedAt: this.now() });
     return "sent";
   }
@@ -52,7 +51,6 @@ export class EventSubmissions {
   async change(userId: string, id: string, { details, picture, locale }: Draft): Promise<SendResult> {
     const before = await this.find(userId, id);
     if (!before) return "notFound";
-    if (picture === null || (picture === "keep" && !before.picture)) return "pictureMissing";
     if (before.status !== "pending" && (await this.hasTooManyWaiting(userId))) return "tooManyWaiting";
 
     const next = picture === "keep" ? before.picture : picture && (await this.pictures.add(id, picture));

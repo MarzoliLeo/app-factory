@@ -278,7 +278,7 @@ const it = {
   reviewEvents: "Eventi da approvare",
   sourceMonitor: "Monitoraggio delle fonti",
   illustrativeImage: "Immagine illustrativa",
-  illustrativeImageInfo: "Dà un'idea del tipo di evento: non è una foto di questo evento.",
+  illustrativeImageInfo: "Immagine illustrativa, non è una foto dell'evento",
   category: {
     music: "Musica",
     theatre: "Teatro",
@@ -570,7 +570,7 @@ const en: Messages = {
   reviewEvents: "Events to approve",
   sourceMonitor: "Source monitoring",
   illustrativeImage: "Illustrative image",
-  illustrativeImageInfo: "It gives an idea of the kind of event: it is not a photo of this event.",
+  illustrativeImageInfo: "Illustrative image, not a photo of the event",
   category: {
     music: "Music",
     theatre: "Theatre",

@@ -56,9 +56,10 @@ test("publishing asks to sign in first, and the review is closed to everyone but
 test("every field that is missing says what it needs, and an upright picture becomes the poster", async () => {
   await organiser.goto("/my-events/new");
   await organiser.waitForLoadState("networkidle");
+  // The note is there before sending, not after.
+  await expect(organiser.getByText(/Without a photo, your event will show an illustrative image/)).toBeVisible();
   // Sent too early: each missing field says what it needs.
   await organiser.getByRole("button", { name: "Send for review" }).click();
-  await expect(organiser.getByText("Add a photo or the poster.")).toBeVisible();
   await expect(organiser.getByText("Choose the type of event.")).toBeVisible();
   await expect(organiser.getByText("Describe the event in a few lines.")).toBeVisible();
   await expect(organiser.getByText("We need your confirmation to publish it.")).toBeVisible();
@@ -69,6 +70,7 @@ test("every field that is missing says what it needs, and an upright picture bec
   await organiser.setViewportSize({ width: 1280, height: 720 });
   await organiser.getByLabel("Upload a photo or the poster").setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
   await expect(organiser.getByRole("button", { name: "Change" })).toBeVisible();
+  await expect(organiser.getByText(/Without a photo/)).toHaveCount(0);
   await organiser.getByLabel("Title").fill("Festa con la locandina");
   await organiser.getByText("Festival", { exact: true }).click();
   await chooseToday(organiser, "21:00");

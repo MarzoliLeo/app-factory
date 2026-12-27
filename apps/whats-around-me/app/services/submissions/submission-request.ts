@@ -6,7 +6,7 @@ import { parseSubmission, type SubmissionErrors } from "./submission-input";
 /** Why the event was not sent, for the form to show. */
 export interface SubmissionProblem {
   errors: SubmissionErrors;
-  picture?: "missing" | "unreadable";
+  picture?: "unreadable";
   tooManyWaiting?: true;
 }
 
@@ -20,14 +20,13 @@ export async function readDraft(request: Request, today: string, locale: Locale)
   const parsed = parseSubmission(form, today);
   const picture = await readPicture(form);
   if (!parsed.ok || picture === "unreadable") {
-    return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : picture === null ? { picture: "missing" } : {}) };
+    return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : {}) };
   }
   return { details: parsed.details, picture, locale };
 }
 
 /** Turns the answer of EventSubmissions into what the form shows; null when it was sent. */
 export function problemOf(result: Exclude<SendResult, "notFound">): SubmissionProblem | null {
-  if (result === "pictureMissing") return { errors: {}, picture: "missing" };
   if (result === "tooManyWaiting") return { errors: {}, tooManyWaiting: true };
   return null;
 }

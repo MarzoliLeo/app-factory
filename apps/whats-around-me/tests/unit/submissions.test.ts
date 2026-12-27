@@ -157,8 +157,17 @@ describe("publishing an event", () => {
     expect(posters).toEqual([true, false]);
   });
 
-  it("needs a picture, and stops at ten waiting events", async () => {
-    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" })).toBe("pictureMissing");
+  it("goes online without a picture too, and one already sent can be taken away", async () => {
+    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" })).toBe("sent");
+    expect((await app.submissions.list("anna"))[0]).toMatchObject({ picture: null, details: { poster: false } });
+    await send({}, "bruno");
+    const [{ id }] = await app.submissions.list("bruno");
+    expect(await app.submissions.change("bruno", id, { details: party, picture: null, locale: "it" })).toBe("sent");
+    expect((await app.submissions.find("bruno", id))?.picture).toBeNull();
+    expect(app.files.size).toBe(0);
+  });
+
+  it("stops at ten waiting events", async () => {
     for (let sent = 0; sent < 10; sent++) await send();
     expect(await send()).toBe("tooManyWaiting");
     expect(await send({}, "bruno")).toBe("sent");

@@ -125,7 +125,8 @@ Redis aggiungerebbe un servizio esterno e un salto di rete senza fare niente che
 
 ### 7. Monitoraggio e allarmi
 
-1. **Esecuzione fallita**: 3 nuovi tentativi a 5 minuti, poi l'errore va in `import_run` e si apre un allarme. Se il
+1. **Esecuzione fallita**: 3 nuovi tentativi a 5 minuti, poi l'errore va in `import_run` e la fonte si riprova
+   la mattina. L'allarme parte se non risponde per 3 giorni. Se il
    Worker si blocca (tempo o memoria finiti) dopo l'ultimo tentativo Cloudflare sposta il messaggio nella coda
    "dead letter" `event-import-failed`, che produce lo stesso allarme.
 2. **Fallimento silenzioso**, il caso più frequente: il sito cambia e lo scraper non dà errore ma trova zero eventi.
@@ -133,8 +134,8 @@ Redis aggiungerebbe un servizio esterno e un salto di rete senza fare niente che
    tiene i vecchi eventi, salva i nuovi e apre un allarme "da controllare".
 3. **Fonte ferma**: ogni mattina un controllo verifica che ogni fonte si sia aggiornata nelle ultime 26 ore.
 
-**Dove arriva l'allarme**: una **issue su GitHub** nel repository dati, una per fonte e problema (fonte, errore,
-estratto della risposta, ultimo import riuscito), più un'email riassuntiva a Leo. La issue è il punto di aggancio del
+**Dove arriva l'allarme**: una **issue su GitHub** nel repository dati, con l'email a Leo. Le fonti che non rispondono stanno
+tutte in una sola issue (dettagli nel README di `whats-around-me-data`, "Allarmi"). La issue è il punto di aggancio del
 sistema futuro: un agente la legge, indaga, prepara la correzione in una pull request e Leo la approva dal telefono.
 I log di ogni esecuzione restano in Workers Observability.
 
