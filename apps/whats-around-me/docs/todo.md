@@ -6,8 +6,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 ## Prossima sessione
 
 - [ ] **Immagini fedeli all'evento: priorità assoluta** (Leo, 2026-12-27), prima della monetizzazione. Strategia in
-  [event-images.md](event-images.md), aspetta il sì di Leo. Ordine: prova di stile, schede scritte guardando ogni immagine, regole; soggetti e
-  immagini astratte; più foto per evento (caricamento, galleria, foto delle fonti con licenza aperta).
+  [event-images.md](event-images.md), approvata. Leo genera le immagini ([image-prompts.md](image-prompts.md)); poi schede scritte guardando ogni immagine, regole
+  nel codice, controllo di tutti gli abbinamenti; più foto per evento (caricamento, galleria, foto delle fonti con licenza aperta).
 - [ ] **Monetizzazione** (Leo, 2026-12-23): solo studio, niente codice. In pausa: Leo definisce la sua idea. Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).
 - [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`), aspetta le decisioni di Leo.

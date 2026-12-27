@@ -111,7 +111,7 @@ suggerito per primo; `luoghi-di-festa` va in `celebration` perché "party" non �
    tengono quella ricevuta). Le nuove vengono scelte subito, perché sono le meno usate.
 4. Mettere online l'app **prima** di dare le immagini nuove agli eventi: accetta solo i nomi del suo elenco.
 
-## Strategia nuova (seconda proposta, 2026-12-27, aspetta il sì di Leo)
+## Strategia nuova (approvata da Leo il 2026-12-27, da realizzare)
 
 **Decisioni di Leo**: tutti gli eventi hanno un'immagine; niente API di OpenAI, la raccolta si prepara prima con ChatGPT.
 La prima proposta (200 eventi a campione) è stata respinta: controllo troppo leggero.
@@ -148,30 +148,9 @@ un'orchestra afrobeat trattata da classica). La prova usa script temporanei: nie
 
 ### Immagini da generare
 
-Circa 600: 300 astratte (30 per tipo) e circa 300 per i soggetti che ne hanno poche o nessuna (mostra resta astratta; vino, circo
-e magia non ne hanno di adatte). Prima una prova di stile da 12 immagini, poi Leo sceglie e si scrive l'elenco completo, in
-gruppi da circa 200 al giorno.
-
-```text
-You are making a small style test for an events app. These images go on event cards when we have no real photo of the event, labelled "Illustrative image".
-
-THE ONE RULE: a viewer must understand at once that this is an abstract image, NOT a photo of the event. It must suggest the kind of event and its mood, and never show something a visitor could expect to find there.
-
-Never show: a real or believable place, a town, a landscape, sea, lake, mountains, snow, buildings, a recognisable venue, people, faces, hands, an artwork that could be on display, a film scene, a stage set, a finished dish, seasonal decorations, text, letters, numbers, logos, flags.
-
-Make 12 separate images, one at a time, landscape 3:2, highest resolution, main subject in the central third. Same quality as a cover of a good design magazine: calm, tactile, beautiful light, rich but natural colours. No neon, no glossy 3D render look, no purple gradients.
-
-STYLE A, "Paper": hand-cut layered paper sculpture photographed in a studio, soft side light, real paper texture, plain coloured paper background.
-STYLE B, "Matter": extreme close-up photograph of a real material, so close that it becomes an abstract pattern, shallow depth of field.
-STYLE C, "Light": coloured light and soft shadows of simple shapes on a plain wall, photographed, quiet and elegant.
-
-Order:
-1. A, art exhibition   2. A, music   3. A, theatre   4. A, talk or meeting
-5. B, art exhibition   6. B, music   7. B, theatre   8. B, talk or meeting
-9. C, art exhibition   10. C, music   11. C, theatre   12. C, talk or meeting
-
-Before each image write one line: number, style, kind of event. Generate image 1 now. When I write "Next", generate the following one.
-```
+Stile delle astratte: **carta** (Leo, 2026-12-27), perché si capisce subito che non sono foto dell'evento. In tutto 1.104 immagini:
+300 di carta (30 per tipo) e 804 fotografie per 69 soggetti. I 12 prompt sono in [image-prompts.md](image-prompts.md); le mostre
+hanno solo immagini di carta, perché ogni opera visibile sarebbe una promessa.
 
 ### Diritti
 
