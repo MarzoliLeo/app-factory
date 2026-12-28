@@ -1,6 +1,6 @@
 import type { Route } from "./+types/illustration";
 import { cloudflareContext } from "../../server/cloudflare-context";
-import { illustrationStorageKey, isIllustration } from "../models/illustration";
+import { ILLUSTRATIONS, illustrationStorageKey } from "../models/illustration";
 
 const ONE_YEAR = 365 * 24 * 60 * 60;
 
@@ -12,7 +12,7 @@ const ONE_YEAR = 365 * 24 * 60 * 60;
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { env, ctx } = context.get(cloudflareContext);
   const key = `${params.category}/${params.file.replace(/\.webp$/, "")}`;
-  if (!params.file.endsWith(".webp") || !isIllustration(key)) return notFound();
+  if (!params.file.endsWith(".webp") || !ILLUSTRATIONS.has(key)) return notFound();
 
   // Cloudflare's own cache (the DOM types of the browser code hide its "default").
   const cache = (caches as unknown as { default: Cache }).default;

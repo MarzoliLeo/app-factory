@@ -95,3 +95,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-27 — Allarmi delle fonti: una sola segnalazione per tutti i siti che non rispondono, dopo 3 giorni, invece di un'email per sito ogni notte; secondo tentativo alle 10:00 UTC; 48 Comuni che non rispondono mai tolti dalle fonti e messi tra i siti da contattare (migrazione `0024_unreachable_town_websites`).
 - 2026-12-27 — "Immagine illustrativa" scritto sull'immagine, al posto della "i" da toccare.
 - 2026-12-27 — Modulo evento: la foto è facoltativa e si può togliere; una nota avvisa che senza foto l'evento mostra un'immagine illustrativa.
+- 2026-12-28 — Una data impossibile o troppo lontana nell'indirizzo (`from=2026-13-45`, anno 9999) dava errore 500: ora si torna alle date normali.
+- 2026-12-28 — Foto vere degli eventi di Eventfrog, copiate da noi e mostrate intere con l'autore; scartate le loro immagini generiche di categoria.
+- 2026-12-28 — Tolte tutte le immagini realistiche generate: solo foto vere o immagini astratte (Leo). Fino all'arrivo delle astratte, icona segnaposto.

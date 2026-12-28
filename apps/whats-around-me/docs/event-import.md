@@ -144,8 +144,7 @@ Più avanti: una pagina `/admin/sources`, riservata al revisore, con lo stato e 
 
 ### 8. Altri punti da non dimenticare
 
-- **Licenze**: molte foto della Regione sono CC **non commerciale**. Prima di guadagnare con l'app (pubblicità,
-  abbonamenti) vanno sostituite, con un permesso o con immagini nostre. Le descrizioni: estratto breve e link alla
+- **Licenze**: molte foto della Regione sono CC **non commerciale**. L'app non le mostra ([event-images.md](event-images.md)). Le descrizioni: estratto breve e link alla
   fonte, mai il testo intero di siti con tutti i diritti riservati. Termini d'uso e `robots.txt` documentati per fonte.
 - **Permessi**: una fonte si collega solo se la sua licenza permette anche l'uso commerciale e il suo `robots.txt`
   lascia leggere i programmi. Per i Comuni l'importatore lo ricontrolla **a ogni import**, prima di leggere gli eventi:
@@ -156,8 +155,8 @@ Più avanti: una pagina `/admin/sources`, riservata al revisore, con lo stato e 
   stessa zona (`duplicate-finder.ts`). Sono lo stesso evento solo se titolo, date e luogo (entro 3 km) concordano: la
   regola e gli esempi veri sono in `same-event.ts` e nei suoi test. Chi organizza l'evento e lo pubblica da noi vince sempre
   (Leo, 2026-12-23); poi si mostra quello che dice di più: orario,
-  luogo, indirizzo, prezzo e descrizione (una vera, da 200 caratteri, vale doppio); a pari informazioni, la descrizione più lunga. La foto della fonte
-  non conta, perché l'app non la mostra; l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
+  luogo, indirizzo, prezzo e descrizione (una vera, da 200 caratteri, vale doppio); a pari informazioni, la descrizione più lunga. La foto
+  non conta; l'altro resta nel database con `duplicate_of` e torna visibile da solo se il primo sparisce. Nel dubbio
   restano due: un evento ripetuto è un errore più piccolo di un evento mancante.
 - **API JSON per l'app del telefono**: la ricerca va esposta anche come API, così l'app nativa userà lo stesso backend.
 

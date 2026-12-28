@@ -17,7 +17,7 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 | [docs/source-benchmark.md](docs/source-benchmark.md) | copertura per regione e voto di ogni fonte |
 | [docs/event-sources.md](docs/event-sources.md) | come usiamo le fonti: copertura, geocoding, rate limit |
 | [docs/event-import.md](docs/event-import.md) | importatori degli eventi (fase 9): architettura su Cloudflare, database, allarmi, passi |
-| [docs/event-images.md](docs/event-images.md) | immagini illustrative degli eventi: regole e prompt da riusare su ChatGPT |
+| [docs/event-images.md](docs/event-images.md) | immagini degli eventi: foto vere delle fonti, immagini astratte, che cosa si vede e quando |
 | [docs/accounts-setup.md](docs/accounts-setup.md) | dove sono salvati gli account; Gmail, Google, Microsoft; segreti online |
 | [docs/design-proposals/](docs/design-proposals/) | le proposte di direzione visiva (pagine HTML da aprire nel browser) |
 | [../../docs/adr/](../../docs/adr/) | decisioni comuni a tutta la fabbrica |

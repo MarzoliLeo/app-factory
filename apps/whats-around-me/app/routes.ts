@@ -11,6 +11,7 @@ export default [
   route("event-contents", "pages/event-contents.ts"),
   route("find-address", "pages/find-address.ts"),
   route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),
+  route("source-pictures/:source/:file", "pages/source-picture.ts"),
   route("illustrations/:category/:file", "pages/illustration.ts"),
 
   layout("pages/app-shell.tsx", [

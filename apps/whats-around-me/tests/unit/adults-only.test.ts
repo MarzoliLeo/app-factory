@@ -76,7 +76,7 @@ it("a closed event leaves the server without anything that says what or exactly 
   const closed = closedListing(event, "minor");
   expect(JSON.stringify(closed)).not.toMatch(/secret/i);
   expect(closed).toMatchObject({ ageGate: "minor", category: "music", nextDay: today, latitude: 46.01, longitude: 8.95, distanceKm: 3 });
-  expect(closed.image?.illustrative).toBe(true);
+  expect(closed.image?.url).not.toBe("/event-pictures/1/secret.jpg");
   // The search keeps its answer for everyone: the original must stay whole.
   expect(event.title).toBe("Secret title");
 });

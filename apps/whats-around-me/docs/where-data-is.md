@@ -19,8 +19,10 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Lavori da fare a mano, con la scadenza | D1, tabella `manual_task` |
 | Pagine delle licenze salvate come prova | R2 `whats-around-me-sources`, `licences/<pagina>/<giorno>.html` |
 | Analisi e strategie (monetizzazione, contatti delle fonti), un file per versione | R2 `whats-around-me-sources`, `strategy/<argomento>/<giorno>.md` |
-| Immagini illustrative mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
+| Immagini astratte mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
+| Scene realistiche messe da parte, non usate | R2 `whats-around-me-sources`, `event-images-set-aside/<tipo>/<nome>.webp` |
 | Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures` |
+| Foto degli eventi copiate dalle fonti | R2 `whats-around-me-event-pictures`, `sources/<fonte>/`; quelle bloccate in `blocked/<fonte>/` |
 | Pagine dei Comuni già lette dagli importatori | KV `whats-around-me-event-pages` |
 | Quali fonti si importano, e quali sono in attesa (`ON_HOLD`) | repository `whats-around-me-data`, `src/sources.ts` |
 | Nome, sito e licenza delle fonti mostrati nell'app | `app/models/data-source.ts` |

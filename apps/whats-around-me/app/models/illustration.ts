@@ -1,62 +1,51 @@
-// Our own illustrative images (docs/event-images.md): photos generated for the app, chosen by event type. Every event
-// from a source shows one of these, labelled "Illustrative image", because the sources' photos cannot be used
-// commercially. They live in R2 (bucket whats-around-me-sources, folder event-images/) and the app serves them itself.
+// Our own illustrative images (docs/event-images.md): made for the app and labelled "Illustrative image", for the events
+// without a picture of their own. Only abstract ones, so nobody can take them for a photo of the event (Leo,
+// 2026-12-28). They live in R2 (bucket whats-around-me-sources, folder event-images/) and the app serves them itself.
 
-import type { EventCategory, EventImage } from "./event";
+import { EVENT_CATEGORIES, type EventCategory, type EventImage } from "./event";
 
-/** A numbered series of images: "fair" with 80 is fair-01 … fair-80. */
-type Series = readonly [prefix: string, count: number];
+/** How many images each type has: "paper-01" … "paper-30". */
+type ImagesPerType = Readonly<Partial<Record<EventCategory, number>>>;
 
 /**
- * The images of each type. To add some: upload them (event-images.md says how) and raise the count, or add a series.
- * Never renumber or remove one: events keep the image they were given.
+ * To add some: upload them (event-images.md says how) and write how many there are. Never renumber one: events keep the
+ * image they were given. A type without images shows the placeholder icon.
  */
-const SERIES: Record<EventCategory, readonly Series[]> = {
-  music: [["music", 80]],
-  theatre: [["theatre", 80]],
-  film: [["film", 80]],
-  art: [["art", 80]],
-  fair: [
-    ["fair", 80],
-    ["fiere", 55],
-  ],
-  "food-festival": [
-    ["food-festival", 79],
-    ["sagre", 55],
-  ],
-  celebration: [
-    ["celebration", 80],
-    ["luoghi-di-festa", 55],
-  ],
-  sport: [["sport", 80]],
-  family: [["family", 80]],
-  other: [
-    ["other", 80],
-    ["borghi", 55],
-    ["eventi-turistici", 55],
-  ],
-};
+const PAPER_IMAGES: ImagesPerType = {};
 
-/** Every image has this shape (3:2). The first 354 are larger, 1536 × 1024: the browser only needs the proportions. */
+/** Every image has this shape (3:2): the browser needs the proportions. */
 export const ILLUSTRATION_WIDTH = 1200;
 export const ILLUSTRATION_HEIGHT = 800;
 
-/** "<type>/<name>", e.g. "fair/fiere-03": what the event table keeps in its "illustration" column. */
+/** "<type>/<name>", e.g. "fair/paper-03": what the event table keeps in its "illustration" column. */
 export type IllustrationKey = `${EventCategory}/${string}`;
 
-/** The images of one type, in a stable order. */
-export function illustrationsOf(category: EventCategory): IllustrationKey[] {
-  return SERIES[category].flatMap(([prefix, count]) =>
-    Array.from({ length: count }, (_, index) => `${category}/${prefix}-${String(index + 1).padStart(2, "0")}` as IllustrationKey),
-  );
+/** The images there are to choose from. */
+export class IllustrationCatalogue {
+  private readonly byType: ReadonlyMap<EventCategory, readonly IllustrationKey[]>;
+  private readonly all: ReadonlySet<string>;
+
+  constructor(images: ImagesPerType) {
+    this.byType = new Map(EVENT_CATEGORIES.map((category) => [category, keysOf(category, images[category] ?? 0)]));
+    this.all = new Set([...this.byType.values()].flat());
+  }
+
+  /** The images of one type, in a stable order; none when the type has no images yet. */
+  of(category: EventCategory): readonly IllustrationKey[] {
+    return this.byType.get(category) ?? [];
+  }
+
+  /** Only the listed names: the app never reads any other file of the bucket. */
+  has(key: string | null): key is IllustrationKey {
+    return key !== null && this.all.has(key);
+  }
 }
 
-const ALL = new Set<string>(Object.keys(SERIES).flatMap((category) => illustrationsOf(category as EventCategory)));
-
-/** Only the names in the list above: the app never reads any other file of the bucket. */
-export function isIllustration(key: string): key is IllustrationKey {
-  return ALL.has(key);
+function keysOf(category: EventCategory, count: number): IllustrationKey[] {
+  return Array.from({ length: count }, (_, index) => `${category}/paper-${String(index + 1).padStart(2, "0")}` as const);
 }
+
+export const ILLUSTRATIONS = new IllustrationCatalogue(PAPER_IMAGES);
 
 /** The image's type: an event whose type changes gets a new image. */
 export function categoryOf(key: IllustrationKey): EventCategory {

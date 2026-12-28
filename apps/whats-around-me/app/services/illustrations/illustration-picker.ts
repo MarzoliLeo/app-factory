@@ -1,5 +1,5 @@
 import type { EventCategory } from "../../models/event";
-import { illustrationsOf, type IllustrationKey } from "../../models/illustration";
+import { ILLUSTRATIONS, type IllustrationKey } from "../../models/illustration";
 import type { Coordinates } from "../../models/location";
 import { distanceKm } from "../geo/distance";
 import { NearbyGrid } from "../geo/nearby-grid";
@@ -22,9 +22,9 @@ export interface IllustratedEvent extends PlacedEvent {
  * Chooses an image for each event: of its type, the one used least by the events of the same type nearby, so two
  * events close to each other show different images for as long as there are enough. Among equally used ones the
  * choice comes from the event's id: always the same for the same event, but not always the first of the list.
- * Each choice counts for the next ones, so a batch of new events in one village spreads over the images too.
+ * A type without images gives none. Each choice counts for the next ones, so a batch of new events in one village spreads over the images too.
  */
-export function pickIllustrations(toAssign: PlacedEvent[], nearby: IllustratedEvent[]): Map<string, IllustrationKey> {
+export function pickIllustrations(toAssign: PlacedEvent[], nearby: IllustratedEvent[], catalogue = ILLUSTRATIONS): Map<string, IllustrationKey> {
   const chosen = new Map<string, IllustrationKey>();
   const placed = new Map<EventCategory, NearbyGrid<IllustratedEvent>>();
   const place = (event: IllustratedEvent) => {
@@ -33,18 +33,20 @@ export function pickIllustrations(toAssign: PlacedEvent[], nearby: IllustratedEv
   };
   nearby.forEach(place);
   for (const event of [...toAssign].sort((a, b) => a.id.localeCompare(b.id))) {
+    const candidates = catalogue.of(event.category);
+    if (candidates.length === 0) continue;
     const uses = new Map<IllustrationKey, number>();
     for (const other of placed.get(event.category)?.around(event) ?? []) {
       if (distanceKm(event, other) <= NEAR_KM) uses.set(other.illustration, (uses.get(other.illustration) ?? 0) + 1);
     }
-    const illustration = leastUsed(illustrationsOf(event.category), uses, event.id);
+    const illustration = leastUsed(candidates, uses, event.id);
     chosen.set(event.id, illustration);
     place({ ...event, illustration });
   }
   return chosen;
 }
 
-function leastUsed(candidates: IllustrationKey[], uses: Map<IllustrationKey, number>, eventId: string): IllustrationKey {
+function leastUsed(candidates: readonly IllustrationKey[], uses: Map<IllustrationKey, number>, eventId: string): IllustrationKey {
   let best = candidates[0];
   let bestScore = Infinity;
   for (const candidate of candidates) {

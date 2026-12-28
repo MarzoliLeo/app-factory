@@ -278,6 +278,13 @@ export function BrandMark({ className }: IconProps) {
 }
 
 /** Stand-in for an event without a picture (later: a picture generated for the event). */
+export const CameraIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+    <circle cx="12" cy="13" r="3.4" />
+  </Svg>
+);
+
 export const EventPlaceholderIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="5" width="18" height="16" rx="2" />

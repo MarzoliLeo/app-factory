@@ -20,7 +20,7 @@ type Props = {
 type LoadState = "loading" | "loaded" | "failed";
 
 /**
- * The event's picture: our illustrative image or the organiser's own. While it downloads the frame shimmers, then the
+ * The event's picture: its own photo or our illustrative image. While it downloads the frame shimmers, then the
  * picture comes into focus. Without a picture, or if it fails to load, a placeholder icon takes its place.
  */
 export function EventPhoto({ image, className, noteAt, fullNote }: Props) {

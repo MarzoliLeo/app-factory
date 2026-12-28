@@ -2,7 +2,7 @@ import { and, asc, eq, lte, type SQL } from "drizzle-orm";
 
 import type { Locale } from "../../i18n/messages";
 import type { Event, EventImage } from "../../models/event";
-import { illustrationImage, isIllustration } from "../../models/illustration";
+import { coverOf, type EventPictures } from "../../models/event-cover";
 import { reminderTimeAt } from "../../models/reminder-time";
 import type { SavedEvent } from "../../models/saved-event";
 import type { Database } from "../database/database";
@@ -42,14 +42,20 @@ export class SavedEventRepository {
 
   private async select(where: SQL | undefined): Promise<SavedEvent[]> {
     const rows = await this.db
-      .select({ event: savedEvent.event, day: savedEvent.day, sendAt: reminder.sendAt, timeZone: reminder.timeZone, illustration: storedEvent.illustration })
+      .select({
+        event: savedEvent.event,
+        day: savedEvent.day,
+        sendAt: reminder.sendAt,
+        timeZone: reminder.timeZone,
+        current: { id: storedEvent.id, organiser: storedEvent.organiser, image: storedEvent.image, illustration: storedEvent.illustration },
+      })
       .from(savedEvent)
       .leftJoin(reminder, and(eq(reminder.userId, savedEvent.userId), eq(reminder.eventId, savedEvent.eventId)))
       .leftJoin(storedEvent, eq(storedEvent.id, savedEvent.eventId))
       .where(where)
       .orderBy(asc(savedEvent.day));
     return rows.map((row) => ({
-      event: { ...row.event, image: savedCover(row.event.image, row.illustration) },
+      event: { ...row.event, image: savedCover(row.event.image, row.current) },
       day: row.day,
       reminder: row.sendAt && row.timeZone ? reminderTimeAt(row.sendAt, row.day, row.timeZone) : null,
     }));
@@ -107,10 +113,10 @@ export class SavedEventRepository {
 }
 
 /**
- * The picture of a saved copy as the search shows it today. Copies saved before the illustrative images (December 2026)
- * hold the source's photo, which is no longer shown, or no image field at all: they take the event's current image.
+ * The picture of a saved copy as the search shows it today: the event's current one. When the event is no longer in the
+ * search only its organiser's own picture, kept in the copy, is still there to show.
  */
-function savedCover(saved: EventImage | null | undefined, illustration: string | null): EventImage | null {
-  if (saved?.illustrative || saved?.url.startsWith("/event-pictures/")) return saved;
-  return illustration && isIllustration(illustration) ? illustrationImage(illustration) : null;
+function savedCover(saved: EventImage | null | undefined, current: EventPictures | null): EventImage | null {
+  if (current) return coverOf(current);
+  return saved?.url.startsWith("/event-pictures/") ? saved : null;
 }

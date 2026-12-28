@@ -8,6 +8,8 @@ export interface DayRange {
 export const DEFAULT_WINDOW_DAYS = 60;
 /** The longest span someone can ask for. */
 export const MAX_RANGE_DAYS = 365;
+/** The farthest first day someone can ask for: beyond it there are no events, and the year 9999 has no next year. */
+export const MAX_START_DAYS = 5 * 365;
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,7 +17,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** True for a real calendar day in YYYY-MM-DD form ("2026-02-30" is not). */
 export function isDay(value: unknown): value is string {
   if (typeof value !== "string" || !DAY_PATTERN.test(value)) return false;
-  return new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+  const date = new Date(`${value}T00:00:00Z`);
+  // An impossible month or day gives an invalid date, and toISOString() throws on it.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 export function addDays(day: string, days: number): string {
@@ -44,11 +48,11 @@ export function defaultRange(today: string): DayRange {
 }
 
 /**
- * Turns what came from the URL into a safe range: past days become today, a missing or earlier end
+ * Turns what came from the URL into a safe range: past or too distant days become today, a missing or earlier end
  * becomes the default window, and the span never exceeds MAX_RANGE_DAYS.
  */
 export function normaliseRange(from: unknown, to: unknown, today: string): DayRange {
-  const start = isDay(from) && from > today ? from : today;
+  const start = isDay(from) && from > today && from <= addDays(today, MAX_START_DAYS) ? from : today;
   const end = isDay(to) && to >= start ? to : addDays(start, DEFAULT_WINDOW_DAYS);
   const latest = addDays(start, MAX_RANGE_DAYS);
   return { from: start, to: end > latest ? latest : end };

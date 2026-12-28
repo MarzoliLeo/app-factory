@@ -57,6 +57,5 @@ Il 2026-11-25: 14 eventi attivi in provincia di Forlì-Cesena. Ha coordinate (`l
   `translations.en`.
 - **Foto degli eventi** (Emilia-Romagna Turismo): campo `attachments`, prendiamo quella con `is_primary` (a dicembre 2026
   ce l'hanno tutti i 137 eventi). Ogni foto ha la sua licenza, quasi sempre Creative Commons **non commerciale**
-  (BY-NC-SA, BY-NC-ND, BY-NC): mostriamo sempre autore e licenza nella card aperta. Prima di qualsiasi uso commerciale
-  dell'app (pubblicità, abbonamenti) queste foto vanno riverificate. Le foto sono larghe circa 1200 px (10–100 KB in WebP).
+  (BY-NC-SA, BY-NC-ND, BY-NC): l'app non le mostra ([event-images.md](event-images.md)). Le foto sono larghe circa 1200 px (10–100 KB in WebP).
 - [Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2)

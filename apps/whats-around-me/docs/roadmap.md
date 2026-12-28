@@ -53,12 +53,9 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   (codice di un'app di autenticazione o codici di riserva).
 - [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
-- [x] **8. Immagini degli eventi**: immagine animata su card, mappa e Salvati; senza immagine un'icona segnaposto. Le foto
-  delle fonti, mostrate fino al 2026-12-21, sono state sostituite dalle immagini illustrative (8b).
-- [x] **8b. Immagini illustrative**: immagini generate da Leo con ChatGPT, in WebP su
-  Cloudflare R2, sempre segnate "Immagine illustrativa", al posto delle foto delle fonti. Ogni evento ha la sua, la meno
-  usata tra gli eventi dello stesso tipo nel raggio di 15 km ([event-images.md](event-images.md)). Aggiungerne altre è
-  solo caricarle; la scelta dell'immagine da parte dell'organizzatore è nella fase 15.
+- [x] **8. Immagini degli eventi**: immagine animata su card, mappa e Salvati; senza immagine un'icona segnaposto.
+- [ ] **8b. Immagini fedeli** ([event-images.md](event-images.md)): foto vere delle fonti (Eventfrog pronta, da pubblicare), poi immagini
+  astratte di carta al posto delle scene realistiche; la scelta dell'immagine da parte dell'organizzatore è nella fase 15.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
   - database degli eventi popolato ogni giorno da importatori su Cloudflare (Cron Trigger + Queue, un importatore per
@@ -77,7 +74,14 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
   Pronti 112 Comuni e il registro delle sagre; manca la città di Milano, per cui serve un permesso
   ([sources/README.md](sources/README.md#lombardia)).
 - [ ] **13. Altre regioni**, in ordine di priorità da decidere.
-- [ ] **14. App negli store** (Expo), quando la web app ha utenti.
+- [ ] **14. App sul telefono** (valutata il 2026-12-27, proposta da confermare da Leo), riusando il codice di oggi:
+  - **14a. Sito installabile** (PWA): icona sulla schermata Home, apertura a tutto schermo, notifiche. Funziona su Android e su
+    iPhone da iOS 16.4, senza store e senza costi. Manca tutto: manifest, icone, istruzioni per installare.
+  - **14b. Google Play**: 25 $ una volta sola; un account personale nuovo deve prima fare una prova chiusa con 12 persone per 14 giorni.
+  - **14c. App Store**: 99 $ l'anno. Apple non accetta un sito semplicemente impacchettato: servono funzioni da app (notifiche, posizione).
+  - Per gli store **Capacitor**, che contiene la web app esistente; per iPhone serve un Mac o un servizio che compila nel cloud.
+    Expo e [SwiftCrossUI](https://swiftcrossui.dev/) farebbero riscrivere tutte le schermate. SwiftCrossUI inoltre si definisce
+    ancora giovane, non ha una versione web, non cita mappe né notifiche e per iPhone richiede un Mac.
 - [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un
   revisore lo approva; da fare: pagamento, scelta di un'immagine illustrativa per chi non ha foto.
 - [ ] **16. Programma della giornata** (più avanti, dentro Salvati): gli eventi salvati messi su una timeline, ognuno

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isDay } from "../../models/day-range";
 import { ADMISSION_KINDS } from "whats-around-me-event-contract";
 
+import { storedSourcePicture } from "../../models/source-picture";
 import { EVENT_CATEGORIES, SUGGESTED_COMPANIES, type Event } from "../../models/event";
 
 const day = z.string().refine(isDay);
@@ -28,9 +29,9 @@ const eventSchema = z.object({
   suggestedCompany: z.array(z.enum(SUGGESTED_COMPANIES)).max(SUGGESTED_COMPANIES.length),
   image: z
     .object({
-      // A picture kept by this app (an organiser's, see pictureUrl, or one of our illustrative images), or a source's
-      // photo from a page loaded before the illustrative images: accepted, but replaced when read (savedCover).
-      url: z.union([z.url({ protocol: /^https$/ }).max(2000), text(200).regex(/^\/event-pictures\/[\w-]+\/[\w-]+\.jpg$/), text(200).regex(/^\/illustrations\/[a-z-]+\/[a-z0-9-]+\.webp$/)]),
+      // A picture kept by this app: an organiser's (see pictureUrl), a source's (source-picture.ts) or one of our
+      // illustrative images. A source's own address, from an old page, is accepted but replaced when read (savedCover).
+      url: z.union([z.url({ protocol: /^https$/ }).max(2000), text(200).regex(/^\/event-pictures\/[\w-]+\/[\w-]+\.jpg$/), text(200).refine((path) => storedSourcePicture(path) !== null), text(200).regex(/^\/illustrations\/[a-z-]+\/[a-z0-9-]+\.webp$/)]),
       width: z.number().int().positive().max(20_000).nullable(),
       height: z.number().int().positive().max(20_000).nullable(),
       credit: text(500).nullable(),

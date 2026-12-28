@@ -51,7 +51,8 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /event-contents pages/event-contents.ts solo dati: testi e dettagli di alcuni eventi di una ricerca, per id (solo con account)
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
-/illustrations/… pages/illustration.ts   solo file: le immagini illustrative, dal bucket R2 ([event-images.md](event-images.md))
+/source-pictures/… pages/source-picture.ts  solo file: la nostra copia della foto di una fonte, dal bucket R2
+/illustrations/… pages/illustration.ts   solo file: le immagini astratte, dal bucket R2 ([event-images.md](event-images.md))
 layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 4 schede (Eventi, Mappa, I miei eventi, Salvati) in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /admin/sources pages/source-monitor.tsx  Monitoraggio delle fonti: solo per il revisore ([source-benchmark.md](source-benchmark.md))
@@ -185,8 +186,7 @@ tests/                      TEST, separati dall'app
 6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con quanti eventi e dove (con più giorni scelti, le date accanto
    aprono gli eventi per giorno) e le card; le animazioni partono. Ogni card ha la foto della fonte (`EventPhoto`,
-   con autore e licenza nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto arrivano dal sito della fonte, non dal
-   nostro server.
+   con autore e licenza nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto sono copie nostre su R2 ([event-images.md](event-images.md)).
 
 **Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). Ogni evento
 in D1 ha i testi della fonte più le traduzioni che la fonte offre (`translations.en`): per chi usa l'inglese titolo,

@@ -5,12 +5,13 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- [ ] **Immagini fedeli all'evento: priorità assoluta** (Leo, 2026-12-27), prima della monetizzazione. Strategia in
-  [event-images.md](event-images.md), approvata. Leo genera le immagini ([image-prompts.md](image-prompts.md)); poi schede scritte guardando ogni immagine, regole
-  nel codice, controllo di tutti gli abbinamenti; più foto per evento (caricamento, galleria, foto delle fonti con licenza aperta).
-- [ ] **Monetizzazione** (Leo, 2026-12-23): solo studio, niente codice. In pausa: Leo definisce la sua idea. Analisi su R2 (`strategy/monetisation/`,
+- **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google (con la grafica dell'app), 3 più fonti svizzere. Prezzi in pausa, da ripensare.
+- [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Mancano: il sì di Leo a pubblicare le foto di
+  Eventfrog; le 300 immagini di carta (le genera Leo); dopo la pubblicazione, togliere le scene realistiche da `event-images/`;
+  foto dei Comuni OpenCity con licenza aperta; più foto per evento.
+- [ ] **Monetizzazione** (Leo, 2026-12-23): solo studio, niente codice. Si parte dall'evidenza (deciso il 2026-12-27); strategia completa in attesa delle decisioni di Leo, elencate in fondo al documento. Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).
-- [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`), aspetta le decisioni di Leo.
+- [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`). Casella dell'app collegata; 6 bozze pronte in Gmail dal 2026-12-28, le rilegge e le invia Leo (Varese: modulo sul loro sito).
 - [ ] **Zone ancora vuote**: Milano città (il sito rifiuta i programmi), Svizzera francese; Piemonte e Liguria restano deboli
   senza i permessi dei siti turistici ([sources/README.md](sources/README.md#resto-del-nord-italia)). Il primo a cui scrivere è Piemonte Italia.
 - [ ] **Altri prodotti di siti comunali** (ePublic, Drupal, MyCity): circa 60 Comuni con eventi, manca il lettore.
@@ -22,7 +23,10 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   non dà il permesso.
 - [ ] **Storico delle revisioni** (da proporre a Leo): una tabella con chi ha deciso, che cosa e quando, per ogni evento;
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
-- [ ] **App Swift**: partire dagli stessi colori, font e raggi di `app/styles/tokens.css`.
+- [ ] **App sul telefono** (Leo, 2026-12-27; dopo la monetizzazione): analisi e passi nella fase 14 della [roadmap](roadmap.md).
+- [ ] **App a prova di bomba** (Leo, 2026-12-28): intestazioni di sicurezza, avviso se il sito è giù, prova di ripristino di D1, librerie segnalate da `pnpm audit`, prova di carico.
+- [ ] **Farsi trovare su Google e nelle AI, tedesco e francese** (Leo, 2026-12-28): piano su R2 `strategy/visibility/`, aspetta le decisioni di Leo (dominio, accordo con Eventfrog, ordine).
+- [ ] **Volantini con QR code** (Leo, 2026-12-27; dopo l'app installabile): il QR apre il sito, non uno store.
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 - [ ] **Siti da contattare**: tabella D1 `source_contact` (`pnpm contacts`, [sources/README.md](sources/README.md#️-siti-da-contattare)).
   Mancano quasi tutti gli indirizzi email. Quando resteranno solo loro si fa il sistema di invio; ferme finché Leo non dà la conferma.
@@ -88,7 +92,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | Workers Builds | collegato al Worker `whats-around-me` (il vecchio Worker `app-factory` è stato eliminato il 2026-12-09); repo `app-factory`, branch di produzione `main`, root `apps/whats-around-me`, build `pnpm run build`, deploy `pnpm exec wrangler deploy`, build degli altri branch disattivate |
 | Cloudflare | Database D1 | `whats-around-me`, id `cbe7b3d8-5c9e-4450-af64-60eeeeef2e78`, regione EEUR, migrazioni applicate: `0000_create_accounts` (2026-11-30), `0001_saved_events` (2026-12-11), `0002_events_and_imports` (2026-12-13), `0003_reminder_moment_columns` e `0004_reminder_drop_send_on` (2026-12-14), `0005_event_duplicates` `0006_duplicate_index_only_hidden`, `0007_manual_tasks` e `0008_first_manual_tasks` (2026-12-18), `0009_fairs_archive_steps`, `0010_event_admission` `0011_event_submissions` e `0012_eventfrog_key_task` (2026-12-21), da `0013_event_illustration` a `0021_adults_only` (2026-12-22), `0022_northern_sources` (2026-12-22), `0023_town_websites` (2026-12-23) |
 | Cloudflare | R2 | attivato da Leo il 2026-12-21; bucket privato `whats-around-me-sources` (Europa occidentale), binding `SOURCES` del Worker `whats-around-me-importers`: file delle fonti salvati a mano (oggi le fiere della Regione, vedi README di `whats-around-me-data`) e immagini illustrative ([event-images.md](event-images.md)); binding `EVENT_IMAGES` del Worker `whats-around-me` per leggerle |
-| Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone. Creato il 2026-12-21, Europa occidentale |
+| Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone e foto copiate dalle fonti (stesso binding nel Worker `whats-around-me-importers`). Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
 | Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09); `REVIEWER_EMAILS`: account che approvano gli eventi (solo l'account dell'app dal 2026-12-22) |

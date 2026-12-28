@@ -16,7 +16,7 @@ export interface EventSource {
   url: string;
 }
 
-/** The event's cover picture: one of our illustrative images, or the picture its organiser uploaded. */
+/** The event's cover picture: its own photo, from its organiser or its source, or one of our illustrative images. */
 export interface EventImage {
   url: string;
   width: number | null;
@@ -61,7 +61,7 @@ export interface Event extends Coordinates {
   suggestedCompany: SuggestedCompany[];
   /** Free or paid, as the source states it. Missing or null: the source does not say, so nothing is shown. */
   admission?: Admission | null;
-  /** Null only while an event waits for its illustrative image: the card shows a placeholder icon. */
+  /** Null for an event without a photo whose type has no illustrative images: the card shows a placeholder icon. */
   image: EventImage | null;
   source: EventSource;
   /** Missing or null for the events that come from a source. */

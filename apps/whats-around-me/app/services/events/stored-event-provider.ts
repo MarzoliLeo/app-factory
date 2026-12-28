@@ -1,5 +1,5 @@
-import type { Event, EventImage } from "../../models/event";
-import { illustrationImage, isIllustration } from "../../models/illustration";
+import type { Event } from "../../models/event";
+import { coverOf } from "../../models/event-cover";
 import { boxAround, distanceKm } from "../geo/distance";
 import type { StoredEventRepository, StoredEventRow } from "../import/stored-event-repository";
 import type { EventProvider, EventQuery } from "./event-provider";
@@ -61,13 +61,4 @@ function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
     organiser: row.organiser ?? null,
     ...(row.adultsOnly && { adultsOnly: true }),
   };
-}
-
-/**
- * The organiser's own picture when they gave one; otherwise our illustrative image. The sources' photos stay in the
- * table but are not shown: most of them cannot be used commercially (decision of 2026-12-14, docs/event-images.md).
- */
-function coverOf(row: StoredEventRow): EventImage | null {
-  if (row.organiser && row.image) return row.image;
-  return row.illustration && isIllustration(row.illustration) ? illustrationImage(row.illustration) : null;
 }

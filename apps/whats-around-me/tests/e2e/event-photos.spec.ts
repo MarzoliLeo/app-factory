@@ -1,32 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-// Cards show our illustrative image (or a placeholder icon) with words on it that say so; the sources' photos are not shown.
+// Cards show the event's own photo when we keep a copy of it, otherwise a placeholder; never a file of the source's server.
 
-test("an illustrative image says on itself that it is not a photo of the event, on the card and in the open event", async ({ page }) => {
+const PHOTO = "/source-pictures/e2e/0123456789abcdef0123456789abcdef.webp";
+
+test("the event's photo is on the card, and whole with its author in the open event", async ({ page }) => {
   await page.goto("/?q=Cesena");
   const card = page.locator(".event-card").first();
-  const picture = card.locator("img.event-photo").first();
-  await expect(picture).toHaveAttribute("src", "/illustrations/fair/fair-01.webp");
+  await expect(card.locator("img.event-photo").first()).toHaveAttribute("src", PHOTO);
   await expect(card.locator(".photo-frame").first()).toHaveAttribute("data-state", "loaded");
-  await expect(card.getByText("Illustrative image", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Illustrative image" })).toHaveCount(0);
+  // It is a real photo: nothing says otherwise.
+  await expect(card.getByText("Illustrative image")).toHaveCount(0);
 
   await page.waitForLoadState("networkidle");
   const title = (await card.locator("h3").textContent()) ?? "";
   await card.getByRole("link", { name: title }).click();
   const event = page.getByRole("dialog", { name: title });
-  await expect(event.locator("img.event-photo")).toBeVisible();
-  await expect(event.getByText("Illustrative image, not a photo of the event")).toBeVisible();
-  // The source's photo and its credit are gone.
-  await expect(event.getByRole("button", { name: "About the photo" })).toHaveCount(0);
+  const picture = event.locator(".whole-photo img.event-photo");
+  await expect(picture).toBeVisible();
+  await expect(event.getByText("Photo: Archivio di prova")).toBeVisible();
+  // The fixture is 3:2: the frame has the same shape, so nothing is cut off.
+  await expect.poll(async () => { const box = await picture.boundingBox(); return box && Math.round((box.width / box.height) * 10); }).toBe(15);
+});
+
+test("a photo that is only on the source's server is not shown", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  await expect(page.locator(".event-card").filter({ hasText: "Fair of day 1" }).first().locator(".photo-placeholder").first()).toBeVisible();
   await expect(page.locator('img[src^="https://"]')).toHaveCount(0);
 });
 
-test("only the listed illustrative images are served", async ({ request }) => {
-  const image = await request.get("/illustrations/fair/fair-01.webp");
-  expect(image.status()).toBe(200);
-  expect(image.headers()["content-type"]).toBe("image/webp");
-  expect(image.headers()["cache-control"]).toContain("immutable");
-  expect((await request.get("/illustrations/fair/fair-99.webp")).status()).toBe(404);
-  expect((await request.get("/illustrations/fair/..%2F..%2Fsecret.webp")).status()).toBe(404);
+test("only the listed pictures are served", async ({ request }) => {
+  const photo = await request.get(PHOTO);
+  expect(photo.status()).toBe(200);
+  expect(photo.headers()["content-type"]).toBe("image/webp");
+  expect(photo.headers()["cache-control"]).toBe("public, max-age=3600");
+  for (const path of ["/source-pictures/e2e/ffffffffffffffffffffffffffffffff.webp", "/source-pictures/e2e/..%2F..%2Fsecret.webp", "/illustrations/fair/fair-01.webp", "/illustrations/fair/..%2F..%2Fsecret.webp"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
 });

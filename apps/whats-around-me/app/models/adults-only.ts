@@ -2,7 +2,7 @@
 
 import { isDay } from "./day-range";
 import type { EventContent, EventListing } from "./event-listing";
-import { illustrationImage, illustrationsOf } from "./illustration";
+import { ILLUSTRATIONS, illustrationImage } from "./illustration";
 
 const ADULT_AGE = 18;
 
@@ -28,10 +28,10 @@ const AREA_DECIMALS = 2;
 /**
  * What leaves the server for a visitor who may not see the event: that there is one, of which type, when and roughly
  * where. Title, text, picture, address and organiser are not sent at all, so no blur has to protect them. The picture
- * is any of our illustrative images of that type.
+ * is any of our illustrative images of that type, if there is one.
  */
 export function closedListing(event: EventListing, gate: AgeGate): EventListing {
-  const [image] = illustrationsOf(event.category);
+  const [image] = ILLUSTRATIONS.of(event.category);
   return {
     ...event,
     ...closedContent(event),
@@ -39,7 +39,7 @@ export function closedListing(event: EventListing, gate: AgeGate): EventListing 
     latitude: Number(event.latitude.toFixed(AREA_DECIMALS)),
     longitude: Number(event.longitude.toFixed(AREA_DECIMALS)),
     distanceKm: Math.round(event.distanceKm),
-    image: illustrationImage(image),
+    image: image ? illustrationImage(image) : null,
     ageGate: gate,
   };
 }

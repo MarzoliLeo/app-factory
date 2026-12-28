@@ -14,8 +14,10 @@ import { EventPhoto } from "../event-card/event-photo";
 import { EventFacts } from "./event-facts";
 import { ExpandableText } from "./expandable-text";
 import { OrganiserLine } from "./organiser-line";
+import { PhotoCredit } from "./photo-credit";
 import { ShareButton } from "./share-button";
 import { SourceLine } from "./source-line";
+import { WholePhoto } from "./whole-photo";
 
 type Props = {
   /** The event to show, or null when none is open. */
@@ -24,6 +26,11 @@ type Props = {
   saved: boolean;
   onClose: () => void;
 };
+
+/** The photo a source gave with the event: the source wants it shown as it is, so it is not cut to fit. */
+function sourcePhotoOf({ image, organiser }: EventListing) {
+  return image && !image.illustrative && !organiser ? image : null;
+}
 
 /**
  * An event opened from the list or the map, in a HeroUI Modal: the whole screen on a phone, a window in the middle
@@ -54,6 +61,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
   const t = useMessages();
   const report = useReportEngagement();
   useEffect(() => report(event.id, "opened"), [report, event.id]);
+  const wholePhoto = sourcePhotoOf(event);
   return (
     <>
       <Button isIconOnly variant="ghost" onPress={onClose} aria-label={t.backToEvents} className={`left-3.5 ${onPicture}`}>
@@ -62,10 +70,12 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
       <ShareButton event={event} className={`right-3.5 ${onPicture}`} />
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-        <div className="relative">
+        {wholePhoto ? (
+          <WholePhoto image={wholePhoto} />
+        ) : (
           <EventPhoto image={event.image} className="h-[min(38dvh,21rem)] w-full" noteAt="right-3.5 bottom-10" fullNote />
-        </div>
-        <div className="relative -mt-7 grid gap-4 rounded-t-3xl bg-background px-4 pt-5 pb-5 sm:px-6">
+        )}
+        <div className={`relative grid gap-4 bg-background px-4 pt-5 pb-5 sm:px-6 ${wholePhoto ? "" : "-mt-7 rounded-t-3xl"}`}>
           <div className="flex items-center gap-3.5">
             {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
             <div className="grid min-w-0 gap-0.5">
@@ -78,6 +88,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           {event.organiser?.poster && event.image && (
             <img src={event.image.url} alt={t.organiser.posterAlt(event.title)} width={event.image.width ?? undefined} height={event.image.height ?? undefined} loading="lazy" className="h-auto w-full rounded-card bg-border" />
           )}
+          {wholePhoto?.credit && <PhotoCredit credit={wholePhoto.credit} />}
           {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine event={event} />}
         </div>
       </div>

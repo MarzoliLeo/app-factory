@@ -7,14 +7,15 @@ import { localDay } from "./local-day.mjs";
 
 // A description much longer than the four lines an open event shows before "Show more", in two paragraphs.
 const LONG_TEXT = `${"Una mostra di prova con un testo lungo. ".repeat(12)}\n\n${"Il secondo paragrafo racconta il resto. ".repeat(6)}`;
-const PICTURE = "https://d2fg1aan4gy9m1.cloudfront.net/ert/images/6764/conversions/Sant%27Agata-Feltria-%28RN%29-Mercatini-di-Natale-webp.webp";
-// Its file is tests/e2e/fixtures/illustration.webp, put in the test bucket by playwright.config.ts.
-const ILLUSTRATION = "fair/fair-01";
+// Our copy of a source's photo: its file is tests/e2e/fixtures/photo.webp, put in the test bucket by playwright.config.ts.
+const PICTURE = "https://whatsaroundme.app-factory.ch/source-pictures/e2e/0123456789abcdef0123456789abcdef.webp";
+// A photo that is only on the source's server: the app must not show it.
+const FOREIGN_PICTURE = "https://source.example/photo.webp";
 const CESENA = { latitude: 44.139, longitude: 12.246 };
 
 const events = [];
-// One event on each of the next 12 days, a little further each time, all with an illustrative image but one (the
-// placeholder). Every event keeps a source photo too, which the app must not show.
+// One event on each of the next 12 days, a little further each time, all with their photo but one, whose photo
+// is only on the source's server (the placeholder).
 for (let offset = 0; offset < 12; offset++) {
   events.push({
     id: `day-${offset}`,
@@ -74,13 +75,13 @@ for (let n = 0; n < 5; n++) {
 }
 
 const quote = (value) => (value === null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
-const image = { url: PICTURE, width: 1920, height: 1080, credit: "Archivio di prova", licence: "CC BY-NC-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-nc-sa/3.0/" };
+const imageAt = (url) => ({ url, width: 1200, height: 800, credit: "Archivio di prova", licence: "CC BY-NC-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-nc-sa/3.0/" });
 const rows = events.map((event) => {
   const translations = { en: { title: event.english, description: null, url: null, openingHours: null } };
   const values = [
     `e2e:${event.id}`, "e2e", null, event.title, event.id === "running-1" ? LONG_TEXT : "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
     null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
-    JSON.stringify(image), event.image ? ILLUSTRATION : null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`,
+    JSON.stringify(imageAt(event.image ? PICTURE : FOREIGN_PICTURE)), null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`,
   ];
   return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
 });

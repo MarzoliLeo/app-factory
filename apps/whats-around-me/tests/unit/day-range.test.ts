@@ -9,6 +9,8 @@ describe("isDay", () => {
   it("accepts real calendar days only", () => {
     expect(isDay("2026-12-09")).toBe(true);
     expect(isDay("2026-02-30")).toBe(false);
+    expect(isDay("2026-13-45")).toBe(false);
+    expect(isDay("2026-99-99")).toBe(false);
     expect(isDay("09/12/2026")).toBe(false);
     expect(isDay(null)).toBe(false);
   });
@@ -32,6 +34,11 @@ describe("normaliseRange", () => {
   it("uses the default window when the end is missing, invalid or before the start", () => {
     expect(normaliseRange(TODAY, "bad", TODAY)).toEqual(defaultRange(TODAY));
     expect(normaliseRange("2026-12-20", "2026-12-10", TODAY).to).toBe(addDays("2026-12-20", 60));
+  });
+
+  it("ignores impossible and too distant days instead of failing", () => {
+    expect(normaliseRange("2026-13-45", "2027-99-01", TODAY)).toEqual(defaultRange(TODAY));
+    expect(normaliseRange("9999-12-31", "9999-12-31", TODAY).from).toBe(TODAY);
   });
 
   it("never spans more than a year", () => {

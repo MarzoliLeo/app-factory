@@ -183,7 +183,7 @@ export const event = sqliteTable(
     longitude: real("longitude").notNull(),
     edition: integer("edition"),
     suggestedCompany: text("suggested_company", { mode: "json" }).$type<SuggestedCompany[]>().notNull(),
-    /** The picture the source publishes: kept, but shown only for the events people publish (see models/illustration.ts). */
+    /** The event's own picture. A source's is shown only when we keep a copy of it (models/event-cover.ts). */
     image: text("image", { mode: "json" }).$type<EventImage | null>(),
     /** Our illustrative image, "<type>/<name>" (models/illustration.ts); null until IllustrationAssigner gives one. */
     illustration: text("illustration"),
