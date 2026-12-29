@@ -11,6 +11,7 @@ import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, Translat
 import { SOURCE_AREAS } from "../../models/data-source";
 import type { Event, EventOrganiser } from "../../models/event";
 import type { SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
+import type { SubscriptionStatus } from "../../models/subscription";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp_ms" })
@@ -239,8 +240,73 @@ export const eventSubmission = sqliteTable(
      * they were accepted. The reviewer approves exactly the version sent at this moment.
      */
     submittedAt: integer("submitted_at", { mode: "timestamp_ms" }).notNull(),
+    /** When it was sent the first time: the plan's events per month. 0 for those sent before 2026-12-29. */
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(sql`0`),
+    /** How many times people opened and saved it, for its author (EngagementRepository). Nothing about who. */
+    opened: integer("opened").notNull().default(0),
+    saved: integer("saved").notNull().default(0),
   },
   (table) => [index("event_submission_user_id_idx").on(table.userId), index("event_submission_status_idx").on(table.status, table.submittedAt)],
+);
+
+/**
+ * Who has, or had, Pro: our copy of what Stripe says (services/billing/billing.ts), one row per person. Cards, billing
+ * addresses and invoices are only in Stripe.
+ */
+export const subscription = sqliteTable(
+  "subscription",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The person in Stripe ("cus_…"). */
+    customerId: text("customer_id").notNull().unique(),
+    status: text("status").$type<SubscriptionStatus>(),
+    periodEndsAt: integer("period_ends_at", { mode: "timestamp_ms" }),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }),
+    trialUsed: integer("trial_used", { mode: "boolean" }).notNull().default(false),
+    /** When the email about the end of the trial went out. */
+    trialNoticeAt: integer("trial_notice_at", { mode: "timestamp_ms" }),
+    /** For that email: language and time zone when subscribing. */
+    locale: text("locale", { enum: ["en", "it"] }).notNull(),
+    timeZone: text("time_zone").notNull(),
+  },
+  (table) => [index("subscription_period_ends_at_idx").on(table.periodEndsAt)],
+);
+
+/**
+ * The places someone with an account searched in the last hours, to apply their plan (PlaceAllowance). Old rows go at
+ * the next search and in the daily cleanup.
+ */
+export const searchedPlace = sqliteTable(
+  "searched_place",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    searchedAt: integer("searched_at", { mode: "timestamp_ms" }).notNull(),
+    name: text("name").notNull(),
+    latitude: real("latitude").notNull(),
+    longitude: real("longitude").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.searchedAt] })],
+);
+
+/**
+ * Events their organisers put on top (services/featured). The row stays until `until` also when the event is deleted:
+ * it is one of the month's, used.
+ */
+export const featuredEvent = sqliteTable(
+  "featured_event",
+  {
+    submissionId: text("submission_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    featuredAt: integer("featured_at", { mode: "timestamp_ms" }).notNull(),
+    until: integer("until", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.submissionId, table.featuredAt] }), index("featured_event_until_idx").on(table.until), index("featured_event_user_id_idx").on(table.userId)],
 );
 
 /** One row per importer run: what happened, so failures, suspicious drops and stale sources can raise alerts. */

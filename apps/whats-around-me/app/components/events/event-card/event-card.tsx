@@ -5,6 +5,7 @@ import type { EventListing } from "../../../models/event-listing";
 import { useEventLink } from "../../../hooks/use-open-event";
 import { useMessages } from "../../../hooks/use-messages";
 import { eventKind } from "../../../i18n/event-kind";
+import { FeaturedStar } from "../../plans/featured-label";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "./date-sign";
 import { besideSign, EventCover } from "./event-cover";
@@ -35,15 +36,16 @@ export const EventCard = memo(function EventCard({ event, day, index, saved, sho
   const place = [event.venueName, event.address].filter(Boolean).join(", ");
 
   return (
-    <article className="event-card relative content-start" style={{ "--index": index } as React.CSSProperties}>
+    <article className={`event-card relative content-start ${event.featured ? "gold-frame gold-glow rounded-card pb-3" : ""}`} style={{ "--index": index } as React.CSSProperties}>
       <EventCover event={event} sign={showEnd ? <DateSign day={event.lastDay} until /> : <DateSign day={day} />}>
+        {event.featured && <FeaturedStar />}
         {!event.ageGate && (
           <div className="absolute top-1 right-1 z-10">
             <SaveButton event={event} day={day} saved={saved} onPhoto />
           </div>
         )}
       </EventCover>
-      <div className={`grid min-h-16 min-w-0 content-start gap-1 ${besideSign}`}>
+      <div className={`grid min-h-16 min-w-0 content-start gap-1 ${besideSign} ${event.featured ? "pr-4" : ""}`}>
         <h3 className="text-lg leading-snug font-bold tracking-tight text-pretty">
           <Link {...link} className="after:absolute after:inset-0 after:rounded-card">
             {event.ageGate ? t.adults.title : event.title}

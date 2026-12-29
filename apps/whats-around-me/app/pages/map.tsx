@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { useLocation, useNavigate, type ShouldRevalidateFunctionArgs } from "react-router";
+import { Link, useLocation, useNavigate, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/map";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInRequired } from "../components/auth/sign-in-required";
 import { centredPage } from "../components/ui/centred-page";
 import { LocationSearch } from "../components/search/location-search";
+import { NoPlacesLeft } from "../components/plans/no-places-left";
 import { SearchProblem } from "../components/search/search-problem";
 import type { EventMapProps } from "../components/map/event-map";
 import { EventGroupSheet } from "../components/map/event-group-sheet";
@@ -15,6 +16,7 @@ import { MapDistanceFilter } from "../components/map/map-distance-filter";
 import { Spinner } from "@heroui/react";
 import { EventDetails } from "../components/events/event-details/event-details";
 import { onlyOpensEvent, useOpenEvent } from "../hooks/use-open-event";
+import { useKept } from "../hooks/use-kept";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
 import { usePageLoading } from "../hooks/use-page-loading";
@@ -40,7 +42,7 @@ const EventMap = lazy<ComponentType<EventMapProps>>(() =>
  * (/map?q=Cesena&from=…), so the two tabs always show the same place and dates; on the map every event is shown.
  */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const answer = await answerSearch(request, context.get(cloudflareContext));
+  const { answer } = await answerSearch(request, context.get(cloudflareContext));
   return forSignedIn(answer);
 }
 
@@ -67,7 +69,10 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const navigate = useNavigate();
   const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const found = data.signedIn && data.status === "found" ? data : null;
+  // Beyond the plan's places the last map stays, under the window that says so.
+  const stopped = data.signedIn && data.status === "no-places-left" ? data : null;
+  const lastFound = useKept(data.signedIn && data.status === "found" ? data : null);
+  const found = data.signedIn && data.status === "found" ? data : stopped && lastFound;
   // Events sharing one spot, listed in a panel after their group pin is tapped, until it is closed.
   const [group, setGroup] = useState<EventOutline[] | null>(null);
   const choose = (id: string | null) => {
@@ -84,7 +89,9 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   };
   // The zone the visitor focuses on. It stays across searches: it is how far they want to go.
   const [distance, setDistance] = useState<MapDistance | null>(null);
-  useEffect(() => rememberSearch(search), [search]);
+  useEffect(() => {
+    if (!stopped) rememberSearch(search);
+  }, [search, stopped]);
   useEffect(() => choose(null), [search]);
   /** An event chosen earlier would keep the list hidden. */
   const openGroup = (events: EventOutline[]) => {
@@ -105,12 +112,15 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   const searching = next?.pathname === "/map";
   const placeName = data.query || (found?.location.name ?? "");
 
+  const limitWindow = <NoPlacesLeft answer={searching ? null : stopped} behind={lastFound} page="/map" />;
+
   if (!found) {
     return (
       <div className={`mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-4 md:max-w-4xl md:gap-6 ${centredPage}`}>
         <h1 className="sr-only">{t.tabs.map}</h1>
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" alone />
         {!searching && <SearchProblem status={data.status} query={data.query} />}
+        {limitWindow}
         {data.status === "idle" && <p className="animate-fade-in text-center text-muted md:text-lg">{t.map.hint}</p>}
       </div>
     );
@@ -120,6 +130,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
     // The map fills the screen between the header (a phone has none here: see AppShell) and the tabs.
     <div className="map-page fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:top-19 md:bottom-0">
       <h1 className="sr-only">{t.tabs.map}</h1>
+      {limitWindow}
       <div className="map-frame absolute inset-0 overflow-hidden bg-default">
         {hydrated && (
           <Suspense fallback={<MapLoading />}>
@@ -135,6 +146,11 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
       <div className="pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)] gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] *:pointer-events-auto md:max-w-md">
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" onMap />
         {found.events.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
+        {found.hiddenCount > 0 && (
+          <Link to="/plans" className="gold-frame gold-button animate-fade-in inline-flex min-h-11 items-center justify-self-start rounded-full px-4 text-sm font-bold">
+            {t.plans.moreOnMap(found.hiddenCount)}
+          </Link>
+        )}
         <p role="status" className="animate-fade-in justify-self-start rounded-full bg-overlay px-3 py-1 text-sm font-semibold shadow-md">
           {found.events.length === 0
             ? found.filter.length > 0

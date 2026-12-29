@@ -10,7 +10,7 @@ function creditsFor(use: DataSource["usedFor"]): DataSource[] {
 }
 
 /**
- * A discreet "Sources" button that opens a sheet from the bottom with every source and its licence: a short window whose list scrolls,
+ * A discreet "Sources" button that opens a sheet from the bottom with every source and its licence, and who pays for the featured events: a short window whose list scrolls,
  * however many the sources become. */
 export function SourcesPanel() {
   const t = useMessages();
@@ -32,6 +32,10 @@ export function SourcesPanel() {
               <Sheet.Heading>{t.sourcesTitle}</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body className="pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <p className="flex items-center gap-2 pb-4 text-sm">
+                <span aria-hidden="true" className="gold-star size-4.5 shrink-0" />
+                {t.plans.featured.paid}
+              </p>
               {(["events", "places"] as const).map((use) => (
                 <section key={use} className="grid pb-4">
                   <h3 className="text-sm font-semibold text-muted">{t.sourceUsedFor[use]}</h3>

@@ -56,6 +56,5 @@ immagini sono di chi le genera, anche per uso commerciale. Non si può dire che 
 
 ## Immagini messe da parte
 
-Le 1.154 scene realistiche usate dal 2026-12-21 sono state riguardate: nessuna è astratta, quindi nessuna si usa più. Una copia
-verificata è in `event-images-set-aside/`. Gli originali in `event-images/` si tolgono dopo la pubblicazione,
-perché la versione online li usa ancora.
+Le 1.154 scene realistiche usate dal 2026-12-21 sono state riguardate: nessuna è astratta, quindi nessuna si usa più. Dal 2026-12-28
+sono nella cartella `event-images-set-aside/`, con i loro elenchi; `event-images/` è vuota, in attesa delle immagini di carta.

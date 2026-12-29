@@ -11,6 +11,12 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Se un evento è per adulti | D1, tabella `event`, colonna `adults_only` |
 | Data di nascita, solo di chi ha aperto un evento per adulti | D1, tabella `user`, colonna `birth_date` |
 | Eventi salvati e promemoria | D1, tabelle `saved_event` e `reminder` |
+| Abbonamento di ogni persona (stato, date, prova usata) | D1, tabella `subscription`; carte, indirizzi e fatture solo in Stripe |
+| Eventi in evidenza | D1, tabella `featured_event` |
+| Luoghi cercati nelle ultime 5 ore, per i limiti dei piani | con un account: D1, tabella `searched_place`; senza: cookie firmato `places` nel browser |
+| Quante volte un evento pubblicato è stato aperto e salvato | D1, tabella `event_submission`, colonne `opened` e `saved` |
+| Limiti di ogni piano | `app/models/plan.ts` |
+| Paesi con le pagine per Google | `app/models/towns.ts` |
 | Esito degli import di ogni notte (30 giorni) | D1, tabella `import_run` |
 | Aperture, salvataggi e clic per fonte e giorno (13 mesi) | D1, tabella `source_engagement` |
 | Copertura di ogni giorno: Comuni coperti ed eventi per regione (per sempre) | D1, tabella `area_coverage` |

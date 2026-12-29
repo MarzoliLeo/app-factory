@@ -5,6 +5,7 @@ import { AccountMenu } from "../components/layout/account-menu";
 import { SourcesPanel } from "../components/layout/sources-panel";
 import { useLastSearch } from "../hooks/use-last-search";
 import { usePageLoading } from "../hooks/use-page-loading";
+import { readTownPath } from "../models/town-page";
 import { useMessages } from "../hooks/use-messages";
 
 /** The pages that list events taken from the sources: the others have nothing to credit. */
@@ -26,13 +27,11 @@ export default function AppShell() {
           <span className="truncate text-lg font-extrabold tracking-tight">{t.appName}</span>
         </Link>
         <nav aria-label={t.appName} className="hidden md:block">
-          {/* Overpass draws its letters above the middle of the line: moved down, they stand level with the icon. */}
           <Tabs
             listClass="flex gap-1"
             tabClass="flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors"
             activeClass="bg-accent-soft"
             iconClass="size-5"
-            labelClass="relative top-[0.11em]"
           />
         </nav>
         <div className="justify-self-end">
@@ -40,9 +39,12 @@ export default function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
-        <Outlet />
-        {SOURCES_ON.includes(pathname) && (
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
+        {/* However short the page is, the sources stay at the bottom. */}
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        {(SOURCES_ON.includes(pathname) || readTownPath(pathname)) && (
           <footer className="mt-10 flex justify-center">
             <SourcesPanel />
           </footer>
@@ -63,14 +65,14 @@ export default function AppShell() {
   );
 }
 
-type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string; labelClass?: string };
+type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
 
 /**
  * Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and
  * dates), so changing tab never loses it. The tapped tab lights up at once, and the code of every tab is downloaded in
  * advance (prefetch), so only the data of a page never seen is waited for.
  */
-function Tabs({ listClass, tabClass, activeClass = "", iconClass, labelClass }: TabsProps) {
+function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
   const t = useMessages();
   const lastSearch = useLastSearch();
   const here = useLocation().pathname;
@@ -94,7 +96,7 @@ function Tabs({ listClass, tabClass, activeClass = "", iconClass, labelClass }: 
             }
           >
             <Icon className={iconClass} />
-            <span className={labelClass}>{label}</span>
+            <span>{label}</span>
           </NavLink>
         </li>
       ))}

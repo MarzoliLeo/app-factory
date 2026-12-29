@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { chooseToday } from "./choose-today";
 import { localDay } from "./local-day.mjs";
 import { signUp } from "./sign-up";
 
@@ -26,18 +27,6 @@ async function findPlace(page: Page) {
   await page.getByLabel("Where", { exact: true }).press("Tab");
   await expect(page.getByText("Place found")).toBeVisible();
   await expect(page.getByLabel("Where", { exact: true })).toHaveValue("Via Roma 12, Cesena");
-}
-
-/** Today only, in the calendar that opens from "When": two taps on the same day make a one-day range. */
-async function chooseToday(page: Page, startTime?: string) {
-  await page.getByRole("button", { name: /^When/ }).click();
-  const today = page.getByRole("grid").getByRole("button", { name: /Today/ });
-  await today.click();
-  await today.click();
-  if (startTime) {
-    await page.getByLabel("Starts").selectOption(startTime);
-  }
-  await page.getByRole("button", { name: "Done" }).click();
 }
 
 test("publishing asks to sign in first, and the review is closed to everyone but the reviewer", async ({ page }) => {
@@ -148,6 +137,7 @@ test("the open event shows the whole poster and who published it", async ({ page
 });
 
 test("an event for adults: hidden details for everyone else, open after a birth date of an adult", async ({ page, browser }) => {
+  test.slow(); // an organiser, the reviewer and two more people signing up: many pages in one test
   await organiser.goto("/my-events");
   await organiser.waitForLoadState("networkidle");
   await organiser.getByRole("link", { name: "New event" }).click();

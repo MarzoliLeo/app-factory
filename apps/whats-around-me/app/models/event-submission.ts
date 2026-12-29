@@ -61,10 +61,18 @@ export interface Submission {
   publishedAt: Date | null;
   rejectionReason: string | null;
   submittedAt: Date;
+  /** How many times people opened and saved it. */
+  opened: number;
+  saved: number;
 }
 
 export function submissionEventId(submissionId: string): string {
   return `${ORGANISER_SOURCE}:${submissionId}`;
+}
+
+/** The submission an event comes from; null for the events of the sources. */
+export function submissionIdOf(eventId: string): string | null {
+  return eventId.startsWith(`${ORGANISER_SOURCE}:`) ? eventId.slice(ORGANISER_SOURCE.length + 1) : null;
 }
 
 export function pictureUrl(picture: SubmissionPicture): string {

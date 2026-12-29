@@ -14,8 +14,15 @@ export default [
   route("source-pictures/:source/:file", "pages/source-picture.ts"),
   route("illustrations/:category/:file", "pages/illustration.ts"),
 
+  route("sitemap.xml", "pages/sitemap.ts"),
+  route("plans/done", "pages/plans-done.ts"),
+  route("stripe/webhook", "pages/stripe-webhook.ts"),
+
   layout("pages/app-shell.tsx", [
     index("pages/events.tsx"),
+    // The pages for Google: /it/lugano/weekend (models/town-page.ts). An unknown town or word is a 404.
+    route("it/:town/:topic?", "pages/town.tsx", { id: "town-it" }),
+    route("en/:town/:topic?", "pages/town.tsx", { id: "town-en" }),
     route("map", "pages/map.tsx"),
     route("saved", "pages/saved.tsx"),
     route("sign-up", "pages/sign-up.tsx"),
@@ -24,6 +31,7 @@ export default [
     route("forgot-password", "pages/forgot-password.tsx"),
     route("reset-password", "pages/reset-password.tsx"),
     route("account", "pages/account.tsx"),
+    route("plans", "pages/plans.tsx"),
     route("my-events", "pages/my-events.tsx"),
     route("my-events/new", "pages/new-event.tsx"),
     route("my-events/:id", "pages/edit-event.tsx"),

@@ -2,6 +2,8 @@ import type { EventCategory, SuggestedCompany } from "../models/event";
 import type { AgeGate } from "../models/adults-only";
 import type { FilterChoice } from "../models/event-filter";
 import { organiserEn, organiserIt } from "./organiser-messages";
+import { plansEn, plansIt } from "./plan-messages";
+import { townsEn, townsIt } from "./town-messages";
 
 export const LOCALES = ["en", "it"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -82,8 +84,6 @@ const it = {
   emptyHint: "Scrivi dove sei, oppure usa la tua posizione, e ti mostriamo gli eventi qui intorno.",
   noEvents: "Nessun evento nei prossimi due mesi entro 40 km. Prova un luogo vicino.",
   someSourcesFailed: "Alcune fonti non rispondono: la lista potrebbe essere incompleta.",
-  showMoreTitle: (hidden: number) => `Ci sono altri ${hidden} eventi qui intorno`,
-  showMoreBody: "Crea un account gratuito per vederli tutti e salvare quelli che ti interessano.",
   showMoreCta: "Crea un account",
   tabs: { events: "Eventi", map: "Mappa", myEvents: "I miei eventi", saved: "Salvati" },
   errorTitle: "Qualcosa non ha funzionato",
@@ -109,7 +109,7 @@ const it = {
     signInSubheading: "Riprendi da dove avevi lasciato.",
     signUpHeading: "Ti iscrivi in un minuto",
     signUpSubheading: "Ti servono solo un'email e una password.",
-    benefits: ["Tutti gli eventi intorno a te, non solo i primi dieci", "Iscriviti agli eventi che ti interessano", "Un promemoria prima che inizino"],
+    benefits: ["Più luoghi, più eventi e la mappa", "Iscriviti agli eventi che ti interessano", "Un promemoria prima che inizino"],
     continueWith: (provider: string) => `Continua con ${provider}`,
     orWithEmail: "oppure con l'email",
     signUpSubmit: "Crea account",
@@ -118,7 +118,7 @@ const it = {
     checkEmailBody: (email: string) => `Se ${email} non è già registrata, ti abbiamo mandato un link per attivare l'account. Il link vale un'ora.`,
     accountTitle: "Il tuo account",
     signInGroup: "Accesso",
-    welcome: "Account attivo: ora vedi tutti gli eventi.",
+    welcome: "Account attivo: ora hai più luoghi, più eventi e la mappa.",
     signOut: "Esci",
     forgotPassword: "Password dimenticata?",
     recoverHeading: "Password dimenticata",
@@ -273,6 +273,8 @@ const it = {
     confirm: "Conferma",
   },
   organiser: organiserIt,
+  plans: plansIt,
+  towns: townsIt,
   photoBy: (author: string) => `Foto: ${author}`,
   sourceFrom: "Informazioni rielaborate da",
   sourceAsIs: "Informazioni di",
@@ -375,8 +377,6 @@ const en: Messages = {
   emptyHint: "Type where you are, or use your location, and we'll show you what's on nearby.",
   noEvents: "No events in the next two months within 40 km. Try a nearby place.",
   someSourcesFailed: "Some sources aren't responding: the list may be incomplete.",
-  showMoreTitle: (hidden) => `${hidden} more events around here`,
-  showMoreBody: "Create a free account to see them all and save the ones you like.",
   showMoreCta: "Create an account",
   tabs: { events: "Events", map: "Map", myEvents: "My events", saved: "Saved" },
   errorTitle: "Something went wrong",
@@ -402,7 +402,7 @@ const en: Messages = {
     signInSubheading: "Pick up where you left off.",
     signUpHeading: "Join in a minute",
     signUpSubheading: "All it takes is an email and a password.",
-    benefits: ["Every event around you, not just the first ten", "Sign up for the events you like", "A reminder before they start"],
+    benefits: ["More places, more events and the map", "Sign up for the events you like", "A reminder before they start"],
     continueWith: (provider) => `Continue with ${provider}`,
     orWithEmail: "or with your email",
     signUpSubmit: "Create account",
@@ -411,7 +411,7 @@ const en: Messages = {
     checkEmailBody: (email) => `If ${email} isn't registered yet, we've sent you a link to activate the account. The link is valid for one hour.`,
     accountTitle: "Your account",
     signInGroup: "Sign-in",
-    welcome: "Your account is active: you now see every event.",
+    welcome: "Your account is active: you now have more places, more events and the map.",
     signOut: "Sign out",
     forgotPassword: "Forgot your password?",
     recoverHeading: "Forgot your password",
@@ -566,6 +566,8 @@ const en: Messages = {
     confirm: "Confirm",
   },
   organiser: organiserEn,
+  plans: plansEn,
+  towns: townsEn,
   photoBy: (author: string) => `Photo: ${author}`,
   sourceFrom: "Information adapted from",
   sourceAsIs: "Information from",

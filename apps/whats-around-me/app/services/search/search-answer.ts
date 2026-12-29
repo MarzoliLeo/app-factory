@@ -3,22 +3,23 @@ import { localeFromRequest } from "../../i18n/locale-cookie";
 import { reportedPath } from "../../models/error-report";
 import { closedListing } from "../../models/adults-only";
 import { SHARED_EVENT_PARAM } from "../../models/event-address";
+import { PLAN_LIMITS } from "../../models/plan";
 import { EVENTS_AT_A_TIME, outlineOf, type EventListing } from "../../models/event-listing";
 import { dayIn } from "../../models/time-zone";
 import { getCurrentUser, type CurrentUser } from "../auth/current-user";
-import { createAgeCheck, createAuthService, createErrorLogger, createFindEventsUseCase, createSavedEventRepository } from "../container";
+import { createAgeCheck, createAuthService, createErrorLogger, createFindEventsUseCase, createPlaceAllowance, createSavedEventRepository, createSubscriptionRepository } from "../container";
 import { TicketmasterEventMapper } from "../events/providers/ticketmaster/ticketmaster-event-mapper";
-import { FindEventsUseCase, type FindEventsResult } from "../find-events-use-case";
+import type { FindEventsResult } from "../find-events-use-case";
 import { readSearchRequest } from "../search-request";
 import { visitorTimeZone } from "../visitor-time-zone";
 
-export type SearchAnswer = Awaited<ReturnType<typeof answerSearch>>;
+export type SearchAnswer = Awaited<ReturnType<typeof answerSearch>>["answer"];
 
 /**
  * What Events and Map show for the search in the address (readSearchRequest says how it is written): the two pages
  * share this answer, so moving from one to the other needs no second request (remembered-search.ts).
- * Signed-in people get every event, the first ones whole and the others in outline (event-listing.ts); anonymous
- * visitors only the first ones, with the limit applied here, on the server.
+ * How many places and events someone gets depends on their plan (models/plan.ts); the first events travel whole, the
+ * others in outline (event-listing.ts). `headers`: the cookie that remembers the places of a visitor without an account.
  */
 export async function answerSearch(request: Request, cloudflare: CloudflareRequestContext) {
   const { env } = cloudflare;
@@ -28,15 +29,18 @@ export async function answerSearch(request: Request, cloudflare: CloudflareReque
   const chosenRange = search.datesChosen ? search.range : null;
   const user = await getCurrentUser(createAuthService(env, request), request);
   const signedIn = user !== null;
-  if (!search.place) return { status: "idle" as const, signedIn, query: "", chosenRange, filter: search.filter };
+  const plan = user ? await createSubscriptionRepository(env).planOf(user.id) : "anonymous";
+  const asked = { signedIn, plan, query: search.query, chosenRange, filter: search.filter };
+  if (!search.place) return { answer: { ...asked, status: "idle" as const, query: "" }, headers: new Headers() };
 
-  const limit = user ? Number.POSITIVE_INFINITY : FindEventsUseCase.ANONYMOUS_LIMIT;
+  const { eventsPerSearch: limit } = PLAN_LIMITS[plan];
+  const { allowance, headers } = createPlaceAllowance(env, request, user, plan);
   const [result, savedIds] = await Promise.all([
-    createFindEventsUseCase(env).execute(search.place, search.range, { filter: search.filter, limit, sharedId: url.searchParams.get(SHARED_EVENT_PARAM) }),
+    createFindEventsUseCase(env).execute(search.place, search.range, { filter: search.filter, limit, allowance, sharedId: url.searchParams.get(SHARED_EVENT_PARAM) }),
     user ? createSavedEventRepository(env).savedIds(user.id) : ([] as string[]),
   ]);
   reportDegradedSearch(result, request);
-  return { ...inParts(await closeAdultsOnly(result, user, today, env)), signedIn, query: search.query, chosenRange, filter: search.filter, savedIds };
+  return { answer: { ...asked, ...inParts(await closeAdultsOnly(result, user, today, env)), savedIds }, headers: headers() };
 }
 
 /** Around Zurich there are 2400 events: whole, they would be 5 MB for a phone. */

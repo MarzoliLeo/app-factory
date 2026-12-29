@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/messages";
 import { addDays } from "../../models/day-range";
+import { monthStart } from "../../models/plan";
 import type { DraftDetails, Submission, SubmissionPicture } from "../../models/event-submission";
 import type { Jpeg } from "./jpeg";
 import type { PictureStore } from "./picture-store";
@@ -11,9 +12,11 @@ export interface Draft {
   /** A new picture, "keep" for the one already sent, null for none: the event will show an illustrative image. */
   picture: Jpeg | "keep" | null;
   locale: Locale;
+  /** The author wants it on top of the searches as soon as it is online (new events only). */
+  feature?: boolean;
 }
 
-export type SendResult = "sent" | "tooManyWaiting" | "notFound";
+export type SendResult = "sent" | "tooManyWaiting" | "monthlyLimit" | "notFound";
 
 /** What people can do with the events they publish: send, change, delete. Always and only their own. */
 export class EventSubmissions {
@@ -39,9 +42,10 @@ export class EventSubmissions {
     return found?.userId === userId ? found : null;
   }
 
-  async send(userId: string, { details, picture, locale }: Draft): Promise<SendResult> {
+  /** `perMonth`: how many events the person's plan lets them send in a calendar month. `id`: the one it will have. */
+  async send(userId: string, { details, picture, locale }: Draft, perMonth: number, id: string = crypto.randomUUID()): Promise<SendResult> {
     if (await this.hasTooManyWaiting(userId)) return "tooManyWaiting";
-    const id = crypto.randomUUID();
+    if ((await this.submissions.sentSince(userId, monthStart(this.now()))) >= perMonth) return "monthlyLimit";
     const kept = picture && picture !== "keep" ? await this.pictures.add(id, picture) : null;
     await this.submissions.add(id, userId, { details: withPoster(details, kept), picture: kept, locale, submittedAt: this.now() });
     return "sent";

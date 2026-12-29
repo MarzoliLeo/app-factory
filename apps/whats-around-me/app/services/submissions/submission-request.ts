@@ -8,6 +8,7 @@ export interface SubmissionProblem {
   errors: SubmissionErrors;
   picture?: "unreadable";
   tooManyWaiting?: true;
+  monthlyLimit?: true;
 }
 
 /** Room for the texts beside the picture. */
@@ -22,12 +23,13 @@ export async function readDraft(request: Request, today: string, locale: Locale)
   if (!parsed.ok || picture === "unreadable") {
     return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : {}) };
   }
-  return { details: parsed.details, picture, locale };
+  return { details: parsed.details, picture, locale, feature: form.get("feature") === "on" };
 }
 
 /** Turns the answer of EventSubmissions into what the form shows; null when it was sent. */
 export function problemOf(result: Exclude<SendResult, "notFound">): SubmissionProblem | null {
   if (result === "tooManyWaiting") return { errors: {}, tooManyWaiting: true };
+  if (result === "monthlyLimit") return { errors: {}, monthlyLimit: true };
   return null;
 }
 

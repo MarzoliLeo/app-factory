@@ -1,0 +1,135 @@
+/*
+ * The gold of Pro, of the featured events and of the invitation to see more events. A frame of light that keeps travelling around the box, and dark brown
+ * with pale gold letters (contrast 12:1) inside buttons and labels. The colours are in tokens.css.
+ */
+
+@property --gold-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 40deg;
+}
+
+@keyframes gold-turn {
+  to {
+    --gold-turn: 400deg;
+  }
+}
+
+.gold-frame {
+  --gold-width: 2px;
+  position: relative;
+}
+
+.gold-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: var(--gold-width);
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--gold-turn),
+    var(--gold-deep),
+    var(--gold) 9%,
+    var(--gold-light) 13%,
+    #fff6d6 15%,
+    var(--gold-light) 17%,
+    var(--gold) 23%,
+    var(--gold-deep) 36%,
+    var(--gold) 52%,
+    var(--gold-light) 63%,
+    #fff6d6 65%,
+    var(--gold-light) 67%,
+    var(--gold) 75%,
+    var(--gold-deep)
+  );
+  /* Only the border: the middle is cut out. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: gold-turn 6s linear infinite;
+}
+
+.gold-surface {
+  background: linear-gradient(170deg, var(--gold-ground-light), var(--gold-ground));
+  color: var(--gold-text);
+}
+
+/* A breath of gold behind normal text: the invitation at the end of a list. */
+.gold-tint {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 20%, var(--background)), color-mix(in srgb, var(--gold) 5%, var(--background)) 65%);
+}
+
+.gold-glow {
+  --gold-width: 4px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent),
+    0 0 26px color-mix(in srgb, var(--gold) 50%, transparent);
+}
+
+/* A glint on the corner of the Pro plan's frame. */
+.gold-glint::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: 14%;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(circle, #fff6d6 10%, var(--gold) 45%, var(--gold-deep) 90%);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  filter: drop-shadow(0 0 4px var(--gold));
+  pointer-events: none;
+  animation: gold-glint 3.2s ease-in-out infinite;
+}
+
+@keyframes gold-glint {
+  0%,
+  100% {
+    transform: scale(0.45) rotate(0deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+/* A golden star with a light that crosses it. */
+.gold-star {
+  display: block;
+  background: linear-gradient(115deg, var(--gold) 35%, #fff6d6 48%, var(--gold-light) 54%, var(--gold) 66%) 100% 0 / 300% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2.6 2.8 6 6.6.8-4.9 4.5 1.3 6.5-5.8-3.2-5.8 3.2 1.3-6.5-4.9-4.5 6.6-.8z' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  animation: gold-star-shine 3.6s ease-in-out infinite;
+}
+
+.gold-star-twinkle {
+  animation:
+    gold-star-shine 3.6s ease-in-out infinite,
+    gold-star-twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes gold-star-shine {
+  0%,
+  25% {
+    background-position: 100% 0;
+  }
+  75%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes gold-star-twinkle {
+  0%,
+  20%,
+  80%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14) rotate(8deg);
+  }
+}

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, isNotNull, lt, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, isNotNull, lt, type SQL } from "drizzle-orm";
 
 import type { Locale } from "../../i18n/messages";
 import type { Submission, SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
@@ -25,7 +25,7 @@ export class SubmissionRepository {
   constructor(private readonly db: Database) {}
 
   async add(id: string, userId: string, sent: SentVersion): Promise<void> {
-    await this.db.insert(eventSubmission).values({ id, userId, status: "pending", lastDay: sent.details.lastDay, ...sent });
+    await this.db.insert(eventSubmission).values({ id, userId, status: "pending", lastDay: sent.details.lastDay, createdAt: sent.submittedAt, ...sent });
   }
 
   /** A new version of the author's own submission, back to the reviewer. */
@@ -54,6 +54,15 @@ export class SubmissionRepository {
   /** How many of someone's events wait for the reviewer. */
   waitingOf(userId: string): Promise<number> {
     return this.countWaiting(eq(eventSubmission.userId, userId));
+  }
+
+  /** How many events someone sent for the first time from the moment on. */
+  async sentSince(userId: string, moment: Date): Promise<number> {
+    const [{ sent }] = await this.db
+      .select({ sent: count() })
+      .from(eventSubmission)
+      .where(and(eq(eventSubmission.userId, userId), gte(eventSubmission.createdAt, moment)));
+    return sent;
   }
 
   /** How many events were sent after the moment and still wait. */

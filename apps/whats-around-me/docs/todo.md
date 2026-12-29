@@ -5,11 +5,10 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Prossima sessione
 
-- **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google (con la grafica dell'app), 3 più fonti svizzere. Prezzi in pausa, da ripensare.
-- [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Mancano: il sì di Leo a pubblicare le foto di
-  Eventfrog; le 300 immagini di carta (le genera Leo); dopo la pubblicazione, togliere le scene realistiche da `event-images/`;
-  foto dei Comuni OpenCity con licenza aperta; più foto per evento.
-- [ ] **Monetizzazione** (Leo, 2026-12-23): solo studio, niente codice. Si parte dall'evidenza (deciso il 2026-12-27); strategia completa in attesa delle decisioni di Leo, elencate in fondo al documento. Analisi su R2 (`strategy/monetisation/`,
+- **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google e piani (costruiti il 2026-12-29), 3 prove, 4 più fonti, tedesco e francese, 5 email alle fonti.
+- [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Mancano: le 300 immagini di carta (le genera Leo); foto dei Comuni OpenCity con licenza aperta; più foto per evento.
+- [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, senza pagamenti): disdetta, limiti del piano Free, pagine per Google, telefono.
+- [ ] **Pagamenti**: online sono spenti finché Stripe non è collegato (in prova: `pnpm stripe:setup --online`, solo con il sì di Leo); poi l'elenco "Prima dei soldi veri" di [payments.md](payments.md). Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).
 - [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`). Casella dell'app collegata; 6 bozze pronte in Gmail dal 2026-12-28, le rilegge e le invia Leo (Varese: modulo sul loro sito).
 - [ ] **Zone ancora vuote**: Milano città (il sito rifiuta i programmi), Svizzera francese; Piemonte e Liguria restano deboli
@@ -25,7 +24,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
 - [ ] **App sul telefono** (Leo, 2026-12-27; dopo la monetizzazione): analisi e passi nella fase 14 della [roadmap](roadmap.md).
 - [ ] **App a prova di bomba** (Leo, 2026-12-28): intestazioni di sicurezza, avviso se il sito è giù, prova di ripristino di D1, librerie segnalate da `pnpm audit`, prova di carico.
-- [ ] **Farsi trovare su Google e nelle AI, tedesco e francese** (Leo, 2026-12-28): piano su R2 `strategy/visibility/`, aspetta le decisioni di Leo (dominio, accordo con Eventfrog, ordine).
+- [ ] **Google**: dopo la pubblicazione, Leo registra il sito su Google Search Console e invia `sitemap.xml`. Poi tedesco e francese (piano su R2 `strategy/visibility/`).
 - [ ] **Volantini con QR code** (Leo, 2026-12-27; dopo l'app installabile): il QR apre il sito, non uno store.
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 - [ ] **Siti da contattare**: tabella D1 `source_contact` (`pnpm contacts`, [sources/README.md](sources/README.md#️-siti-da-contattare)).
@@ -58,7 +57,6 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   - una data di nascita sbagliata si corregge solo a mano, nella tabella `user`.
 - [ ] **Tabella `area_coverage`**: il suo grafico è stato tolto; decidere se smettere di salvarla (Leo).
 - [ ] **Pubblicare un evento, i passi dopo** (la pagina c'è, vedi [architecture.md](architecture.md#eventi-pubblicati-dalle-persone); decisioni di Leo, 2026-12-21):
-  - **pagamento** e dati di fatturazione;
   - **locandine in PDF** lette da un'AI (OCR) che compila da sola i campi del modulo: un extra, quando servirà;
   - tipo di evento **"Serata"**, da definire meglio: per ora vanno bene i tipi che ci sono;
   - **condizioni d'uso e informativa privacy** da far scrivere o controllare a un legale prima di monetizzare: la dichiarazione sui diritti nel modulo
@@ -85,7 +83,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 
 | Dove | Cosa | Valore / stato |
 |---|---|---|
-| GitHub | Repository | `MarzoliLeo/app-factory`, privato, accesso SSH |
+| GitHub | Repository | `MarzoliLeo/app-factory`, pubblico, accesso SSH |
 | GitHub | Branch | `main` = online, `dev` = lavoro |
 | GitHub | Actions | controlli su `dev` e `main` (`.github/workflows/whats-around-me.yml`), nessun segreto |
 | Cloudflare | Worker | `whats-around-me` (nome uguale a `name` in `wrangler.json`), su `https://whatsaroundme.app-factory.ch` (dominio personalizzato, `routes` in `wrangler.json`); il vecchio `https://whats-around-me.marzolileo.workers.dev` resta acceso e rimanda al nuovo (`server/canonical-address.ts`) |
@@ -115,4 +113,4 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | PC di sviluppo | Wrangler | login fatto con `pnpm exec wrangler login` |
 | Eventfrog | Chiave API | account di Leo, creata il 2026-12-21: tipo "API pubblica: Leggi", nome "whatsaroundme.app", tutti gli indirizzi IP, **scade il 31/12/2031** (rinnovo nella tabella `manual_task`, `eventfrog-api-key`). Nel `.dev.vars` del repository dati e nel segreto `EVENTFROG_API_KEY` del Worker `whats-around-me-importers`. Limiti: 30 richieste al minuto, 2000 al giorno |
 | MySwitzerland | Chiave API | creata da Leo il 2026-12-21, solo nel `.dev.vars` del repository dati (`MYSWITZERLAND_API_KEY`): non usata, l'API non ha eventi |
-| PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `REVIEWER_EMAILS` |
+| PC di sviluppo | `.dev.vars` | `BETTER_AUTH_SECRET` locale (diverso da quello online), `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `REVIEWER_EMAILS`; `STRIPE_SECRET_KEY` da aggiungere ([payments.md](payments.md)) |

@@ -1,9 +1,9 @@
 import { useDeferredValue, useState } from "react";
-import { Card } from "@heroui/react";
 import { useNavigationType } from "react-router";
 
 import { daysOf, type DayRange } from "../../models/day-range";
 import type { EventOutline } from "../../models/event-listing";
+import type { Plan } from "../../models/plan";
 import { isOnDay } from "../../models/event-schedule";
 import { useGrowingList } from "../../hooks/use-event-contents";
 import { useLocale, useMessages } from "../../hooks/use-messages";
@@ -12,6 +12,7 @@ import { dayParts, formatDayRange } from "../../i18n/format";
 import type { Locale } from "../../i18n/messages";
 import { ChevronDownIcon } from "../icons";
 import { InfoTip } from "../info-tip";
+import { GoldLink } from "../plans/gold-link";
 import { ButtonLink } from "../ui/button-link";
 import { cardGrid } from "../ui/card-grid";
 import { BackToTop } from "./back-to-top";
@@ -33,6 +34,8 @@ type Props = {
   /** Ids of the events the signed-in user saved. */
   savedIds: string[];
   hiddenCount: number;
+  /** The visitor's plan: how to see the hidden ones. */
+  plan: Plan;
   incomplete: boolean;
   /** Without the cards rising one after the other: for a list seen a moment ago. */
   atOnce: boolean;
@@ -40,8 +43,8 @@ type Props = {
 
 /** The cards drawn first when the page opens from a tab: about three screens of a phone. The others follow at once. */
 const FIRST_CARDS = 12;
-/** The results under the search bar: heading, cards, and the sign-up teaser when there are more. */
-export function EventList({ placeName, datesLabel, chosenRange, filtered, events, savedIds, hiddenCount, incomplete, atOnce }: Props) {
+/** The results under the search bar: heading, cards, and how to see the others when the plan hides some. */
+export function EventList({ placeName, datesLabel, chosenRange, filtered, events, savedIds, hiddenCount, plan, incomplete, atOnce }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const days = chosenRange ? daysOf(chosenRange) : [];
@@ -49,16 +52,16 @@ export function EventList({ placeName, datesLabel, chosenRange, filtered, events
   const [day, setDay] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   // A picked day: everything on that day, nearest first. Otherwise the events with a date, then those already running.
-  const all = day ? events.filter((event) => isOnDay(event, day)).sort(byDistance) : events;
+  const all = day ? events.filter((event) => isOnDay(event, day)).sort(featuredThenNearest) : events;
   const { ready, more, end } = useGrowingList(all);
-  const shown = day ? ready : ready.filter((event) => !event.ongoing);
-  const ongoing = day ? [] : ready.filter((event) => event.ongoing);
+  const shown = day ? ready : ready.filter((event) => event.featured || !event.ongoing);
+  const ongoing = day ? [] : ready.filter((event) => event.ongoing && !event.featured);
   const { openEvent, closeEvent } = useOpenEvent(events);
   // Hundreds of cards take a phone up to a second: the first ones appear, the rest is drawn right after. Not when going
   // back, where the browser needs the whole list to return to the same point.
   const whole = useDeferredValue(true, useNavigationType() === "POP");
   const now = <T,>(list: T[], before: number) => (whole ? list : list.slice(0, Math.max(0, FIRST_CARDS - before)));
-  // Anonymous visitors see only the first events: the heading counts them all.
+  // A plan may show only the first events: the heading counts them all.
   const total = day ? all.length : events.length + hiddenCount;
 
   function selectDay(next: string | null) {
@@ -106,6 +109,7 @@ export function EventList({ placeName, datesLabel, chosenRange, filtered, events
               day={day ?? event.nextDay}
               index={Math.min(index, FIRST_CARDS)}
               saved={savedIds.includes(event.id)}
+              showEnd={!day && event.ongoing}
             />
           ))}
         </div>
@@ -135,7 +139,7 @@ export function EventList({ placeName, datesLabel, chosenRange, filtered, events
           <PlaceholderCards />
         </div>
       )}
-      {hiddenCount > 0 && <SignUpTeaser hiddenCount={hiddenCount} index={events.length} />}
+      {hiddenCount > 0 && <MoreEvents hiddenCount={hiddenCount} plan={plan} index={events.length} />}
       <BackToTop />
       <EventDetails event={openEvent} saved={openEvent !== null && savedIds.includes(openEvent.id)} onClose={closeEvent} />
     </section>
@@ -147,21 +151,32 @@ function dayLabel(day: string, locale: Locale): string {
   return `${dayParts(day, locale).weekdayShort} ${formatDayRange(day, day, locale)}`;
 }
 
-function byDistance(a: EventOutline, b: EventOutline): number {
-  return a.distanceKm - b.distanceKm;
+function featuredThenNearest(a: EventOutline, b: EventOutline): number {
+  return Number(b.featured ?? false) - Number(a.featured ?? false) || a.distanceKm - b.distanceKm;
 }
 
-function SignUpTeaser({ hiddenCount, index }: { hiddenCount: number; index: number }) {
+/** What the visitor's plan hides, and the next step to see it: an account, or Pro. */
+function MoreEvents({ hiddenCount, plan, index }: { hiddenCount: number; plan: Plan; index: number }) {
   const t = useMessages();
+  const anonymous = plan === "anonymous";
   return (
-    <Card variant="secondary" className="event-card gap-3 p-5 md:max-w-xl" style={{ "--index": index } as React.CSSProperties}>
-      <Card.Header className="gap-1">
-        <Card.Title className="font-bold tracking-tight">{t.showMoreTitle(hiddenCount)}</Card.Title>
-        <Card.Description>{t.showMoreBody}</Card.Description>
-      </Card.Header>
-      <ButtonLink to="/sign-up" className="justify-self-start">
-        {t.showMoreCta}
-      </ButtonLink>
-    </Card>
+    <aside
+      className="event-card gold-frame gold-tint mt-4 grid gap-5 rounded-card p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10 md:px-8 md:py-7"
+      style={{ "--index": index } as React.CSSProperties}
+    >
+      <div className="grid gap-1.5">
+        <h3 className="text-[1.375rem] leading-tight font-extrabold tracking-tight text-balance md:text-2xl">{t.plans.moreTitle(hiddenCount)}</h3>
+        <p className="max-w-prose text-pretty text-muted">{anonymous ? t.plans.signUpBody : t.plans.moreBody}</p>
+      </div>
+      {anonymous ? (
+        <ButtonLink to="/sign-up" size="lg" className="w-full md:w-auto">
+          {t.showMoreCta}
+        </ButtonLink>
+      ) : (
+        <GoldLink to="/plans" className="md:w-auto">
+          {t.plans.moreCta}
+        </GoldLink>
+      )}
+    </aside>
   );
 }

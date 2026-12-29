@@ -4,18 +4,23 @@ import type { Route } from "./+types/account";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInSettings, type TwoFactorStep } from "../components/auth/sign-in-settings";
 import { LogOutIcon } from "../components/icons";
+import { PlanSettings } from "../components/plans/plan-settings";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { callAuthEndpoint, cookieHeaders } from "../services/auth/auth-endpoint";
 import { requireUser } from "../services/auth/current-user";
 import { parseAppCode, twoFactorError, type TwoFactorError } from "../services/auth/two-factor";
-import { createAccountSecurity, createAuthService } from "../services/container";
+import { createAccountSecurity, createAuthService, createSubscriptionRepository } from "../services/container";
+import { planStatusOf } from "../services/billing/plan-status";
+import { visitorTimeZone } from "../services/visitor-time-zone";
 
 /** Only for signed-in people: anonymous visitors are sent to sign in first. */
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext);
+  const cloudflare = context.get(cloudflareContext);
+  const { env } = cloudflare;
   const user = await requireUser(createAuthService(env, request), request);
-  return { email: user.email, security: await createAccountSecurity(env).status(user.id) };
+  const [security, subscription] = await Promise.all([createAccountSecurity(env).status(user.id), createSubscriptionRepository(env).of(user.id)]);
+  return { email: user.email, security, plan: planStatusOf(subscription, visitorTimeZone(cloudflare, request)) };
 }
 
 export type AccountActionResult = { step: TwoFactorStep; error?: TwoFactorError } | { error: TwoFactorError; step?: undefined };
@@ -65,6 +70,12 @@ export default function AccountPage({ loaderData, actionData }: Route.ComponentP
     <section className="animate-fade-in mx-auto grid w-full max-w-md gap-6">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
       {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
+      {searchParams.has("started") && (
+        <Notice role="status" tone="gold" title={t.plans.account.started}>
+          {t.plans.account.startedBody}
+        </Notice>
+      )}
+      <PlanSettings status={loaderData.plan} />
       <SignInSettings email={loaderData.email} security={loaderData.security} result={actionData} />
       <Form method="post" className="overflow-hidden rounded-card border border-border">
         <input type="hidden" name="intent" value="sign-out" />

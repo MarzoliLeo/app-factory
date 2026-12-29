@@ -14,15 +14,15 @@ import { getCurrentUser } from "./services/auth/current-user";
 import { createAuthService, createReviewers } from "./services/container";
 import { visitorTimeZone } from "./services/visitor-time-zone";
 import { BROWSER_BAR_COLORS, themeFromCookies } from "./models/theme";
+import { readTownPath } from "./models/town-page";
 import { dayIn, TIME_ZONE_UNKNOWN } from "./models/time-zone";
 import { listenForBrowserErrors, reportBrowserError } from "./services/logging/browser-error-reporter";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/messages";
+import overpass from "@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-  { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" },
+  { rel: "preload", href: overpass, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
 /** For every page: the browser's tab always has the app's name. */
@@ -47,6 +47,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
  * page wait. After a form (sign in, language…) and with a new search it is read again.
  */
 export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
+  // The town pages have their own language: entering, leaving or changing one can change it.
+  if (readTownPath(args.currentUrl.pathname)?.locale !== readTownPath(args.nextUrl.pathname)?.locale) return true;
   const changesPage = !args.formMethod && args.currentUrl.pathname !== args.nextUrl.pathname;
   return changesPage || onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
 }

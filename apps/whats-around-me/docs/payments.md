@@ -1,0 +1,65 @@
+# Piani e pagamenti
+
+Che cosa offre ogni piano: `app/models/plan.ts` (gli unici numeri da cambiare; testi in `app/i18n/plan-messages.ts`).
+I pagamenti li gestisce **Stripe**: la carta si scrive solo sulla sua pagina, l'app non la vede mai.
+
+## Chi vende: Stripe per conto nostro
+
+Leo ha scelto "Lascia fare a noi" (**Managed Payments**, 2026-12-29): per il cliente chi vende è Link, una società di Stripe.
+Costa il 3,5% in più delle normali commissioni. [Paesi e prodotti ammessi](https://docs.stripe.com/payments/managed-payments/eligibility).
+
+- **Fa Stripe**: IVA calcolata, dichiarata e versata in oltre 80 paesi (Svizzera e UE comprese), fatture, frodi, contestazioni, assistenza sui pagamenti.
+- **Resta a Leo**: imposte sul guadagno, assistenza sull'app, risposte a Stripe entro 48 ore, altrimenti può rimborsare da sola.
+- **Rimborsi**: Stripe può concederli entro 60 giorni; approvazione automatica in Dashboard → Settings → Managed Payments.
+- **Valuta**: dall'estero il cliente può vedere il prezzo nella sua.
+- **Tornare indietro**: vale per ogni nuovo abbonamento. In `StripeGateway.checkout` si toglie `managed_payments` e si rimettono
+  `automatic_tax` e i dati di fatturazione; da lì IVA e registrazioni nei vari paesi tornano a carico nostro. Un abbonamento
+  già venduto in proprio non può passare a Managed Payments; il passaggio inverso va chiesto a Stripe.
+
+## Preparare Stripe in prova (una volta sola, Leo)
+
+La **Sandbox** è una copia di Stripe con soldi finti.
+
+1. Su https://dashboard.stripe.com apri la tua Sandbox (nome dell'account in alto → Sandboxes) → Developers → **API keys** e
+   copia la "Secret key" (inizia con `sk_test_`). Non va mandata in chat né messa nel codice.
+2. Nella Sandbox attiva **Managed Payments**: https://dashboard.stripe.com/settings/managed-payments
+3. Dalla cartella `apps/whats-around-me` lancia `pnpm try-out` e incollala quando la chiede: finisce in `.dev.vars`, solo se Stripe la accetta.
+
+Il resto lo fa `scripts/stripe-setup.mjs`, che si può rilanciare senza creare doppioni (`pnpm stripe:setup`): prodotto, prezzo,
+pagina di gestione, e controlla che Managed Payments sia attivo. Carta di prova: `4242 4242 4242 4242`, scadenza futura, codice qualsiasi.
+
+Quando va bene in locale, `pnpm stripe:setup --online` collega anche il sito pubblicato: crea in Stripe l'indirizzo dei
+messaggi (`/stripe/webhook`) e carica nel Worker i segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`. Lo script rifiuta
+le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non sono ancora attivi, e il resto funziona.
+
+## Casi previsti
+
+| Caso | Che cosa succede |
+|---|---|
+| Prova di 7 giorni | una volta per persona; la carta si dà subito, il primo addebito è alla fine |
+| 3 giorni prima della fine | email con data e prezzo, se non ha già disdetto (`TrialNoticeSender`) |
+| Disdetta | da Account → Gestisci l'abbonamento; Pro resta fino alla fine del periodo pagato |
+| Pagamento rifiutato | Pro resta mentre Stripe riprova; Account chiede di aggiornare la carta |
+| Pagamento mai riuscito, o abbonamento in pausa | torna Free; "Abbonati" apre la pagina di Stripe per mettersi in regola, senza un secondo abbonamento |
+| Chi si riabbona | paga subito: la prova è già usata |
+| IVA | inclusa nei 20 CHF: Stripe trattiene quella del paese del cliente (Svizzera 8,1%, Italia 22%), quindi a noi resta meno dove è più alta |
+| Fatture, carta, indirizzo | sulla pagina di gestione di Stripe |
+| Messaggio di Stripe perso | si ricontrolla al ritorno dal pagamento, e ogni ora per i periodi finiti da più di 6 ore |
+
+## Come funziona
+
+`Billing` (`app/services/billing/`) non si fida del contenuto dei messaggi: a ogni messaggio firmato, e al ritorno dal
+pagamento, **rilegge l'abbonamento da Stripe** e copia lo stato nella tabella `subscription`. Così l'ordine dei messaggi non
+conta. Il resto dell'app chiede solo il piano della persona, senza contattare Stripe. `StripeGateway` è l'unica classe che
+conosce Stripe; i test nel browser usano `SimulatedGateway`, che non spende e non contatta nessuno.
+
+## Prima dei soldi veri
+
+- [ ] dati dell'attività di Leo in Stripe (nome, indirizzo, IBAN) e imposte sul guadagno: da chiarire con un fiduciario;
+- [ ] condizioni di vendita, privacy, diritto di recesso e chi vende, scritti in pagina: da un legale;
+- [ ] Managed Payments attivo e accettato da Stripe anche sull'account vero;
+- [ ] Stripe → Impostazioni → Checkout: un solo abbonamento per cliente;
+- [ ] email di Stripe attive: ricevute, pagamento non riuscito, carta in scadenza;
+- [ ] stessa persona con più account per rifare la prova: decidere se controllare la carta;
+- [ ] conferma scritta di Eventfrog per i loro eventi in un'app a pagamento;
+- [ ] lo script per la chiave vera, con prezzo e indirizzo dei messaggi nuovi.

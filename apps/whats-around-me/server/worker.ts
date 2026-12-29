@@ -8,12 +8,14 @@ import * as serverBuild from "virtual:react-router/server-build";
 
 import { dayIn } from "../app/models/time-zone";
 import {
+  createBilling,
   createCoverageRecorder,
   createEventSubmissions,
   createReminderSender,
   createReviewers,
   createSubmissionNotifier,
   createSubmissionRepository,
+  createTrialNoticeSender,
 } from "../app/services/container";
 import { createDatabase } from "../app/services/database/database";
 import { DatabaseCleanup } from "../app/services/database/database-cleanup";
@@ -44,7 +46,8 @@ export default {
 
   /**
    * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
-   * has come (the hour each person chose, in their own time zone) and tells the reviewers about the events that arrived; the run at
+   * has come (the hour each person chose, in their own time zone) tells the reviewers about the events that arrived and
+   * keeps the subscriptions in step with Stripe (an email before a trial ends, a check on the periods that ended); the run at
    * DAILY_HOUR_UTC also saves how much of each area is covered and cleans the database.
    */
   scheduled(controller, env, ctx) {
@@ -55,6 +58,8 @@ export default {
       ctx.waitUntil(createEventSubmissions(env).removeOld(dayIn(now, "UTC")));
     }
     ctx.waitUntil(createReminderSender(env).run(now));
+    ctx.waitUntil(createTrialNoticeSender(env).run(now));
+    ctx.waitUntil(createBilling(env).then((billing) => billing?.refreshOverdue(now)));
     ctx.waitUntil(createSubmissionNotifier(env, ctx).tellReviewers(createReviewers(env).emails, createSubmissionRepository(env), now));
   },
 } satisfies ExportedHandler<Env>;

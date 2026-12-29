@@ -15,8 +15,8 @@ import { zoneBounds, zoneCircle, type MapDistance } from "./map-distance";
 
 /** The search bar and the distances lie over the top of the map: the views below stay clear of them, in pixels. */
 const CONTROLS_HEIGHT = 150;
-/** A pin stands above its spot (picture, point and number: ~60 px): the northernmost one needs that much more room. */
-const PINS_PADDING = { top: CONTROLS_HEIGHT + 60, bottom: 40, left: 40, right: 40 };
+/** A pin stands above its spot (picture, point and star: ~75 px): the northernmost one needs that much more room. */
+const PINS_PADDING = { top: CONTROLS_HEIGHT + 75, bottom: 40, left: 40, right: 40 };
 /** The zone's circle can go closer to the edges: it is a line, not a pin. */
 const ZONE_PADDING = { top: CONTROLS_HEIGHT, bottom: 28, left: 20, right: 20 };
 
@@ -180,10 +180,10 @@ export function EventMap({ center, events, distance, selectedId, onSelect, onOpe
     live.view = view;
   }, [ready, center.latitude, center.longitude, distance, distance ? "" : eventIds]);
 
-  // The chosen event's pin (or the group it is in) comes in front, and the map glides to put the event in the
+  // The chosen event's pin (or the group it is in) comes in front, over the featured ones, which stand over the others, and the map glides to put the event in the
   // part the panel leaves free. It runs when the choice changes, not on every zoom.
   useEffect(() => {
-    for (const pin of pins) pin.element.style.zIndex = holds(pin.mark, selectedId) ? "1" : "";
+    for (const pin of pins) pin.element.style.zIndex = holds(pin.mark, selectedId) ? "2" : isFeatured(pin.mark) ? "1" : "";
   }, [pins, selectedId]);
   useEffect(() => {
     const chosen = events.find((event) => event.id === selectedId);
@@ -233,6 +233,11 @@ function widened([west, south, east, north]: MapBox): MapBox {
 
 function contains(outer: MapBox, inner: MapBox): boolean {
   return outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3];
+}
+
+/** The first of a group is the featured one, if there is any. */
+function isFeatured(mark: MapMark): boolean {
+  return Boolean((mark.kind === "event" ? mark.event : mark.events[0]).featured);
 }
 
 /** Whether this pin shows the chosen event, on its own or inside a group. */

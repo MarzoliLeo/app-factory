@@ -54,7 +54,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
 - [x] **6. Eventi salvati**: "Salva" su una card, pagina Salvati con ricerca e filtri, "Ricordamelo"
   (iPhone, Outlook, promemoria email). Salvati e Mappa riservati a chi ha un account. Il profilo resta per dopo.
 - [x] **8. Immagini degli eventi**: immagine animata su card, mappa e Salvati; senza immagine un'icona segnaposto.
-- [ ] **8b. Immagini fedeli** ([event-images.md](event-images.md)): foto vere delle fonti (Eventfrog pronta, da pubblicare), poi immagini
+- [ ] **8b. Immagini fedeli** ([event-images.md](event-images.md)): foto vere delle fonti (Eventfrog online dal 2026-12-28), poi immagini
   astratte di carta al posto delle scene realistiche; la scelta dell'immagine da parte dell'organizzatore è nella fase 15.
 - [ ] **9. Emilia-Romagna coperta bene**:
   - ricerca di **tutte** le fonti utili (comuni, Pro Loco, teatri, biglietterie, siti di sagre…), ognuna con rate limit e termini d'uso;
@@ -83,7 +83,7 @@ Ogni fase si prova in locale su `dev` e si pubblica da `main`.
     Expo e [SwiftCrossUI](https://swiftcrossui.dev/) farebbero riscrivere tutte le schermate. SwiftCrossUI inoltre si definisce
     ancora giovane, non ha una versione web, non cita mappe né notifiche e per iPhone richiede un Mac.
 - [ ] **15. Pagina organizzatori**: ✅ chi organizza inserisce il proprio evento, con la locandina o da zero, e un
-  revisore lo approva; da fare: pagamento, scelta di un'immagine illustrativa per chi non ha foto.
+  revisore lo approva; in evidenza e statistiche con il piano Pro ([payments.md](payments.md)); da fare: scelta di un'immagine illustrativa per chi non ha foto.
 - [ ] **16. Programma della giornata** (più avanti, dentro Salvati): gli eventi salvati messi su una timeline, ognuno
   con il suo orario e il suo promemoria. Dettagli nelle idee di [todo.md](todo.md).
 

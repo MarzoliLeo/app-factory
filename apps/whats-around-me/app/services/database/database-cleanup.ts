@@ -2,7 +2,7 @@ import { and, eq, lt } from "drizzle-orm";
 
 import type { Database } from "./database";
 import { dayIn } from "../../models/time-zone";
-import { event, importRun, rateLimit, session, sourceEngagement, user, verification } from "./schema";
+import { event, featuredEvent, importRun, rateLimit, searchedPlace, session, sourceEngagement, user, verification } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Time given to confirm the email before an unconfirmed sign-up is removed. */
@@ -40,6 +40,9 @@ export class DatabaseCleanup {
       // Usually the importer has already removed them (sources stop publishing past events): this is the safety net
       // for a source that keeps them, or an importer that stopped. Saved events are copies and are not touched.
       this.db.delete(event).where(lt(event.lastDay, dayIn(oneDayAgo, "UTC"))),
+      // Places searched too long ago to count, and events no longer on top.
+      this.db.delete(searchedPlace).where(lt(searchedPlace.searchedAt, oneDayAgo)),
+      this.db.delete(featuredEvent).where(lt(featuredEvent.until, oneDayAgo)),
       this.db.delete(importRun).where(lt(importRun.startedAt, importLogLimit)),
       this.db.delete(sourceEngagement).where(lt(sourceEngagement.day, dayIn(new Date(now.getTime() - ENGAGEMENT_DAYS * DAY_MS), "UTC"))),
     ]);

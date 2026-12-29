@@ -8,12 +8,17 @@ import tsconfigPaths from "vite-tsconfig-paths";
  *  E2E_STATE_DIR picks another folder: the tests can then run while `pnpm dev --mode e2e` is open. */
 export const E2E_STATE_DIR = process.env.E2E_STATE_DIR ?? ".wrangler/e2e";
 
+/** The data of `pnpm try-out`, which chooses the folder. */
+const TRY_OUT_STATE_DIR = process.env.TRY_OUT_STATE_DIR ?? ".wrangler/try-out-simulated";
+
+const SEPARATE_STATE: Readonly<Record<string, string>> = { e2e: E2E_STATE_DIR, "try-out": TRY_OUT_STATE_DIR };
+
 export default defineConfig(({ command, mode }) => ({
   plugins: [
     cloudflare({
       viteEnvironment: { name: "ssr" },
-      // `pnpm dev --mode e2e` (used only by the tests) gets an empty, separate local database.
-      persistState: mode === "e2e" ? { path: E2E_STATE_DIR } : true,
+      // The tests and `pnpm try-out` have a local database of their own.
+      persistState: SEPARATE_STATE[mode] ? { path: SEPARATE_STATE[mode] } : true,
     }),
     tailwindcss(),
     reactRouter(),

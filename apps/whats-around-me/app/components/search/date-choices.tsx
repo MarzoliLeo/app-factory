@@ -2,7 +2,7 @@ import { useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
 import type { DayRange } from "../../models/day-range";
 import { ChoiceChip } from "../ui/choice-chip";
-import { presetRange, type DatePreset } from "./date-presets";
+import { presetRange, type DatePreset } from "../../models/date-presets";
 import { DateRangePopover } from "./date-range-popover";
 
 type Props = {

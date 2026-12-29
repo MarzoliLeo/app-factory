@@ -5,6 +5,7 @@ import { dayIn } from "../../app/models/time-zone";
 import { user } from "../../app/services/database/schema";
 import { IllustrationAssigner } from "../../app/services/illustrations/illustration-assigner";
 import { DuplicateHider } from "../../app/services/import/duplicate-hider";
+import { FeaturedEvents } from "../../app/services/featured/featured-events";
 import { ImportRunRepository } from "../../app/services/import/import-run-repository";
 import { StoredEventRepository } from "../../app/services/import/stored-event-repository";
 import type { Email } from "../../app/services/mail/mailer";
@@ -63,23 +64,24 @@ async function setUp() {
   const runs = new ImportRunRepository(db);
   const publisher = new SubmissionPublisher(events, new DuplicateHider(events), new IllustrationAssigner(events), runs, "https://app.example", () => {}, now);
   const background: Promise<void>[] = [];
+  const featured = new FeaturedEvents(db, now);
   const notifier = new SubmissionNotifier({ send: async (email) => void emails.push(email) }, "https://app.example", (work) => void background.push(work));
   const settled = () => Promise.all(background);
-  const review = new SubmissionReview(repository, pictures, publisher, notifier, now);
+  const review = new SubmissionReview(repository, pictures, publisher, notifier, featured, now);
   const submissions = new EventSubmissions(repository, pictures, publisher, now);
   const online = () => events.inBox({ south: 44, north: 45, west: 11, east: 12 }, "2026-12-21", "2027-02-21");
   const approveFirst = async () => {
     const [first] = await repository.waiting();
     return review.approve(first.id, first.submittedAt, first.details.adultsOnly ?? false);
   };
-  return { submissions, review, repository, notifier, events, runs, files, emails, online, approveFirst, settled };
+  return { submissions, review, featured, repository, notifier, events, runs, files, emails, online, approveFirst, settled };
 }
 
 let app: Awaited<ReturnType<typeof setUp>>;
 beforeEach(async () => {
   app = await setUp();
 });
-const send = (details: Partial<SubmissionDetails> = {}, userId = "anna") => app.submissions.send(userId, { details: { ...party, ...details }, picture: jpeg(), locale: "it" });
+const send = (details: Partial<SubmissionDetails> = {}, userId = "anna") => app.submissions.send(userId, { details: { ...party, ...details }, picture: jpeg(), locale: "it" }, 30);
 
 describe("publishing an event", () => {
   it("is invisible until approved, then in the search with its organiser, poster and hours", async () => {
@@ -125,6 +127,26 @@ describe("publishing an event", () => {
     expect((await app.submissions.find("bruno", second.id))?.details.adultsOnly).toBe(true);
   });
 
+  it("goes on top once approved, if its author asked for it before, and not when it is for adults", async () => {
+    const ask = async (title: string) => {
+      const id = crypto.randomUUID();
+      await app.submissions.send("anna", { details: { ...party, title }, picture: null, locale: "it" }, 30, id);
+      expect(await app.featured.feature("anna", "pro", id, "2026-12-21", app.submissions)).toBe("waiting");
+      return id;
+    };
+    const party1 = await ask("Festa in piazza");
+    const party2 = await ask("Festa per adulti");
+    expect(await app.featured.left("anna", "pro")).toBe(18);
+
+    await app.approveFirst();
+    const [second] = await app.repository.waiting();
+    await app.review.approve(second.id, second.submittedAt, true);
+    expect(await app.featured.ofUser("anna")).toEqual([party1]);
+    expect(await app.submissions.find("anna", party2)).toMatchObject({ status: "approved" });
+    // The one that never was on top does not count.
+    expect(await app.featured.left("anna", "pro")).toBe(19);
+  });
+
   it("drops a waiting picture as soon as it is replaced", async () => {
     await send();
     const [{ id }] = await app.submissions.list("anna");
@@ -152,13 +174,13 @@ describe("publishing an event", () => {
 
   it("reads an upright picture as a poster and a wide one as a photo", async () => {
     await send();
-    await app.submissions.send("bruno", { details: party, picture: jpeg(false), locale: "it" });
+    await app.submissions.send("bruno", { details: party, picture: jpeg(false), locale: "it" }, 30);
     const posters = [...(await app.submissions.list("anna")), ...(await app.submissions.list("bruno"))].map((mine) => mine.details.poster);
     expect(posters).toEqual([true, false]);
   });
 
   it("goes online without a picture too, and one already sent can be taken away", async () => {
-    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" })).toBe("sent");
+    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" }, 30)).toBe("sent");
     expect((await app.submissions.list("anna"))[0]).toMatchObject({ picture: null, details: { poster: false } });
     await send({}, "bruno");
     const [{ id }] = await app.submissions.list("bruno");

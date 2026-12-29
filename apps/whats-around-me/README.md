@@ -10,6 +10,7 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 |---|---|
 | [docs/todo.md](docs/todo.md) | **da dove ripartire**: cose da fare e tutte le configurazioni fatte sulle piattaforme |
 | [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, cartelle, classi, percorso di una ricerca, limiti della piattaforma, sicurezza |
+| [docs/payments.md](docs/payments.md) | piani, abbonamento con Stripe: come prepararlo, casi previsti, cosa manca prima dei soldi veri |
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
 | [docs/changelog.md](docs/changelog.md) | cosa è cambiato, una riga per cambiamento |
 | [docs/sources/README.md](docs/sources/README.md) | le sorgenti: lista dei siti di eventi, con permessi e stato |
@@ -76,6 +77,20 @@ La posizione del telefono lì non funziona (serve HTTPS): usa la ricerca per nom
 | `pnpm test:e2e` | l'app in un browser vero, a misura di telefono: account, ricerca con date, foto, evento aperto, salvati e "Remind me", ricerca tenuta cambiando scheda | Playwright, `tests/e2e/`; server sulla porta 5175 con **un database tutto suo** ricreato a ogni volta; le email vanno nella casella di prova, mai a indirizzi veri; il database parte con eventi di prova intorno a Cesena (`tests/e2e/seed-events.mjs`); serve internet solo per il geocoder. La prima volta: `pnpm exec playwright install chromium` |
 | `pnpm test` | entrambi | |
 | `pnpm typecheck` | che tutto il TypeScript sia corretto | lo fa anche GitHub a ogni push |
+
+### A mano, con tutto già pronto
+
+`pnpm try-out` avvia l'app su http://localhost:5173 con gli eventi veri copiati dal sito online (solo letti), 150 foto intorno a
+Lugano e un account per ogni piano (`scripts/try-out/accounts.mjs`). Le email restano in `/dev/mailbox`; i pagamenti vanno
+nella Sandbox di Stripe, o sono simulati se manca la chiave ([docs/payments.md](docs/payments.md)). Ha un database suo.
+
+| Comando | Cosa fa |
+|---|---|
+| `pnpm try-out` | riprende da dove eri rimasto |
+| `pnpm try-out --fresh` | ricomincia con dati nuovi |
+| `pnpm try-out --prepare` | prepara solo i dati |
+
+Quello che online parte ogni ora (promemoria, avviso di fine prova) qui si fa partire aprendo http://localhost:5173/cdn-cgi/handler/scheduled.
 
 ### A mano, in locale
 
@@ -168,6 +183,8 @@ restare vuote, indici). Togliere o rinominare richiede due rilasci:
 | `pnpm typecheck` | rigenera i tipi e controlla tutto il TypeScript |
 | `pnpm typegen` | rigenera solo i tipi (`worker-configuration.d.ts`, `.react-router/types`); parte da solo dopo `pnpm install` |
 | `pnpm test`, `pnpm test:unit`, `pnpm test:e2e` | test (vedi sopra) |
+| `pnpm try-out` | l'app pronta da provare a mano (vedi sopra) |
+| `pnpm stripe:setup` | prepara Stripe in prova: prodotto, prezzo, pagina di gestione ([docs/payments.md](docs/payments.md)) |
 | `pnpm db:generate` | dopo una modifica a `app/services/database/schema.ts`: crea la migrazione SQL in `migrations/` |
 | `pnpm db:migrate:local` | applica le migrazioni al database locale |
 | `pnpm db:migrate:remote` | applica le migrazioni al database **online** (solo dopo averle provate in locale) |

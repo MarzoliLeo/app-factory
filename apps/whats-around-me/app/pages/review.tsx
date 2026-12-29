@@ -42,7 +42,7 @@ export default function ReviewPage({ loaderData: { waiting, online }, actionData
     <section className="animate-fade-in mx-auto grid w-full max-w-3xl gap-4">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.title}</h1>
       {actionData && actionData.outcome !== "reasonMissing" && (
-        <Notice role="status" tone={actionData.outcome === "changed" ? "warning" : "info"}>
+        <Notice role="status" tone={actionData.outcome === "changed" ? "warning" : "done"}>
           {t[actionData.outcome]}
         </Notice>
       )}

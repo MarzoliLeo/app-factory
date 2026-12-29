@@ -7,6 +7,7 @@ import { eventKind } from "../../../i18n/event-kind";
 import { useReportEngagement } from "../../../hooks/use-report-engagement";
 import { ArrowLeftIcon } from "../../icons";
 import { AgeGate } from "../age-gate/age-gate";
+import { FeaturedLabel } from "../../plans/featured-label";
 import { SaveButton } from "../../saved/save-button";
 import { DateSign } from "../event-card/date-sign";
 import { EventActions } from "../event-card/event-actions";
@@ -83,6 +84,11 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
               <Modal.Heading className="text-[1.4375rem] leading-tight font-extrabold tracking-tight text-balance">{event.title}</Modal.Heading>
             </div>
           </div>
+          {event.featured && (
+            <p className="flex">
+              <FeaturedLabel />
+            </p>
+          )}
           {event.description && <ExpandableText text={event.description} />}
           <EventFacts event={event} />
           {event.organiser?.poster && event.image && (

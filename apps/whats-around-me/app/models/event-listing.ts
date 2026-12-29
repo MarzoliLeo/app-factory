@@ -16,6 +16,8 @@ export interface EventListing extends Event {
   nextDay: string;
   /** Already running before the chosen days: listed after the events with a date, showing when it ends. */
   ongoing: boolean;
+  /** Put on top by its organiser: with the golden frame. */
+  featured?: true;
   /** Set when the event is for adults and this visitor may not see it: its details are missing (closedListing). */
   ageGate?: AgeGate;
 }
@@ -24,7 +26,7 @@ export interface EventListing extends Event {
 export const EVENTS_AT_A_TIME = 60;
 
 const OUTLINE_FIELDS = [
-  "id", "title", "category", "firstDay", "lastDay", "days", "latitude", "longitude", "image", "distanceKm", "travel", "nextDay", "ongoing", "ageGate",
+  "id", "title", "category", "firstDay", "lastDay", "days", "latitude", "longitude", "image", "distanceKm", "travel", "nextDay", "ongoing", "featured", "ageGate",
 ] as const satisfies readonly (keyof EventListing)[];
 
 /**

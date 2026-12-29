@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { presetRange } from "../../app/components/search/date-presets";
+import { presetRange } from "../../app/models/date-presets";
 import { addDays, defaultRange, isDay, normaliseRange } from "../../app/models/day-range";
 
 const TODAY = "2026-12-09"; // a Wednesday

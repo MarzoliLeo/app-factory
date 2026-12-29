@@ -1,10 +1,10 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 
 import type { EngagementAction } from "../../models/engagement";
 import type { Database } from "../database/database";
-import { event, sourceEngagement } from "../database/schema";
+import { event, eventSubmission, sourceEngagement } from "../database/schema";
 
-/** The daily totals of "source_engagement". */
+/** The daily totals of "source_engagement", and those of each event published by people, for its author. */
 export class EngagementRepository {
   constructor(private readonly db: Database) {}
 
@@ -20,5 +20,14 @@ export class EngagementRepository {
           .where(eq(event.id, eventId)),
       )
       .onConflictDoUpdate({ target: [sourceEngagement.source, sourceEngagement.day], set: { [action]: sql`${sourceEngagement[action]} + 1` } });
+  }
+
+  /** One more opening or saving of someone's own event. `visitorId`: the author's visits do not count. */
+  async countForAuthor(submissionId: string, action: "opened" | "saved", visitorId: string | null): Promise<void> {
+    const byOthers = visitorId ? ne(eventSubmission.userId, visitorId) : undefined;
+    await this.db
+      .update(eventSubmission)
+      .set({ [action]: sql`${eventSubmission[action]} + 1` })
+      .where(and(eq(eventSubmission.id, submissionId), byOthers));
   }
 }

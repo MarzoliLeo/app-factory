@@ -84,7 +84,7 @@ JavaScript e l'indirizzo si può condividere.
 | File | A cosa serve |
 |---|---|
 | `package.json` | dipendenze e comandi (`pnpm dev`, `pnpm test`…) |
-| `vite.config.ts` | Vite compila e serve il codice: plugin di Cloudflare, React Router e Tailwind; database separato per i test (`--mode e2e`; con la variabile `E2E_STATE_DIR` in un'altra cartella, per lanciare i test mentre quel server è aperto) |
+| `vite.config.ts` | Vite compila e serve il codice: plugin di Cloudflare, React Router e Tailwind; database separato per i test (`--mode e2e`; con la variabile `E2E_STATE_DIR` in un'altra cartella, per lanciare i test mentre quel server è aperto) e per le prove a mano (`--mode try-out`, `scripts/try-out/`); che cosa cambia in questi modi: `app/services/run-mode.ts` |
 | `react-router.config.ts` | opzioni di React Router: rendering sul server, comportamenti della prossima versione già attivi |
 | `wrangler.json` | configurazione per Cloudflare: nome, punto d'ingresso, database D1 `DB`, pulizia notturna (`triggers`) |
 | `drizzle.config.ts` | da dove Drizzle legge lo schema e dove scrive le migrazioni |
@@ -161,7 +161,7 @@ tests/                      TEST, separati dall'app
   `MemoryCachedJsonFetcher` e `CachedJsonFetcher` fanno lo stesso per le chiamate HTTP (geocoder).
 - **Chain of Responsibility**: `FallbackGeocoder` prova Nominatim, e se fallisce Photon.
 - **Circuit Breaker**: `CircuitBreakerGeocoder` mette in pausa per 5 minuti un servizio che ha appena fallito.
-- **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite di 10 eventi senza
+- **Use case**: `FindEventsUseCase` contiene la regola di business della home, compreso il limite del piano: luoghi ed eventi, anche senza
   account, applicato sul server così gli eventi nascosti non arrivano mai al browser. Con un account si vedono tutti.
 
 ### Il percorso di una ricerca
@@ -183,7 +183,7 @@ tests/                      TEST, separati dall'app
    aperti quasi tutti i giorni: mercatini, mostre), per distanza, sotto "Già in corso in questi giorni" e con la
    data di fine ("fino al 6 gen"). Senza questa regola le decine di eventi natalizi in corso riempivano la lista
    tutti con la data di oggi (`startedBefore` in `models/event-schedule.ts`).
-6. Il caso d'uso tiene i primi 10 (senza account) e conta gli altri.
+6. Il caso d'uso mette in cima gli eventi in evidenza, tiene quelli del piano (`models/plan.ts`) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con quanti eventi e dove (con più giorni scelti, le date accanto
    aprono gli eventi per giorno) e le card; le animazioni partono. Ogni card ha la foto della fonte (`EventPhoto`,
    con autore e licenza nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto sono copie nostre su R2 ([event-images.md](event-images.md)).
@@ -264,6 +264,8 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
   - La grafica di prima ("Segnaletica", senza HeroUI) è salvata nel tag git `whats-around-me/ui-segnaletica-v1`:
     `git checkout whats-around-me/ui-segnaletica-v1 -- apps/whats-around-me` la riporta identica.
 - [app/styles/tokens.css](../app/styles/tokens.css): **unico posto** con colori, font e raggi, per tema chiaro e scuro.
+- [app/styles/font.css](../app/styles/font.css): il carattere Overpass, servito dal nostro sito (niente richieste a Google), con le
+  misure corrette perché le scritte stiano a metà di pulsanti e icone. Nessun componente le sposta a mano.
   Direzione "Vetrina": pagina bianca, foto grandi, e il cartello marrone con la data come unico segno forte; il marrone
   resta per le azioni principali e la scheda attiva.
   Usa i nomi delle variabili di HeroUI (`--background`, `--surface`, `--accent`, `--muted`, `--border`…), così i
@@ -323,7 +325,7 @@ Decisione e alternative: [ADR 0007](../../../docs/adr/0007-accounts-d1-better-au
 1. `/sign-up`: email e password (minimo 10 caratteri). Il formato si controlla prima di toccare il database.
 2. Better Auth salva l'utente con `email_verified = false` e la password solo come hash (scrypt), poi manda l'email con il link.
 3. Il link (valido un'ora) conferma l'email e apre la sessione: cookie per un anno, rinnovato ogni giorno d'uso.
-4. Da lì l'utente vede tutti gli eventi e la pagina `/account`. "Sign out" cancella la sessione.
+4. Da lì l'utente ha i limiti del piano Free e la pagina `/account`. "Sign out" cancella la sessione.
 
 Con Google o Microsoft i passi 1-3 li fa il loro servizio: l'email arriva già confermata. Salviamo solo l'email.
 
@@ -481,6 +483,33 @@ Chi pubblica spunta "Solo per adulti (18+)"; l'ultima parola è del revisore, ch
   cambiarla permetterebbe di riprovare.
 - **La cache delle ricerche è uguale per tutti**: la chiusura si fa dopo, persona per persona (`search-answer.ts`).
 - L'età è quella dichiarata dalla persona, non verificata con un documento.
+
+## Piani, limiti ed eventi in evidenza
+
+Numeri dei piani: `models/plan.ts`. Abbonamento e pagamenti: [payments.md](payments.md). Il server applica i limiti, la pagina li spiega.
+
+- **Luoghi** (`services/search/allowance/`): contano solo i luoghi nuovi delle ultime 5 ore. Date, filtri, un luogo entro 5 km
+  da uno già aperto e un luogo senza eventi non costano nulla. Con un account sono in D1; senza, in un cookie firmato: chi
+  cancella i cookie ricomincia, ed è accettato perché l'alternativa sarebbe schedare gli indirizzi di rete.
+- **Finiti i luoghi** (`components/plans/no-places-left.tsx`): una finestra con il conto alla rovescia sopra l'ultima ricerca, che
+  resta sotto. Chiuderla riporta a quella ricerca; a zero la nuova ricerca parte da sola. Il server manda i secondi che
+  mancano, non l'ora: così un orologio sbagliato non cambia il conto.
+- **Evento condiviso** oltre il limite: si apre lo stesso, da solo.
+- **In evidenza** (`services/featured/`): solo eventi propri, non finiti e non per adulti. Si sceglie nel modulo di un evento
+  nuovo o da I miei eventi, anche mentre è in revisione: i 30 giorni al massimo partono quando va online. Se non ci va mai,
+  non conta tra quelli del mese. Il pannello "Fonti" dice che sono a pagamento. Al massimo due per ricerca, a rotazione, e solo se quella ricerca li avrebbe trovati.
+  Sulla mappa il segnaposto è più grande, con cornice d'oro e stella, anche quando rappresenta un gruppo.
+- **Statistiche** dell'organizzatore: solo totali, senza le visite dell'autore.
+
+## Pagine per Google
+
+`/it/lugano`, `/it/lugano/weekend`, `/en/lugano/music`: un solo modello (`pages/town.tsx`) per i paesi di `models/towns.ts`
+e gli argomenti di `models/town-page.ts`. Mostrano a tutti, Google compreso, i primi 10 eventi entro 10 km e non consumano ricerche.
+
+- La lingua è nell'indirizzo e vince sul cookie; ogni pagina dice a Google qual è la sua versione nell'altra lingua.
+- Con meno di 5 eventi (quelli di Eventfrog non contano: sono già sul loro sito) la pagina si apre ma chiede a Google di non mostrarla, e
+  resta fuori da `/sitemap.xml`, riscritta una volta al giorno.
+- `public/robots.txt` chiude ricerche, mappa e pagine personali.
 
 ## Mappa
 

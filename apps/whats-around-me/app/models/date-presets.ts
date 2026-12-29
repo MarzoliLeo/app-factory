@@ -1,4 +1,4 @@
-import { addDays, weekdayOf, type DayRange } from "../../models/day-range";
+import { addDays, weekdayOf, type DayRange } from "./day-range";
 
 export type DatePreset = "today" | "weekend";
 

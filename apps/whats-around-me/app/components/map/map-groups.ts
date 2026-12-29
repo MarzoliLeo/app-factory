@@ -18,7 +18,7 @@ export type MapMark =
   | {
       kind: "group";
       key: string;
-      /** The group's events, nearest to the searched place first: the first pictures are shown on the group. */
+      /** The group's events, the featured ones first, then the nearest to the searched place: the first one's picture is shown. */
       events: EventOutline[];
       at: Spot;
       /** The zoom at which the group splits; above MAX_MAP_ZOOM it never does (one venue, several events). */
@@ -72,7 +72,7 @@ export class MapGroups {
       const events = this.index
         .getLeaves(clusterId, Number.POSITIVE_INFINITY)
         .map((leaf) => leaf.properties.event)
-        .sort((a, b) => a.distanceKm - b.distanceKm);
+        .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false) || a.distanceKm - b.distanceKm);
       return {
         kind: "group",
         key: events.map((event) => event.id).sort().join(","),

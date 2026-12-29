@@ -55,7 +55,8 @@ it("filters before the limit of anonymous visitors: they get the first events th
   const useCase = new FindEventsUseCase(
     { search: async () => [{ name: "Cesena", latitude: 44.1, longitude: 12.2 }], reverse: async () => ({ name: "Cesena", latitude: 44.1, longitude: 12.2 }) },
     { findNear: async () => ({ listings, failedProviders: [] }) },
+    { putFirst: async (events) => events },
   );
-  const result = await useCase.execute({ kind: "text", text: "Cesena", language: "it" }, { from: "2026-12-22", to: "2026-12-31" }, { filter: ["music"] });
+  const result = await useCase.execute({ kind: "text", text: "Cesena", language: "it" }, { from: "2026-12-22", to: "2026-12-31" }, { filter: ["music"], limit: 10 });
   expect(result).toMatchObject({ status: "found", visible: [{ id: "concert" }], hiddenCount: 0 });
 });

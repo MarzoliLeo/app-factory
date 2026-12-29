@@ -46,6 +46,8 @@ test("signing in brings the visitor back, and signing out closes the session", a
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/);
+  // The menu answers only once React has started.
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Account and language" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });

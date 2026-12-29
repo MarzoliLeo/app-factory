@@ -7,7 +7,9 @@ export default {
   future: {
     v8_viteEnvironmentApi: true,
     v8_middleware: true,
-    v8_splitRouteModules: true,
+    // Only in the published build. With `pnpm dev` or `pnpm try-out`, saving a page that has a clientLoader made the
+    // tabs already open ask for a split file that does not exist there ("Route modules are only split in build mode").
+    v8_splitRouteModules: process.env.NODE_ENV === "production",
     v8_passThroughRequests: true,
     v8_trailingSlashAwareDataRequests: true,
   },

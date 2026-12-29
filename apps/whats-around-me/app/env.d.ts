@@ -19,6 +19,11 @@ interface Env {
   /** Accounts that approve the events people publish (/review), comma separated. Without it nobody can. */
   REVIEWER_EMAILS?: string;
 
+  /** Payments (docs/payments.md). Without the first one nobody can subscribe, and the plans page says so. */
+  STRIPE_SECRET_KEY?: string;
+  /** Proves that a message comes from Stripe. Only online: locally Stripe cannot reach us. */
+  STRIPE_WEBHOOK_SECRET?: string;
+
   /** Optional event source. */
   TICKETMASTER_API_KEY?: string;
 }

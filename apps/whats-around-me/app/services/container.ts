@@ -8,9 +8,21 @@ import { createAuth, type Auth } from "./auth/auth";
 import { createDatabase } from "./database/database";
 import { CalendarLinks } from "./calendar/calendar-links";
 import { CachedEventFinder, type SearchResultStore } from "./events/cached-event-finder";
+import type { EventFinder } from "./events/event-finder";
 import { EventDataVersion, type DataVersionState } from "./events/event-data-version";
 import { EventSearchService } from "./events/event-search-service";
 import { StoredEventProvider } from "./events/stored-event-provider";
+import type { CurrentUser } from "./auth/current-user";
+import { Billing } from "./billing/billing";
+import type { PaymentGateway } from "./billing/payment-gateway";
+import { SimulatedGateway } from "./billing/simulated-gateway";
+import { SubscriptionRepository } from "./billing/subscription-repository";
+import { TrialNoticeSender } from "./billing/trial-notice-sender";
+import { FeaturedEvents } from "./featured/featured-events";
+import { AccountPlaces } from "./search/allowance/account-places";
+import { PlaceAllowance } from "./search/allowance/place-allowance";
+import { VisitorPlaces } from "./search/allowance/visitor-places";
+import { PLAN_LIMITS, type Plan } from "../models/plan";
 import type { EventProvider } from "./events/event-provider";
 import { TicketmasterClient } from "./events/providers/ticketmaster/ticketmaster-client";
 import { TicketmasterEventMapper } from "./events/providers/ticketmaster/ticketmaster-event-mapper";
@@ -23,6 +35,7 @@ import { NominatimGeocoder } from "./geo/nominatim-geocoder";
 import { PhotonGeocoder } from "./geo/photon-geocoder";
 import { EngagementRepository } from "./engagement/engagement-repository";
 import { ErrorLogger } from "./logging/error-logger";
+import { AUTOMATED_TESTS, TRY_OUT } from "./run-mode";
 import { ReminderSender } from "./saved/reminder-sender";
 import { SavedEventRepository } from "./saved/saved-event-repository";
 import { EventImportService } from "./import/event-import-service";
@@ -40,6 +53,8 @@ import { SourceReporter } from "./sources/source-report";
 import type { TownList } from "./sources/town-coverage";
 import { EventSubmissions } from "./submissions/event-submissions";
 import { PictureStore } from "./submissions/picture-store";
+import { Sitemap } from "./towns/sitemap";
+import { TownEvents } from "./towns/town-events";
 import { Reviewers } from "./submissions/reviewers";
 import { SubmissionNotifier } from "./submissions/submission-notifier";
 import { SubmissionPublisher } from "./submissions/submission-publisher";
@@ -112,8 +127,8 @@ export function availableSocialProviders(env: Env): SocialProvider[] {
  * Otherwise: the dev mailbox locally, and a loud error online, so a missing setting is never silent.
  */
 function createMailer(env: Env): Mailer {
-  // Automated tests never send real emails.
-  if (import.meta.env.MODE === "e2e") return new DevMailbox();
+  // Tests, automated or by hand, never send real emails.
+  if (AUTOMATED_TESTS || TRY_OUT) return new DevMailbox();
   if (env.SMTP_USERNAME && env.SMTP_PASSWORD) {
     return new SmtpMailer({
       host: env.SMTP_HOST ?? "smtp.gmail.com",
@@ -148,7 +163,7 @@ export function createEventSubmissions(env: Env): EventSubmissions {
 
 /** The same events from the reviewer's side. */
 export function createSubmissionReview(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionReview {
-  return new SubmissionReview(createSubmissionRepository(env), createPictureStore(env), createSubmissionPublisher(env), createSubmissionNotifier(env, ctx));
+  return new SubmissionReview(createSubmissionRepository(env), createPictureStore(env), createSubmissionPublisher(env), createSubmissionNotifier(env, ctx), createFeaturedEvents(env));
 }
 
 export function createSubmissionNotifier(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionNotifier {
@@ -164,8 +179,8 @@ export function createPictureStore(env: Env): PictureStore {
 }
 
 export function createReviewers(env: Env): Reviewers {
-  // The automated tests have their own reviewer, whoever the real one is.
-  return new Reviewers(import.meta.env.MODE === "e2e" ? "reviewer@example.com" : env.REVIEWER_EMAILS);
+  // The tests have their own reviewer, whoever the real one is.
+  return new Reviewers(AUTOMATED_TESTS || TRY_OUT ? "reviewer@example.com" : env.REVIEWER_EMAILS);
 }
 
 function createSubmissionPublisher(env: Env): SubmissionPublisher {
@@ -178,7 +193,7 @@ function createSubmissionPublisher(env: Env): SubmissionPublisher {
 
 export function createAddressFinder(): AddressFinder {
   // The automated tests always find the same place, without asking OpenStreetMap at every run.
-  if (import.meta.env.MODE === "e2e") return new FixedAddressFinder();
+  if (AUTOMATED_TESTS) return new FixedAddressFinder();
   return new NominatimAddressFinder(cached(new FetchJsonFetcher(USER_AGENT), THIRTY_DAYS));
 }
 
@@ -214,21 +229,73 @@ export function createReminderSender(env: Env): ReminderSender {
   return new ReminderSender(createSavedEventRepository(env), createMailer(env), siteUrl(env));
 }
 
+export function createSubscriptionRepository(env: Env): SubscriptionRepository {
+  return new SubscriptionRepository(createDatabase(env.DB));
+}
+
+/** Null when no Stripe key is configured: then nobody can subscribe, and the pages say so. */
+export async function createBilling(env: Env): Promise<Billing | null> {
+  const gateway = await createPaymentGateway(env);
+  return gateway && new Billing(gateway, createSubscriptionRepository(env));
+}
+
+/** Stripe's library (it is large) is loaded only by the few requests that need it. */
+async function createPaymentGateway(env: Env): Promise<PaymentGateway | null> {
+  // The automated tests never talk to Stripe; who tries the app does, once the key of the Sandbox is there.
+  if (AUTOMATED_TESTS || (TRY_OUT && !env.STRIPE_SECRET_KEY)) return new SimulatedGateway();
+  if (!env.STRIPE_SECRET_KEY) return null;
+  const { StripeGateway } = await import("./billing/stripe-gateway");
+  return new StripeGateway(env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET);
+}
+
+export function acceptsPayments(env: Env): boolean {
+  return AUTOMATED_TESTS || TRY_OUT || Boolean(env.STRIPE_SECRET_KEY);
+}
+
+export function createTrialNoticeSender(env: Env): TrialNoticeSender {
+  return new TrialNoticeSender(createSubscriptionRepository(env), createMailer(env), siteUrl(env));
+}
+
+export function createFeaturedEvents(env: Env): FeaturedEvents {
+  return new FeaturedEvents(createDatabase(env.DB));
+}
+
+/** The places the visitor can still search, null when there is no limit; `headers` once the search is done. */
+export function createPlaceAllowance(env: Env, request: Request, user: CurrentUser | null, plan: Plan): { allowance: PlaceAllowance | null; headers: () => Headers } {
+  const { places } = PLAN_LIMITS[plan];
+  if (!Number.isFinite(places)) return { allowance: null, headers: () => new Headers() };
+  if (user) return { allowance: new PlaceAllowance(new AccountPlaces(createDatabase(env.DB), user.id), places), headers: () => new Headers() };
+  const visitor = new VisitorPlaces(request.headers.get("Cookie"), requireSecret(env));
+  return { allowance: new PlaceAllowance(visitor, places), headers: () => new Headers(visitor.setCookie ? { "Set-Cookie": visitor.setCookie } : {}) };
+}
+
 /** Reads single events of our database, without a search. */
 export function createStoredEventProvider(env: Env): StoredEventProvider {
   return new StoredEventProvider(new StoredEventRepository(createDatabase(env.DB)));
 }
 
 export function createFindEventsUseCase(env: Env): FindEventsUseCase {
+  return new FindEventsUseCase(createGeocoder(new FetchJsonFetcher(USER_AGENT)), createEventFinder(env), createFeaturedEvents(env));
+}
+
+export function createTownEvents(env: Env): TownEvents {
+  return new TownEvents(createEventFinder(env), createFeaturedEvents(env));
+}
+
+export function createSitemap(env: Env): Sitemap {
+  return new Sitemap(createDatabase(env.DB), siteUrl(env));
+}
+
+/** The events near a point, from the shared cache. */
+export function createEventFinder(env: Env): EventFinder {
   const http = new FetchJsonFetcher(USER_AGENT);
   const search = new EventSearchService(createProviders(env, http), new TravelTimeEstimator());
   const version = new EventDataVersion(new ImportRunRepository(createDatabase(env.DB)), eventDataVersion);
-  const events = new CachedEventFinder(search, ONE_HOUR, searchResults, workersCache(), version);
-  return new FindEventsUseCase(createGeocoder(http), events);
+  return new CachedEventFinder(search, ONE_HOUR, searchResults, workersCache(), version);
 }
 
 /** The Cloudflare cache of this data centre; missing in unit tests, where everything simply passes through. */
-function workersCache(): Cache | undefined {
+export function workersCache(): Cache | undefined {
   return typeof caches === "undefined" ? undefined : (caches as unknown as { default?: Cache }).default;
 }
 

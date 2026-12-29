@@ -8,6 +8,7 @@ const listings = ["a", "b", "c", "d", "e"].map((id) => ({ id }) as EventListing)
 const useCase = new FindEventsUseCase(
   { search: async () => [{ name: "Cesena", latitude: 44.1, longitude: 12.2 }], reverse: async () => ({ name: "", latitude: 0, longitude: 0 }) },
   { findNear: async () => ({ listings, failedProviders: [] }) } as never,
+  { putFirst: async (events) => events },
 );
 const place = { kind: "text" as const, text: "Cesena", language: "it" as const };
 const range = { from: "2026-12-21", to: "2027-02-21" };

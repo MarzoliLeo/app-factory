@@ -9,8 +9,11 @@ import { MyEventCard } from "../components/organiser/my-event-card";
 import { ButtonLink } from "../components/ui/button-link";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
+import { PLAN_LIMITS } from "../models/plan";
+import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions } from "../services/container";
+import { createAuthService, createEventSubmissions, createFeaturedEvents, createSubscriptionRepository } from "../services/container";
+import { visitorTimeZone } from "../services/visitor-time-zone";
 import { ONE_MINUTE, pageData } from "../services/page-data-cache";
 
 /** The events someone publishes, with where each one stands. */
@@ -18,7 +21,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const user = await getCurrentUser(createAuthService(env, request), request);
   if (!user) return { signedIn: false as const };
-  return { signedIn: true as const, submissions: await createEventSubmissions(env).list(user.id) };
+  const plan = await createSubscriptionRepository(env).planOf(user.id);
+  const featured = createFeaturedEvents(env);
+  const [submissions, featuredIds, featuredLeft] = await Promise.all([createEventSubmissions(env).list(user.id), featured.ofUser(user.id), featured.left(user.id, plan)]);
+  // The counts are part of Pro: without it they do not leave the server.
+  const visible = PLAN_LIMITS[plan].statistics ? submissions : submissions.map((submission) => ({ ...submission, opened: 0, saved: 0 }));
+  return { signedIn: true as const, submissions: visible, plan, featuredIds, featuredLeft };
 }
 
 export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
@@ -27,22 +35,42 @@ export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) 
 }
 clientLoader.hydrate = true as const;
 
-/** Delete one. */
+/** Delete one, or put one on top of the searches. */
 export async function action({ request, context }: Route.ActionArgs) {
-  const { env } = context.get(cloudflareContext);
+  const cloudflare = context.get(cloudflareContext);
+  const { env } = cloudflare;
   const user = await requireUserOrRefuse(createAuthService(env, request), request);
-  const id = (await request.formData()).get("id");
+  const form = await request.formData();
+  const id = form.get("id");
   if (typeof id !== "string") throw data(null, { status: 400 });
-  await createEventSubmissions(env).remove(user.id, id);
+  if (form.get("intent") === "feature") {
+    const plan = await createSubscriptionRepository(env).planOf(user.id);
+    const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
+    const result = await createFeaturedEvents(env).feature(user.id, plan, id, today, createEventSubmissions(env));
+    return redirect(result === "done" ? "/my-events?featured=1" : result === "waiting" ? "/my-events?featured=soon" : "/my-events");
+  }
+  const submissions = createEventSubmissions(env);
+  const neverOnline = (await submissions.find(user.id, id))?.publishedAt === null;
+  await submissions.remove(user.id, id);
+  if (neverOnline) await createFeaturedEvents(env).forget(id);
   return redirect("/my-events?deleted=1");
 }
 
 export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
-  const t = useMessages().organiser;
+  const { organiser: t, plans } = useMessages();
   const [searchParams] = useSearchParams();
   if (!loaderData.signedIn) return <SignInRequired title={t.gateTitle} body={t.gateBody} />;
-  const { submissions } = loaderData;
-  const notice = searchParams.has("sent") ? t.sentNotice : searchParams.has("deleted") ? t.deletedNotice : null;
+  const { submissions, plan, featuredIds, featuredLeft } = loaderData;
+  const featured = searchParams.get("featured");
+  const notice = searchParams.has("sent")
+    ? featured
+      ? plans.featured.sentToo
+      : t.sentNotice
+    : searchParams.has("deleted")
+      ? t.deletedNotice
+      : featured
+        ? plans.featured[featured === "soon" ? "waiting" : "done"]
+        : null;
   const empty = submissions.length === 0;
   return (
     <section className={`animate-fade-in mx-auto grid w-full max-w-2xl gap-4 md:gap-6 ${empty ? firstEventScreen : ""}`}>
@@ -65,7 +93,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
       ) : (
         <div className="divide-y divide-separator">
           {submissions.map((submission) => (
-            <MyEventCard key={submission.id} submission={submission} />
+            <MyEventCard key={submission.id} submission={submission} plan={plan} featured={featuredIds.includes(submission.id)} featuredLeft={featuredLeft} />
           ))}
         </div>
       )}

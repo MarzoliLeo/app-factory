@@ -13,6 +13,7 @@ import { SubmitButton } from "../forms/submit-button";
 import { TextField } from "../forms/text-field";
 import { Notice } from "../ui/notice";
 import { ExtraFields } from "./extra-fields";
+import { FeatureOffer, type Featuring } from "./feature-offer";
 import { PictureField } from "./picture-field";
 import { PlaceFields } from "./place-fields";
 import { WhenFields } from "./when-fields";
@@ -23,6 +24,8 @@ type Props = {
   submission: Submission | null;
   /** What the author wrote last time, so it is asked once. */
   known: { organiserName: string; contact: string; phone: string };
+  /** For a new event: whether it can go on top of the searches. An event already sent does it from "My events". */
+  featuring?: Featuring;
   problem: SubmissionProblem | undefined;
 };
 
@@ -30,9 +33,9 @@ type Props = {
  * One form, in the order people think of an event: the picture (a photo or the poster), what it is, when, where, the
  * details, who organises it. Everything is open: nothing is hidden behind a choice.
  */
-export function SubmissionForm({ title, submission, known, problem }: Props) {
+export function SubmissionForm({ title, submission, known, featuring, problem }: Props) {
   const messages = useMessages();
-  const t = messages.organiser;
+  const { organiser: t, plans } = messages;
   const today = useToday();
   const sent = submission?.details ?? null;
   const form = useRef<HTMLFormElement>(null);
@@ -79,13 +82,14 @@ export function SubmissionForm({ title, submission, known, problem }: Props) {
           <CheckField name="adultsOnly" hint={t.adultsOnlyHint} defaultSelected={sent?.adultsOnly}>
             {t.adultsOnly}
           </CheckField>
+          {featuring && <FeatureOffer {...featuring} />}
           <CheckField name="rights" onChange={() => correct("rights")} error={errors.rights && t.errors.rights}>
             {t.rights}
           </CheckField>
 
-          {problem && (problem.tooManyWaiting || problem.picture || Object.keys(errors).length > 0) && (
+          {problem && (problem.tooManyWaiting || problem.monthlyLimit || problem.picture || Object.keys(errors).length > 0) && (
             <Notice tone="warning" role="alert">
-              {problem.tooManyWaiting ? t.tooManyWaiting : t.fixErrors}
+              {problem.monthlyLimit ? plans.monthlyLimit : problem.tooManyWaiting ? t.tooManyWaiting : t.fixErrors}
             </Notice>
           )}
           <div className="grid gap-2 text-center text-sm text-muted">

@@ -4,26 +4,43 @@ import { Form } from "react-router";
 import { useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
 import { pictureUrl, publishedEventUrl, type Submission } from "../../models/event-submission";
+import { canBeFeatured } from "../../models/featured";
+import { PLAN_LIMITS, type Plan } from "../../models/plan";
 import { EventPhoto } from "../events/event-card/event-photo";
 import { TrashIcon } from "../icons";
+import { FeaturedLabel } from "../plans/featured-label";
 import { ButtonLink } from "../ui/button-link";
+import { FeatureButton } from "./feature-button";
 import { SubmissionSummary } from "./submission-summary";
 
 const CHIP_COLORS = { pending: "warning", approved: "success", rejected: "danger", past: "default" } as const;
 
+type Props = {
+  submission: Submission;
+  plan: Plan;
+  /** It is on top of the searches now, or will be once online. */
+  featured: boolean;
+  /** How many more the author can put there. */
+  featuredLeft: number;
+};
+
 /** One of the author's own events: where it stands, and what they can do with it. */
-export function MyEventCard({ submission }: { submission: Submission }) {
-  const t = useMessages().organiser;
+export function MyEventCard({ submission, plan, featured, featuredLeft }: Props) {
+  const { organiser: t, plans } = useMessages();
+  const today = useToday();
   const { id, status, details, picture, publishedAt, rejectionReason } = submission;
-  const past = details.lastDay < useToday();
+  const past = details.lastDay < today;
   const shown = past ? "past" : status;
   return (
     <article className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
       <EventPhoto image={picture && { url: pictureUrl(picture), width: picture.width, height: picture.height, credit: null, licence: null, licenceUrl: null }} className="aspect-[4/5] w-full rounded-field" />
       <div className="grid min-w-0 content-start gap-2">
-        <Chip color={CHIP_COLORS[shown]} variant="soft" size="sm" className="justify-self-start">
-          {t.status[shown]}
-        </Chip>
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip color={CHIP_COLORS[shown]} variant="soft" size="sm">
+            {t.status[shown]}
+          </Chip>
+          {featured && publishedAt && <FeaturedLabel />}
+        </div>
         <h2 className="text-lg leading-snug font-bold tracking-tight text-pretty">{details.title}</h2>
         <SubmissionSummary details={details} />
         {!past && status === "rejected" && rejectionReason && (
@@ -31,7 +48,15 @@ export function MyEventCard({ submission }: { submission: Submission }) {
             <span className="font-semibold">{t.reason}:</span> {rejectionReason}
           </p>
         )}
+        {!past && details.adultsOnly && PLAN_LIMITS[plan].featured > 0 && <p className="text-sm text-muted">{plans.featured.notForAdults}</p>}
+        {!past && featured && !publishedAt && (
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <span aria-hidden="true" className="gold-star size-4.5" />
+            {plans.featured.soon}
+          </p>
+        )}
         {!past && publishedAt && status !== "approved" && <p className="text-sm text-muted">{status === "pending" ? t.onlineMeanwhile : t.onlineAnyway}</p>}
+        {publishedAt && PLAN_LIMITS[plan].statistics && <p className="text-sm font-semibold">{plans.statistics(submission.opened, submission.saved)}</p>}
         <div className="-ml-1 flex flex-wrap items-center gap-2 pt-1">
           {!past && (
             <ButtonLink to={`/my-events/${id}`} variant="secondary" size="sm" viewTransition>
@@ -43,6 +68,7 @@ export function MyEventCard({ submission }: { submission: Submission }) {
               {t.open}
             </ButtonLink>
           )}
+          {!featured && canBeFeatured(submission, today) && <FeatureButton id={id} title={details.title} plan={plan} left={featuredLeft} />}
           <RemoveButton id={id} title={details.title} />
         </div>
       </div>

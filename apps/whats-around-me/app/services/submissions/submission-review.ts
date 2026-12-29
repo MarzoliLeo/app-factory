@@ -1,3 +1,4 @@
+import type { FeaturedEvents } from "../featured/featured-events";
 import type { PictureStore } from "./picture-store";
 import type { SubmissionNotifier } from "./submission-notifier";
 import type { SubmissionPublisher } from "./submission-publisher";
@@ -13,6 +14,7 @@ export class SubmissionReview {
     private readonly pictures: PictureStore,
     private readonly publisher: SubmissionPublisher,
     private readonly notifier: SubmissionNotifier,
+    private readonly featured: Pick<FeaturedEvents, "approved">,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -35,6 +37,7 @@ export class SubmissionReview {
     const approved = { details: submission.details, status: "approved", publishedAt: this.now(), publishedPicture: submission.picture, rejectionReason: null } as const;
     if (!(await this.submissions.answer(id, seenAt, approved))) return "changed";
     try {
+      await this.featured.approved(id, { firstTime: found.publishedAt === null, adultsOnly });
       await this.publisher.publish(submission);
     } catch (error) {
       // Not online: back to the queue, instead of telling the author that it is.

@@ -98,3 +98,10 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-28 — Una data impossibile o troppo lontana nell'indirizzo (`from=2026-13-45`, anno 9999) dava errore 500: ora si torna alle date normali.
 - 2026-12-28 — Foto vere degli eventi di Eventfrog, copiate da noi e mostrate intere con l'autore; scartate le loro immagini generiche di categoria.
 - 2026-12-28 — Tolte tutte le immagini realistiche generate: solo foto vere o immagini astratte (Leo). Fino all'arrivo delle astratte, icona segnaposto.
+- 2026-12-29 — Piani Free, Pro e Business con i loro limiti, abbonamento con Stripe in prova ([payments.md](payments.md)), eventi in evidenza con cornice e stella dorate e statistiche per chi pubblica (migrazione `0025_plans`).
+- 2026-12-29 — Finiti i luoghi del piano: finestra con conto alla rovescia sopra l'ultima ricerca. Invito a vedere altri eventi con cornice dorata. "Fonti" sempre in fondo alla pagina.
+- 2026-12-29 — Pagine per Google per 64 città di Ticino e Nord Italia, in italiano e inglese, con `sitemap.xml` e `robots.txt`.
+- 2026-12-29 — `pnpm try-out`: l'app pronta da provare a mano, con eventi veri, un account per piano e la Sandbox di Stripe.
+- 2026-12-29 — Abbonamenti venduti da Stripe per conto nostro (Managed Payments): IVA, fatture e contestazioni le gestisce Stripe ([payments.md](payments.md)).
+- 2026-12-29 — Un evento si mette in evidenza già dal modulo o mentre è in revisione. Stella e oro sulla mappa, avvisi più visibili, elenco dei luoghi attaccato al campo "Dove".
+- 2026-12-29 — Scritte allineate in tutti i pulsanti e le etichette. Il carattere arriva dal nostro sito, non più da Google. Il pannello "Fonti" dice che gli eventi con la stella sono a pagamento.

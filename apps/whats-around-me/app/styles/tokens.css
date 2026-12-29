@@ -48,6 +48,14 @@
   --on-sign: #ffffff;
   --on-sign-muted: #f1e1d2;
 
+  /* Gold: only Pro, the featured events and the invitation to see more events (gold.css). The same in light and dark. */
+  --gold: #f0b429;
+  --gold-light: #ffe9a3;
+  --gold-deep: #a86a08;
+  --gold-ground: #2a1609;
+  --gold-ground-light: #4a2a12;
+  --gold-text: #ffe39a;
+
   --warning-soft: #fdf2d8;
   --warning-soft-foreground: #6b4a00;
   --focus: #1d5fd6;

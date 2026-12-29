@@ -1,0 +1,15 @@
+# Search engines and assistants are welcome on the home page and on the town pages (/it/lugano, /en/lugano).
+# Searches are closed: they are endless, and each one asks a free service where the place is.
+User-agent: *
+Disallow: /*?
+Disallow: /map
+Disallow: /account
+Disallow: /my-events
+Disallow: /saved
+Disallow: /review
+Disallow: /admin/
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /sign-up
+
+Sitemap: https://whatsaroundme.app-factory.ch/sitemap.xml
