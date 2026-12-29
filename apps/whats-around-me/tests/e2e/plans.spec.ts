@@ -59,7 +59,7 @@ test("free sees 40 events, starts the trial, sees them all, then cancels", async
   await page.getByRole("link", { name: "See them all with Pro" }).click();
 
   await expect(page.getByRole("heading", { name: "Choose your plan" })).toBeVisible();
-  await expect(page.getByText(/From .+ CHF 20 a month, renewed automatically until you cancel/)).toBeVisible();
+  await expect(page.getByText(/Free for 7 days, then CHF 20 a month\. It renews by itself until you cancel/)).toBeVisible();
   // Nothing starts without accepting the terms.
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Try it free for 7 days" }).click();

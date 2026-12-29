@@ -10,16 +10,12 @@ import { goldButton } from "../components/plans/gold";
 import { GoldLink } from "../components/plans/gold-link";
 import { PlanCard } from "../components/plans/plan-card";
 import { ButtonLink } from "../components/ui/button-link";
-import { useLocale, useMessages } from "../hooks/use-messages";
+import { useMessages } from "../hooks/use-messages";
 import { usePageLoading } from "../hooks/use-page-loading";
-import { formatDay } from "../i18n/format";
 import { localeFromRequest } from "../i18n/locale-cookie";
-import { addDays } from "../models/day-range";
 import { CONTACT_EMAIL } from "../models/legal";
-import { TRIAL_DAYS } from "../models/plan";
-import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createBilling, createLegalAcceptances, createPlanRepository, createSubscriptionRepository, paymentsMode } from "../services/container";
+import { acceptsPayments, createAuthService, createBilling, createLegalAcceptances, createPlanRepository, createSubscriptionRepository } from "../services/container";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -29,8 +25,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     plan,
     trial: !subscription?.trialUsed,
-    firstPayment: addDays(dayIn(new Date(), visitorTimeZone(cloudflare, request)), TRIAL_DAYS),
-    payments: paymentsMode(cloudflare.env),
+    open: acceptsPayments(cloudflare.env),
   };
 }
 
@@ -51,9 +46,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect((await billing.subscribe(user, visitor)) ?? "/plans");
 }
 
-export default function PlansPage({ loaderData: { plan, trial, firstPayment, payments } }: Route.ComponentProps) {
+export default function PlansPage({ loaderData: { plan, trial, open } }: Route.ComponentProps) {
   const t = useMessages().plans;
-  const locale = useLocale();
   const pro = plan === "pro" || plan === "trial";
   return (
     <section className="animate-fade-in grid gap-6">
@@ -64,7 +58,7 @@ export default function PlansPage({ loaderData: { plan, trial, firstPayment, pay
       <div className="grid gap-5 lg:grid-cols-3">
         <PlanCard {...t.free}>
           {plan === "anonymous" && (
-            <ButtonLink to="/sign-up" variant="secondary" size="lg" fullWidth>
+            <ButtonLink to="/sign-up" size="lg" fullWidth>
               {t.free.start}
             </ButtonLink>
           )}
@@ -73,19 +67,17 @@ export default function PlansPage({ loaderData: { plan, trial, firstPayment, pay
         <PlanCard {...t.pro} per={t.pro.perMonth} note={trial ? t.pro.noteTrial : t.pro.note} golden>
           {pro ? (
             <Current />
-          ) : payments === "off" ? (
+          ) : !open ? (
             <p className="py-3 font-semibold">{t.pro.notYet}</p>
           ) : (
             <>
               {plan === "anonymous" ? <GoldLink to="/sign-up">{t.pro.startTrial}</GoldLink> : <Subscribe label={trial ? t.pro.startTrial : t.pro.start} />}
-              <p>{trial ? t.pro.termsTrial(formatDay(firstPayment, locale)) : t.pro.terms}</p>
-              <p>{t.pro.seller}</p>
-              {payments === "test" && <p className="font-semibold">{t.pro.testing}</p>}
+              <p>{trial ? t.pro.termsTrial : t.pro.terms}</p>
             </>
           )}
         </PlanCard>
         <PlanCard {...t.business}>
-          <a href={`mailto:${CONTACT_EMAIL}?subject=Business`} className={buttonVariants({ variant: "secondary", size: "lg", fullWidth: true })}>
+          <a href={`mailto:${CONTACT_EMAIL}?subject=Business`} className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true })}>
             {t.business.write}
           </a>
         </PlanCard>
@@ -97,7 +89,7 @@ export default function PlansPage({ loaderData: { plan, trial, firstPayment, pay
 function Current() {
   const t = useMessages().plans;
   return (
-    <ButtonLink to="/account" variant="secondary" size="lg" fullWidth>
+    <ButtonLink to="/account" size="lg" fullWidth>
       {t.yours}
     </ButtonLink>
   );

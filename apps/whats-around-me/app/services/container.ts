@@ -253,11 +253,8 @@ async function createPaymentGateway(env: Env): Promise<PaymentGateway | null> {
 
 const TEST_CODE_HASH = "c51fd0b24b0e48c5db2cf05afebdb7fcc97ae5de5933841e0e0ed1f0f654cfc7";
 
-/** off: nobody can subscribe. test: with the key of a Sandbox no real money moves and real cards are refused. */
-export function paymentsMode(env: Env): "off" | "test" | "live" {
-  if (AUTOMATED_TESTS || TRY_OUT) return "test";
-  if (!env.STRIPE_SECRET_KEY) return "off";
-  return /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY) ? "test" : "live";
+export function acceptsPayments(env: Env): boolean {
+  return AUTOMATED_TESTS || TRY_OUT || Boolean(env.STRIPE_SECRET_KEY);
 }
 
 export function createPlanRepository(env: Env): PlanRepository {

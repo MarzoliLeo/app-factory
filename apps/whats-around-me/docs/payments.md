@@ -32,7 +32,9 @@ Quando va bene in locale, `pnpm stripe:setup --online` collega anche il sito pub
 messaggi (`/stripe/webhook`) e carica nel Worker i segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`. Lo script rifiuta
 le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non sono ancora attivi, e il resto funziona.
 
-Con una chiave di prova il riquadro Pro avvisa che i pagamenti sono in prova: chiunque può avere Pro con la carta di prova, senza spendere.
+**Dove finisce un pagamento lo decide la chiave**, non il sito né la pagina aperta in Stripe. Oggi `pnpm try-out` (`.dev.vars`) e il
+sito pubblicato (segreto del Worker) usano entrambi la chiave della stessa Sandbox: soldi finti, carte vere rifiutate. Chiunque conosca
+la carta di prova può avere Pro senza spendere. La pagina dei piani non lo dice (scelta di Leo, 2026-12-29).
 
 ## Codice promozionale
 
