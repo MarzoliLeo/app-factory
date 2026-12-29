@@ -12,7 +12,7 @@ import { useMessages } from "../hooks/use-messages";
 import { PLAN_LIMITS } from "../models/plan";
 import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions, createFeaturedEvents, createSubscriptionRepository } from "../services/container";
+import { createAuthService, createEventSubmissions, createFeaturedEvents, createPlanRepository } from "../services/container";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 import { ONE_MINUTE, pageData } from "../services/page-data-cache";
 
@@ -21,7 +21,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const user = await getCurrentUser(createAuthService(env, request), request);
   if (!user) return { signedIn: false as const };
-  const plan = await createSubscriptionRepository(env).planOf(user.id);
+  const plan = await createPlanRepository(env).of(user.id);
   const featured = createFeaturedEvents(env);
   const [submissions, featuredIds, featuredLeft] = await Promise.all([createEventSubmissions(env).list(user.id), featured.ofUser(user.id), featured.left(user.id, plan)]);
   // The counts are part of Pro: without it they do not leave the server.
@@ -44,7 +44,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const id = form.get("id");
   if (typeof id !== "string") throw data(null, { status: 400 });
   if (form.get("intent") === "feature") {
-    const plan = await createSubscriptionRepository(env).planOf(user.id);
+    const plan = await createPlanRepository(env).of(user.id);
     const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
     const result = await createFeaturedEvents(env).feature(user.id, plan, id, today, createEventSubmissions(env));
     return redirect(result === "done" ? "/my-events?featured=1" : result === "waiting" ? "/my-events?featured=soon" : "/my-events");

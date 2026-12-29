@@ -11,6 +11,7 @@ sagre, teatro, mostre, feste. Copertura attuale: Emilia-Romagna. Online: **https
 | [docs/todo.md](docs/todo.md) | **da dove ripartire**: cose da fare e tutte le configurazioni fatte sulle piattaforme |
 | [docs/architecture.md](docs/architecture.md) | per capire il codice: React Router, il Worker, cartelle, classi, percorso di una ricerca, limiti della piattaforma, sicurezza |
 | [docs/payments.md](docs/payments.md) | piani, abbonamento con Stripe: come prepararlo, casi previsti, cosa manca prima dei soldi veri |
+| [docs/legal.md](docs/legal.md) | condizioni d'uso e privacy: dove sono, come si aggiornano, prova dell'accettazione |
 | [docs/roadmap.md](docs/roadmap.md) | cosa fa l'app, decisioni tecniche, fasi in ordine |
 | [docs/changelog.md](docs/changelog.md) | cosa è cambiato, una riga per cambiamento |
 | [docs/sources/README.md](docs/sources/README.md) | le sorgenti: lista dei siti di eventi, con permessi e stato |

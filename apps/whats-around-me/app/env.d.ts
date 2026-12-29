@@ -24,6 +24,9 @@ interface Env {
   /** Proves that a message comes from Stripe. Only online: locally Stripe cannot reach us. */
   STRIPE_WEBHOOK_SECRET?: string;
 
+  /** SHA-256 of the promotional code (docs/payments.md). Without it no code works. The code itself is written nowhere. */
+  PROMO_CODE_HASH?: string;
+
   /** Optional event source. */
   TICKETMASTER_API_KEY?: string;
 }

@@ -5,13 +5,15 @@ import { formatDay } from "../../i18n/format";
 import type { Messages } from "../../i18n/messages";
 import type { Locale } from "../../i18n/messages";
 import type { PlanStatus } from "../../services/billing/plan-status";
+import type { RedeemResult } from "../../models/promotion";
 import { ChevronRightIcon } from "../icons";
+import { PromoCode } from "./promo-code";
 
 const ROW = "flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left";
 const ACTION_ROW = `${ROW} cursor-pointer border-t border-separator transition-colors hover:bg-default focus-visible:bg-default`;
 
 /** The plan on the account page: which one, until when, and the way to change it. Drawn like SignInSettings. */
-export function PlanSettings({ status }: { status: PlanStatus }) {
+export function PlanSettings({ status, promo }: { status: PlanStatus; promo?: RedeemResult }) {
   const t = useMessages();
   const locale = useLocale();
   const text = t.plans.account;
@@ -46,13 +48,15 @@ export function PlanSettings({ status }: { status: PlanStatus }) {
             <ChevronRightIcon className="size-4 shrink-0 text-muted" />
           </Link>
         )}
+        {!golden && <PromoCode result={promo} />}
       </div>
     </section>
   );
 }
 
-function situation({ plan, problem, endsOn, periodEndsOn }: PlanStatus, t: Messages, locale: Locale): string | null {
+function situation({ plan, problem, endsOn, periodEndsOn, promoEndsOn }: PlanStatus, t: Messages, locale: Locale): string | null {
   const text = t.plans.account;
+  if (promoEndsOn) return text.promoUntil(formatDay(promoEndsOn, locale));
   if (problem) return problem === "paymentFailed" ? text.paymentFailed : text.toSettle;
   if (plan !== "trial" && plan !== "pro") return null;
   if (endsOn) return text.ends(formatDay(endsOn, locale));

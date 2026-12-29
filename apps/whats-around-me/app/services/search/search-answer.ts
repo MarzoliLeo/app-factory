@@ -7,7 +7,7 @@ import { PLAN_LIMITS } from "../../models/plan";
 import { EVENTS_AT_A_TIME, outlineOf, type EventListing } from "../../models/event-listing";
 import { dayIn } from "../../models/time-zone";
 import { getCurrentUser, type CurrentUser } from "../auth/current-user";
-import { createAgeCheck, createAuthService, createErrorLogger, createFindEventsUseCase, createPlaceAllowance, createSavedEventRepository, createSubscriptionRepository } from "../container";
+import { createAgeCheck, createAuthService, createErrorLogger, createFindEventsUseCase, createPlaceAllowance, createSavedEventRepository, createPlanRepository } from "../container";
 import { TicketmasterEventMapper } from "../events/providers/ticketmaster/ticketmaster-event-mapper";
 import type { FindEventsResult } from "../find-events-use-case";
 import { readSearchRequest } from "../search-request";
@@ -29,7 +29,7 @@ export async function answerSearch(request: Request, cloudflare: CloudflareReque
   const chosenRange = search.datesChosen ? search.range : null;
   const user = await getCurrentUser(createAuthService(env, request), request);
   const signedIn = user !== null;
-  const plan = user ? await createSubscriptionRepository(env).planOf(user.id) : "anonymous";
+  const plan = user ? await createPlanRepository(env).of(user.id) : "anonymous";
   const asked = { signedIn, plan, query: search.query, chosenRange, filter: search.filter };
   if (!search.place) return { answer: { ...asked, status: "idle" as const, query: "" }, headers: new Headers() };
 

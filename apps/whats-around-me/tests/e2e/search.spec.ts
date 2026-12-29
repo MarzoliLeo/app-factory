@@ -101,7 +101,7 @@ test("a refused position is explained once: the warning closes, and does not fol
 test("every event of a long search is there: the list goes on by itself, the map counts and opens them all", async ({ page }) => {
   await signUp(page, "long-list@example.com");
   // Only Pro shows more than 40: the simulated payments start it at once.
-  await page.request.post("/plans", { form: { intent: "subscribe" } });
+  await page.request.post("/plans", { form: { intent: "subscribe", legal: "on" } });
   await page.goto("/?lat=45.05&lon=9.7");
   const cards = page.locator("article.event-card");
   await expect(page.getByRole("heading", { name: /^150 events near/ })).toBeVisible();

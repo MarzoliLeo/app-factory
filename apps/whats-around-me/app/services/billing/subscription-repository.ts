@@ -1,8 +1,7 @@
 import { and, eq, gt, inArray, isNull, lt, lte } from "drizzle-orm";
 
 import type { Locale } from "../../i18n/messages";
-import type { Plan } from "../../models/plan";
-import { planOf, type Subscription } from "../../models/subscription";
+import type { Subscription } from "../../models/subscription";
 import type { Database } from "../database/database";
 import { subscription, user } from "../database/schema";
 import type { SubscriptionFacts } from "./payment-gateway";
@@ -27,11 +26,6 @@ export class SubscriptionRepository {
   async of(userId: string): Promise<StoredSubscription | null> {
     const [row] = await this.db.select().from(subscription).where(eq(subscription.userId, userId));
     return row ?? null;
-  }
-
-  async planOf(userId: string): Promise<Plan> {
-    const [row] = await this.db.select({ status: subscription.status }).from(subscription).where(eq(subscription.userId, userId));
-    return planOf(row ?? null);
   }
 
   /** Before the first payment; later, the language and time zone of the latest one. */

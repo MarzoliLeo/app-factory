@@ -5,6 +5,7 @@ import { cloudflareContext } from "../../server/cloudflare-context";
 import { AuthCard } from "../components/auth/auth-card";
 import { CheckEmailPanel } from "../components/auth/check-email-panel";
 import { SocialButtons } from "../components/auth/social-buttons";
+import { LegalSentence } from "../components/legal/legal-links";
 import { Notice } from "../components/ui/notice";
 import { PasswordField } from "../components/forms/password-field";
 import { SubmitButton } from "../components/forms/submit-button";
@@ -81,6 +82,9 @@ export default function SignUpPage({ loaderData, actionData }: Route.ComponentPr
         <PasswordField autoComplete="new-password" hint={t.auth.passwordHint} />
         <SubmitButton>{t.auth.signUpSubmit}</SubmitButton>
       </Form>
+      <p className="text-sm text-muted">
+        <LegalSentence parts={t.legal.signUp} />
+      </p>
     </AuthCard>
   );
 }

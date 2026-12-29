@@ -8,14 +8,14 @@ import { localeFromRequest } from "../i18n/locale-cookie";
 import { PLAN_LIMITS } from "../models/plan";
 import { dayIn } from "../models/time-zone";
 import { requireUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions, createFeaturedEvents, createReviewers, createSubmissionNotifier, createSubmissionRepository, createSubscriptionRepository } from "../services/container";
+import { createAuthService, createEventSubmissions, createFeaturedEvents, createReviewers, createSubmissionNotifier, createSubmissionRepository, createPlanRepository } from "../services/container";
 import { problemOf, readDraft } from "../services/submissions/submission-request";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const user = await requireUser(createAuthService(env, request), request);
-  const plan = await createSubscriptionRepository(env).planOf(user.id);
+  const plan = await createPlanRepository(env).of(user.id);
   const [[last], featuredLeft] = await Promise.all([createEventSubmissions(env).list(user.id), createFeaturedEvents(env).left(user.id, plan)]);
   // Before 2026-12-22 the contact could be a phone number: then the account's email is suggested instead.
   const contact = last?.details.contact.includes("@") ? last.details.contact : user.email;
@@ -28,7 +28,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
   const draft = await readDraft(request, today, await localeFromRequest(request));
   if ("errors" in draft) return draft;
-  const plan = await createSubscriptionRepository(cloudflare.env).planOf(user.id);
+  const plan = await createPlanRepository(cloudflare.env).of(user.id);
   const submissions = createEventSubmissions(cloudflare.env);
   const id = crypto.randomUUID();
   const result = await submissions.send(user.id, draft, PLAN_LIMITS[plan].eventsPerMonth, id);

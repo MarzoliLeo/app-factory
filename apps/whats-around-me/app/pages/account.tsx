@@ -3,14 +3,16 @@ import { data, Form, redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/account";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInSettings, type TwoFactorStep } from "../components/auth/sign-in-settings";
+import { LegalLinks } from "../components/legal/legal-links";
 import { LogOutIcon } from "../components/icons";
 import { PlanSettings } from "../components/plans/plan-settings";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
+import type { RedeemResult } from "../models/promotion";
 import { callAuthEndpoint, cookieHeaders } from "../services/auth/auth-endpoint";
-import { requireUser } from "../services/auth/current-user";
+import { requireUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { parseAppCode, twoFactorError, type TwoFactorError } from "../services/auth/two-factor";
-import { createAccountSecurity, createAuthService, createSubscriptionRepository } from "../services/container";
+import { createAccountSecurity, createAuthService, createPromoCodes, createSubscriptionRepository } from "../services/container";
 import { planStatusOf } from "../services/billing/plan-status";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -19,21 +21,35 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
   const { env } = cloudflare;
   const user = await requireUser(createAuthService(env, request), request);
-  const [security, subscription] = await Promise.all([createAccountSecurity(env).status(user.id), createSubscriptionRepository(env).of(user.id)]);
-  return { email: user.email, security, plan: planStatusOf(subscription, visitorTimeZone(cloudflare, request)) };
+  const [security, subscription, promoUntil] = await Promise.all([
+    createAccountSecurity(env).status(user.id),
+    createSubscriptionRepository(env).of(user.id),
+    createPromoCodes(env).until(user.id, new Date()),
+  ]);
+  return { email: user.email, security, plan: planStatusOf(subscription, promoUntil, visitorTimeZone(cloudflare, request)) };
 }
+
+/** What went wrong with a promotional code. */
+type PromoResult = { promo: RedeemResult };
 
 export type AccountActionResult = { step: TwoFactorStep; error?: TwoFactorError } | { error: TwoFactorError; step?: undefined };
 
 /**
- * Sign out, and the steps of two-step verification. Turning it on: the password, then the app scans the QR code and
+ * Sign out, the promotional code, and the steps of two-step verification. Turning it on: the password, then the app scans the QR code and
  * its first code confirms it. Until confirmed it stays off. The QR code and the backup codes travel back in the form of
  * the confirming step, so a mistyped code does not start everything again.
  */
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
-  const auth = createAuthService(context.get(cloudflareContext).env, request);
+  const { env } = context.get(cloudflareContext);
+  const auth = createAuthService(env, request);
   const intent = form.get("intent");
+
+  if (intent === "redeem-code") {
+    const user = await requireUserOrRefuse(auth, request);
+    const promo = await createPromoCodes(env).redeem(user.id, String(form.get("code") ?? "").slice(0, 40), new Date());
+    return promo === "done" ? redirect("/account?redeemed=1") : data<PromoResult>({ promo });
+  }
 
   if (intent === "two-factor-start") {
     const result = await callAuthEndpoint(auth, request, "/two-factor/enable", { password: String(form.get("password") ?? "") });
@@ -65,18 +81,21 @@ export async function action({ request, context }: Route.ActionArgs) {
 export default function AccountPage({ loaderData, actionData }: Route.ComponentProps) {
   const t = useMessages();
   const [searchParams] = useSearchParams();
+  const promo = actionData && "promo" in actionData ? actionData.promo : undefined;
+  const security = actionData && !("promo" in actionData) ? actionData : undefined;
+  const news = searchParams.has("started") ? t.plans.account.started : searchParams.has("redeemed") ? t.plans.promo.redeemed : null;
 
   return (
     <section className="animate-fade-in mx-auto grid w-full max-w-md gap-6">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.auth.accountTitle}</h1>
       {searchParams.has("welcome") && <Notice role="status">{t.auth.welcome}</Notice>}
-      {searchParams.has("started") && (
-        <Notice role="status" tone="gold" title={t.plans.account.started}>
+      {news && (
+        <Notice role="status" tone="gold" title={news}>
           {t.plans.account.startedBody}
         </Notice>
       )}
-      <PlanSettings status={loaderData.plan} />
-      <SignInSettings email={loaderData.email} security={loaderData.security} result={actionData} />
+      <PlanSettings status={loaderData.plan} promo={promo} />
+      <SignInSettings email={loaderData.email} security={loaderData.security} result={security} />
       <Form method="post" className="overflow-hidden rounded-card border border-border">
         <input type="hidden" name="intent" value="sign-out" />
         <button type="submit" className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 font-semibold text-danger transition-colors hover:bg-danger-soft focus-visible:bg-danger-soft">
@@ -84,6 +103,9 @@ export default function AccountPage({ loaderData, actionData }: Route.ComponentP
           {t.auth.signOut}
         </button>
       </Form>
+      <p className="flex justify-center">
+        <LegalLinks />
+      </p>
     </section>
   );
 }

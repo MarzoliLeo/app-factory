@@ -12,15 +12,20 @@ export interface PlanStatus {
   endsOn: string | null;
   /** When the next payment is taken. */
   periodEndsOn: string | null;
+  /** The end of the free month of a promotional code, when that is what gives Pro. */
+  promoEndsOn: string | null;
 }
 
-export function planStatusOf(subscription: Subscription | null, timeZone: string): PlanStatus {
+export function planStatusOf(subscription: Subscription | null, promoUntil: Date | null, timeZone: string): PlanStatus {
+  const paid = planOf(subscription);
+  const promoEndsOn = paid === "free" && promoUntil ? dayIn(promoUntil, timeZone) : null;
   const { status = null, endsAt = null, periodEndsAt = null } = subscription ?? {};
   return {
-    plan: planOf(subscription),
+    plan: promoEndsOn ? "pro" : paid,
     manageable: status !== null,
     problem: status === "past_due" ? "paymentFailed" : status === "unpaid" || status === "paused" ? "toSettle" : null,
     endsOn: endsAt && dayIn(endsAt, timeZone),
     periodEndsOn: periodEndsAt && dayIn(periodEndsAt, timeZone),
+    promoEndsOn,
   };
 }

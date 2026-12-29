@@ -1,6 +1,7 @@
 import type { EventCategory, SuggestedCompany } from "../models/event";
 import type { AgeGate } from "../models/adults-only";
 import type { FilterChoice } from "../models/event-filter";
+import { legalEn, legalIt } from "./legal-messages";
 import { organiserEn, organiserIt } from "./organiser-messages";
 import { plansEn, plansIt } from "./plan-messages";
 import { townsEn, townsIt } from "./town-messages";
@@ -274,6 +275,7 @@ const it = {
   },
   organiser: organiserIt,
   plans: plansIt,
+  legal: legalIt,
   towns: townsIt,
   photoBy: (author: string) => `Foto: ${author}`,
   sourceFrom: "Informazioni rielaborate da",
@@ -567,6 +569,7 @@ const en: Messages = {
   },
   organiser: organiserEn,
   plans: plansEn,
+  legal: legalEn,
   towns: townsEn,
   photoBy: (author: string) => `Photo: ${author}`,
   sourceFrom: "Information adapted from",

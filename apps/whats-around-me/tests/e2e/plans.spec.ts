@@ -60,6 +60,12 @@ test("free sees 40 events, starts the trial, sees them all, then cancels", async
 
   await expect(page.getByRole("heading", { name: "Choose your plan" })).toBeVisible();
   await expect(page.getByText(/From .+ CHF 20 a month, renewed automatically until you cancel/)).toBeVisible();
+  // Nothing starts without accepting the terms.
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Try it free for 7 days" }).click();
+  await expect(page.getByText("We need your confirmation to continue.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Terms of use" }).first()).toHaveAttribute("href", "/terms");
+  await page.getByText(/I have read and accept the/).click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Try it free for 7 days" }).click();
   await expect(page).toHaveURL(/\/account\?started=1/);
   await expect(page.getByRole("status").filter({ hasText: "Pro is active" })).toBeVisible();
@@ -83,6 +89,12 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await expect(page.getByRole("region", { name: "Feature this event" }).getByRole("link", { name: "Feature it with Pro" })).toBeVisible();
   await page.goto("/plans");
   await page.waitForLoadState("networkidle");
+  // Nothing starts without accepting the terms.
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Try it free for 7 days" }).click();
+  await expect(page.getByText("We need your confirmation to continue.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Terms of use" }).first()).toHaveAttribute("href", "/terms");
+  await page.getByText(/I have read and accept the/).click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Try it free for 7 days" }).click();
   await expect(page).toHaveURL(/\/account\?started=1/);
 
@@ -151,4 +163,36 @@ test("the search engines find the list of pages", async ({ page }) => {
   expect(sitemap.headers()["content-type"]).toContain("application/xml");
   expect(await sitemap.text()).toContain("/it/cesena</loc>");
   expect(await (await page.request.get("/robots.txt")).text()).toContain("sitemap.xml");
+});
+
+test("a promotional code gives a month of Pro without paying, once", async ({ browser }) => {
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.30" } })).newPage();
+  await signUp(page, "promo@example.com");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Redeem a promotional code" }).click();
+  await page.getByLabel("Code").fill("not-the-code");
+  await page.getByRole("button", { name: "Redeem" }).click();
+  await expect(page.getByText("This code is not valid.")).toBeVisible();
+  await page.getByLabel("Code").fill("test code");
+  await page.getByRole("button", { name: "Redeem" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Code redeemed" })).toBeVisible();
+  await expect(page.getByText(/Free until .+ You pay nothing/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Redeem a promotional code" })).toHaveCount(0);
+  await page.goto(piacenza);
+  await expect(page.getByRole("heading", { name: /150 events near/ })).toBeVisible();
+  await expect(page.getByText(/more events around here/)).toHaveCount(0);
+});
+
+test("the legal pages open for everyone, in both languages", async ({ page }) => {
+  expect((await page.request.post("/account", { form: { intent: "redeem-code", code: "TEST-CODE" } })).status()).toBe(401);
+  await page.goto("/sign-up");
+  await expect(page.getByRole("link", { name: "Terms of use" })).toHaveAttribute("href", "/terms");
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: "Privacy", level: 1 })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Terms of use" }).click();
+  await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Account and language" }).click();
+  await page.getByRole("button", { name: "it", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Condizioni d'uso", level: 1 })).toBeVisible();
 });

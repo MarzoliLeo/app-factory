@@ -275,6 +275,34 @@ export const subscription = sqliteTable(
 );
 
 /**
+ * Each time someone accepted the terms and confirmed to have read the privacy page, which paying asks for
+ * (services/legal). Rows are never changed: they go only with the account.
+ */
+export const legalAcceptance = sqliteTable(
+  "legal_acceptance",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }).notNull(),
+    /** LEGAL_VERSION of that moment: the words are in git, at that day. */
+    version: text("version").notNull(),
+    /** The language they read them in. */
+    locale: text("locale", { enum: ["en", "it"] }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.acceptedAt] })],
+);
+
+/** Who used the promotional code, once per person, and until when they have Pro (services/promotions). Never the code. */
+export const promoRedemption = sqliteTable("promo_redemption", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  redeemedAt: integer("redeemed_at", { mode: "timestamp_ms" }).notNull(),
+  until: integer("until", { mode: "timestamp_ms" }).notNull(),
+});
+
+/**
  * The places someone with an account searched in the last hours, to apply their plan (PlaceAllowance). Old rows go at
  * the next search and in the daily cleanup.
  */

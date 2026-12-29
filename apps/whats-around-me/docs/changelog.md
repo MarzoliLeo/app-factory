@@ -105,3 +105,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-29 — Abbonamenti venduti da Stripe per conto nostro (Managed Payments): IVA, fatture e contestazioni le gestisce Stripe ([payments.md](payments.md)).
 - 2026-12-29 — Un evento si mette in evidenza già dal modulo o mentre è in revisione. Stella e oro sulla mappa, avvisi più visibili, elenco dei luoghi attaccato al campo "Dove".
 - 2026-12-29 — Scritte allineate in tutti i pulsanti e le etichette. Il carattere arriva dal nostro sito, non più da Google. Il pannello "Fonti" dice che gli eventi con la stella sono a pagamento.
+- 2026-12-29 — Condizioni d'uso e privacy in italiano e inglese; per abbonarsi vanno accettate, e l'accettazione resta registrata ([legal.md](legal.md)).
+- 2026-12-29 — Codice promozionale in Account: un mese di Pro gratis, una volta per persona. Pagamenti in prova anche sul sito ([payments.md](payments.md)).

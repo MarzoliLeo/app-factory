@@ -28,6 +28,7 @@ export const plansIt = {
     terms: `${PRO_PRICE_CHF} CHF al mese con rinnovo automatico, finché non disdici da Account.`,
     seller: "Il pagamento lo gestisce Link, di Stripe: è il nome che trovi su ricevuta ed estratto conto.",
     notYet: "Gli abbonamenti non sono ancora attivi.",
+    testing: "Pagamenti in prova: non si spendono soldi veri e le carte vere vengono rifiutate.",
   },
   business: {
     name: "Business",
@@ -45,9 +46,25 @@ export const plansIt = {
     toSettle: "L'abbonamento è fermo: c'è un pagamento da sistemare.",
     manage: "Gestisci l'abbonamento",
     manageHint: "Carta, fatture, dati di fatturazione e disdetta",
+    promoUntil: (day: string) => `Gratis fino al ${day}, poi torni a Free. Non paghi nulla.`,
     compare: "Vedi i piani",
     started: "Pro è attivo",
     startedBody: "Cerca in tutti i luoghi che vuoi e metti in evidenza i tuoi eventi.",
+  },
+
+  promo: {
+    title: "Riscatta un codice promozionale",
+    label: "Codice",
+    submit: "Riscatta",
+    cancel: "Annulla",
+    redeemed: "Codice riscattato: Pro è attivo",
+    errors: {
+      wrong: "Questo codice non è valido. Controlla di averlo scritto bene.",
+      used: "Hai già usato un codice promozionale: ne vale uno per persona.",
+      hasPro: "Hai già Pro: il codice non ti serve adesso.",
+      wait: "Troppi tentativi. Riprova tra un quarto d'ora.",
+      finished: "Questo codice è esaurito.",
+    },
   },
 
   noPlaces: {
@@ -114,6 +131,7 @@ export const plansEn: PlanMessages = {
     terms: `CHF ${PRO_PRICE_CHF} a month, renewed automatically until you cancel from Account.`,
     seller: "Payments are handled by Link, from Stripe: that is the name on your receipt and bank statement.",
     notYet: "Subscriptions are not open yet.",
+    testing: "Payments are being tested: no real money is spent and real cards are refused.",
   },
   business: {
     name: "Business",
@@ -131,9 +149,25 @@ export const plansEn: PlanMessages = {
     toSettle: "The subscription is on hold: there is a payment to settle.",
     manage: "Manage subscription",
     manageHint: "Card, invoices, billing details and cancelling",
+    promoUntil: (day) => `Free until ${day}, then you go back to Free. You pay nothing.`,
     compare: "See the plans",
     started: "Pro is active",
     startedBody: "Search as many places as you like and feature your own events.",
+  },
+
+  promo: {
+    title: "Redeem a promotional code",
+    label: "Code",
+    submit: "Redeem",
+    cancel: "Cancel",
+    redeemed: "Code redeemed: Pro is active",
+    errors: {
+      wrong: "This code is not valid. Check that you typed it correctly.",
+      used: "You have already used a promotional code: one per person.",
+      hasPro: "You already have Pro: you don't need the code now.",
+      wait: "Too many attempts. Try again in a quarter of an hour.",
+      finished: "This code has run out.",
+    },
   },
 
   noPlaces: {

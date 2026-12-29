@@ -36,6 +36,11 @@ export function formatDay(day: string, locale: Locale): string {
   return dateFormat(locale, { day: "numeric", month: "long" }).format(asDate(day));
 }
 
+/** "29 dicembre 2026" / "December 29, 2026": for what is read years later. */
+export function formatFullDay(day: string, locale: Locale): string {
+  return dateFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(asDate(day));
+}
+
 /** "sabato 12 dicembre" / "Saturday, December 12". */
 export function formatWeekdayDay(day: string, locale: Locale): string {
   return dateFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(asDate(day));

@@ -7,10 +7,14 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 - **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google e piani (costruiti il 2026-12-29), 3 prove, 4 più fonti, tedesco e francese, 5 email alle fonti.
 - [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Mancano: le 300 immagini di carta (le genera Leo); foto dei Comuni OpenCity con licenza aperta; più foto per evento.
-- [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, senza pagamenti): disdetta, limiti del piano Free, pagine per Google, telefono.
-- [ ] **Pagamenti**: online sono spenti finché Stripe non è collegato (in prova: `pnpm stripe:setup --online`, solo con il sì di Leo); poi l'elenco "Prima dei soldi veri" di [payments.md](payments.md). Analisi su R2 (`strategy/monetisation/`,
+- [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono.
+- [ ] **Tester**: finite le prove, Leo dà app e codice promozionale a chi vuole e raccoglie i pareri.
+- [ ] **Accesso con Google**: Leo pubblica l'app su Google Cloud → Google Auth Platform → Audience → "Publish app" (oggi "Testing"). Microsoft non ha questo passaggio.
+- [ ] **Avvocato e fiduciario**: Leo porta loro il foglio di domande; poi si correggono i testi ([legal.md](legal.md)).
+- [ ] **Pagamenti**: online collegati alla Sandbox, soldi finti; poi l'elenco "Prima dei soldi veri" di [payments.md](payments.md). Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).
 - [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`). Casella dell'app collegata; 6 bozze pronte in Gmail dal 2026-12-28, le rilegge e le invia Leo (Varese: modulo sul loro sito).
+- [ ] **Ultimo passo, insieme alle email alle fonti**: email a Eventfrog per la conferma scritta sull'app a pagamento (bozza da preparare, la invia Leo).
 - [ ] **Zone ancora vuote**: Milano città (il sito rifiuta i programmi), Svizzera francese; Piemonte e Liguria restano deboli
   senza i permessi dei siti turistici ([sources/README.md](sources/README.md#resto-del-nord-italia)). Il primo a cui scrivere è Piemonte Italia.
 - [ ] **Altri prodotti di siti comunali** (ePublic, Drupal, MyCity): circa 60 Comuni con eventi, manca il lettore.
@@ -59,8 +63,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 - [ ] **Pubblicare un evento, i passi dopo** (la pagina c'è, vedi [architecture.md](architecture.md#eventi-pubblicati-dalle-persone); decisioni di Leo, 2026-12-21):
   - **locandine in PDF** lette da un'AI (OCR) che compila da sola i campi del modulo: un extra, quando servirà;
   - tipo di evento **"Serata"**, da definire meglio: per ora vanno bene i tipi che ci sono;
-  - **condizioni d'uso e informativa privacy** da far scrivere o controllare a un legale prima di monetizzare: la dichiarazione sui diritti nel modulo
-    aiuta, ma da sola non toglie ogni responsabilità a chi gestisce il sito. Serve anche un modo per segnalare un evento.
+  - **per il legale**: la dichiarazione sui diritti nel modulo aiuta, ma da sola non toglie ogni responsabilità a chi gestisce il sito. Un evento oggi si segnala via email.
     Da chiedere anche: Eventfrog vieta di usare i dati non più nella sua API, ma un evento salvato resta nei Salvati dell'utente;
     e le sue condizioni parlano di "sito web", quindi per l'app negli store va chiesta conferma.
     Da chiedere al legale (l'app è gestita dalla Svizzera e offerta in Italia): rappresentante nell'UE per GDPR art. 27 e
@@ -93,7 +96,7 @@ Tutto ciò che è impostato **fuori dal codice**. Se manca qui, online qualcosa 
 | Cloudflare | R2, locandine | bucket privato `whats-around-me-event-pictures`, binding `EVENT_PICTURES` del Worker `whats-around-me`: immagini degli eventi pubblicati dalle persone e foto copiate dalle fonti (stesso binding nel Worker `whats-around-me-importers`). Creato il 2026-12-21, Europa occidentale |
 | OpenStreetMap | Nominatim | nessun account; dal 2026-12-21 il Worker degli importatori cerca i luoghi scritti senza mappa, alle 05:00 UTC, una richiesta ogni 1,1 s, al massimo 300 al giorno (vedi `docs/sources.md` degli importatori) |
 | Cloudflare | KV | `whats-around-me-event-pages`, id `7fad1275becc407cac59c4fd546c6539`: pagine dei Comuni già lette dagli importatori (Worker `whats-around-me-importers`) |
-| Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09); `REVIEWER_EMAILS`: account che approvano gli eventi (solo l'account dell'app dal 2026-12-22) |
+| Cloudflare | Segreti del Worker | `BETTER_AUTH_SECRET`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (tutti caricati il 2026-12-09); `REVIEWER_EMAILS`: account che approvano gli eventi (solo l'account dell'app dal 2026-12-22); dal 2026-12-29 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Sandbox) e `PROMO_CODE_HASH` ([payments.md](payments.md)) |
 | Cloudflare | Cron Trigger | `0 * * * *` (ogni ora) promemoria via email all'ora scelta da ognuno; alle 06:00 UTC pulizia del database e copertura del giorno; in `wrangler.json`, online dal 2026-12-14 |
 | Cloudflare | Workers Logs | attivi (`observability` in `wrangler.json`): dashboard → Workers → whats-around-me → Observability, 3 giorni. Il login di Wrangler **non** può leggerli da terminale (manca il permesso "observability"): da terminale si usa `pnpm logs:live` (solo in tempo reale) |
 | Cloudflare | Variabile `SITE_URL` | `https://whatsaroundme.app-factory.ch`, in `wrangler.json` (`vars`): indirizzo del sito nei link delle email e destinazione del rimando dal vecchio indirizzo |

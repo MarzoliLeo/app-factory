@@ -32,6 +32,18 @@ Quando va bene in locale, `pnpm stripe:setup --online` collega anche il sito pub
 messaggi (`/stripe/webhook`) e carica nel Worker i segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`. Lo script rifiuta
 le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non sono ancora attivi, e il resto funziona.
 
+Con una chiave di prova il riquadro Pro avvisa che i pagamenti sono in prova: chiunque può avere Pro con la carta di prova, senza spendere.
+
+## Codice promozionale
+
+Un mese di Pro gratis, senza carta, da Account → "Riscatta un codice promozionale". Ce n'è **uno solo**.
+
+- **Il codice non è scritto da nessuna parte**: online c'è solo la sua impronta SHA-256, nel segreto `PROMO_CODE_HASH` del Worker, che non permette di risalire al codice. Lo conosce Leo.
+- **Limiti** (`app/models/promotion.ts`, `PromoCodes`): una volta per persona, 50 persone in tutto, 5 tentativi ogni 15 minuti.
+- Chi l'ha usato: D1, tabella `promo_redemption`. Alla scadenza torna Free da solo, e può ancora fare la prova gratuita.
+- **Cambiarlo o spegnerlo**: `pnpm exec wrangler secret put PROMO_CODE_HASH` con l'impronta del codice nuovo (maiuscole e cifre, senza trattini), oppure `secret delete`. I mesi già dati restano.
+- In prova e nei test il codice è `TEST-CODE`, che online non vale.
+
 ## Casi previsti
 
 | Caso | Che cosa succede |
@@ -50,13 +62,14 @@ le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non so
 
 `Billing` (`app/services/billing/`) non si fida del contenuto dei messaggi: a ogni messaggio firmato, e al ritorno dal
 pagamento, **rilegge l'abbonamento da Stripe** e copia lo stato nella tabella `subscription`. Così l'ordine dei messaggi non
-conta. Il resto dell'app chiede solo il piano della persona, senza contattare Stripe. `StripeGateway` è l'unica classe che
+conta. Il resto dell'app chiede solo il piano della persona a `PlanRepository`, che unisce abbonamento e codice promozionale, senza contattare Stripe. `StripeGateway` è l'unica classe che
 conosce Stripe; i test nel browser usano `SimulatedGateway`, che non spende e non contatta nessuno.
 
 ## Prima dei soldi veri
 
 - [ ] dati dell'attività di Leo in Stripe (nome, indirizzo, IBAN) e imposte sul guadagno: da chiarire con un fiduciario;
-- [ ] condizioni di vendita, privacy, diritto di recesso e chi vende, scritti in pagina: da un legale;
+- [ ] testi legali ([legal.md](legal.md)) rivisti da un avvocato, con nome e indirizzo di chi gestisce l'app;
+- [ ] svuotare la tabella `subscription`: i clienti della Sandbox non esistono nello Stripe vero;
 - [ ] Managed Payments attivo e accettato da Stripe anche sull'account vero;
 - [ ] Stripe → Impostazioni → Checkout: un solo abbonamento per cliente;
 - [ ] email di Stripe attive: ricevute, pagamento non riuscito, carta in scadenza;

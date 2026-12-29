@@ -18,6 +18,7 @@ import type { Email } from "../../app/services/mail/mailer";
 import { AccountPlaces } from "../../app/services/search/allowance/account-places";
 import { PlaceAllowance } from "../../app/services/search/allowance/place-allowance";
 import { VisitorPlaces } from "../../app/services/search/allowance/visitor-places";
+import { PlanRepository } from "../../app/services/plans/plan-repository";
 import { memoryDatabase, migratedSqlite } from "./memory-database";
 
 const HOUR = 60 * 60 * 1000;
@@ -113,24 +114,24 @@ async function billing() {
   const { db } = await database();
   const stripe = new FakeStripe();
   const subscriptions = new SubscriptionRepository(db);
-  return { db, stripe, subscriptions, billing: new Billing(stripe, subscriptions) };
+  return { db, stripe, subscriptions, plans: new PlanRepository(db), billing: new Billing(stripe, subscriptions) };
 }
 
 describe("the subscription", () => {
   it("starts with the free trial, once per person", async () => {
-    const { stripe, billing: app, subscriptions } = await billing();
+    const { stripe, billing: app, plans } = await billing();
     expect(await app.subscribe(anna, visitor)).toBe("https://stripe.example/pay");
     expect(stripe.checkouts[0]).toMatchObject({ customerId: "cus_anna", trialDays: TRIAL_DAYS });
     // Opening the payment page gives nothing.
-    expect(await subscriptions.planOf("anna")).toBe("free");
+    expect(await plans.of("anna")).toBe("free");
 
     stripe.now("trialing");
     await app.refresh(anna);
-    expect(await subscriptions.planOf("anna")).toBe("trial");
+    expect(await plans.of("anna")).toBe("trial");
 
     stripe.now("canceled");
     await app.receive("cus_anna", "signed");
-    expect(await subscriptions.planOf("anna")).toBe("free");
+    expect(await plans.of("anna")).toBe("free");
     await app.subscribe(anna, visitor);
     expect(stripe.checkouts[1].trialDays).toBe(0);
   });
@@ -145,50 +146,50 @@ describe("the subscription", () => {
   });
 
   it("gives Pro only while Stripe says so", async () => {
-    const { stripe, billing: app, subscriptions } = await billing();
+    const { stripe, billing: app, plans } = await billing();
     await app.subscribe(anna, visitor);
-    const plans: Record<string, string> = {};
+    const seen: Record<string, string> = {};
     for (const status of ["incomplete", "trialing", "active", "past_due", "unpaid", "paused", "canceled", "incomplete_expired"] as const) {
       stripe.now(status);
       await app.receive("cus_anna", "signed");
-      plans[status] = await subscriptions.planOf("anna");
+      seen[status] = await plans.of("anna");
     }
-    expect(plans).toEqual({ incomplete: "free", trialing: "trial", active: "pro", past_due: "pro", unpaid: "free", paused: "free", canceled: "free", incomplete_expired: "free" });
+    expect(seen).toEqual({ incomplete: "free", trialing: "trial", active: "pro", past_due: "pro", unpaid: "free", paused: "free", canceled: "free", incomplete_expired: "free" });
   });
 
   it("refuses messages that Stripe did not sign, and ignores people it does not know", async () => {
-    const { stripe, billing: app, subscriptions } = await billing();
+    const { stripe, billing: app, plans } = await billing();
     await app.subscribe(anna, visitor);
     stripe.now("active");
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await app.receive("cus_anna", "forged")).toBe(false);
     expect(warned).toHaveBeenCalledOnce();
     warned.mockRestore();
-    expect(await subscriptions.planOf("anna")).toBe("free");
+    expect(await plans.of("anna")).toBe("free");
     expect(await app.receive("cus_unknown", "signed")).toBe(true);
     expect(await app.receive("", "signed")).toBe(true);
   });
 
   it("asks Stripe again when a period ended and no message came", async () => {
-    const { stripe, billing: app, subscriptions } = await billing();
+    const { stripe, billing: app, plans } = await billing();
     await app.subscribe(anna, visitor);
     stripe.now("active", { periodEndsAt: new Date(START) });
     await app.refresh(anna);
     stripe.now("canceled");
     await app.refreshOverdue(new Date(START + HOUR));
-    expect(await subscriptions.planOf("anna")).toBe("pro");
+    expect(await plans.of("anna")).toBe("pro");
     await app.refreshOverdue(new Date(START + 7 * HOUR));
-    expect(await subscriptions.planOf("anna")).toBe("free");
+    expect(await plans.of("anna")).toBe("free");
   });
 
   it("tells the account page where it stands, in the person's own days", () => {
     const late = new Date("2027-01-05T23:30:00Z");
     const facts = { periodEndsAt: late, endsAt: null, trialUsed: true };
-    expect(planStatusOf(null, "Europe/Zurich")).toEqual({ plan: "free", manageable: false, problem: null, endsOn: null, periodEndsOn: null });
-    expect(planStatusOf({ ...facts, status: "active" }, "Europe/Zurich")).toMatchObject({ plan: "pro", manageable: true, periodEndsOn: "2027-01-06" });
-    expect(planStatusOf({ ...facts, status: "active", endsAt: late }, "America/New_York")).toMatchObject({ endsOn: "2027-01-05" });
-    expect(planStatusOf({ ...facts, status: "past_due" }, "UTC")).toMatchObject({ plan: "pro", problem: "paymentFailed" });
-    expect(planStatusOf({ ...facts, status: "unpaid" }, "UTC")).toMatchObject({ plan: "free", problem: "toSettle" });
+    expect(planStatusOf(null, null, "Europe/Zurich")).toEqual({ plan: "free", manageable: false, problem: null, endsOn: null, periodEndsOn: null, promoEndsOn: null });
+    expect(planStatusOf({ ...facts, status: "active" }, null, "Europe/Zurich")).toMatchObject({ plan: "pro", manageable: true, periodEndsOn: "2027-01-06" });
+    expect(planStatusOf({ ...facts, status: "active", endsAt: late }, null, "America/New_York")).toMatchObject({ endsOn: "2027-01-05" });
+    expect(planStatusOf({ ...facts, status: "past_due" }, null, "UTC")).toMatchObject({ plan: "pro", problem: "paymentFailed" });
+    expect(planStatusOf({ ...facts, status: "unpaid" }, null, "UTC")).toMatchObject({ plan: "free", problem: "toSettle" });
   });
 
   it("writes once, three days before the first payment, unless the trial was cancelled", async () => {

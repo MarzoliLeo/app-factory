@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { BrandMark, CalendarIcon, HeartIcon, ListIcon, PinIcon } from "../components/icons";
 import { AccountMenu } from "../components/layout/account-menu";
+import { LegalLinks } from "../components/legal/legal-links";
 import { SourcesPanel } from "../components/layout/sources-panel";
 import { useLastSearch } from "../hooks/use-last-search";
 import { usePageLoading } from "../hooks/use-page-loading";
@@ -10,6 +11,8 @@ import { useMessages } from "../hooks/use-messages";
 
 /** The pages that list events taken from the sources: the others have nothing to credit. */
 const SOURCES_ON = ["/", "/saved"];
+/** Where the legal pages are linked too; the account page has its own links, and the sign-up form a sentence. */
+const LEGAL_ON = [...SOURCES_ON, "/plans", "/terms", "/privacy", "/sign-in"];
 
 /**
  * Shared frame for every page: brand and account on top. The four main pages are tabs at the bottom on a phone,
@@ -18,6 +21,7 @@ const SOURCES_ON = ["/", "/saved"];
 export default function AppShell() {
   const t = useMessages();
   const { pathname } = useLocation();
+  const town = readTownPath(pathname) !== null;
   return (
     <div className="group/shell flex min-h-dvh flex-col">
       <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
@@ -44,9 +48,10 @@ export default function AppShell() {
         <div className="flex-1">
           <Outlet />
         </div>
-        {(SOURCES_ON.includes(pathname) || readTownPath(pathname)) && (
-          <footer className="mt-10 flex justify-center">
-            <SourcesPanel />
+        {(LEGAL_ON.includes(pathname) || town) && (
+          <footer className="mt-10 flex flex-wrap items-center justify-center">
+            {(SOURCES_ON.includes(pathname) || town) && <SourcesPanel />}
+            <LegalLinks />
           </footer>
         )}
       </main>

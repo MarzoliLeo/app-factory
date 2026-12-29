@@ -17,6 +17,9 @@ import { Billing } from "./billing/billing";
 import type { PaymentGateway } from "./billing/payment-gateway";
 import { SimulatedGateway } from "./billing/simulated-gateway";
 import { SubscriptionRepository } from "./billing/subscription-repository";
+import { LegalAcceptances } from "./legal/legal-acceptances";
+import { PlanRepository } from "./plans/plan-repository";
+import { PromoCodes } from "./promotions/promo-codes";
 import { TrialNoticeSender } from "./billing/trial-notice-sender";
 import { FeaturedEvents } from "./featured/featured-events";
 import { AccountPlaces } from "./search/allowance/account-places";
@@ -248,8 +251,27 @@ async function createPaymentGateway(env: Env): Promise<PaymentGateway | null> {
   return new StripeGateway(env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET);
 }
 
-export function acceptsPayments(env: Env): boolean {
-  return AUTOMATED_TESTS || TRY_OUT || Boolean(env.STRIPE_SECRET_KEY);
+const TEST_CODE_HASH = "c51fd0b24b0e48c5db2cf05afebdb7fcc97ae5de5933841e0e0ed1f0f654cfc7";
+
+/** off: nobody can subscribe. test: with the key of a Sandbox no real money moves and real cards are refused. */
+export function paymentsMode(env: Env): "off" | "test" | "live" {
+  if (AUTOMATED_TESTS || TRY_OUT) return "test";
+  if (!env.STRIPE_SECRET_KEY) return "off";
+  return /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY) ? "test" : "live";
+}
+
+export function createPlanRepository(env: Env): PlanRepository {
+  return new PlanRepository(createDatabase(env.DB));
+}
+
+export function createPromoCodes(env: Env): PromoCodes {
+  // Locally there is a code for the tests, "TEST-CODE", that is no use online.
+  const hash = AUTOMATED_TESTS || TRY_OUT ? TEST_CODE_HASH : env.PROMO_CODE_HASH;
+  return new PromoCodes(createDatabase(env.DB), createPlanRepository(env), hash);
+}
+
+export function createLegalAcceptances(env: Env): LegalAcceptances {
+  return new LegalAcceptances(createDatabase(env.DB));
 }
 
 export function createTrialNoticeSender(env: Env): TrialNoticeSender {

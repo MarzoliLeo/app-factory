@@ -32,6 +32,8 @@ export default [
     route("reset-password", "pages/reset-password.tsx"),
     route("account", "pages/account.tsx"),
     route("plans", "pages/plans.tsx"),
+    route("terms", "pages/terms.tsx"),
+    route("privacy", "pages/privacy.tsx"),
     route("my-events", "pages/my-events.tsx"),
     route("my-events/new", "pages/new-event.tsx"),
     route("my-events/:id", "pages/edit-event.tsx"),
