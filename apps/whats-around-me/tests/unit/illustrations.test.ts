@@ -169,7 +169,7 @@ describe("the pictures people see", () => {
     const { sqlite, db, found } = await stored(ourCopy);
     sqlite.exec("insert into user (id, name, email) values ('u1', 'Leo', 'u1@example.com')");
     const saved = new SavedEventRepository(db);
-    await saved.save("u1", { ...found, image: illustrationImage("fair/fair-07" as IllustrationKey) }, "2027-01-05");
+    await saved.save("u1", { ...found, image: illustrationImage("fair/fair-07" as IllustrationKey) }, "2027-01-05", null);
     expect((await saved.list("u1"))[0].event.image).toEqual(found.image);
     // Over and gone from the search: our copy of the photo is deleted too.
     sqlite.exec("delete from event");

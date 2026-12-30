@@ -1,6 +1,7 @@
 import { publishedEventUrl } from "../../models/event-submission";
 import type { Email, Mailer } from "../mail/mailer";
-import { approvedEmail, arrivedEmail, rejectedEmail, takenOfflineEmail, waitingEmail } from "../mail/submission-emails";
+import { approvedEmail, arrivedEmail, rejectedEmail, reportedEmail, takenOfflineEmail, waitingEmail } from "../mail/submission-emails";
+import type { ReviewRepository } from "../reviews/review-repository";
 import type { ReviewedSubmission, SubmissionRepository } from "./submission-repository";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -51,6 +52,14 @@ export class SubmissionNotifier {
     const arrived = await submissions.waitingSince(new Date(now.getTime() - HOUR_MS));
     if (arrived < 2) return;
     for (const to of reviewers) await this.send(waitingEmail(to, arrived, this.siteUrl));
+  }
+
+  /** Hourly too: one email when some reviews were reported in the last hour. */
+  async tellAboutReports(reviewers: string[], reviews: Pick<ReviewRepository, "reportedSince">, now: Date): Promise<void> {
+    if (reviewers.length === 0) return;
+    const reported = await reviews.reportedSince(new Date(now.getTime() - HOUR_MS));
+    if (reported === 0) return;
+    for (const to of reviewers) await this.send(reportedEmail(to, reported, this.siteUrl));
   }
 
   private async send(email: Email): Promise<void> {

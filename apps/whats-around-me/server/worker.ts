@@ -13,6 +13,7 @@ import {
   createEventSubmissions,
   createReminderSender,
   createReviewers,
+  createReviewRepository,
   createSubmissionNotifier,
   createSubmissionRepository,
   createTrialNoticeSender,
@@ -46,7 +47,7 @@ export default {
 
   /**
    * Cron Trigger from wrangler.json ("triggers"): every hour, on the hour. Each run sends the reminders whose time
-   * has come (the hour each person chose, in their own time zone) tells the reviewers about the events that arrived and
+   * has come (the hour each person chose, in their own time zone) tells the reviewers about the events that arrived and the reviews reported and
    * keeps the subscriptions in step with Stripe (an email before a trial ends, a check on the periods that ended); the run at
    * DAILY_HOUR_UTC also saves how much of each area is covered and cleans the database.
    */
@@ -60,7 +61,10 @@ export default {
     ctx.waitUntil(createReminderSender(env).run(now));
     ctx.waitUntil(createTrialNoticeSender(env).run(now));
     ctx.waitUntil(createBilling(env).then((billing) => billing?.refreshOverdue(now)));
-    ctx.waitUntil(createSubmissionNotifier(env, ctx).tellReviewers(createReviewers(env).emails, createSubmissionRepository(env), now));
+    const notifier = createSubmissionNotifier(env, ctx);
+    const reviewers = createReviewers(env).emails;
+    ctx.waitUntil(notifier.tellReviewers(reviewers, createSubmissionRepository(env), now));
+    ctx.waitUntil(notifier.tellAboutReports(reviewers, createReviewRepository(env), now));
   },
 } satisfies ExportedHandler<Env>;
 

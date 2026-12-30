@@ -20,3 +20,9 @@ export function coverOf({ organiser, image, illustration }: EventPictures): Even
   if (own) return own;
   return ILLUSTRATIONS.has(illustration) ? illustrationImage(illustration) : null;
 }
+
+/** The event's other photos, by the same rule. Our abstract images are always alone. */
+export function morePhotosOf({ organiser, image, moreImages }: Pick<EventPictures, "organiser" | "image"> & { moreImages: EventImage[] }): EventImage[] {
+  if (organiser) return moreImages;
+  return keptPicture(image) ? moreImages.flatMap((photo) => keptPicture(photo) ?? []) : [];
+}

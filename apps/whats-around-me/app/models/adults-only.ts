@@ -56,6 +56,7 @@ export function closedContent(event: Pick<EventContent, "source" | "adultsOnly">
     admission: null,
     source: { provider: event.source.provider, url: "" },
     organiser: null,
+    morePhotos: undefined,
     adultsOnly: event.adultsOnly,
   };
 }

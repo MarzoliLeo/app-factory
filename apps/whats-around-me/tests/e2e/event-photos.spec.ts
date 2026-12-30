@@ -24,6 +24,18 @@ test("the event's photo is on the card, and whole with its author in the open ev
   await expect.poll(async () => { const box = await picture.boundingBox(); return box && Math.round((box.width / box.height) * 10); }).toBe(15);
 });
 
+test("an event with several photos shows them all, one at a time", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Fair of day 3" }).click();
+  const gallery = page.getByRole("dialog", { name: "Fair of day 3" }).getByRole("group", { name: "3 photos" });
+  await expect(gallery.locator("img")).toHaveCount(3);
+  await expect(gallery.getByText("Photo 1 of 3")).toBeAttached();
+  const strip = gallery.locator("div").first();
+  await strip.evaluate((element) => element.scrollTo({ left: element.clientWidth * 2, behavior: "instant" }));
+  await expect(gallery.getByText("Photo 3 of 3")).toBeAttached();
+});
+
 test("a photo that is only on the source's server is not shown", async ({ page }) => {
   await page.goto("/?q=Cesena");
   await expect(page.locator(".event-card").filter({ hasText: "Fair of day 1" }).first().locator(".photo-placeholder").first()).toBeVisible();

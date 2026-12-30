@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { SubmissionDetails, SubmissionPicture } from "../../app/models/event-submission";
+import type { SubmissionDetails } from "../../app/models/event-submission";
 import { dayIn } from "../../app/models/time-zone";
 import { user } from "../../app/services/database/schema";
 import { IllustrationAssigner } from "../../app/services/illustrations/illustration-assigner";
@@ -81,7 +81,7 @@ let app: Awaited<ReturnType<typeof setUp>>;
 beforeEach(async () => {
   app = await setUp();
 });
-const send = (details: Partial<SubmissionDetails> = {}, userId = "anna") => app.submissions.send(userId, { details: { ...party, ...details }, picture: jpeg(), locale: "it" }, 30);
+const send = (details: Partial<SubmissionDetails> = {}, userId = "anna") => app.submissions.send(userId, { details: { ...party, ...details }, pictures: [jpeg()], locale: "it" }, 30);
 
 describe("publishing an event", () => {
   it("is invisible until approved, then in the search with its organiser, poster and hours", async () => {
@@ -92,7 +92,7 @@ describe("publishing an event", () => {
     const [event] = await app.online();
     const [mine] = await app.submissions.list("anna");
     expect(event).toMatchObject({ id: `organiser:${mine.id}`, title: party.title, openingHours: "dalle 21:00", organiser: { name: "Madame", link: null, poster: true } });
-    expect(event.image).toMatchObject({ url: `/event-pictures/${mine.picture?.key}`, width: 800, height: 1000 });
+    expect(event.image).toMatchObject({ url: `/event-pictures/${mine.pictures[0]?.key}`, width: 800, height: 1000 });
     expect(new URL(event.url).searchParams.get("event")).toBe(event.id);
     expect(mine.status).toBe("approved");
     expect(app.emails.map((email) => [email.to, email.subject])).toEqual([["anna@example.com", "Online: Festa di fine anno"]]);
@@ -103,14 +103,14 @@ describe("publishing an event", () => {
   it("keeps the approved version online while a change waits, with its picture, then replaces both", async () => {
     await send();
     await app.approveFirst();
-    const [{ id, picture: first }] = await app.submissions.list("anna");
-    await app.submissions.change("anna", id, { details: { ...party, title: "Festa rimandata" }, picture: jpeg(), locale: "it" });
+    const [{ id, pictures: [first] }] = await app.submissions.list("anna");
+    await app.submissions.change("anna", id, { details: { ...party, title: "Festa rimandata" }, pictures: [jpeg()], locale: "it" });
     expect((await app.online())[0].title).toBe(party.title);
-    expect(app.files.has((first as SubmissionPicture).key)).toBe(true);
+    expect(app.files.has(first!.key)).toBe(true);
 
     await app.approveFirst();
     expect((await app.online()).map((event) => event.title)).toEqual(["Festa rimandata"]);
-    expect([...app.files.keys()]).toEqual([(await app.submissions.find("anna", id))?.picture?.key]);
+    expect([...app.files.keys()]).toEqual([(await app.submissions.find("anna", id))?.pictures[0]?.key]);
   });
 
   it("is for adults only when its author or the reviewer says so, and the reviewer has the last word", async () => {
@@ -130,7 +130,7 @@ describe("publishing an event", () => {
   it("goes on top once approved, if its author asked for it before, and not when it is for adults", async () => {
     const ask = async (title: string) => {
       const id = crypto.randomUUID();
-      await app.submissions.send("anna", { details: { ...party, title }, picture: null, locale: "it" }, 30, id);
+      await app.submissions.send("anna", { details: { ...party, title }, pictures: [], locale: "it" }, 30, id);
       expect(await app.featured.feature("anna", "pro", id, "2026-12-21", app.submissions)).toBe("waiting");
       return id;
     };
@@ -150,8 +150,26 @@ describe("publishing an event", () => {
   it("drops a waiting picture as soon as it is replaced", async () => {
     await send();
     const [{ id }] = await app.submissions.list("anna");
-    await app.submissions.change("anna", id, { details: party, picture: jpeg(), locale: "it" });
+    await app.submissions.change("anna", id, { details: party, pictures: [jpeg()], locale: "it" });
     expect(app.files.size).toBe(1);
+  });
+
+  it("shows up to five photos, the cover first, in the order chosen, and keeps only those still there", async () => {
+    await app.submissions.send("anna", { details: party, pictures: Array.from({ length: 6 }, () => jpeg(false)), locale: "it" }, 30);
+    await app.approveFirst();
+    const [{ id, pictures }] = await app.submissions.list("anna");
+    expect(pictures).toHaveLength(5);
+    const [online] = await app.online();
+    expect([online.image, ...online.moreImages].map((image) => image?.url)).toEqual(pictures.map(({ key }) => `/event-pictures/${key}`));
+
+    // The last becomes the cover, a new one comes second; a key of something else is ignored.
+    await app.submissions.change("anna", id, { details: party, pictures: [pictures[4].key, jpeg(), "other/file.jpg", pictures[0].key], locale: "it" });
+    const changed = await app.submissions.find("anna", id);
+    expect(changed?.pictures.map(({ key }) => key)).toEqual([pictures[4].key, expect.any(String), pictures[0].key]);
+    // Those of the version online stay until the new one is approved.
+    expect(app.files.size).toBe(6);
+    await app.approveFirst();
+    expect([...app.files.keys()].sort()).toEqual(changed!.pictures.map(({ key }) => key).sort());
   });
 
   it("deletes everything: from the search, the picture and the submission", async () => {
@@ -168,24 +186,24 @@ describe("publishing an event", () => {
     await send();
     const [{ id }] = await app.submissions.list("anna");
     expect(await app.submissions.find("bruno", id)).toBeNull();
-    expect(await app.submissions.change("bruno", id, { details: party, picture: "keep", locale: "it" })).toBe("notFound");
+    expect(await app.submissions.change("bruno", id, { details: party, pictures: [], locale: "it" })).toBe("notFound");
     expect(await app.submissions.list("bruno")).toEqual([]);
   });
 
   it("reads an upright picture as a poster and a wide one as a photo", async () => {
     await send();
-    await app.submissions.send("bruno", { details: party, picture: jpeg(false), locale: "it" }, 30);
+    await app.submissions.send("bruno", { details: party, pictures: [jpeg(false)], locale: "it" }, 30);
     const posters = [...(await app.submissions.list("anna")), ...(await app.submissions.list("bruno"))].map((mine) => mine.details.poster);
     expect(posters).toEqual([true, false]);
   });
 
   it("goes online without a picture too, and one already sent can be taken away", async () => {
-    expect(await app.submissions.send("anna", { details: party, picture: null, locale: "it" }, 30)).toBe("sent");
-    expect((await app.submissions.list("anna"))[0]).toMatchObject({ picture: null, details: { poster: false } });
+    expect(await app.submissions.send("anna", { details: party, pictures: [], locale: "it" }, 30)).toBe("sent");
+    expect((await app.submissions.list("anna"))[0]).toMatchObject({ pictures: [], details: { poster: false } });
     await send({}, "bruno");
     const [{ id }] = await app.submissions.list("bruno");
-    expect(await app.submissions.change("bruno", id, { details: party, picture: null, locale: "it" })).toBe("sent");
-    expect((await app.submissions.find("bruno", id))?.picture).toBeNull();
+    expect(await app.submissions.change("bruno", id, { details: party, pictures: [], locale: "it" })).toBe("sent");
+    expect((await app.submissions.find("bruno", id))?.pictures).toEqual([]);
     expect(app.files.size).toBe(0);
   });
 
@@ -220,7 +238,7 @@ describe("the review", () => {
   it("approves only the version that was read", async () => {
     await send();
     const [seen] = await app.review.waiting();
-    await app.submissions.change("anna", seen.id, { details: { ...party, title: "Altro" }, picture: "keep", locale: "it" });
+    await app.submissions.change("anna", seen.id, { details: { ...party, title: "Altro" }, pictures: [], locale: "it" });
     expect(await app.review.approve(seen.id, seen.submittedAt, false)).toBe("changed");
     expect(await app.review.reject(seen.id, seen.submittedAt, "No")).toBe("changed");
     expect([await app.online(), app.emails]).toEqual([[], []]);

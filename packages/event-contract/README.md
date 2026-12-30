@@ -22,7 +22,7 @@ import { CONTRACT_VERSION, type ImportedEvent } from "whats-around-me-event-cont
 
 - **`CONTRACT_VERSION`** (oggi 1) è il formato dei dati che passano tra i Worker. I due Worker si pubblicano in momenti
   diversi: l'app rifiuta un import con una versione che non conosce, invece di scrivere dati sbagliati.
-- **La versione del pacchetto** (oggi `1.1.0`: ingresso gratuito o a pagamento, descrizioni fino a 4000 caratteri; [semver](https://semver.org/lang/it/)) cambia a ogni pubblicazione:
+- **La versione del pacchetto** (oggi `1.2.0`, su npm ancora la `1.1.0`: più foto per evento, `moreImages`; [semver](https://semver.org/lang/it/)) cambia a ogni pubblicazione:
   - *patch* (1.0.1): commenti, correzioni che non cambiano i dati accettati;
   - *minor* (1.1.0): aggiunte compatibili (una categoria nuova, un campo facoltativo). Prima si pubblica l'app, poi
     gli importatori che le usano;

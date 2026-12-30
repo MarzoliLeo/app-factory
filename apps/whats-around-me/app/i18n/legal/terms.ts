@@ -55,6 +55,16 @@ const it: LegalText = {
         "Non sono ammessi contenuti illegali, ingannevoli, offensivi o che discriminano.",
       ],
     },
+    {
+      title: "Recensioni",
+      points: [
+        "Racconta un evento a cui sei stato, con parole tue. Non puoi recensire i tuoi eventi, né scrivere in cambio di un compenso.",
+        "Niente insulti, dati di altre persone, link o pubblicità.",
+        "Non verifichiamo che chi scrive sia stato all'evento.",
+        "La media conta tutte le recensioni allo stesso modo. Nell'elenco mostriamo prima le positive; puoi scegliere di vedere prima le più recenti.",
+        "Ognuno può segnalarne una: la leggiamo e la togliamo se non rispetta queste regole, mai solo perché è negativa.",
+      ],
+    },
     { title: "Eventi in evidenza", paragraphs: [`Gli eventi con la stella e il bordo dorato compaiono in alto perché chi li organizza usa Pro: è una promozione a pagamento. Vale solo nelle ricerche in cui l'evento comparirebbe comunque, a rotazione con gli altri, fino alla fine dell'evento e per ${FEATURED_DAYS} giorni al massimo. Non garantiamo un numero di visite. Una volta attivata non si annulla.`] },
     { title: "Uso corretto", paragraphs: ["Non copiare gli eventi in massa con programmi automatici, non aggirare i limiti dei piani e non mettere a rischio il servizio. In questi casi possiamo sospendere l'account."] },
     { title: "Segnalare un contenuto", paragraphs: [`Se un evento è falso, illegale o usa materiale tuo senza permesso, scrivi a ${CONTACT_EMAIL} con il link dell'evento: lo controlliamo e ti rispondiamo.`] },
@@ -111,6 +121,16 @@ const en: LegalText = {
         "We check every event before publishing it and may refuse or remove it, saying why.",
         "Events for adults must be marked as such.",
         "Illegal, misleading, offensive or discriminating content is not allowed.",
+      ],
+    },
+    {
+      title: "Reviews",
+      points: [
+        "Write about an event you went to, in your own words. You cannot review your own events, nor write in exchange for payment.",
+        "No insults, other people's data, links or advertising.",
+        "We do not check that whoever writes went to the event.",
+        "The average counts every review the same. In the list we show the positive ones first; you can choose to see the most recent first.",
+        "Anyone can report one: we read it and remove it if it breaks these rules, never just because it is negative.",
       ],
     },
     { title: "Featured events", paragraphs: [`Events with the star and the golden frame are at the top because their organiser uses Pro: it is a paid promotion. It works only in searches where the event would appear anyway, in turn with the others, until the event ends and for ${FEATURED_DAYS} days at most. We do not guarantee a number of visits. Once active it cannot be undone.`] },

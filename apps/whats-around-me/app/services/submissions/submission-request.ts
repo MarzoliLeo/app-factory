@@ -1,4 +1,5 @@
 import type { Locale } from "../../i18n/messages";
+import { MAX_PICTURES, NEW_PICTURE } from "../../models/event-submission";
 import type { Draft, SendResult } from "./event-submissions";
 import { MAX_PICTURE_BYTES, readJpeg, type Jpeg } from "./jpeg";
 import { parseSubmission, type SubmissionErrors } from "./submission-input";
@@ -11,19 +12,19 @@ export interface SubmissionProblem {
   monthlyLimit?: true;
 }
 
-/** Room for the texts beside the picture. */
-const MAX_REQUEST_BYTES = MAX_PICTURE_BYTES + 100_000;
+/** Room for the texts beside the pictures. */
+const MAX_REQUEST_BYTES = MAX_PICTURES * MAX_PICTURE_BYTES + 100_000;
 
 /** Reads what the form sent. Oversized requests are refused before they are read. */
 export async function readDraft(request: Request, today: string, locale: Locale): Promise<Draft | SubmissionProblem> {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_REQUEST_BYTES) return { errors: {}, picture: "unreadable" };
   const form = await request.formData();
   const parsed = parseSubmission(form, today);
-  const picture = await readPicture(form);
-  if (!parsed.ok || picture === "unreadable") {
-    return { errors: parsed.ok ? {} : parsed.errors, ...(picture === "unreadable" ? { picture } : {}) };
+  const pictures = await readPictures(form);
+  if (!parsed.ok || pictures === "unreadable") {
+    return { errors: parsed.ok ? {} : parsed.errors, ...(pictures === "unreadable" ? { picture: pictures } : {}) };
   }
-  return { details: parsed.details, picture, locale, feature: form.get("feature") === "on" };
+  return { details: parsed.details, pictures, locale, feature: form.get("feature") === "on" };
 }
 
 /** Turns the answer of EventSubmissions into what the form shows; null when it was sent. */
@@ -33,8 +34,22 @@ export function problemOf(result: Exclude<SendResult, "notFound">): SubmissionPr
   return null;
 }
 
-async function readPicture(form: FormData): Promise<Jpeg | "keep" | "unreadable" | null> {
-  const file = form.get("picture");
-  if (file instanceof File && file.size > 0) return readJpeg(new Uint8Array(await file.arrayBuffer())) ?? "unreadable";
-  return form.get("keepPicture") === "1" ? "keep" : null;
+/**
+ * "picture" is each file and "pictureOrder" the whole list, the cover first: NEW_PICTURE for the next file, otherwise the
+ * key of a picture already sent.
+ */
+async function readPictures(form: FormData): Promise<Draft["pictures"] | "unreadable"> {
+  const files = form.getAll("picture").filter((file): file is File => file instanceof File && file.size > 0);
+  const pictures: (Jpeg | string)[] = [];
+  for (const entry of form.getAll("pictureOrder").slice(0, MAX_PICTURES).map(String)) {
+    if (entry !== NEW_PICTURE) {
+      pictures.push(entry);
+      continue;
+    }
+    const file = files.shift();
+    const jpeg = file && readJpeg(new Uint8Array(await file.arrayBuffer()));
+    if (!jpeg) return "unreadable";
+    pictures.push(jpeg);
+  }
+  return pictures;
 }

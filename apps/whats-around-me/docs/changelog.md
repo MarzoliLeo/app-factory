@@ -116,3 +116,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-30 — La barra di ricerca lampeggia d'oro anche online (la compilazione svuotava l'animazione). La lente brilla per tutti finché la pagina non mostra eventi.
 - 2026-12-30 — Accesso con Google pubblicato da Leo, con dominio verificato in Search Console (il record TXT su Cloudflare non va cancellato).
 - 2026-12-30 — 229 immagini astratte di carta per gli eventi senza foto, con la scritta "Immagine illustrativa" ([event-images.md](event-images.md)).
+- 2026-12-30 — Altre 64 immagini astratte: 293 in tutto.
+- 2026-12-30 — Più foto per evento: chi pubblica ne carica fino a 5 e sceglie la copertina; l'evento aperto le mostra tutte.
+- 2026-12-30 — Recensioni degli eventi, con le positive prima nell'elenco e tutte nella media ([architecture.md](architecture.md)).

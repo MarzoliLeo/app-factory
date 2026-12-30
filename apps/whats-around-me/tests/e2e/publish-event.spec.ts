@@ -57,9 +57,16 @@ test("every field that is missing says what it needs, and an upright picture bec
   await organiser.setViewportSize({ width: 600, height: 900 });
   const poster = await organiser.screenshot();
   await organiser.setViewportSize({ width: 1280, height: 720 });
-  await organiser.getByLabel("Upload a photo or the poster").setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
-  await expect(organiser.getByRole("button", { name: "Change" })).toBeVisible();
+  await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
   await expect(organiser.getByText(/Without a photo/)).toHaveCount(0);
+  // Two more; the last one taken away again, and the poster stays the cover.
+  await organiser.setViewportSize({ width: 900, height: 600 });
+  const photo = { name: "photo.png", mimeType: "image/png", buffer: await organiser.screenshot() };
+  await organiser.setViewportSize({ width: 1280, height: 720 });
+  await organiser.getByLabel("Upload photos or the poster").setInputFiles([photo, photo]);
+  await expect(organiser.getByRole("button", { name: "Use photo 3 as the cover" })).toBeVisible();
+  await organiser.getByRole("button", { name: "Remove photo 3" }).click();
+  await expect(organiser.getByRole("button", { name: /as the cover/ })).toHaveCount(1);
   await organiser.getByLabel("Title").fill("Festa con la locandina");
   await organiser.getByText("Festival", { exact: true }).click();
   await chooseToday(organiser, "21:00");
@@ -128,11 +135,11 @@ test("the page of the sources exists only for the reviewer, from the account men
   await expect(reviewer.getByText("On hold").first()).toBeVisible();
 });
 
-test("the open event shows the whole poster and who published it", async ({ page }) => {
+test("the open event shows its photos whole, the poster first, and who published it", async ({ page }) => {
   await organiser.goto("/my-events");
   const link = await organiser.getByRole("link", { name: "See it in the app" }).getAttribute("href");
   await page.goto(link!);
-  await expect(page.getByRole("img", { name: "Poster of Festa con la locandina" })).toBeAttached();
+  await expect(page.getByRole("group", { name: "2 photos" }).locator("img")).toHaveCount(2);
   await expect(page.getByText(/Published by/).first()).toBeAttached();
 });
 
@@ -143,7 +150,7 @@ test("an event for adults: hidden details for everyone else, open after a birth 
   await organiser.getByRole("link", { name: "New event" }).click();
   await organiser.waitForLoadState("networkidle");
   const photo = await organiser.screenshot();
-  await organiser.getByLabel("Upload a photo or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
   await organiser.getByLabel("Title").fill("Serata riservata");
   await organiser.getByText("Other", { exact: true }).click();
   await chooseToday(organiser);
@@ -208,7 +215,7 @@ test("a rejected event comes back with the reason, and the reviewer saw the phon
   // Asked once: the organiser of the last event is already there.
   await expect(organiser.getByLabel("Organiser")).toHaveValue("Sala di prova");
   const photo = await organiser.screenshot();
-  await organiser.getByLabel("Upload a photo or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
   await organiser.getByLabel("Title").fill("Serata senza locandina");
   await organiser.getByText("Music", { exact: true }).click();
   await chooseToday(organiser);
@@ -243,4 +250,19 @@ test("a deleted event leaves the search at once", async ({ page }) => {
   await page.goto(searchTonight);
   await expect(page.getByText("Fair of day 0").first()).toBeVisible();
   await expect(page.getByText("Festa con la locandina")).toHaveCount(0);
+});
+
+test("a reported review stays online, and the reviewer decides", async () => {
+  await organiser.goto("/?q=Cesena&event=e2e%3Arunning-1#event/e2e%3Arunning-1");
+  await organiser.waitForLoadState("networkidle");
+  await organiser.getByRole("button", { name: "Report the review by Marta" }).click();
+  await expect(organiser.getByText("Reported: we'll check it.")).toBeVisible();
+  await organiser.reload();
+  await expect(organiser.getByRole("article").filter({ hasText: "Marta" })).toBeVisible();
+
+  await reviewer.goto("/review");
+  await reviewer.waitForLoadState("networkidle");
+  await expect(reviewer.getByRole("heading", { name: "Reported reviews (1)" })).toBeVisible();
+  await reviewer.getByRole("button", { name: "Keep it" }).click();
+  await expect(reviewer.getByRole("heading", { name: /Reported reviews/ })).toHaveCount(0);
 });

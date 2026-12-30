@@ -63,6 +63,8 @@ export interface Event extends Coordinates {
   admission?: Admission | null;
   /** Null for an event without a photo whose type has no illustrative images: the card shows a placeholder icon. */
   image: EventImage | null;
+  /** Its other own photos, after `image`: the open event shows them all. Never our illustrative images. */
+  morePhotos?: EventImage[];
   source: EventSource;
   /** Missing or null for the events that come from a source. */
   organiser?: EventOrganiser | null;

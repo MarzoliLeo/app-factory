@@ -54,3 +54,8 @@ export function waitingEmail(to: string, arrived: number, siteUrl: string): Emai
   const count = arrived === 1 ? "1 nuovo evento" : `${arrived} nuovi eventi`;
   return { to, subject: `${count} da approvare`, text: `Ciao,\n\nnell'ultima ora: ${count} da approvare su What's around me?.\n\n${siteUrl}/review` };
 }
+
+export function reportedEmail(to: string, reported: number, siteUrl: string): Email {
+  const count = reported === 1 ? "1 recensione segnalata" : `${reported} recensioni segnalate`;
+  return { to, subject: count, text: `Ciao,\n\nnell'ultima ora: ${count} su What's around me?. Decidi se lasciarla o toglierla:\n\n${siteUrl}/review` };
+}

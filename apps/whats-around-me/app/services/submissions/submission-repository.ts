@@ -13,7 +13,7 @@ export interface ReviewedSubmission extends Submission {
 
 export interface SentVersion {
   details: SubmissionDetails;
-  picture: SubmissionPicture | null;
+  pictures: SubmissionPicture[];
   locale: Locale;
   submittedAt: Date;
 }

@@ -1,5 +1,5 @@
 import type { Event } from "../../models/event";
-import { coverOf } from "../../models/event-cover";
+import { coverOf, morePhotosOf } from "../../models/event-cover";
 import { boxAround, distanceKm } from "../geo/distance";
 import type { StoredEventRepository, StoredEventRow } from "../import/stored-event-repository";
 import type { EventProvider, EventQuery } from "./event-provider";
@@ -40,6 +40,7 @@ function nearestOfEachGroup(rows: StoredEventRow[], query: EventQuery): StoredEv
 /** The row in the visitor's language: translated texts where the source has them, the original ones otherwise. */
 function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
   const translated = row.translations[language];
+  const morePhotos = morePhotosOf(row);
   return {
     id: row.id,
     title: translated?.title ?? row.title,
@@ -56,6 +57,7 @@ function toEvent(row: StoredEventRow, language: EventQuery["language"]): Event {
     edition: row.edition,
     suggestedCompany: row.suggestedCompany,
     image: coverOf(row),
+    ...(morePhotos.length > 0 && { morePhotos }),
     admission: row.admission ?? null,
     source: { provider: row.source, url: translated?.url ?? row.url },
     organiser: row.organiser ?? null,

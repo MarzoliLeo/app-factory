@@ -1,16 +1,16 @@
 import type { Locale } from "../../i18n/messages";
 import { addDays } from "../../models/day-range";
 import { monthStart } from "../../models/plan";
-import type { DraftDetails, Submission, SubmissionPicture } from "../../models/event-submission";
+import { MAX_PICTURES, type DraftDetails, type Submission, type SubmissionPicture } from "../../models/event-submission";
 import type { Jpeg } from "./jpeg";
-import type { PictureStore } from "./picture-store";
+import { without, type PictureStore } from "./picture-store";
 import type { SubmissionPublisher } from "./submission-publisher";
 import type { SubmissionRepository } from "./submission-repository";
 
 export interface Draft {
   details: DraftDetails;
-  /** A new picture, "keep" for the one already sent, null for none: the event will show an illustrative image. */
-  picture: Jpeg | "keep" | null;
+  /** In the order chosen, the cover first: the new ones, and the keys of those already sent that stay. */
+  pictures: (Jpeg | string)[];
   locale: Locale;
   /** The author wants it on top of the searches as soon as it is online (new events only). */
   feature?: boolean;
@@ -43,23 +43,23 @@ export class EventSubmissions {
   }
 
   /** `perMonth`: how many events the person's plan lets them send in a calendar month. `id`: the one it will have. */
-  async send(userId: string, { details, picture, locale }: Draft, perMonth: number, id: string = crypto.randomUUID()): Promise<SendResult> {
+  async send(userId: string, { details, pictures, locale }: Draft, perMonth: number, id: string = crypto.randomUUID()): Promise<SendResult> {
     if (await this.hasTooManyWaiting(userId)) return "tooManyWaiting";
     if ((await this.submissions.sentSince(userId, monthStart(this.now()))) >= perMonth) return "monthlyLimit";
-    const kept = picture && picture !== "keep" ? await this.pictures.add(id, picture) : null;
-    await this.submissions.add(id, userId, { details: withPoster(details, kept), picture: kept, locale, submittedAt: this.now() });
+    const kept = await this.keep(id, pictures, []);
+    await this.submissions.add(id, userId, { details: withPoster(details, kept), pictures: kept, locale, submittedAt: this.now() });
     return "sent";
   }
 
   /** The changes wait for the reviewer; what is online, if anything, stays as it was until they are approved. */
-  async change(userId: string, id: string, { details, picture, locale }: Draft): Promise<SendResult> {
+  async change(userId: string, id: string, { details, pictures, locale }: Draft): Promise<SendResult> {
     const before = await this.find(userId, id);
     if (!before) return "notFound";
     if (before.status !== "pending" && (await this.hasTooManyWaiting(userId))) return "tooManyWaiting";
 
-    const next = picture === "keep" ? before.picture : picture && (await this.pictures.add(id, picture));
-    await this.submissions.replace(id, { details: withPoster(details, next), picture: next, locale, submittedAt: this.now() });
-    if (![next?.key, before.publishedPicture?.key].includes(before.picture?.key)) await this.pictures.remove([before.picture]);
+    const next = await this.keep(id, pictures, before.pictures);
+    await this.submissions.replace(id, { details: withPoster(details, next), pictures: next, locale, submittedAt: this.now() });
+    await this.pictures.remove(without(before.pictures, [...next, ...before.publishedPictures]));
     return "sent";
   }
 
@@ -79,14 +79,20 @@ export class EventSubmissions {
     return (await this.submissions.waitingOf(userId)) >= EventSubmissions.MAX_WAITING;
   }
 
-  private async erase({ id, publishedAt, picture, publishedPicture }: Submission): Promise<void> {
+  /** Stores the new pictures and finds the others among those already sent: a key of anything else is ignored. */
+  private async keep(id: string, chosen: Draft["pictures"], sent: SubmissionPicture[]): Promise<SubmissionPicture[]> {
+    const kept = await Promise.all(chosen.slice(0, MAX_PICTURES).map((one) => (typeof one === "string" ? sent.find(({ key }) => key === one) : this.pictures.add(id, one))));
+    return kept.filter((picture) => picture !== undefined);
+  }
+
+  private async erase({ id, publishedAt, pictures, publishedPictures }: Submission): Promise<void> {
     if (publishedAt) await this.publisher.remove(id);
-    await this.pictures.remove([picture, publishedPicture]);
+    await this.pictures.remove([...pictures, ...publishedPictures]);
     await this.submissions.remove(id);
   }
 }
 
-/** An upright picture is read as a poster: the open event shows it whole instead of cutting it like on the cards. */
-function withPoster(details: DraftDetails, picture: SubmissionPicture | null) {
-  return { ...details, poster: picture !== null && picture.height > picture.width };
+/** An upright cover is read as a poster: the open event shows it whole instead of cutting it like on the cards. */
+function withPoster(details: DraftDetails, [cover]: SubmissionPicture[]) {
+  return { ...details, poster: cover !== undefined && cover.height > cover.width };
 }

@@ -1,4 +1,5 @@
 import type { Event } from "./event";
+import type { EventReview } from "./event-review";
 import type { ReminderTime } from "./reminder-time";
 
 /** An event in the user's saved list. */
@@ -14,4 +15,6 @@ export interface SavedEvent {
 export interface ListedSavedEvent extends SavedEvent {
   /** Address of its calendar file, signed for its owner (services/calendar/calendar-links.ts). */
   calendarUrl: string;
+  /** Their review of it, once written. */
+  review: EventReview | null;
 }

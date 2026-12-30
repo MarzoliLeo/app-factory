@@ -1,5 +1,5 @@
 import type { FeaturedEvents } from "../featured/featured-events";
-import type { PictureStore } from "./picture-store";
+import { without, type PictureStore } from "./picture-store";
 import type { SubmissionNotifier } from "./submission-notifier";
 import type { SubmissionPublisher } from "./submission-publisher";
 import type { ReviewedSubmission, SubmissionRepository } from "./submission-repository";
@@ -34,18 +34,18 @@ export class SubmissionReview {
     const found = await this.submissions.findWithAuthor(id);
     if (found?.submittedAt.getTime() !== seenAt.getTime()) return "changed";
     const submission = { ...found, details: { ...found.details, adultsOnly } };
-    const approved = { details: submission.details, status: "approved", publishedAt: this.now(), publishedPicture: submission.picture, rejectionReason: null } as const;
+    const approved = { details: submission.details, status: "approved", publishedAt: this.now(), publishedPictures: submission.pictures, rejectionReason: null } as const;
     if (!(await this.submissions.answer(id, seenAt, approved))) return "changed";
     try {
       await this.featured.approved(id, { firstTime: found.publishedAt === null, adultsOnly });
       await this.publisher.publish(submission);
     } catch (error) {
       // Not online: back to the queue, instead of telling the author that it is.
-      const { publishedAt, publishedPicture } = submission;
-      await this.submissions.set(id, { status: "pending", publishedAt, publishedPicture });
+      const { publishedAt, publishedPictures } = submission;
+      await this.submissions.set(id, { status: "pending", publishedAt, publishedPictures });
       throw error;
     }
-    await this.dropReplacedPicture(submission);
+    await this.dropReplacedPictures(submission);
     this.notifier.approved(submission);
     return "done";
   }
@@ -63,14 +63,14 @@ export class SubmissionReview {
     const submission = await this.submissions.findWithAuthor(id);
     if (!submission?.publishedAt) return "changed";
     await this.publisher.remove(id);
-    await this.submissions.set(id, { status: "rejected", rejectionReason: reason, publishedAt: null, publishedPicture: null });
-    await this.dropReplacedPicture(submission);
+    await this.submissions.set(id, { status: "rejected", rejectionReason: reason, publishedAt: null, publishedPictures: [] });
+    await this.dropReplacedPictures(submission);
     this.notifier.takenOffline(submission, reason);
     return "done";
   }
 
-  /** The picture that was online, when the latest version has another one. */
-  private async dropReplacedPicture({ picture, publishedPicture }: ReviewedSubmission): Promise<void> {
-    if (publishedPicture?.key !== picture?.key) await this.pictures.remove([publishedPicture]);
+  /** The pictures that were online and that the latest version no longer has. */
+  private async dropReplacedPictures({ pictures, publishedPictures }: ReviewedSubmission): Promise<void> {
+    await this.pictures.remove(without(publishedPictures, pictures));
   }
 }

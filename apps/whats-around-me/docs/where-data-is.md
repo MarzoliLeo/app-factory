@@ -17,6 +17,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Chi ha accettato condizioni e privacy (versione, lingua, momento) | D1, tabella `legal_acceptance` ([legal.md](legal.md)) |
 | Chi ha usato il codice promozionale e fino a quando | D1, tabella `promo_redemption`; del codice solo l'impronta, nel segreto `PROMO_CODE_HASH` del Worker |
 | Luoghi cercati nelle ultime 5 ore, per i limiti dei piani | con un account: D1, tabella `searched_place`; senza: cookie firmato `places` nel browser |
+| Recensioni degli eventi, comprese quelle segnalate | D1, tabella `event_review` |
 | Quante volte un evento pubblicato è stato aperto e salvato | D1, tabella `event_submission`, colonne `opened` e `saved` |
 | Limiti di ogni piano | `app/models/plan.ts` |
 | Paesi con le pagine per Google | `app/models/towns.ts` |
@@ -30,7 +31,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Analisi e strategie (monetizzazione, contatti delle fonti), un file per versione | R2 `whats-around-me-sources`, `strategy/<argomento>/<giorno>.md` |
 | Immagini astratte mostrate nell'app | R2 `whats-around-me-sources`, `event-images/<tipo>/<nome>.webp` |
 | Scene realistiche messe da parte, non usate | R2 `whats-around-me-sources`, `event-images-set-aside/<tipo>/<nome>.webp` |
-| Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures` |
+| Foto e locandine caricate dalle persone | R2 `whats-around-me-event-pictures`, `<id dell'evento>/`; l'ordine in D1, `event_submission`, colonne `pictures` e `published_pictures` |
 | Foto degli eventi copiate dalle fonti | R2 `whats-around-me-event-pictures`, `sources/<fonte>/`; quelle bloccate in `blocked/<fonte>/` |
 | Pagine dei Comuni già lette dagli importatori | KV `whats-around-me-event-pages` |
 | Quali fonti si importano, e quali sono in attesa (`ON_HOLD`) | repository `whats-around-me-data`, `src/sources.ts` |

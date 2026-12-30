@@ -41,6 +41,8 @@ import { EngagementRepository } from "./engagement/engagement-repository";
 import { ErrorLogger } from "./logging/error-logger";
 import { AUTOMATED_TESTS, TRY_OUT } from "./run-mode";
 import { ReminderSender } from "./saved/reminder-sender";
+import { EventReviewService } from "./reviews/event-review-service";
+import { ReviewRepository } from "./reviews/review-repository";
 import { SavedEventRepository } from "./saved/saved-event-repository";
 import { EventImportService } from "./import/event-import-service";
 import { ImportRunRepository } from "./import/import-run-repository";
@@ -203,6 +205,14 @@ export function createAddressFinder(): AddressFinder {
 
 export function createSavedEventRepository(env: Env): SavedEventRepository {
   return new SavedEventRepository(createDatabase(env.DB));
+}
+
+export function createReviewRepository(env: Env): ReviewRepository {
+  return new ReviewRepository(createDatabase(env.DB));
+}
+
+export function createEventReviews(env: Env): EventReviewService {
+  return new EventReviewService(createReviewRepository(env), createStoredEvents(env), createSavedEventRepository(env), createSubmissionRepository(env));
 }
 
 export function createEngagementRepository(env: Env): EngagementRepository {

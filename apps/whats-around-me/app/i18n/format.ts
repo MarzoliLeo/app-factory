@@ -41,6 +41,16 @@ export function formatFullDay(day: string, locale: Locale): string {
   return dateFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(asDate(day));
 }
 
+/** "dicembre 2026". */
+export function formatMonth(day: string, locale: Locale): string {
+  return dateFormat(locale, { month: "long", year: "numeric" }).format(asDate(day));
+}
+
+/** "4,6" / "4.6"; "5" when there is nothing after the point. */
+export function formatStars(stars: number, locale: Locale): string {
+  return reused(`stars:${locale}`, () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })).format(stars);
+}
+
 /** "sabato 12 dicembre" / "Saturday, December 12". */
 export function formatWeekdayDay(day: string, locale: Locale): string {
   return dateFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(asDate(day));

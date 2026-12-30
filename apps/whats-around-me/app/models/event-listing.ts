@@ -42,8 +42,8 @@ export function outlineOf(event: EventListing): EventOutline {
 
 /** An event read from the database without a search, so without distances. */
 export function contentOf(event: Event): EventContent {
-  const { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, adultsOnly } = event;
-  return { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, ...(adultsOnly && { adultsOnly }) };
+  const { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, adultsOnly, morePhotos } = event;
+  return { description, openingHours, venueName, address, edition, suggestedCompany, admission, source, organiser, ...(morePhotos && { morePhotos }), ...(adultsOnly && { adultsOnly }) };
 }
 
 /** The first events of a search are sent whole. */

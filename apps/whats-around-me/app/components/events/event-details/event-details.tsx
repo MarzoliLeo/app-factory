@@ -18,7 +18,9 @@ import { OrganiserLine } from "./organiser-line";
 import { PhotoCredit } from "./photo-credit";
 import { ShareButton } from "./share-button";
 import { SourceLine } from "./source-line";
+import { PhotoGallery } from "./photo-gallery";
 import { WholePhoto } from "./whole-photo";
+import { EventReviews } from "../../reviews/event-reviews";
 
 type Props = {
   /** The event to show, or null when none is open. */
@@ -65,7 +67,10 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
   const t = useMessages();
   const report = useReportEngagement();
   useEffect(() => report(event.id, "opened"), [report, event.id]);
-  const wholePhoto = sourcePhotoOf(event);
+  // Several photos are shown whole, like the one of a source: each has its own shape.
+  const photos = event.image && event.morePhotos ? [event.image, ...event.morePhotos] : null;
+  const wholePhoto = photos ? null : sourcePhotoOf(event);
+  const credit = event.organiser ? null : event.image?.credit;
   return (
     <>
       <Button isIconOnly variant="ghost" onPress={onClose} aria-label={t.backToEvents} className={`left-3.5 ${onPicture}`}>
@@ -74,12 +79,14 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
       <ShareButton event={event} className={`right-3.5 ${onPicture}`} />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-        {wholePhoto ? (
+        {photos ? (
+          <PhotoGallery photos={photos} className={PICTURE_SHRINKS} />
+        ) : wholePhoto ? (
           <WholePhoto image={wholePhoto} className={PICTURE_SHRINKS} />
         ) : (
           <EventPhoto image={event.image} className={`h-[min(38dvh,21rem)] w-full ${PICTURE_SHRINKS}`} noteAt="right-3.5 bottom-10" fullNote />
         )}
-        <div className={`relative grid shrink-0 gap-4 bg-background px-4 pt-5 pb-5 sm:px-6 ${wholePhoto ? "" : "-mt-7 rounded-t-3xl"}`}>
+        <div className={`relative grid shrink-0 gap-4 bg-background px-4 pt-5 pb-5 sm:px-6 ${photos || wholePhoto ? "" : "-mt-7 rounded-t-3xl"}`}>
           <div className="flex items-center gap-3.5">
             {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
             <div className="grid min-w-0 gap-0.5">
@@ -94,11 +101,12 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
           )}
           {event.description && <ExpandableText text={event.description} />}
           <EventFacts event={event} />
-          {event.organiser?.poster && event.image && (
+          {event.organiser?.poster && event.image && !photos && (
             <img src={event.image.url} alt={t.organiser.posterAlt(event.title)} width={event.image.width ?? undefined} height={event.image.height ?? undefined} loading="lazy" className="h-auto w-full rounded-card bg-border" />
           )}
-          {wholePhoto?.credit && <PhotoCredit credit={wholePhoto.credit} />}
+          {credit && !event.image?.illustrative && <PhotoCredit credit={credit} />}
           {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine event={event} />}
+          <EventReviews event={event} />
         </div>
       </div>
 

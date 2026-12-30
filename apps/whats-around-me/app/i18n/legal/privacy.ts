@@ -42,6 +42,10 @@ const it: LegalText = {
       paragraphs: ["Titolo, testo, foto, luogo e nome dell'organizzatore sono pubblici dopo la nostra approvazione. Email e telefono di contatto li vede solo chi controlla gli eventi. Cancelliamo tutto 30 giorni dopo la fine dell'evento, o subito se lo elimini tu."],
     },
     {
+      title: "Se scrivi una recensione",
+      paragraphs: ["Stelle, testo, mese e il nome che scegli di mostrare sono pubblici: non serve il tuo nome vero. L'email non si vede mai. Puoi modificarla o eliminarla dall'evento, o scriverci per farla togliere. La cancelliamo dopo due anni, o con il tuo account."],
+    },
+    {
       title: "Se ti abboni a Pro",
       paragraphs: [
         "Il pagamento avviene sulle pagine di Stripe: noi non vediamo mai la carta. A Stripe mandiamo la tua email e un codice del tuo account. Da Stripe riceviamo lo stato dell'abbonamento, le sue date e, per ogni pagamento, rimborso o disdetta, giorno, importo e numero della ricevuta. Stripe tratta i dati di pagamento secondo la propria informativa.",
@@ -51,7 +55,7 @@ const it: LegalText = {
     },
     {
       title: "Perché possiamo farlo",
-      points: ["Per darti il servizio che chiedi: account, eventi salvati, promemoria, pubblicazione, abbonamento.", "Per il nostro legittimo interesse a tenere il sito sicuro e funzionante: registri tecnici, limiti ai tentativi.", "Con il tuo consenso: posizione e data di nascita.", "Per obbligo di legge, quando la legge lo richiede."],
+      points: ["Per darti il servizio che chiedi: account, eventi salvati, promemoria, pubblicazione, recensioni, abbonamento.", "Per il nostro legittimo interesse a tenere il sito sicuro e funzionante: registri tecnici, limiti ai tentativi.", "Con il tuo consenso: posizione e data di nascita.", "Per obbligo di legge, quando la legge lo richiede."],
     },
     {
       title: "Chi ci aiuta",
@@ -122,6 +126,10 @@ const en: LegalText = {
       paragraphs: ["Title, text, photo, place and organiser's name are public once we approve them. The contact email and phone number are seen only by whoever checks the events. We delete everything 30 days after the event ends, or at once if you delete it."],
     },
     {
+      title: "If you write a review",
+      paragraphs: ["Stars, text, month and the name you choose to show are public: it does not have to be your real name. Your email is never shown. You can change or delete it from the event, or write to us to have it removed. We delete it after two years, or with your account."],
+    },
+    {
       title: "If you subscribe to Pro",
       paragraphs: [
         "You pay on Stripe's pages: we never see your card. We send Stripe your email and a code of your account. From Stripe we receive the state of the subscription, its dates and, for each payment, refund or cancellation, the day, the amount and the number of the receipt. Stripe handles payment data under its own privacy notice.",
@@ -131,7 +139,7 @@ const en: LegalText = {
     },
     {
       title: "Why we may do this",
-      points: ["To give you the service you ask for: account, saved events, reminders, publishing, subscription.", "For our legitimate interest in keeping the site safe and working: technical logs, limits on attempts.", "With your consent: position and date of birth.", "Because the law requires it, when it does."],
+      points: ["To give you the service you ask for: account, saved events, reminders, publishing, reviews, subscription.", "For our legitimate interest in keeping the site safe and working: technical logs, limits on attempts.", "With your consent: position and date of birth.", "Because the law requires it, when it does."],
     },
     {
       title: "Who helps us",

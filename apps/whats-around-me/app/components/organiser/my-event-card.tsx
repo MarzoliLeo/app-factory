@@ -3,7 +3,7 @@ import { Form } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
-import { pictureUrl, publishedEventUrl, type Submission } from "../../models/event-submission";
+import { publishedEventUrl, submissionImage, type Submission } from "../../models/event-submission";
 import { canBeFeatured } from "../../models/featured";
 import { PLAN_LIMITS, type Plan } from "../../models/plan";
 import { EventPhoto } from "../events/event-card/event-photo";
@@ -28,12 +28,12 @@ type Props = {
 export function MyEventCard({ submission, plan, featured, featuredLeft }: Props) {
   const { organiser: t, plans } = useMessages();
   const today = useToday();
-  const { id, status, details, picture, publishedAt, rejectionReason } = submission;
+  const { id, status, details, pictures: [cover], publishedAt, rejectionReason } = submission;
   const past = details.lastDay < today;
   const shown = past ? "past" : status;
   return (
     <article className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-      <EventPhoto image={picture && { url: pictureUrl(picture), width: picture.width, height: picture.height, credit: null, licence: null, licenceUrl: null }} className="aspect-[4/5] w-full rounded-field" />
+      <EventPhoto image={cover ? submissionImage(cover) : null} className="aspect-[4/5] w-full rounded-field" />
       <div className="grid min-w-0 content-start gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Chip color={CHIP_COLORS[shown]} variant="soft" size="sm">

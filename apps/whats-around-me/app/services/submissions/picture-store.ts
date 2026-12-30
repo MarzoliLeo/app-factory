@@ -16,8 +16,14 @@ export class PictureStore {
     return (await this.bucket.get(key))?.body ?? null;
   }
 
-  async remove(pictures: (SubmissionPicture | null)[]): Promise<void> {
-    const keys = [...new Set(pictures.flatMap((picture) => (picture ? [picture.key] : [])))];
+  async remove(pictures: SubmissionPicture[]): Promise<void> {
+    const keys = [...new Set(pictures.map((picture) => picture.key))];
     if (keys.length > 0) await this.bucket.delete(keys);
   }
+}
+
+/** The pictures that are not among the others. */
+export function without(pictures: SubmissionPicture[], others: SubmissionPicture[]): SubmissionPicture[] {
+  const keys = new Set(others.map(({ key }) => key));
+  return pictures.filter(({ key }) => !keys.has(key));
 }

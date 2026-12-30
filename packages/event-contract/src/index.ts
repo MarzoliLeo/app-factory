@@ -43,6 +43,9 @@ export const eventImageSchema = z.object({
   licenceUrl: z.url().nullable(),
 });
 
+/** An event has at most five photos: `image` and these. */
+export const MAX_MORE_IMAGES = 4;
+
 /** Free or paid, as the source states it; never guessed. A source that only says "see the website" gives none. */
 export const admissionSchema = z.object({
   kind: z.enum(ADMISSION_KINDS),
@@ -84,6 +87,8 @@ export const importedEventSchema = z
     edition: z.number().int().positive().nullable(),
     suggestedCompany: z.array(z.enum(SUGGESTED_COMPANIES)),
     image: eventImageSchema.nullable(),
+    /** Since 1.2.0. Other photos of the same event, after `image`. Left out: there are none. */
+    moreImages: z.array(eventImageSchema).max(MAX_MORE_IMAGES).optional(),
     /** Since 1.1.0. Left out or null: the source does not say. */
     admission: admissionSchema.nullable().optional(),
     /** The event's own page at the source. */

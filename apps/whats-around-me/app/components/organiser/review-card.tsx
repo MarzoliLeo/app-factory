@@ -23,14 +23,18 @@ export function ReviewCard({ submission, list, reasonMissing }: Props) {
   const messages = useMessages();
   const t = messages.organiser;
   const [askReason, setAskReason] = useState(false);
-  const { id, details, picture, email, publishedAt, submittedAt } = submission;
+  const { id, details, pictures, email, publishedAt, submittedAt } = submission;
   const refusal = list === "waiting" ? "reject" : "takeOffline";
   return (
     <article className="grid gap-4 py-6 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6">
-      {picture && (
-        <a href={pictureUrl(picture)} target="_blank" rel="noopener noreferrer" className="self-start">
-          <img src={pictureUrl(picture)} alt={t.posterAlt(details.title)} width={picture.width} height={picture.height} className="h-auto max-h-96 w-full rounded-card bg-default object-contain" />
-        </a>
+      {pictures.length > 0 && (
+        <div className="grid content-start gap-2">
+          {pictures.map((picture) => (
+            <a key={picture.key} href={pictureUrl(picture)} target="_blank" rel="noopener noreferrer">
+              <img src={pictureUrl(picture)} alt={t.posterAlt(details.title)} width={picture.width} height={picture.height} className="h-auto max-h-96 w-full rounded-card bg-default object-contain" />
+            </a>
+          ))}
+        </div>
       )}
       <div className="grid min-w-0 content-start gap-3 md:col-start-2">
         {list === "waiting" && publishedAt && <p className="text-sm font-semibold text-accent-soft-foreground">{t.review.changeOfOnline}</p>}

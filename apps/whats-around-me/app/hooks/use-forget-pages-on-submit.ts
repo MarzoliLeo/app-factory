@@ -13,7 +13,8 @@ import { markSaved } from "../services/search/remembered-search";
 export function useForgetPagesOnSubmit(): void {
   const navigation = useNavigation();
   const fetchers = useFetchers();
-  const others = fetchers.filter((fetcher) => isSubmission(fetcher.formMethod) && !savedChange(fetcher.formData));
+  const others = fetchers.filter((fetcher) => isSubmission(fetcher.formMethod) && !savedChange(fetcher.formData) && !isReview(fetcher.formAction));
+  const reviewing = fetchers.some((fetcher) => isReview(fetcher.formAction) && isSubmission(fetcher.formMethod));
   const submitting = isSubmission(navigation.formMethod) || others.length > 0;
   const hearts = JSON.stringify(fetchers.map((fetcher) => savedChange(fetcher.formData)).filter((change) => change !== null));
 
@@ -22,9 +23,17 @@ export function useForgetPagesOnSubmit(): void {
     pageData.clear();
     eventContents.clear();
   }, [submitting]);
+  // A review is shown in Saved too; the searches do not have them.
+  useEffect(() => {
+    if (reviewing) pageData.change("/saved", () => null);
+  }, [reviewing]);
   useEffect(() => {
     for (const { eventId, saved } of JSON.parse(hearts) as SavedChange[]) markSaved(eventId, saved);
   }, [hearts]);
+}
+
+function isReview(action: string | undefined): boolean {
+  return action === "/event-reviews";
 }
 
 type SavedChange = { eventId: string; saved: boolean };

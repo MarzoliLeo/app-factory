@@ -33,7 +33,7 @@ clientLoader.hydrate = true as const;
 
 /** Saving an event changes only its heart, opening one only the address: no need to run the whole search again. */
 export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
-  return args.formAction === "/saved" || onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
+  return args.formAction === "/saved" || args.formAction === "/event-reviews" || onlyOpensEvent(args) ? false : args.defaultShouldRevalidate;
 }
 
 /** What the search bar shows: the typed text, or the place name found from the device position. */

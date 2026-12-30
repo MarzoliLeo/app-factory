@@ -18,6 +18,8 @@ const seedEvents = `node tests/e2e/seed-events.mjs ${E2E_STATE_DIR}/seed.sql && 
 const putImage = (key: string) => `pnpm exec wrangler r2 object put ${key} --local --persist-to ${E2E_STATE_DIR} --file tests/e2e/fixtures/photo.webp --content-type image/webp`;
 const seedImages = [
   "whats-around-me-event-pictures/sources/e2e/0123456789abcdef0123456789abcdef.webp",
+  "whats-around-me-event-pictures/sources/e2e/0123456789abcdef0123456789abcde1.webp",
+  "whats-around-me-event-pictures/sources/e2e/0123456789abcdef0123456789abcde2.webp",
   "whats-around-me-sources/event-images/fair/paper-01.webp",
 ].map(putImage).join(" && ");
 const startServer = `pnpm dev --mode e2e --port ${PORT} --strictPort`;

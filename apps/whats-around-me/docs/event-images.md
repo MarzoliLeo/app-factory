@@ -36,7 +36,7 @@ entro un'ora. Serve perché un organizzatore può sbagliare a dichiarare i dirit
 ## Immagini astratte
 
 Stile **carta** (Leo, 2026-12-27), generate da Leo con i prompt di [image-prompts.md](image-prompts.md). Online dal 2026-12-30:
-**229 immagini**; quante per tipo è scritto in `PAPER_IMAGES` (`app/models/illustration.ts`).
+**293 immagini**; quante per tipo è scritto in `PAPER_IMAGES` (`app/models/illustration.ts`).
 
 - **Quale immagine**: dopo ogni import, e quando un evento di una persona viene approvato, l'evento riceve quella del suo tipo usata
   meno entro 15 km. Resta nella colonna `illustration` della tabella `event`, quindi è sempre la stessa. Codice:

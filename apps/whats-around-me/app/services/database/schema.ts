@@ -5,7 +5,7 @@
 // Passwords never live in "user": Better Auth stores only their hash, in "account".
 
 import { sql } from "drizzle-orm";
-import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, uniqueIndex, integer, primaryKey, real, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, TranslationLanguage } from "whats-around-me-event-contract";
 
 import { SOURCE_AREAS } from "../../models/data-source";
@@ -133,6 +133,8 @@ export const savedEvent = sqliteTable(
     /** The day the user plans to go, YYYY-MM-DD. */
     day: text("day").notNull(),
     event: text("event", { mode: "json" }).$type<Event>().notNull(),
+    /** What its reviews are about (models/event-review.ts), worked out while the event was still in the search. */
+    reviewSubject: text("review_subject"),
   },
   (table) => [primaryKey({ columns: [table.userId, table.eventId] })],
 );
@@ -187,6 +189,8 @@ export const event = sqliteTable(
     suggestedCompany: text("suggested_company", { mode: "json" }).$type<SuggestedCompany[]>().notNull(),
     /** The event's own picture. A source's is shown only when we keep a copy of it (models/event-cover.ts). */
     image: text("image", { mode: "json" }).$type<EventImage | null>(),
+    /** Its other photos (contract 1.2), shown only with the event open. */
+    moreImages: text("more_images", { mode: "json" }).$type<EventImage[]>().notNull().default([]),
     /** Our illustrative image, "<type>/<name>" (models/illustration.ts); null until IllustrationAssigner gives one. */
     illustration: text("illustration"),
     /** Free or paid, as the source states it (contract 1.1); null when it does not say. */
@@ -230,6 +234,10 @@ export const eventSubmission = sqliteTable(
     details: text("details", { mode: "json" }).$type<SubmissionDetails>().notNull(),
     picture: text("picture", { mode: "json" }).$type<SubmissionPicture | null>(),
     publishedPicture: text("published_picture", { mode: "json" }).$type<SubmissionPicture | null>(),
+    /** At most MAX_PICTURES; the first is the cover. */
+    pictures: text("pictures", { mode: "json" }).$type<SubmissionPicture[]>().notNull().default([]),
+    /** Those of the version online. */
+    publishedPictures: text("published_pictures", { mode: "json" }).$type<SubmissionPicture[]>().notNull().default([]),
     publishedAt: integer("published_at", { mode: "timestamp_ms" }),
     /** Copied from the details, to delete old submissions. */
     lastDay: text("last_day").notNull(),
@@ -507,3 +515,34 @@ export const sourceContact = sqliteTable("source_contact", {
   sentOn: text("sent_on"),
   answeredOn: text("answered_on"),
 });
+
+/**
+ * What people say of an event (services/reviews). It is about a "subject", not a row of "event": those go when the event
+ * ends, while its other dates and next year's edition have the same subject. Kept two years (DatabaseCleanup).
+ */
+export const eventReview = sqliteTable(
+  "event_review",
+  {
+    id: text("id").primaryKey(),
+    subject: text("subject").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The event it was written on, and its title: for who checks the reported ones, and for Saved. */
+    eventId: text("event_id").notNull(),
+    eventTitle: text("event_title").notNull(),
+    stars: integer("stars").notNull(),
+    text: text("text"),
+    /** The name its author chose to show: the profile has none. */
+    authorName: text("author_name").notNull(),
+    /** When it was written, or changed. */
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    /** Someone reported it and the reviewer has not answered yet. */
+    reportedAt: integer("reported_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [
+    uniqueIndex("event_review_subject_user_id_idx").on(table.subject, table.userId),
+    index("event_review_user_id_idx").on(table.userId),
+    index("event_review_reported_at_idx").on(table.reportedAt).where(sql`reported_at IS NOT NULL`),
+  ],
+);

@@ -117,13 +117,13 @@ const ADDRESS = "Lungolago, Lugano";
 const pictureOf = (id) => ({ key: `${id}/photo.jpg`, width: 480, height: 320 });
 
 function toSubmission({ id, userId, contact, title, category, day, latitude, longitude, picture, pending = false, opened = 0, saved = 0 }, now) {
-  const image = picture ? JSON.stringify(pictureOf(id)) : null;
+  const pictures = JSON.stringify(picture ? [pictureOf(id)] : []);
   const details = {
     ...{ title, description: DESCRIPTION, category, firstDay: day, lastDay: day, startTime: "20:00", endTime: null, venueName: null, address: ADDRESS },
     ...{ latitude, longitude, admission: null, link: null, organiserName: ORGANISER, contact, phone: null, poster: false, adultsOnly: false },
   };
   return {
-    ...{ id, user_id: userId, status: pending ? "pending" : "approved", details: JSON.stringify(details), picture: image, published_picture: pending ? null : image },
+    ...{ id, user_id: userId, status: pending ? "pending" : "approved", details: JSON.stringify(details), pictures, published_pictures: pending ? "[]" : pictures },
     ...{ published_at: pending ? null : now, last_day: day, locale: "it", submitted_at: now, created_at: now, opened, saved },
   };
 }

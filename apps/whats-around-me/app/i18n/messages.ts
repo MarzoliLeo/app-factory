@@ -4,6 +4,7 @@ import type { FilterChoice } from "../models/event-filter";
 import { legalEn, legalIt } from "./legal-messages";
 import { organiserEn, organiserIt } from "./organiser-messages";
 import { plansEn, plansIt } from "./plan-messages";
+import { reviewsEn, reviewsIt } from "./review-messages";
 import { townsEn, townsIt } from "./town-messages";
 
 export const LOCALES = ["en", "it"] as const;
@@ -273,8 +274,15 @@ const it = {
     birthDateInvalid: "Scrivi la tua data di nascita.",
     confirm: "Conferma",
   },
+  gallery: {
+    label: (count: number) => `${count} foto`,
+    previous: "Foto precedente",
+    next: "Foto successiva",
+    position: (current: number, count: number) => `Foto ${current} di ${count}`,
+  },
   organiser: organiserIt,
   plans: plansIt,
+  reviews: reviewsIt,
   legal: legalIt,
   towns: townsIt,
   photoBy: (author: string) => `Foto: ${author}`,
@@ -567,8 +575,15 @@ const en: Messages = {
     birthDateInvalid: "Enter your date of birth.",
     confirm: "Confirm",
   },
+  gallery: {
+    label: (count) => `${count} photos`,
+    previous: "Previous photo",
+    next: "Next photo",
+    position: (current, count) => `Photo ${current} of ${count}`,
+  },
   organiser: organiserEn,
   plans: plansEn,
+  reviews: reviewsEn,
   legal: legalEn,
   towns: townsEn,
   photoBy: (author: string) => `Photo: ${author}`,

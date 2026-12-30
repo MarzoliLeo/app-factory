@@ -11,13 +11,15 @@ import { isStillToCome, reminderDay, type LocalHour } from "../../models/reminde
 import { DateSign } from "../events/event-card/date-sign";
 import { besideSign, EventCover } from "../events/event-card/event-cover";
 import { EventActions } from "../events/event-card/event-actions";
-import { BellIcon, MailIcon, TrashIcon } from "../icons";
+import { BellIcon, MailIcon, StarIcon, TrashIcon } from "../icons";
+import { ReviewWindow } from "../reviews/review-window";
 import { ReminderWindow } from "./reminder-window";
 
 type Props = {
   saved: ListedSavedEvent;
   /** The visitor's day and hour: a past event has no calendar or reminder any more. */
   now: LocalHour;
+  usualName: string | null;
   /** Position in the list, used to stagger the entrance animation. */
   index: number;
 };
@@ -27,12 +29,13 @@ type Props = {
  * The card takes two rows of the list's grid (subgrid): the event and its buttons. Cards side by side share those rows,
  * so the buttons line up even when one title is longer.
  */
-export function SavedEventCard({ saved, now, index }: Props) {
+export function SavedEventCard({ saved, now, usualName, index }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const gaps = eventGaps(saved.event).map((gap) => t.gap[gap]);
   const remover = useFetcher();
   const [remindersOpen, setRemindersOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const { event } = saved;
   const past = saved.day < now.day;
   const place = [event.venueName, event.address].filter(Boolean).join(", ");
@@ -70,12 +73,18 @@ export function SavedEventCard({ saved, now, index }: Props) {
           </remover.Form>
         </div>
 
-        {!past && (
+        {past ? (
+          <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setReviewOpen(true)} aria-haspopup="dialog">
+            <StarIcon className={`size-4 ${saved.review ? "fill-current" : ""}`} />
+            {saved.review ? t.reviews.change : t.reviews.write}
+          </Button>
+        ) : (
           <Button variant="secondary" size="lg" fullWidth className="h-12.5" onPress={() => setRemindersOpen(true)} aria-haspopup="dialog">
             <BellIcon className="size-4" />
             {t.savedTab.remindMe}
           </Button>
         )}
+        <ReviewWindow event={event} mine={saved.review} usualName={usualName} isOpen={reviewOpen} onOpenChange={setReviewOpen} />
         <ReminderWindow saved={saved} now={now} isOpen={remindersOpen && !past} onOpenChange={setRemindersOpen} />
       </div>
     </article>

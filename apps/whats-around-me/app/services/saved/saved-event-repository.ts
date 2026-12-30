@@ -68,11 +68,20 @@ export class SavedEventRepository {
   }
 
   /** Saves the event, or updates the copy and the day if it was already saved. */
-  async save(userId: string, event: Event, day: string): Promise<void> {
+  async save(userId: string, event: Event, day: string, reviewSubject: string | null): Promise<void> {
     await this.db
       .insert(savedEvent)
-      .values({ userId, eventId: event.id, day, event })
-      .onConflictDoUpdate({ target: [savedEvent.userId, savedEvent.eventId], set: { day, event } });
+      .values({ userId, eventId: event.id, day, event, reviewSubject })
+      .onConflictDoUpdate({ target: [savedEvent.userId, savedEvent.eventId], set: { day, event, reviewSubject } });
+  }
+
+  /** Their copy of an event, to review it once it has left the search. */
+  async forReview(userId: string, eventId: string): Promise<{ event: Event; subject: string | null } | null> {
+    const [row] = await this.db
+      .select({ event: savedEvent.event, subject: savedEvent.reviewSubject })
+      .from(savedEvent)
+      .where(and(eq(savedEvent.userId, userId), eq(savedEvent.eventId, eventId)));
+    return row ?? null;
   }
 
   /** Removes the event and its reminder (ON DELETE CASCADE). */

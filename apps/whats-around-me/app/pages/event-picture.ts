@@ -18,8 +18,8 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { env } = cloudflare;
   const key = `${params.submissionId}/${params.file}`;
   const submission = await createSubmissionRepository(env).find(params.submissionId);
-  const online = submission?.publishedPicture?.key === key;
-  if (!submission || (!online && submission.picture?.key !== key)) throw notFound();
+  const online = submission?.publishedPictures.some((picture) => picture.key === key) ?? false;
+  if (!submission || (!online && !submission.pictures.some((picture) => picture.key === key))) throw notFound();
   const isPublic = online && !(await createStoredEvents(env).isAdultsOnly(submissionEventId(submission.id)));
   if (!isPublic) {
     const user = await getCurrentUser(createAuthService(env, request), request);

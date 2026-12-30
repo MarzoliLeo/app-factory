@@ -6,14 +6,14 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 ## Prossima sessione
 
 - **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google e piani (costruiti il 2026-12-29), 3 prove, 4 più fonti, tedesco e francese, 5 email alle fonti.
-- [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Immagini di carta online dal 2026-12-30; altre se si ripetono troppo (meno: cinema, famiglie, mostre). Mancano: foto dei Comuni OpenCity con licenza aperta; più foto per evento.
+- [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Immagini di carta online dal 2026-12-30; altre se si ripetono troppo (meno: cinema, famiglie, mostre). Mancano: foto dei Comuni OpenCity con licenza aperta; più foto per evento dalle fonti: le fonti ne danno una sola, tranne circa 180 eventi di Eventfrog con foto diverse tra una data e l'altra (serve il contratto `1.2.0` su npm, poi gli importatori).
 - [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono.
 - [ ] **Tester**: finite le prove, Leo dà app e codice promozionale a chi vuole e raccoglie i pareri.
 - [ ] **Logo** (la W con due persone, scelto da Leo il 2026-12-30): controllare che non esistano marchi simili prima di usarlo a pagamento.
 - [ ] **Avvocato e fiduciario**: Leo porta loro il foglio di domande; poi si correggono i testi ([legal.md](legal.md)).
 - [ ] **Pagamenti**: online collegati alla Sandbox, soldi finti; poi l'elenco "Prima dei soldi veri" di [payments.md](payments.md). Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).
-- [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`). Casella dell'app collegata; 6 bozze pronte in Gmail dal 2026-12-28, le rilegge e le invia Leo (Varese: modulo sul loro sito).
+- [ ] **Permessi delle fonti**: strategia con Gmail e attività programmata su R2 (`strategy/source-contacts/`). Casella dell'app collegata; 6 bozze in Gmail dal 2026-12-28: prima di inviarle controllare i link, che risultano avvolti in `google.com/url`; poi le rilegge e le invia Leo (Varese: modulo sul loro sito).
 - [ ] **Ultimo passo, insieme alle email alle fonti**: email a Eventfrog per la conferma scritta sull'app a pagamento (bozza da preparare, la invia Leo).
 - [ ] **Zone ancora vuote**: Milano città (il sito rifiuta i programmi), Svizzera francese; Piemonte e Liguria restano deboli
   senza i permessi dei siti turistici ([sources/README.md](sources/README.md#resto-del-nord-italia)). Il primo a cui scrivere è Piemonte Italia.
@@ -28,7 +28,9 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
   servirà a un agente revisore. Oggi c'è solo lo stato attuale in `event_submission`.
 - [ ] **App sul telefono** (Leo, 2026-12-27; dopo la monetizzazione): analisi e passi nella fase 14 della [roadmap](roadmap.md).
 - [ ] **App a prova di bomba** (Leo, 2026-12-28): intestazioni di sicurezza, avviso se il sito è giù, prova di ripristino di D1, librerie segnalate da `pnpm audit`, prova di carico.
-- [ ] **Google**: dopo la pubblicazione, Leo registra il sito su Google Search Console e invia `sitemap.xml`. Poi tedesco e francese (piano su R2 `strategy/visibility/`).
+- [ ] **Google**: `sitemap.xml` inviata il 2026-12-30, Search Console diceva "Impossibile recuperare": ricontrollare. Poi tedesco e francese (piano su R2 `strategy/visibility/`).
+- [ ] **Fonti che non rispondono**: 9 Comuni della Valle d'Aosta (errore 522) e Arquata Scrivia (403) falliscono a ogni importazione. Regola di Leo: o danno eventi o passano ai siti da contattare.
+- [ ] **Promozioni di lancio** (idee di Leo, da definire): premio ai primi 50 organizzatori, codice gratuito per i Comuni. Oggi il codice è uno solo.
 - [ ] **Volantini con QR code** (Leo, 2026-12-27; dopo l'app installabile): il QR apre il sito, non uno store.
 - [ ] **Comuni d'Italia e Svizzera in D1** al posto dei geocoder esterni per i nomi di paese.
 - [ ] **Siti da contattare**: tabella D1 `source_contact` (`pnpm contacts`, [sources/README.md](sources/README.md#️-siti-da-contattare)).
@@ -51,10 +53,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Deciso, senza fretta
 
-- [ ] **Recensioni** (decisione di Leo, 2026-12-18): chi è stato a un evento racconta com'era, e chi lo apre sa cosa
-  aspettarsi. Servono anche a colmare ciò che la fonte non dice (luogo esatto, orari, durata). Ogni utente ha la pagina
-  delle sue recensioni. Da decidere: nome da mostrare (oggi il profilo è anonimo), chi può scrivere e da quando,
-  controllo e segnalazione dei contenuti, come legare la recensione di un anno all'edizione dopo.
+- [ ] **Pagina "le mie recensioni"** nel profilo di ogni persona (idea di Leo, 2026-12-18); oggi si ritrovano dall'evento o da Salvati.
 - [ ] **Eventi per adulti, cosa resta** (la funzione c'è, vedi [architecture.md](architecture.md#eventi-per-adulti)):
   - chiedere al legale se basta l'età dichiarata dalla persona;
   - le fonti non dicono se un evento è per adulti: oggi lo segnano solo chi pubblica e il revisore;
@@ -77,8 +76,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 ## Da tenere d'occhio
 
-- [ ] File scaricato da Google in `apps/whats-around-me/certificates/`: copia del segreto OAuth, che l'app non legge.
-  Leo: salvare il segreto nel password manager e cancellare il file.
+- [ ] Leo: tenere i segreti di Google e Stripe solo nel password manager.
 
 ## Configurazioni sulle piattaforme
 

@@ -48,6 +48,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 ```
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
+/event-reviews  pages/event-reviews.ts  solo dati: le recensioni di un evento; scrivere, eliminare e segnalare (solo con account)
 /event-contents pages/event-contents.ts solo dati: testi e dettagli di alcuni eventi di una ricerca, per id (solo con account)
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
@@ -448,7 +449,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **Dove sono le revisioni**: nella tabella `event_submission` (stato, motivo del rifiuto, quando è stato inviato e
   approvato). Non c'è ancora uno storico di chi ha deciso e quando: servirà per un agente revisore.
 - **Limiti**: 10 eventi in attesa per persona; dopo 30 giorni dalla fine dell'evento si cancella tutto (`EventSubmissions`).
-- **Immagini**: il browser le riduce a 1800 px e le converte in JPEG prima di mandarle (`prepare-picture.ts`); così
+- **Immagini**: fino a 5 (`MAX_PICTURES`), la prima è la copertina; le altre si vedono solo aprendo l'evento, quindi non pesano sulle ricerche. Il browser le riduce a 1800 px e le converte in JPEG prima di mandarle (`prepare-picture.ts`); così
   sparisce anche la posizione GPS della foto. Il server accetta solo veri JPEG fino a 4 MB (`jpeg.ts`) e li tiene nel
   bucket R2 `EVENT_PICTURES`, separato da quello delle fonti. Prima dell'approvazione le vedono solo l'autore e i revisori.
 - **Luogo**: Nominatim, cercato da solo quando si lascia il campo o si preme Invio, mai mentre si scrive (le sue regole
@@ -463,7 +464,25 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
-| `event_submission` | id | chi l'ha inviato, stato (`pending`, `approved`, `rejected`), dati del modulo (JSON), immagine inviata e immagine online, motivo del rifiuto, lingua delle email |
+| `event_submission` | id | chi l'ha inviato, stato (`pending`, `approved`, `rejected`), dati del modulo (JSON), immagini inviate e immagini online, motivo del rifiuto, lingua delle email |
+
+### Recensioni
+
+In fondo all'evento aperto, chieste solo quando si apre (`EventReviewService`, regole in `models/event-review.ts`).
+
+- **Chi e quando**: con un account, da quando l'evento è iniziato; una per persona, che si può cambiare. Non sui propri eventi.
+  Un evento finito lascia la ricerca: si recensisce da Salvati, "Passati".
+- **Di che cosa parla** (`reviewSubject`): stesso titolo nello stesso posto (circa 1 km), senza anno e numero d'edizione. Così
+  una recensione vale per le altre date e per l'edizione dopo. Un titolo di una parola sola vale solo per quell'evento.
+- **Media e barre**: contano tutte le recensioni allo stesso modo. Sotto le 3 recensioni non si mostra una media.
+- **Ordine** (`positiveFirst`, Leo, 2026-12-30): prima le positive (4 e 5 stelle), una delle altre ogni tre, partendo dalle meno
+  severe. Nessuna è nascosta e la pagina lo dice: nasconderle o non dichiararlo sarebbe ingannevole per i consumatori.
+- **Controllo**: si pubblicano subito; link, email e telefoni sono rifiutati (`review-input.ts`). Una segnalata resta visibile finché
+  il revisore decide in `/review`; un'email all'ora avvisa. Dopo due anni si cancellano (`DatabaseCleanup`).
+
+| Tabella | Chiave | Cosa contiene |
+|---|---|---|
+| `event_review` | id; una per argomento e persona | stelle, testo, nome scelto, evento su cui è stata scritta, quando è stata segnalata |
 
 ### Filtro e eventi privati
 

@@ -7,7 +7,8 @@ test("tapping a card opens the whole event, without searching again, and Back cl
   const title = await firstTitle(page);
   const requests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes(".data")) requests.push(request.url());
+    // The reviews are the one thing asked for when it opens.
+    if (request.url().includes(".data") && !request.url().includes("/event-reviews")) requests.push(request.url());
   });
 
   await page.getByRole("link", { name: title }).click();

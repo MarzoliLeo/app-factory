@@ -12,16 +12,16 @@ type ImagesPerType = Readonly<Partial<Record<EventCategory, number>>>;
  * image they were given. A type without images shows the placeholder icon.
  */
 const PAPER_IMAGES: ImagesPerType = {
-  art: 15,
-  celebration: 26,
-  fair: 24,
-  family: 12,
-  film: 12,
-  "food-festival": 22,
-  music: 28,
-  other: 43,
-  sport: 19,
-  theatre: 28,
+  art: 19,
+  celebration: 34,
+  fair: 28,
+  family: 16,
+  film: 16,
+  "food-festival": 26,
+  music: 36,
+  other: 59,
+  sport: 23,
+  theatre: 36,
 };
 
 /** Every image has this shape (3:2): the browser needs the proportions. */

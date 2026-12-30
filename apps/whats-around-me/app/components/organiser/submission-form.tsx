@@ -4,7 +4,7 @@ import { Form } from "react-router";
 import { useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
 import { EVENT_CATEGORIES } from "../../models/event";
-import { pictureUrl, type Submission } from "../../models/event-submission";
+import type { Submission } from "../../models/event-submission";
 import type { SubmissionErrors } from "../../services/submissions/submission-input";
 import type { SubmissionProblem } from "../../services/submissions/submission-request";
 import { CheckField } from "../forms/check-field";
@@ -14,7 +14,7 @@ import { TextField } from "../forms/text-field";
 import { Notice } from "../ui/notice";
 import { ExtraFields } from "./extra-fields";
 import { FeatureOffer, type Featuring } from "./feature-offer";
-import { PictureField } from "./picture-field";
+import { PicturesField } from "./pictures-field";
 import { PlaceFields } from "./place-fields";
 import { WhenFields } from "./when-fields";
 
@@ -30,7 +30,7 @@ type Props = {
 };
 
 /**
- * One form, in the order people think of an event: the picture (a photo or the poster), what it is, when, where, the
+ * One form, in the order people think of an event: the pictures (photos or the poster), what it is, when, where, the
  * details, who organises it. Everything is open: nothing is hidden behind a choice.
  */
 export function SubmissionForm({ title, submission, known, featuring, problem }: Props) {
@@ -55,7 +55,7 @@ export function SubmissionForm({ title, submission, known, featuring, problem }:
 
       <div className="grid gap-6 md:grid-cols-[19rem_minmax(0,1fr)] md:gap-10">
         <div className="md:sticky md:top-6 md:self-start">
-          <PictureField sentUrl={submission?.picture ? pictureUrl(submission.picture) : null} error={problem?.picture === "unreadable" ? t.picture.unreadable : null} />
+          <PicturesField sent={submission?.pictures ?? []} error={problem?.picture === "unreadable" ? t.picture.unreadable : null} />
         </div>
 
         <div className="grid gap-5">

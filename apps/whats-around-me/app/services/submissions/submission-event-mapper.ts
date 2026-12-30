@@ -1,11 +1,12 @@
 import type { ImportedEvent } from "whats-around-me-event-contract";
 
 import type { EventOrganiser } from "../../models/event";
-import { pictureUrl, publishedEventUrl, type Submission, type SubmissionDetails } from "../../models/event-submission";
+import { publishedEventUrl, submissionImage, type Submission, type SubmissionDetails } from "../../models/event-submission";
 
 /** The approved submission as the search knows events: the same shape the importers send. */
-export function toEvent({ id, details, picture }: Submission, origin: string): { imported: ImportedEvent; organiser: EventOrganiser } {
+export function toEvent({ id, details, pictures }: Submission, origin: string): { imported: ImportedEvent; organiser: EventOrganiser } {
   const { title, description, category, firstDay, lastDay, venueName, address, latitude, longitude, admission } = details;
+  const [cover, ...others] = pictures.map((picture) => submissionImage(picture, details.organiserName));
   return {
     imported: {
       sourceId: id,
@@ -23,19 +24,13 @@ export function toEvent({ id, details, picture }: Submission, origin: string): {
       longitude,
       edition: null,
       suggestedCompany: [], // The form does not ask it, and nothing here is guessed.
-      image: picture && {
-        url: pictureUrl(picture),
-        width: picture.width,
-        height: picture.height,
-        credit: details.organiserName,
-        licence: null,
-        licenceUrl: null,
-      },
+      image: cover ?? null,
+      moreImages: others,
       admission,
       url: details.link ?? publishedEventUrl(origin, id, details),
       translations: { en: { title: null, description: null, url: null, openingHours: hours(details, "en") } },
     },
-    organiser: { name: details.organiserName, link: details.link, poster: details.poster && picture !== null },
+    organiser: { name: details.organiserName, link: details.link, poster: details.poster && cover !== undefined },
   };
 }
 

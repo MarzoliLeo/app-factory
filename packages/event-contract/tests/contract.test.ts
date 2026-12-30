@@ -37,6 +37,12 @@ describe("importBatchSchema", () => {
     expect(batch([{ ...valid, admission: { kind: "maybe", prices: null } }]).success).toBe(false);
   });
 
+  it("accepts up to four more photos (1.2.0)", () => {
+    const photo = { url: "https://example.com/a.jpg", width: null, height: null, credit: null, licence: null, licenceUrl: null };
+    expect(batch([{ ...valid, image: photo, moreImages: Array(4).fill(photo) }]).success).toBe(true);
+    expect(batch([{ ...valid, image: photo, moreImages: Array(5).fill(photo) }]).success).toBe(false);
+  });
+
   it("accepts a description of up to 4000 characters", () => {
     expect(batch([{ ...valid, description: "a".repeat(4000) }]).success).toBe(true);
     expect(batch([{ ...valid, description: "a".repeat(4001) }]).success).toBe(false);
