@@ -1,6 +1,6 @@
 /**
- * The guide for who never searched: the hint is typed under the search bar, the bar lights up while its own question
- * is typed, and once a place is written the magnifying glass sparkles. Seconds from the opening of the page.
+ * The guide of the empty search bar. For who never searched, the hint is typed under it and the bar lights up while its
+ * own question is typed. For everyone, once a place is written the magnifying glass sparkles. Seconds from the opening of the page.
  */
 export const GUIDE_STEPS = {
   hint: { start: 0.8, lasts: 2.8 },
