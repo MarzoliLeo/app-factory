@@ -19,6 +19,7 @@ test("without an account: one place, then a countdown over the last search and a
   await expect(limit.getByRole("timer", { name: /5 h|4 h 59/ })).toBeVisible();
   await expect(limit.getByText("With a free account you search 5 places every 5 hours")).toBeVisible();
   await expect(limit.getByRole("link", { name: "Create a free account" })).toHaveAttribute("href", "/sign-up");
+  await expect(limit.getByRole("link", { name: "Go Pro" })).toHaveAttribute("href", "/sign-up?redirectTo=%2Fplans");
   await expect(page.locator("article.event-card")).toHaveCount(0);
   await limit.getByRole("button", { name: /^Back to/ }).click();
   await expect(limit).toBeHidden();
@@ -38,6 +39,27 @@ test("without an account: one place, then a countdown over the last search and a
   // A shared event of another place opens, alone.
   await page.goto(`${piacenza}&event=e2e:many-7`);
   await expect(cards(page)).toHaveCount(1);
+});
+
+test("who goes Pro without an account signs up, and ends on the plans", async ({ browser }) => {
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.31" } })).newPage();
+  await page.goto(cesena);
+  await page.getByRole("link", { name: "Go Pro" }).click();
+  await expect(page).toHaveURL(/\/sign-up\?redirectTo=%2Fplans$/);
+  // Changing side keeps the way.
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/sign-in\?redirectTo=%2Fplans$/);
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page.getByRole("heading", { name: "Join in a minute" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Email").fill("go-pro@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse-battery");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto("/dev/mailbox");
+  await page.locator("article", { hasText: "go-pro@example.com" }).getByRole("link", { name: /verify-email/ }).first().click();
+  await expect(page).toHaveURL(/\/plans$/);
+  await expect(page.getByRole("link", { name: "Your plan" })).toBeVisible();
 });
 
 test("nobody subscribes or features an event without the right to", async ({ page }) => {

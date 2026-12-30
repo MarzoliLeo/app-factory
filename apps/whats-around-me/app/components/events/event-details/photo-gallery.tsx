@@ -13,15 +13,14 @@ type Props = {
 };
 
 /**
- * The photos of an event side by side, each one whole: swiped on a phone, with arrows where there is a mouse. The dots
- * say how many there are and which one is on screen. The frame keeps the shape of the first, so the page never jumps.
+ * The photos of an event side by side, each one opens whole with a tap: swiped on a phone, with arrows where there is a mouse. The dots
+ * say how many there are and which one is on screen.
  */
 export function PhotoGallery({ photos, className }: Props) {
   const t = useMessages().gallery;
   const strip = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const go = (index: number) => strip.current?.scrollTo({ left: index * strip.current.clientWidth });
-  const [first] = photos;
 
   return (
     <div role="group" aria-label={t.label(photos.length)} className={`group relative ${className}`}>
@@ -32,13 +31,13 @@ export function PhotoGallery({ photos, className }: Props) {
       >
         {photos.map((photo) => (
           <div key={photo.url} className="w-full shrink-0 snap-center snap-always">
-            <WholePhoto image={{ ...photo, width: first.width, height: first.height }} className="h-full" />
+            <WholePhoto image={photo} className="h-full" />
           </div>
         ))}
       </div>
       <Arrow side="left" label={t.previous} hidden={current === 0} onPress={() => go(current - 1)} />
       <Arrow side="right" label={t.next} hidden={current === photos.length - 1} onPress={() => go(current + 1)} />
-      <p className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+      <p className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
         <span className="flex gap-1.5 rounded-full bg-black/55 px-2.5 py-2">
           {photos.map((photo, index) => (
             <span key={photo.url} className={`h-1.5 rounded-full bg-white transition-all duration-300 ${index === current ? "w-4" : "w-1.5 opacity-55"}`} />

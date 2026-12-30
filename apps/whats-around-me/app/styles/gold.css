@@ -56,6 +56,12 @@
   color: var(--gold-text);
 }
 
+/* The brown of the road signs, lit from above, with white letters (contrast 7:1). The same in light and dark. */
+.gold-brown {
+  background: linear-gradient(170deg, #8a4e27, #6a3819);
+  color: #ffffff;
+}
+
 /* The way to Pro: the golden frame on warm white, with the brown of the road signs (contrast 7:1). The same in light and dark. */
 .gold-paper {
   background: linear-gradient(170deg, #ffffff, #fff8e6);

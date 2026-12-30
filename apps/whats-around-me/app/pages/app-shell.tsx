@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
-import { BrandMark, CalendarIcon, HeartIcon, ListIcon, PinIcon } from "../components/icons";
+import { BrandMark, CalendarIcon, HeartIcon, ListIcon, PinIcon, TagIcon } from "../components/icons";
 import { AccountMenu } from "../components/layout/account-menu";
 import { LegalLinks } from "../components/legal/legal-links";
 import { SourcesPanel } from "../components/layout/sources-panel";
@@ -19,7 +19,7 @@ const OVER_THE_MAP =
   "group-has-[.map-page]/shell:fixed group-has-[.map-page]/shell:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] group-has-[.map-page]/shell:left-2 group-has-[.map-page]/shell:mt-0 group-has-[.map-page]/shell:flex-nowrap group-has-[.map-page]/shell:rounded-full group-has-[.map-page]/shell:bg-overlay group-has-[.map-page]/shell:shadow-md group-has-[.map-page]/shell:md:bottom-2 group-has-[.event-sheet]/shell:hidden";
 
 /**
- * Shared frame for every page: brand and account on top. The four main pages are tabs at the bottom on a phone,
+ * Shared frame for every page: brand and account on top. The main pages are tabs at the bottom on a phone,
  * in the header on a computer. The map (.map-page) fills the screen: it takes the header's place on a phone.
  */
 export default function AppShell() {
@@ -37,7 +37,7 @@ export default function AppShell() {
         <nav aria-label={t.appName} className="hidden md:block">
           <Tabs
             listClass="flex gap-1"
-            tabClass="flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors"
+            tabClass="flex items-center gap-2 rounded-full px-2.5 py-2.5 lg:px-4 transition-colors"
             activeClass="bg-accent-soft"
             iconClass="size-5"
           />
@@ -65,8 +65,8 @@ export default function AppShell() {
         className="fixed inset-x-0 bottom-0 z-10 border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <Tabs
-          listClass="grid h-16 grid-cols-4"
-          tabClass="flex h-full flex-col items-center justify-center gap-0.5 text-[0.8125rem] transition-colors"
+          listClass="grid h-16 grid-cols-5"
+          tabClass="flex h-full flex-col items-center justify-center gap-0.5 text-xs transition-colors"
           iconClass="size-6"
         />
       </nav>
@@ -77,7 +77,7 @@ export default function AppShell() {
 type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
 
 /**
- * Events, Map, My events (what the person publishes), Saved. Events and Map bring back the last search (place and
+ * Events, Map, My events (what the person publishes), Saved, Plans (for everyone: who has no account must know Pro exists). Events and Map bring back the last search (place and
  * dates), so changing tab never loses it. The tapped tab lights up at once, and the code of every tab is downloaded in
  * advance (prefetch), so only the data of a page never seen is waited for.
  */
@@ -91,6 +91,7 @@ function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
     { path: "/map", to: `/map${lastSearch}`, label: t.tabs.map, Icon: PinIcon },
     { path: "/my-events", to: "/my-events", label: t.tabs.myEvents, Icon: CalendarIcon },
     { path: "/saved", to: "/saved", label: t.tabs.saved, Icon: HeartIcon },
+    { path: "/plans", to: "/plans", label: t.tabs.plans, Icon: TagIcon },
   ];
   return (
     <ul className={listClass}>
@@ -99,7 +100,8 @@ function Tabs({ listClass, tabClass, activeClass = "", iconClass }: TabsProps) {
           <NavLink
             to={to}
             end={to !== "/my-events"}
-            prefetch="render"
+            // The plans ask the server who is looking: only when someone is about to open them, not on every page.
+            prefetch={path === "/plans" ? "intent" : "render"}
             className={
               `${tabClass} ${page === path || (path !== "/" && page.startsWith(`${path}/`)) ? `font-bold text-accent-soft-foreground ${activeClass}` : "font-medium text-muted hover:text-foreground"}`
             }

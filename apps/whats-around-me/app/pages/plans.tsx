@@ -7,7 +7,7 @@ import { cloudflareContext } from "../../server/cloudflare-context";
 import { CheckField } from "../components/forms/check-field";
 import { LegalSentence } from "../components/legal/legal-links";
 import { goldButton } from "../components/plans/gold";
-import { GoldLink } from "../components/plans/gold-link";
+import { GoldLink, PRO_FROM_SIGN_UP } from "../components/plans/gold-link";
 import { PlanCard } from "../components/plans/plan-card";
 import { ButtonLink } from "../components/ui/button-link";
 import { useMessages } from "../hooks/use-messages";
@@ -71,7 +71,7 @@ export default function PlansPage({ loaderData: { plan, trial, payments } }: Rou
             <p className="py-3 font-semibold">{t.pro.notYet}</p>
           ) : (
             <>
-              {plan === "anonymous" ? <GoldLink to="/sign-up">{t.pro.startTrial}</GoldLink> : <Subscribe label={trial ? t.pro.startTrial : t.pro.start} />}
+              {plan === "anonymous" ? <GoldLink to={PRO_FROM_SIGN_UP}>{t.pro.startTrial}</GoldLink> : <Subscribe label={trial ? t.pro.startTrial : t.pro.start} />}
               <p>{trial ? t.pro.termsTrial : t.pro.terms}</p>
               {payments === "test" && <p className="font-semibold">{t.pro.testing}</p>}
             </>

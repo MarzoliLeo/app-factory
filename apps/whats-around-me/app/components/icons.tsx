@@ -67,6 +67,13 @@ export const PeopleIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const TagIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" />
+    <circle cx="7.5" cy="7.5" r="1" />
+  </Svg>
+);
+
 export const TicketIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z" />
@@ -285,13 +292,6 @@ export function BrandMark({ className }: IconProps) {
 }
 
 /** Stand-in for an event without a picture (later: a picture generated for the event). */
-export const CameraIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
-    <circle cx="12" cy="13" r="3.4" />
-  </Svg>
-);
-
 export const EventPlaceholderIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="5" width="18" height="16" rx="2" />

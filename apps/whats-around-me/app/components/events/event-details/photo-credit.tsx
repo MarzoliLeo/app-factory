@@ -1,13 +1,19 @@
-import { useMessages } from "../../../hooks/use-messages";
-import { CameraIcon } from "../../icons";
+import { Button, Popover } from "@heroui/react";
 
-/** "Foto: Kunst(Zeug)Haus": the author, as the source writes it. */
-export function PhotoCredit({ credit }: { credit: string }) {
+import { useMessages } from "../../../hooks/use-messages";
+import { InfoIcon } from "../../icons";
+
+/** Whose photo it is, as the source writes it: an "i" on the picture, because the licences ask for the name. */
+export function PhotoCredit({ credit, className }: { credit: string; className: string }) {
   const t = useMessages();
   return (
-    <p className="flex items-center gap-2.5 text-sm text-muted">
-      <CameraIcon className="size-5 shrink-0 text-accent-soft-foreground" />
-      <span className="min-w-0 break-words">{t.photoBy(credit)}</span>
-    </p>
+    <Popover>
+      <Button isIconOnly variant="ghost" aria-label={t.photoCredit} className={`absolute z-10 size-9 min-w-9 bg-black/55 text-white hover:bg-black/70 ${className}`}>
+        <InfoIcon className="size-4.5" />
+      </Button>
+      <Popover.Content placement="top end" className="max-w-72">
+        <Popover.Dialog className="text-sm leading-snug break-words">{t.photoBy(credit)}</Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }

@@ -7,7 +7,7 @@ import type { SearchAnswer } from "../../services/search/search-answer";
 import { searchUrl } from "../search/search-url";
 import { ButtonLink } from "../ui/button-link";
 import { Countdown } from "./countdown";
-import { GoldLink } from "./gold-link";
+import { GoldLink, PRO_FROM_SIGN_UP } from "./gold-link";
 
 type NoPlaces = Extract<SearchAnswer, { status: "no-places-left" }>;
 type Found = Extract<SearchAnswer, { status: "found" }>;
@@ -45,9 +45,12 @@ export function NoPlacesLeft({ answer, behind, page }: Props) {
           <div className="grid gap-3 border-t border-separator pt-5">
             <p className="text-balance">{shown.plan === "anonymous" ? text.withAccount : text.withPro}</p>
             {shown.plan === "anonymous" ? (
-              <ButtonLink to="/sign-up" size="lg" fullWidth>
-                {text.signUp}
-              </ButtonLink>
+              <>
+                <ButtonLink to="/sign-up" size="lg" fullWidth>
+                  {text.signUp}
+                </ButtonLink>
+                <GoldLink to={PRO_FROM_SIGN_UP}>{t.plans.goPro}</GoldLink>
+              </>
             ) : (
               <GoldLink to="/plans">{text.goPro}</GoldLink>
             )}

@@ -72,7 +72,7 @@ export default function SignInPage({ loaderData, actionData }: Route.ComponentPr
         <Notice role="status">{t.auth.resetDone}</Notice>
       )}
       {error && <Notice tone="warning" role="alert">{t.auth.errors[error]}</Notice>}
-      <SocialButtons providers={loaderData.providers} />
+      <SocialButtons providers={loaderData.providers} redirectTo={searchParams.get("redirectTo")} />
       <Form method="post" className="grid gap-4" noValidate>
         <input type="hidden" name="redirectTo" value={searchParams.get("redirectTo") ?? "/"} />
         <TextField

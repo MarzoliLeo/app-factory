@@ -66,12 +66,12 @@ test("the filter opens in a panel, starts empty, and each choice changes the lis
   await tapUntil(page.getByRole("button", { name: "Filter events" }), panel);
   await expect(panel.getByRole("button", { pressed: true })).toHaveText(["All"]);
 
-  // The test events are all fairs from a source.
-  await panel.getByRole("button", { name: "Private" }).click();
-  await expect(page).toHaveURL(/\?q=Cesena&kind=private$/);
+  // No test publishes a sports event: private ones may be online from the tests that run beside this one.
+  await panel.getByRole("button", { name: "Sport", exact: true }).click();
+  await expect(page).toHaveURL(/\?q=Cesena&kind=sport$/);
   await expect(page.getByText("No events with these filters")).toBeVisible();
 
-  await panel.getByRole("button", { name: "Private" }).click();
+  await panel.getByRole("button", { name: "Sport", exact: true }).click();
   await panel.getByRole("button", { name: "Fairs", exact: true }).click();
   await expect(page).toHaveURL(/\?q=Cesena&kind=fair$/);
   await expect(page.locator(".event-card").first()).toBeVisible();

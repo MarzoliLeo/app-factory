@@ -187,7 +187,7 @@ tests/                      TEST, separati dall'app
 6. Il caso d'uso mette in cima gli eventi in evidenza, tiene quelli del piano (`models/plan.ts`) e conta gli altri.
 7. La pagina disegna la barra in alto, il titolo con quanti eventi e dove (con più giorni scelti, le date accanto
    aprono gli eventi per giorno) e le card; le animazioni partono. Ogni card ha la foto della fonte (`EventPhoto`,
-   con autore e licenza nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto sono copie nostre su R2 ([event-images.md](event-images.md)).
+   con l'autore dietro una "i" nell'evento aperto, icona segnaposto se manca) e il cuore per salvare; le foto sono copie nostre su R2 ([event-images.md](event-images.md)).
 
 **Lingua dei testi degli eventi.** La lingua del visitatore arriva fino alle fonti (`EventQuery.language`). Ogni evento
 in D1 ha i testi della fonte più le traduzioni che la fonte offre (`translations.en`): per chi usa l'inglese titolo,
@@ -209,7 +209,7 @@ tenuta per la scheda del browser anche dopo un ricaricamento). Nel browser `clie
   caricato. Eventi e Mappa hanno la stessa risposta (`answerSearch`), quindi dall'una all'altra non parte nessuna
   richiesta; Salvati dura 10 minuti, I miei eventi 1. Ogni form inviato la svuota (`hooks/use-forget-pages-on-submit.ts`);
   il cuore invece cambia solo quell'evento nelle ricerche tenute.
-- **Il codice**: quello delle quattro schede si scarica in anticipo (`prefetch="render"`); quello della mappa mentre si
+- **Il codice**: quello delle schede si scarica in anticipo (`prefetch="render"`), tranne Piani, che chiede al server e si carica solo quando la si sta per aprire; quello della mappa mentre si
   guarda la lista, solo con account e non con il risparmio dati (`hooks/use-preloaded-map.ts`).
 - **Il disegno**: la mappa si crea una volta per scheda del browser e si riappende alla pagina (`map/live-map.ts`); di una
   lista lunga si disegnano prima 12 card, subito dopo le altre.
@@ -518,6 +518,8 @@ Numeri dei piani: `models/plan.ts`. Abbonamento e pagamenti: [payments.md](payme
 - **Finiti i luoghi** (`components/plans/no-places-left.tsx`): una finestra con il conto alla rovescia sopra l'ultima ricerca, che
   resta sotto. Chiuderla riporta a quella ricerca; a zero la nuova ricerca parte da sola. Il server manda i secondi che
   mancano, non l'ora: così un orologio sbagliato non cambia il conto.
+- **Verso Pro senza account** (`PRO_FROM_SIGN_UP`): dal conto alla rovescia, da fine elenco e dalla pagina Piani si passa dalla registrazione
+  (`/sign-up?redirectTo=/plans`), che poi porta ai piani. Le condizioni si accettano lì e di nuovo prima di pagare.
 - **Evento condiviso** oltre il limite: si apre lo stesso, da solo.
 - **In evidenza** (`services/featured/`): solo eventi propri, non finiti e non per adulti. Si sceglie nel modulo di un evento
   nuovo o da I miei eventi, anche mentre è in revisione: i 30 giorni al massimo partono quando va online. Se non ci va mai,

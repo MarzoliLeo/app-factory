@@ -1,8 +1,8 @@
 import { Card, Separator } from "@heroui/react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
-import { ArrowLeftIcon, BrandMark, CheckIcon } from "../icons";
+import { ArrowLeftIcon, CheckIcon } from "../icons";
 import { segmentedItem, segmentedTrack } from "../ui/segmented";
 
 type Mode = "sign-in" | "sign-up" | "recover" | "reset" | "two-factor";
@@ -13,13 +13,17 @@ type Props = {
 };
 
 /**
- * The frame shared by the account pages: the brand, a heading, then the form, in one HeroUI Card.
+ * The frame shared by the account pages: a heading, then the form (the brand is already in the header), in one HeroUI Card.
  * Sign-in and sign-up have a two-way switch on top (links, so each has its own address and works without JavaScript);
  * sign-up also lists what an account gives. The other pages (forgotten password, second step) have a link back to
  * sign-in instead.
  */
 export function AuthCard({ mode, children }: Props) {
   const t = useMessages();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo");
+  // Changing side keeps where the visitor was going.
+  const query = redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : "";
   const signUp = mode === "sign-up";
   const headings: Record<Mode, [string, string]> = {
     "sign-in": [t.auth.signInHeading, t.auth.signInSubheading],
@@ -34,10 +38,10 @@ export function AuthCard({ mode, children }: Props) {
     <div className="auth-card mx-auto grid w-full max-w-md gap-4">
       {mode === "sign-in" || signUp ? (
         <nav aria-label={t.auth.account} className={`${segmentedTrack} text-sm font-semibold`}>
-          <Tab to="/sign-in" active={!signUp}>
+          <Tab to={`/sign-in${query}`} active={!signUp}>
             {t.auth.signIn}
           </Tab>
-          <Tab to="/sign-up" active={signUp}>
+          <Tab to={`/sign-up${query}`} active={signUp}>
             {t.auth.signUp}
           </Tab>
         </nav>
@@ -54,13 +58,12 @@ export function AuthCard({ mode, children }: Props) {
 
       <Card className="gap-5 bg-transparent px-0 py-2 shadow-none">
         <Card.Header className="gap-3">
-          <BrandMark className="size-10" />
-          <div className="grid gap-1">
+          <div className="grid gap-1 text-center">
             <Card.Title className="text-2xl font-extrabold tracking-tight">{heading}</Card.Title>
             <Card.Description>{subheading}</Card.Description>
           </div>
           {signUp && (
-            <ul className="grid gap-2 pt-1 text-sm">
+            <ul className="grid gap-2 justify-self-center pt-1 text-sm">
               {t.auth.benefits.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-2">
                   <CheckIcon className="mt-0.5 size-4 shrink-0 text-accent" />

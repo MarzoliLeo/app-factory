@@ -228,12 +228,6 @@
   animation: photo-drift 9s ease-out 0.5s both;
 }
 
-/* A photo shown whole keeps still: the slow zoom would cut its edges. */
-.event-details .whole-photo .event-photo {
-  object-fit: contain;
-  animation: none;
-}
-
 @keyframes placeholder-in {
   from {
     opacity: 0;

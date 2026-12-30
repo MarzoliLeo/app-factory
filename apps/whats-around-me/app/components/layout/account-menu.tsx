@@ -32,9 +32,6 @@ export function AccountMenu() {
               <ButtonLink to="/account" variant="secondary" fullWidth>
                 {t.auth.account}
               </ButtonLink>
-              <ButtonLink to="/plans" variant="secondary" fullWidth>
-                {t.plans.account.compare}
-              </ButtonLink>
               {reviewer && (
                 <>
                   <ButtonLink to="/review" variant="secondary" fullWidth>

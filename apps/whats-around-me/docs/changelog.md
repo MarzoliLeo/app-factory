@@ -119,3 +119,6 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-30 — Altre 64 immagini astratte: 293 in tutto.
 - 2026-12-30 — Più foto per evento: chi pubblica ne carica fino a 5 e sceglie la copertina; l'evento aperto le mostra tutte.
 - 2026-12-30 — Recensioni degli eventi, con le positive prima nell'elenco e tutte nella media ([architecture.md](architecture.md)).
+- 2026-12-30 — Provata la grafica Impeccable e scartata da Leo: resta la nostra.
+- 2026-12-30 — Evento aperto: finestra e foto hanno sempre la stessa misura; la foto intera si apre con un tocco, l'autore sta dietro una "i".
+- 2026-12-30 — Piani nel menu per tutti; "Diventa Pro" nel conto alla rovescia e a fine elenco anche senza account; pagine di accesso senza il logo ripetuto.

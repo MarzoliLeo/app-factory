@@ -1,5 +1,5 @@
 import { useDeferredValue, useState } from "react";
-import { useNavigationType } from "react-router";
+import { Link, useNavigationType } from "react-router";
 
 import { daysOf, type DayRange } from "../../models/day-range";
 import type { EventOutline } from "../../models/event-listing";
@@ -12,8 +12,8 @@ import { dayParts, formatDayRange } from "../../i18n/format";
 import type { Locale } from "../../i18n/messages";
 import { ChevronDownIcon } from "../icons";
 import { InfoTip } from "../info-tip";
-import { GoldLink } from "../plans/gold-link";
-import { ButtonLink } from "../ui/button-link";
+import { goldBrownButton } from "../plans/gold";
+import { GoldLink, PRO_FROM_SIGN_UP } from "../plans/gold-link";
 import { cardGrid } from "../ui/card-grid";
 import { BackToTop } from "./back-to-top";
 import { DayFilter } from "./day-filter";
@@ -155,7 +155,7 @@ function featuredThenNearest(a: EventOutline, b: EventOutline): number {
   return Number(b.featured ?? false) - Number(a.featured ?? false) || a.distanceKm - b.distanceKm;
 }
 
-/** What the visitor's plan hides, and the next step to see it: an account, or Pro. */
+/** What the visitor's plan hides, and the next step to see it: an account, or Pro (which starts with an account). */
 function MoreEvents({ hiddenCount, plan, index }: { hiddenCount: number; plan: Plan; index: number }) {
   const t = useMessages();
   const anonymous = plan === "anonymous";
@@ -169,13 +169,17 @@ function MoreEvents({ hiddenCount, plan, index }: { hiddenCount: number; plan: P
         <p className="max-w-prose text-pretty text-muted">{anonymous ? t.plans.signUpBody : t.plans.moreBody}</p>
       </div>
       {anonymous ? (
-        <ButtonLink to="/sign-up" size="lg" className="w-full md:w-auto">
-          {t.showMoreCta}
-        </ButtonLink>
+        <div className="grid gap-3 text-center">
+          <Link to="/sign-up" className={goldBrownButton}>
+            {t.showMoreCta}
+          </Link>
+          <GoldLink to={PRO_FROM_SIGN_UP}>{t.plans.goPro}</GoldLink>
+        </div>
       ) : (
-        <GoldLink to="/plans" className="md:w-auto">
+        <Link to="/plans" className={goldBrownButton}>
+          <span aria-hidden className="gold-star size-5" />
           {t.plans.moreCta}
-        </GoldLink>
+        </Link>
       )}
     </aside>
   );

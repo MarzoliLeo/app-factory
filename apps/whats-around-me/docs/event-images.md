@@ -6,7 +6,7 @@ un'**immagine astratta**, che si capisce subito non essere dell'evento. Niente s
 ## Che cosa si vede, in ordine
 
 1. **La foto di chi pubblica l'evento** da noi.
-2. **La foto della fonte**, se la sua licenza lo permette. Nell'evento aperto si vede intera, con l'autore.
+2. **La foto della fonte**, se la sua licenza lo permette. Nell'evento aperto riempie il riquadro, uguale per tutti; un tocco la apre intera, e la "i" sopra dice di chi è (le licenze chiedono il nome).
 3. **Un'immagine astratta** del tipo di evento, con scritto "Immagine illustrativa".
 4. Se manca anche quella, o non si carica, **l'icona segnaposto**.
 

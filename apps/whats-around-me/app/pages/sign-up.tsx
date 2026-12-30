@@ -1,4 +1,4 @@
-import { Form } from "react-router";
+import { Form, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/sign-up";
 import { cloudflareContext } from "../../server/cloudflare-context";
@@ -17,6 +17,7 @@ import { parseCredentials, type CredentialsError } from "../services/auth/creden
 import { isSocialProvider } from "../services/auth/social-providers";
 import { startSocialSignIn } from "../services/auth/social-sign-in";
 import { availableSocialProviders, createAuthService } from "../services/container";
+import { safeRedirectTarget } from "../services/security/safe-redirect";
 
 const AFTER_SIGN_UP = "/account?welcome=1";
 
@@ -26,14 +27,15 @@ export function loader({ context }: Route.LoaderArgs) {
 
 type ActionResult = { status: "check-email"; email: string } | { status: "error"; error: CredentialsError; email: string };
 
-/** Email and password, then a link by email; or straight through with Google / Microsoft. */
+/** Email and password, then a link by email; or straight through with Google / Microsoft. Both end where the visitor was going. */
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
+  const target = safeRedirectTarget(form.get("redirectTo"), AFTER_SIGN_UP);
   const auth = createAuthService(context.get(cloudflareContext).env, request);
 
   const provider = form.get("provider");
   if (form.get("intent") === "social" && isSocialProvider(provider)) {
-    return startSocialSignIn(auth, request, provider, AFTER_SIGN_UP);
+    return startSocialSignIn(auth, request, provider, target);
   }
 
   const credentials = parseCredentials(form);
@@ -43,7 +45,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     email: credentials.email,
     password: credentials.password,
     name: "", // profiles are anonymous
-    callbackURL: AFTER_SIGN_UP,
+    callbackURL: target,
   });
 
   if (!result.ok && result.status === 429) {
@@ -59,6 +61,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export default function SignUpPage({ loaderData, actionData }: Route.ComponentProps) {
   const t = useMessages();
+  const redirectTo = useSearchParams()[0].get("redirectTo");
   const result = actionData as ActionResult | undefined;
 
   if (result?.status === "check-email") {
@@ -67,8 +70,9 @@ export default function SignUpPage({ loaderData, actionData }: Route.ComponentPr
 
   return (
     <AuthCard mode="sign-up">
-      <SocialButtons providers={loaderData.providers} />
+      <SocialButtons providers={loaderData.providers} redirectTo={redirectTo} />
       <Form method="post" className="grid gap-4" noValidate>
+        {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
         {result?.status === "error" && <Notice tone="warning" role="alert">{t.auth.errors[result.error]}</Notice>}
         <TextField
           name="email"

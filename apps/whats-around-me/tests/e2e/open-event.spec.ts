@@ -24,14 +24,18 @@ test("tapping a card opens the whole event, without searching again, and Back cl
   expect(requests).toEqual([]);
 });
 
-test("on a computer the window of an event has nothing to scroll: the picture gives up height first", async ({ page }) => {
-  await page.setViewportSize({ width: 1900, height: 1000 });
-  await page.goto("/?q=Cesena");
-  const title = await firstTitle(page);
-  await page.getByRole("link", { name: title }).click();
-  await expect(page.getByRole("dialog", { name: title })).toBeVisible();
-  const hidden = () => page.locator(".event-details .overflow-y-auto").evaluate((area) => area.scrollHeight - area.clientHeight);
-  await expect.poll(hidden).toBeLessThanOrEqual(0);
+test("the window and the picture of an event have one size, whatever the event says", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const heightOf = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())?.height ?? 0);
+  const sizes: number[][] = [];
+  // With its own photo, with several, with an abstract image and a long text, and with no picture at all.
+  for (const [id, title] of [["day-0", "Fair of day 0"], ["day-3", "Fair of day 3"], ["running-2", "Exhibition already on 2"], ["day-1", "Fair of day 1"]]) {
+    await page.goto(`/?q=Cesena&event=e2e%3A${id}#event/e2e%3A${id}`);
+    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+    await page.waitForTimeout(500); // the window finishes opening
+    sizes.push([await heightOf(".event-details"), await heightOf(".event-details .photo-frame, .event-details .photo-placeholder")]);
+  }
+  for (const size of sizes) expect(size).toEqual(sizes[0]);
 });
 
 test("an open event survives a reload, and its own button closes it", async ({ page }) => {

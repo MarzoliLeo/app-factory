@@ -10,8 +10,14 @@ const PROVIDERS: Record<SocialProvider, { label: string; Logo: typeof GoogleLogo
   microsoft: { label: "Microsoft", Logo: MicrosoftLogo },
 };
 
+type Props = {
+  providers: SocialProvider[];
+  /** Where the visitor was going, if anywhere. */
+  redirectTo: string | null;
+};
+
 /** "Continue with Google / Microsoft", then the divider before the email form. Nothing shows if none is set up. */
-export function SocialButtons({ providers }: { providers: SocialProvider[] }) {
+export function SocialButtons({ providers, redirectTo }: Props) {
   const t = useMessages();
   if (providers.length === 0) return null;
 
@@ -19,6 +25,7 @@ export function SocialButtons({ providers }: { providers: SocialProvider[] }) {
     <>
       <Form method="post" className="grid gap-2">
         <input type="hidden" name="intent" value="social" />
+        {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
         {providers.map((provider) => {
           const { label, Logo } = PROVIDERS[provider];
           return (

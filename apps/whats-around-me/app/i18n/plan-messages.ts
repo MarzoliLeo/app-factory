@@ -8,6 +8,7 @@ export const plansIt = {
   title: "Scegli il tuo piano",
   intro: "Puoi cambiare o disdire quando vuoi, da Account.",
   yours: "Il tuo piano",
+  goPro: "Diventa Pro",
   free: {
     name: "Free",
     price: "0 CHF",
@@ -69,7 +70,7 @@ export const plansIt = {
   noPlaces: {
     title: "Potrai cercare un altro luogo tra",
     units: { hours: "ore", minutes: "minuti", seconds: "secondi" },
-    withAccount: `Non vuoi aspettare? Con un account gratuito cerchi ${free.places} luoghi ogni ${PLACE_WINDOW_HOURS} ore.`,
+    withAccount: `Non vuoi aspettare? Con un account gratuito cerchi ${free.places} luoghi ogni ${PLACE_WINDOW_HOURS} ore, con Pro tutti quelli che vuoi.`,
     signUp: "Crea un account gratuito",
     withPro: "Non vuoi aspettare? Con Pro cerchi tutti i luoghi che vuoi.",
     goPro: "Scopri Pro",
@@ -110,6 +111,7 @@ export const plansEn: PlanMessages = {
   title: "Choose your plan",
   intro: "Change or cancel whenever you like, from Account.",
   yours: "Your plan",
+  goPro: "Go Pro",
   free: {
     name: "Free",
     price: "CHF 0",
@@ -171,7 +173,7 @@ export const plansEn: PlanMessages = {
   noPlaces: {
     title: "You can search another place in",
     units: { hours: "hours", minutes: "minutes", seconds: "seconds" },
-    withAccount: `Don't want to wait? With a free account you search ${free.places} places every ${PLACE_WINDOW_HOURS} hours.`,
+    withAccount: `Don't want to wait? With a free account you search ${free.places} places every ${PLACE_WINDOW_HOURS} hours, with Pro as many as you like.`,
     signUp: "Create a free account",
     withPro: "Don't want to wait? With Pro you search as many places as you like.",
     goPro: "Discover Pro",

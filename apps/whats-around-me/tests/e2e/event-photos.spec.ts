@@ -17,11 +17,17 @@ test("the event's photo is on the card, and whole with its author in the open ev
   const title = (await card.locator("h3").textContent()) ?? "";
   await card.getByRole("link", { name: title }).click();
   const event = page.getByRole("dialog", { name: title });
-  const picture = event.locator(".whole-photo img.event-photo");
-  await expect(picture).toBeVisible();
-  await expect(event.getByText("Photo: Archivio di prova")).toBeVisible();
-  // The fixture is 3:2: the frame has the same shape, so nothing is cut off.
-  await expect.poll(async () => { const box = await picture.boundingBox(); return box && Math.round((box.width / box.height) * 10); }).toBe(15);
+  await expect(event.locator("img.event-photo")).toBeVisible();
+  await event.getByRole("button", { name: "Whose photo it is" }).click();
+  await expect(page.getByText("Photo: Archivio di prova")).toBeVisible();
+  await page.keyboard.press("Escape");
+  // Whole, with a tap: the fixture is 3:2, and nothing is cut off.
+  await event.getByRole("button", { name: "See the whole photo" }).click();
+  const whole = page.getByRole("dialog", { name: "See the whole photo" });
+  await expect.poll(async () => { const box = await whole.locator("img").boundingBox(); return box && Math.round((box.width / box.height) * 10); }).toBe(15);
+  await whole.getByRole("button", { name: "Close" }).click();
+  await expect(whole).toBeHidden();
+  await expect(event).toBeVisible();
 });
 
 test("an event with several photos shows them all, one at a time", async ({ page }) => {
