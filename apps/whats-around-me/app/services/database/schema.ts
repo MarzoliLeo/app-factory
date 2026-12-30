@@ -232,8 +232,6 @@ export const eventSubmission = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull(),
     details: text("details", { mode: "json" }).$type<SubmissionDetails>().notNull(),
-    picture: text("picture", { mode: "json" }).$type<SubmissionPicture | null>(),
-    publishedPicture: text("published_picture", { mode: "json" }).$type<SubmissionPicture | null>(),
     /** At most MAX_PICTURES; the first is the cover. */
     pictures: text("pictures", { mode: "json" }).$type<SubmissionPicture[]>().notNull().default([]),
     /** Those of the version online. */
