@@ -31,9 +31,11 @@ const folder = `.wrangler/try-out-${key ? "stripe" : "simulated"}`;
 if (process.argv.includes("--fresh")) rmSync(folder, { recursive: true, force: true });
 // Written last: data left halfway are prepared again.
 const ready = `${folder}/ready`;
-if (!existsSync(ready)) {
-  rmSync(folder, { recursive: true, force: true });
-  run(`pnpm exec wrangler d1 migrations apply DB --local --persist-to ${folder}`, { CI: "1" });
+const isReady = existsSync(ready);
+if (!isReady) rmSync(folder, { recursive: true, force: true });
+// Every time: data prepared weeks ago miss the columns added since.
+run(`pnpm exec wrangler d1 migrations apply DB --local --persist-to ${folder}`, { CI: "1" });
+if (!isReady) {
   await prepareData(folder);
   writeFileSync(ready, new Date().toISOString());
 }

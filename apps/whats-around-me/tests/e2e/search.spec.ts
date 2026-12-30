@@ -10,6 +10,8 @@ test("picking dates before a place keeps them for the search", async ({ page }) 
   await page.goto("/");
   await tapUntil(page.getByRole("button", { name: "Choose dates" }), page.getByRole("dialog", { name: "When?" }));
   const calendar = page.getByRole("dialog", { name: "When?" });
+  // Next month: on the last day of this one there would be only one day to pick.
+  await calendar.getByRole("button", { name: "Next" }).first().click();
   const days = calendar.getByRole("gridcell").getByRole("button", { disabled: false });
   await days.nth(0).click();
   await days.nth(1).click();

@@ -9,14 +9,16 @@ type Props = {
   maxLength?: number;
   rows?: number;
   error?: string | null;
+  /** Without the corner to stretch it. */
+  fixedSize?: boolean;
 };
 
 /** A labelled text of several lines; it works like TextField. */
-export function TextAreaField({ name, label, hint, required = false, defaultValue, maxLength, rows = 5, error }: Props) {
+export function TextAreaField({ name, label, hint, required = false, defaultValue, maxLength, rows = 5, error, fixedSize = false }: Props) {
   return (
     <HeroTextField name={name} isRequired={required} defaultValue={defaultValue} maxLength={maxLength} isInvalid={Boolean(error)} validationBehavior="aria" fullWidth>
       <Label>{label}</Label>
-      <TextArea rows={rows} fullWidth />
+      <TextArea rows={rows} fullWidth className={fixedSize ? "resize-none" : undefined} />
       {hint && !error && <Description>{hint}</Description>}
       {error && <FieldError>{error}</FieldError>}
     </HeroTextField>

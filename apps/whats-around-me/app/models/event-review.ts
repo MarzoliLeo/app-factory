@@ -31,8 +31,8 @@ export interface EventReviews {
   reviews: EventReview[];
   /** The visitor's own one. */
   mine: EventReview | null;
-  /** Whether the event has started and is not the visitor's own. */
-  open: boolean;
+  /** Why the visitor cannot write one, or null when they can. */
+  refusal: ReviewRefusal | null;
   /** The name of their last review, to propose it again. */
   usualName: string | null;
 }

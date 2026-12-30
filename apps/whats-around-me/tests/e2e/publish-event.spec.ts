@@ -255,9 +255,12 @@ test("a deleted event leaves the search at once", async ({ page }) => {
 test("a reported review stays online, and the reviewer decides", async () => {
   await organiser.goto("/?q=Cesena&event=e2e%3Arunning-1#event/e2e%3Arunning-1");
   await organiser.waitForLoadState("networkidle");
+  await organiser.getByRole("button", { name: /7 reviews/ }).click();
   await organiser.getByRole("button", { name: "Report the review by Marta" }).click();
   await expect(organiser.getByText("Reported: we'll check it.")).toBeVisible();
   await organiser.reload();
+  await organiser.waitForLoadState("networkidle");
+  await organiser.getByRole("button", { name: /7 reviews/ }).click();
   await expect(organiser.getByRole("article").filter({ hasText: "Marta" })).toBeVisible();
 
   await reviewer.goto("/review");

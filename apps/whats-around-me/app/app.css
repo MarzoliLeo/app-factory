@@ -3,6 +3,7 @@
 @import "./styles/font.css";
 @import "./styles/tokens.css";
 @import "./styles/gold.css";
+@import "./styles/reviews.css";
 @import "./styles/animations.css";
 
 /* HeroUI exposes its theme as utilities (bg-surface, text-muted, border-border, bg-accent-soft, …).

@@ -20,7 +20,7 @@ export function ReviewSummary({ summary: { count, average, byStars } }: { summar
           <li key={row.stars} aria-label={t.row(row.stars, row.count)} className="grid grid-cols-[0.75rem_minmax(0,1fr)_1.5rem] items-center gap-2 text-xs text-muted tabular-nums">
             <span aria-hidden>{row.stars}</span>
             <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-default">
-              <span className="block h-full origin-left animate-grow rounded-full bg-accent-soft-foreground" style={{ width: `${(row.count / count) * 100}%` }} />
+              <span className="block h-full origin-left animate-grow rounded-full bg-(--gold)" style={{ width: `${(row.count / count) * 100}%` }} />
             </span>
             <span aria-hidden className="text-right">
               {row.count}

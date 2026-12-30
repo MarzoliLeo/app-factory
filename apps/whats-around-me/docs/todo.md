@@ -7,8 +7,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 - **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google e piani (costruiti il 2026-12-29), 3 prove, 4 più fonti, tedesco e francese, 5 email alle fonti.
 - [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Immagini di carta online dal 2026-12-30; altre se si ripetono troppo (meno: cinema, famiglie, mostre). Mancano: foto dei Comuni OpenCity con licenza aperta; più foto per evento dalle fonti: le fonti ne danno una sola, tranne circa 180 eventi di Eventfrog con foto diverse tra una data e l'altra (serve il contratto `1.2.0` su npm, poi gli importatori).
-- [ ] **Recensioni, nuova grafica**: posizione nella scheda e finestra per scriverle con stelle d'oro. Proposte da approvare da Leo prima di pubblicare.
-- [ ] **Modulo "Pubblica un evento"**: Leo ha scelto la proposta B, una domanda alla volta (2026-12-30). Si costruisce dopo le recensioni.
+- [ ] **Modulo "Pubblica un evento"**: Leo ha scelto la proposta B, una domanda alla volta (2026-12-30).
 - [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono.
 - [ ] **Tester**: finite le prove, Leo dà app e codice promozionale a chi vuole e raccoglie i pareri.
 - [ ] **Logo** (la W con due persone, scelto da Leo il 2026-12-30): controllare che non esistano marchi simili prima di usarlo a pagamento.

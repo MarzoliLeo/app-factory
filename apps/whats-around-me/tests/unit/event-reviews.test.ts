@@ -97,9 +97,9 @@ describe("writing a review", () => {
     expect(await write("town:1", "anna")).toBeNull();
     expect(await write("town:1", "anna", { ...five, text: "Bellissima" })).toBeNull();
     const seen = await read("town:later", "bruno");
-    expect(seen).toMatchObject({ summary: { count: 1 }, reviews: [{ text: "Bellissima", authorName: "Anna" }], mine: null, open: false });
+    expect(seen).toMatchObject({ summary: { count: 1 }, reviews: [{ text: "Bellissima", authorName: "Anna" }], mine: null, refusal: "notStarted" });
     expect(JSON.stringify(seen)).not.toContain("anna@");
-    expect(await read("town:1", "anna")).toMatchObject({ reviews: [], mine: { text: "Bellissima" }, open: true, usualName: "Anna" });
+    expect(await read("town:1", "anna")).toMatchObject({ reviews: [], mine: { text: "Bellissima" }, refusal: null, usualName: "Anna" });
   });
 
   it("refuses an event that has not started, and one's own", async () => {

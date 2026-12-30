@@ -51,7 +51,7 @@ export class EventReviewService {
       summary: summaryOf(counts),
       reviews: latest.filter((row) => row.id !== mine?.id).map(toReview),
       mine: mine ? toReview(mine) : null,
-      open: refusal === null,
+      refusal,
       usualName: own[0]?.authorName ?? null,
     };
   }

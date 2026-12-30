@@ -468,7 +468,10 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 
 ### Recensioni
 
-In fondo all'evento aperto, chieste solo quando si apre (`EventReviewService`, regole in `models/event-review.ts`).
+Chieste solo quando un evento si apre (`EventReviewService`, regole in `models/event-review.ts`). Le stelle accanto alla categoria
+(`RatingButton`) aprono l'elenco, che scorre sopra l'evento nella stessa finestra (`ReviewsPanel`): la misura non cambia mai.
+
+- **Nessuna recensione**: cinque stelle vuote e (0); l'elenco lo dice e invita a scrivere la prima, o spiega perché non si può ancora.
 
 - **Chi e quando**: con un account, da quando l'evento è iniziato; una per persona, che si può cambiare. Non sui propri eventi.
   Un evento finito lascia la ricerca: si recensisce da Salvati, "Passati".
