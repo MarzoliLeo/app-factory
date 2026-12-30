@@ -47,6 +47,8 @@
   --sign: #7a4421;
   --on-sign: #ffffff;
   --on-sign-muted: #f1e1d2;
+  /* The two people of the logo, the same in light and dark: brighter than --gold, which means Pro. */
+  --logo-people: #ffca1f;
 
   /* Gold: only Pro, the featured events and the invitation to see more events (gold.css). The same in light and dark. */
   --gold: #f0b429;

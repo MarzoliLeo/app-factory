@@ -79,6 +79,46 @@
   }
 }
 
+/* A small shiver when the mouse arrives on a button: "you are here". Once, on the search of the Events page
+   (.nudge-buttons: all its buttons; those with only an icon move the icon) and on "New event" (.nudge). */
+@media (hover: hover) {
+  .nudge:hover,
+  .nudge-buttons button:not(:disabled, :has(> svg)):hover {
+    animation: nudge 0.4s ease-in-out;
+  }
+  .nudge-buttons button:not(:disabled):hover > svg {
+    animation: nudge-icon 0.45s ease-in-out;
+  }
+}
+@keyframes nudge {
+  20% {
+    translate: -1.5px 0;
+  }
+  45% {
+    translate: 1.5px 0;
+  }
+  70% {
+    translate: -1px 0;
+  }
+  88% {
+    translate: 0.5px 0;
+  }
+}
+@keyframes nudge-icon {
+  20% {
+    rotate: -10deg;
+  }
+  45% {
+    rotate: 9deg;
+  }
+  70% {
+    rotate: -5deg;
+  }
+  88% {
+    rotate: 2deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -293,7 +333,7 @@
   animation: save-pop 0.45s var(--ease-out-soft) 0.2s both;
 }
 
-/* 10. The guide for who never searched (models/search-guide.ts). A text typed letter by letter, behind a cursor. */
+/* 10. The guide of the empty search bar (models/search-guide.ts). A text typed letter by letter, behind a cursor. */
 @keyframes letter-in {
   from {
     opacity: 0;
@@ -350,16 +390,18 @@
   display: none;
 }
 
-/* The search bar lights up twice, in gold, while its question is typed. */
+/* The search bar lights up twice, in gold, while its question is typed. The glow is a variable because the build empties
+   a @keyframes that has color-mix() in it. */
 @keyframes guide-light {
   50% {
     box-shadow:
       0 0 0 2px var(--gold),
-      0 0 28px color-mix(in srgb, var(--gold) 60%, transparent);
+      0 0 28px var(--guide-glow);
   }
 }
 
 .guide-light {
+  --guide-glow: color-mix(in srgb, var(--gold) 60%, transparent);
   position: relative;
   animation: guide-light 0.9s ease-in-out 3.6s 2;
 }

@@ -23,6 +23,16 @@ test("tapping a card opens the whole event, without searching again, and Back cl
   expect(requests).toEqual([]);
 });
 
+test("on a computer the window of an event has nothing to scroll: the picture gives up height first", async ({ page }) => {
+  await page.setViewportSize({ width: 1900, height: 1000 });
+  await page.goto("/?q=Cesena");
+  const title = await firstTitle(page);
+  await page.getByRole("link", { name: title }).click();
+  await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+  const hidden = () => page.locator(".event-details .overflow-y-auto").evaluate((area) => area.scrollHeight - area.clientHeight);
+  await expect.poll(hidden).toBeLessThanOrEqual(0);
+});
+
 test("an open event survives a reload, and its own button closes it", async ({ page }) => {
   await page.goto("/?q=Cesena");
   const title = await firstTitle(page);

@@ -48,9 +48,9 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(defaultValue);
   const [range, setRange] = useState(chosenRange);
-  const guide = useSearchGuide();
-  const guided = alone && guide.typing && text === "";
-  const pointsToSubmit = alone && guide.searching && !loading && text.trim().length >= PLACE_LETTERS;
+  const guided = useSearchGuide() && alone && text === "";
+  // With no events on the page yet, a new place waits for the magnifying glass; over a list it would be too much.
+  const pointsToSubmit = alone && !loading && text !== defaultValue && text.trim().length >= PLACE_LETTERS;
   // Read from the address, the coming one while it loads: a quick second choice adds to the first instead of replacing it.
   const filter = readFilter((next ? new URLSearchParams(next.search) : searchParams).get("kind"));
 
@@ -92,7 +92,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
   }
 
   return (
-    <div className={`location-search grid grid-cols-[minmax(0,1fr)] gap-3 ${onMap ? "" : DATES_BESIDE_BAR}`}>
+    <div className={`location-search grid grid-cols-[minmax(0,1fr)] gap-3 ${onMap ? "" : `nudge-buttons ${DATES_BESIDE_BAR}`}`}>
       <Form method="get" role="search" viewTransition>
         <TextField type="search" name="q" value={text} onChange={setText} fullWidth>
           <Label className="sr-only">{t.searchLabel}</Label>

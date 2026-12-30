@@ -266,13 +266,14 @@ export function MicrosoftLogo({ className }: IconProps) {
   );
 }
 
-/** Brand mark: a target, i.e. "you are here". */
+/** Brand mark: the W of "What's" as two people with their arms up, hand in hand. The same drawing as public/favicon.svg. */
 export function BrandMark({ className }: IconProps) {
   return (
-    <svg viewBox="0 0 26 26" aria-hidden="true" className={className ?? "size-7"}>
-      <rect x="1" y="1" width="24" height="24" rx="4" fill="var(--sign)" />
-      <circle cx="13" cy="13" r="3.5" fill="var(--on-sign)" />
-      <circle cx="13" cy="13" r="7.5" fill="none" stroke="var(--on-sign)" strokeWidth="1.6" strokeDasharray="3 3" />
+    <svg viewBox="0 0 100 100" aria-hidden="true" className={className ?? "size-7"}>
+      <rect width="100" height="100" rx="21" fill="var(--sign)" />
+      <path d="M14 40 32.5 77 50 48 67.5 77 86 40" fill="none" stroke="var(--on-sign)" strokeWidth="11.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="32.5" cy="29" r="8.5" fill="var(--logo-people)" />
+      <circle cx="67.5" cy="29" r="8.5" fill="var(--logo-people)" />
     </svg>
   );
 }

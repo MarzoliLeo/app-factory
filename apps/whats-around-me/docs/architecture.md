@@ -278,9 +278,11 @@ sempre **nel fuso del visitatore**. Scelta di Leo (2026-12-14): una sola fonte, 
   - le card entrano una dopo l'altra; passandoci sopra col mouse la foto si avvicina appena; l'evento aperto usa
     l'animazione della finestra di HeroUI, con la foto che si muove lentamente;
   - **guida della prima ricerca** (`models/search-guide.ts`, tempi compresi): il suggerimento si scrive da solo, la barra si illumina d'oro
-    mentre appare la sua domanda, e con un luogo scritto la lente brilla. Vale per Eventi e Mappa fino alla prima ricerca riuscita, che
-    scrive il cookie `guide`; il server lo legge, così la pagina arriva già giusta. È solo CSS: parte prima di React;
+    mentre appare la sua domanda. Vale per Eventi e Mappa fino alla prima ricerca riuscita, che scrive il cookie `guide`; il server lo
+    legge, così la pagina arriva già giusta. È solo CSS: parte prima di React. La **lente che brilla** quando c'è un luogo scritto vale
+    invece per tutti, sempre, finché la pagina non mostra eventi;
   - la scheda di accesso cambia con una dissolvenza; date, Fonti, popover e interruttori usano le animazioni di HeroUI;
+  - i pulsanti della ricerca in Eventi e "Nuovo evento" hanno un piccolo tremito quando arriva il mouse (`.nudge`, `.nudge-buttons`); non sulla mappa né sulle schede, e mai sul touch;
   - sulla mappa i segnaposto cadono al loro posto, il pannello dell'evento sale dal basso (l'evento dentro compare solo in dissolvenza: uno scorrimento lo farebbe uscire per un attimo dall'area che scorre, con una barra di scorrimento che lampeggia) e la mappa scivola sugli eventi trovati e sull'evento scelto.
 
 ## Da dove arrivano i dati

@@ -36,7 +36,7 @@ function sourcePhotoOf({ image, organiser }: EventListing) {
 /**
  * An event opened from the list or the map, in a HeroUI Modal: the whole screen on a phone, a window in the middle
  * on a computer. The picture on top, then title, text, facts and source, which scroll; Directions and the heart stay
- * at the bottom, always in reach.
+ * at the bottom, always in reach. On a computer the picture gives up height first, so most events fit without scrolling.
  */
 export function EventDetails({ event, saved, onClose }: Props) {
   // While the window closes there is no open event any more: the last one stays on screen until the animation ends.
@@ -56,6 +56,9 @@ export function EventDetails({ event, saved, onClose }: Props) {
   );
 }
 
+/** In a window too short for the whole event, down to a height where a picture still says something. */
+const PICTURE_SHRINKS = "shrink-0 sm:min-h-44 sm:shrink";
+
 const onPicture = "absolute top-[max(0.875rem,env(safe-area-inset-top))] z-10 size-11 min-w-11 bg-white/95 text-[#171412] hover:bg-white";
 
 function Details({ event, saved, onClose }: { event: EventListing; saved: boolean; onClose: () => void }) {
@@ -70,13 +73,13 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
       </Button>
       <ShareButton event={event} className={`right-3.5 ${onPicture}`} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-width:thin]">
         {wholePhoto ? (
-          <WholePhoto image={wholePhoto} />
+          <WholePhoto image={wholePhoto} className={PICTURE_SHRINKS} />
         ) : (
-          <EventPhoto image={event.image} className="h-[min(38dvh,21rem)] w-full" noteAt="right-3.5 bottom-10" fullNote />
+          <EventPhoto image={event.image} className={`h-[min(38dvh,21rem)] w-full ${PICTURE_SHRINKS}`} noteAt="right-3.5 bottom-10" fullNote />
         )}
-        <div className={`relative grid gap-4 bg-background px-4 pt-5 pb-5 sm:px-6 ${wholePhoto ? "" : "-mt-7 rounded-t-3xl"}`}>
+        <div className={`relative grid shrink-0 gap-4 bg-background px-4 pt-5 pb-5 sm:px-6 ${wholePhoto ? "" : "-mt-7 rounded-t-3xl"}`}>
           <div className="flex items-center gap-3.5">
             {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
             <div className="grid min-w-0 gap-0.5">

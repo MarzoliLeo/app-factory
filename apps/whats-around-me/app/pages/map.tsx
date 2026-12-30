@@ -152,7 +152,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" onMap />
         {found.events.length > 0 && <MapDistanceFilter value={distance} onChange={setDistance} />}
         {found.hiddenCount > 0 && (
-          <Link to="/plans" className="gold-frame gold-button animate-fade-in inline-flex min-h-11 items-center justify-self-start rounded-full px-4 text-sm font-bold">
+          <Link to="/plans" className="gold-frame gold-paper animate-fade-in inline-flex min-h-11 items-center justify-self-start rounded-full px-4 text-sm font-bold">
             {t.plans.moreOnMap(found.hiddenCount)}
           </Link>
         )}

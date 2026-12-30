@@ -81,7 +81,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
           {!empty && <p className="text-sm text-muted">{t.listIntro}</p>}
         </div>
         {!empty && (
-          <ButtonLink to="/my-events/new" viewTransition className="shrink-0">
+          <ButtonLink to="/my-events/new" viewTransition className="nudge shrink-0">
             <PlusIcon className="size-4" />
             {t.add}
           </ButtonLink>
@@ -130,7 +130,7 @@ function FirstEvent() {
           </li>
         ))}
       </ol>
-      <ButtonLink to="/my-events/new" viewTransition size="lg" fullWidth>
+      <ButtonLink to="/my-events/new" viewTransition size="lg" fullWidth className="nudge">
         <PlusIcon className="size-5" />
         {t.add}
       </ButtonLink>

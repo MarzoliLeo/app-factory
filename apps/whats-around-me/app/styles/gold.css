@@ -56,6 +56,17 @@
   color: var(--gold-text);
 }
 
+/* The way to Pro: the golden frame on warm white, with the brown of the road signs (contrast 7:1). The same in light and dark. */
+.gold-paper {
+  background: linear-gradient(170deg, #ffffff, #fff8e6);
+  color: #7a4421;
+}
+@media (hover: hover) {
+  .gold-paper:hover {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+}
+
 /* A breath of gold behind normal text: the invitation at the end of a list. */
 .gold-tint {
   background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 20%, var(--background)), color-mix(in srgb, var(--gold) 5%, var(--background)) 65%);
