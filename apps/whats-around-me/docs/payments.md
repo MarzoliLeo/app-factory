@@ -34,7 +34,8 @@ le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non so
 
 **Dove finisce un pagamento lo decide la chiave**, non il sito né la pagina aperta in Stripe. Oggi `pnpm try-out` (`.dev.vars`) e il
 sito pubblicato (segreto del Worker) usano entrambi la chiave della stessa Sandbox: soldi finti, carte vere rifiutate. Chiunque conosca
-la carta di prova può avere Pro senza spendere. La pagina dei piani non lo dice (scelta di Leo, 2026-12-29).
+la carta di prova può avere Pro senza spendere. Finché la chiave è di prova, il riquadro Pro lo dice; con la
+chiave vera l'avviso sparisce da solo.
 
 ## Codice promozionale
 

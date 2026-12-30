@@ -15,7 +15,7 @@ import { usePageLoading } from "../hooks/use-page-loading";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { CONTACT_EMAIL } from "../models/legal";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { acceptsPayments, createAuthService, createBilling, createLegalAcceptances, createPlanRepository, createSubscriptionRepository } from "../services/container";
+import { createAuthService, createBilling, createLegalAcceptances, createPlanRepository, createSubscriptionRepository, paymentsMode } from "../services/container";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -25,7 +25,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     plan,
     trial: !subscription?.trialUsed,
-    open: acceptsPayments(cloudflare.env),
+    payments: paymentsMode(cloudflare.env),
   };
 }
 
@@ -46,7 +46,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect((await billing.subscribe(user, visitor)) ?? "/plans");
 }
 
-export default function PlansPage({ loaderData: { plan, trial, open } }: Route.ComponentProps) {
+export default function PlansPage({ loaderData: { plan, trial, payments } }: Route.ComponentProps) {
   const t = useMessages().plans;
   const pro = plan === "pro" || plan === "trial";
   return (
@@ -67,12 +67,13 @@ export default function PlansPage({ loaderData: { plan, trial, open } }: Route.C
         <PlanCard {...t.pro} per={t.pro.perMonth} note={trial ? t.pro.noteTrial : t.pro.note} golden>
           {pro ? (
             <Current />
-          ) : !open ? (
+          ) : payments === "off" ? (
             <p className="py-3 font-semibold">{t.pro.notYet}</p>
           ) : (
             <>
               {plan === "anonymous" ? <GoldLink to="/sign-up">{t.pro.startTrial}</GoldLink> : <Subscribe label={trial ? t.pro.startTrial : t.pro.start} />}
               <p>{trial ? t.pro.termsTrial : t.pro.terms}</p>
+              {payments === "test" && <p className="font-semibold">{t.pro.testing}</p>}
             </>
           )}
         </PlanCard>

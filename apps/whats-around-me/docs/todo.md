@@ -9,7 +9,8 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 - [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Mancano: le 300 immagini di carta (le genera Leo); foto dei Comuni OpenCity con licenza aperta; più foto per evento.
 - [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono.
 - [ ] **Tester**: finite le prove, Leo dà app e codice promozionale a chi vuole e raccoglie i pareri.
-- [ ] **Accesso con Google**: Leo pubblica l'app su Google Cloud → Google Auth Platform → Audience → "Publish app" (oggi "Testing"). Microsoft non ha questo passaggio.
+- [ ] **Accesso con Google**: Leo compila Branding (nome, home page, `/privacy`, `/terms`), poi Audience → "Publish app" (oggi "Testing"). Il logo non è obbligatorio e fa partire la verifica di Google, che chiede anche il dominio in Search Console. Microsoft non ha questo passaggio.
+- [ ] **Logo**: Leo sceglie; poi intestazione, `public/favicon.ico` (oggi è quella di serie di React Router), icona per il telefono e PNG 120×120 per Google.
 - [ ] **Avvocato e fiduciario**: Leo porta loro il foglio di domande; poi si correggono i testi ([legal.md](legal.md)).
 - [ ] **Pagamenti**: online collegati alla Sandbox, soldi finti; poi l'elenco "Prima dei soldi veri" di [payments.md](payments.md). Analisi su R2 (`strategy/monetisation/`,
   vedi [where-data-is.md](where-data-is.md)).

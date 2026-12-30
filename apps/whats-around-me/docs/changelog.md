@@ -108,3 +108,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-29 — Condizioni d'uso e privacy in italiano e inglese; per abbonarsi vanno accettate, e l'accettazione resta registrata ([legal.md](legal.md)).
 - 2026-12-29 — Codice promozionale in Account: un mese di Pro gratis, una volta per persona. Pagamenti in prova anche sul sito ([payments.md](payments.md)).
 - 2026-12-29 — Piani: prezzo dopo la prova scritto in modo più chiaro, tolte due frasi sotto il pulsante di Pro, pulsanti di Free e Business in marrone.
+- 2026-12-30 — Piani: torna l'avviso che i pagamenti sono in prova, finché la chiave di Stripe è quella della Sandbox.

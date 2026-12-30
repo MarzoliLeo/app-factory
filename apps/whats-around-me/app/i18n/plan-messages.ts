@@ -27,6 +27,7 @@ export const plansIt = {
     termsTrial: `Gratis per ${TRIAL_DAYS} giorni, poi ${PRO_PRICE_CHF} CHF al mese. Si rinnova da solo finché non disdici da Account, e ti scriviamo ${TRIAL_NOTICE_DAYS} giorni prima del primo pagamento. La prova include 1 evento in evidenza.`,
     terms: `${PRO_PRICE_CHF} CHF al mese. Si rinnova da solo finché non disdici da Account.`,
     notYet: "Gli abbonamenti non sono ancora attivi.",
+    testing: "Pagamenti in prova: non si spendono soldi veri e le carte vere vengono rifiutate.",
   },
   business: {
     name: "Business",
@@ -128,6 +129,7 @@ export const plansEn: PlanMessages = {
     termsTrial: `Free for ${TRIAL_DAYS} days, then CHF ${PRO_PRICE_CHF} a month. It renews by itself until you cancel from Account, and we write to you ${TRIAL_NOTICE_DAYS} days before the first payment. The trial includes 1 featured event.`,
     terms: `CHF ${PRO_PRICE_CHF} a month. It renews by itself until you cancel from Account.`,
     notYet: "Subscriptions are not open yet.",
+    testing: "Payments are being tested: no real money is spent and real cards are refused.",
   },
   business: {
     name: "Business",
