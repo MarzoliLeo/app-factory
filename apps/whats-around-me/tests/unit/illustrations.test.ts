@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { EventCategory } from "../../app/models/event";
+import { EVENT_CATEGORIES, type EventCategory } from "../../app/models/event";
 import { illustrationImage, IllustrationCatalogue, ILLUSTRATIONS, type IllustrationKey } from "../../app/models/illustration";
 import { IllustrationAssigner } from "../../app/services/illustrations/illustration-assigner";
 import { pickIllustrations, type IllustratedEvent, type PlacedEvent } from "../../app/services/illustrations/illustration-picker";
@@ -16,7 +16,7 @@ const RIMINI = { latitude: 44.0678, longitude: 12.5695 };
 const placed = (id: string, category: EventCategory = "fair", at = BOLOGNA): PlacedEvent => ({ id, category, ...at });
 
 const FAIR_IMAGES = 30;
-/** As it will be with the paper images; one type still has none. */
+/** A small catalogue of its own: one type has no images. */
 const catalogue = new IllustrationCatalogue({ fair: FAIR_IMAGES, music: 30 });
 const pick = (toAssign: PlacedEvent[], nearby: IllustratedEvent[]) => pickIllustrations(toAssign, nearby, catalogue);
 
@@ -29,7 +29,11 @@ describe("illustration catalogue", () => {
     expect(catalogue.has("fair/paper-31")).toBe(false);
     expect(catalogue.has("../secrets")).toBe(false);
     expect(catalogue.has(null)).toBe(false);
-    expect(illustrationImage("fair/paper-01")).toMatchObject({ url: "/illustrations/fair/paper-01.webp", illustrative: true, width: 1200 });
+    expect(illustrationImage("fair/paper-01")).toMatchObject({ url: "/illustrations/fair/paper-01.webp", illustrative: true, width: 750 });
+  });
+
+  it("has images for every type of event", () => {
+    for (const category of EVENT_CATEGORIES) expect(ILLUSTRATIONS.of(category).length).toBeGreaterThan(0);
   });
 
   it("no longer has the realistic scenes, which could be taken for photos of the event", () => {

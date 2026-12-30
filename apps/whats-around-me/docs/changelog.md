@@ -114,3 +114,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-30 — Guida animata alla prima ricerca, in Eventi e Mappa. Condizioni e Privacy in fondo a Mappa (con le Fonti) e I miei eventi.
 - 2026-12-30 — Pulsanti della ricerca e "Nuovo evento" con un piccolo tremito al passaggio del mouse; finestra dell'evento senza barra di scorrimento quando basta ridurre la foto; pulsanti verso Pro bianchi con cornice dorata.
 - 2026-12-30 — La barra di ricerca lampeggia d'oro anche online (la compilazione svuotava l'animazione). La lente brilla per tutti finché la pagina non mostra eventi.
+- 2026-12-30 — Accesso con Google pubblicato da Leo, con dominio verificato in Search Console (il record TXT su Cloudflare non va cancellato).
+- 2026-12-30 — 229 immagini astratte di carta per gli eventi senza foto, con la scritta "Immagine illustrativa" ([event-images.md](event-images.md)).

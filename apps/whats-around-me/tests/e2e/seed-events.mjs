@@ -28,7 +28,7 @@ for (let offset = 0; offset < 12; offset++) {
     image: offset !== 1,
   });
 }
-// Two events already running (started before today, open every day for a month).
+// Two events already running (started before today, open every day for a month); the second has one of our abstract images.
 for (const n of [1, 2]) {
   events.push({
     id: `running-${n}`,
@@ -39,6 +39,7 @@ for (const n of [1, 2]) {
     latitude: CESENA.latitude - n * 0.01,
     longitude: CESENA.longitude,
     image: false,
+    illustration: n === 2 ? "fair/paper-01" : null,
   });
 }
 // Two shows in the same theatre, ~3 km east: same coordinates, so no zoom can separate their pins.
@@ -81,7 +82,7 @@ const rows = events.map((event) => {
   const values = [
     `e2e:${event.id}`, "e2e", null, event.title, event.id === "running-1" ? LONG_TEXT : "Evento di prova", "fair", event.firstDay, event.lastDay, "[]",
     null, "Piazza del Popolo", "Cesena", event.latitude, event.longitude, null, '["everyone"]',
-    JSON.stringify(imageAt(event.image ? PICTURE : FOREIGN_PICTURE)), null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`,
+    JSON.stringify(imageAt(event.image ? PICTURE : FOREIGN_PICTURE)), event.illustration ?? null, event.id === "day-0" ? JSON.stringify({ kind: "paid", prices: "Intero € 10; ridotto € 8" }) : null, `https://example.com/${event.id}`, JSON.stringify(translations), `seed-${event.id}`,
   ];
   return `(${values.map((value) => (typeof value === "number" ? value : quote(value))).join(", ")})`;
 });

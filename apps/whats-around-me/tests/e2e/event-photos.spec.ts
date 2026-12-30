@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Cards show the event's own photo when we keep a copy of it, otherwise a placeholder; never a file of the source's server.
+// Cards show the event's own photo when we keep a copy of it, otherwise an abstract image that says so, otherwise a
+// placeholder; never a file of the source's server.
 
 const PHOTO = "/source-pictures/e2e/0123456789abcdef0123456789abcdef.webp";
 
@@ -27,6 +28,14 @@ test("a photo that is only on the source's server is not shown", async ({ page }
   await page.goto("/?q=Cesena");
   await expect(page.locator(".event-card").filter({ hasText: "Fair of day 1" }).first().locator(".photo-placeholder").first()).toBeVisible();
   await expect(page.locator('img[src^="https://"]')).toHaveCount(0);
+});
+
+test("an event without a photo shows an abstract image, and says that it is one", async ({ page }) => {
+  await page.goto("/?q=Cesena&event=e2e%3Arunning-2#event/e2e%3Arunning-2");
+  const event = page.getByRole("dialog", { name: "Exhibition already on 2" });
+  await expect(event.locator("img.event-photo")).toHaveAttribute("src", "/illustrations/fair/paper-01.webp");
+  await expect(event.locator(".photo-frame")).toHaveAttribute("data-state", "loaded");
+  await expect(event.getByText("Illustrative image")).toBeVisible();
 });
 
 test("only the listed pictures are served", async ({ request }) => {

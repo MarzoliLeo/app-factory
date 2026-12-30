@@ -14,8 +14,12 @@ const resetDatabase = `node -e "require('fs').rmSync('${E2E_STATE_DIR}', { recur
 const migrateDatabase = `pnpm exec wrangler d1 migrations apply DB --local --persist-to ${E2E_STATE_DIR}`;
 // Test events around Cesena, with days relative to today (the search reads only from the database).
 const seedEvents = `node tests/e2e/seed-events.mjs ${E2E_STATE_DIR}/seed.sql && pnpm exec wrangler d1 execute DB --local --persist-to ${E2E_STATE_DIR} --file ${E2E_STATE_DIR}/seed.sql`;
-// One photo in the test bucket: the seeded events show it.
-const seedImages = `pnpm exec wrangler r2 object put whats-around-me-event-pictures/sources/e2e/0123456789abcdef0123456789abcdef.webp --local --persist-to ${E2E_STATE_DIR} --file tests/e2e/fixtures/photo.webp --content-type image/webp`;
+// The same file as a photo of the source and as an abstract image: the seeded events show them.
+const putImage = (key: string) => `pnpm exec wrangler r2 object put ${key} --local --persist-to ${E2E_STATE_DIR} --file tests/e2e/fixtures/photo.webp --content-type image/webp`;
+const seedImages = [
+  "whats-around-me-event-pictures/sources/e2e/0123456789abcdef0123456789abcdef.webp",
+  "whats-around-me-sources/event-images/fair/paper-01.webp",
+].map(putImage).join(" && ");
 const startServer = `pnpm dev --mode e2e --port ${PORT} --strictPort`;
 
 export default defineConfig({

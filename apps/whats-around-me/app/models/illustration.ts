@@ -4,18 +4,29 @@
 
 import { EVENT_CATEGORIES, type EventCategory, type EventImage } from "./event";
 
-/** How many images each type has: "paper-01" … "paper-30". */
+/** How many images each type has: "paper-01", "paper-02"… */
 type ImagesPerType = Readonly<Partial<Record<EventCategory, number>>>;
 
 /**
  * To add some: upload them (event-images.md says how) and write how many there are. Never renumber one: events keep the
  * image they were given. A type without images shows the placeholder icon.
  */
-const PAPER_IMAGES: ImagesPerType = {};
+const PAPER_IMAGES: ImagesPerType = {
+  art: 15,
+  celebration: 26,
+  fair: 24,
+  family: 12,
+  film: 12,
+  "food-festival": 22,
+  music: 28,
+  other: 43,
+  sport: 19,
+  theatre: 28,
+};
 
 /** Every image has this shape (3:2): the browser needs the proportions. */
-export const ILLUSTRATION_WIDTH = 1200;
-export const ILLUSTRATION_HEIGHT = 800;
+export const ILLUSTRATION_WIDTH = 750;
+export const ILLUSTRATION_HEIGHT = 500;
 
 /** "<type>/<name>", e.g. "fair/paper-03": what the event table keeps in its "illustration" column. */
 export type IllustrationKey = `${EventCategory}/${string}`;
