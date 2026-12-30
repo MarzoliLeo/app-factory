@@ -65,7 +65,7 @@ describe("the promotional code", () => {
 });
 
 describe("the acceptance of the terms", () => {
-  it("is written down each time with the version, the language and the moment, and goes with the account", async () => {
+  it("is written down each time with the version, the language and the moment, and stays when the account goes", async () => {
     const { sqlite, db } = await setUp();
     const acceptances = new LegalAcceptances(db);
     await acceptances.record("anna", "it", START);
@@ -76,6 +76,6 @@ describe("the acceptance of the terms", () => {
       { locale: "en", accepted_at: after(DAY).getTime() },
     ]);
     sqlite.exec("PRAGMA foreign_keys = ON; DELETE FROM user WHERE id = 'anna'");
-    expect(rows()).toEqual([]);
+    expect(rows()).toHaveLength(2);
   });
 });

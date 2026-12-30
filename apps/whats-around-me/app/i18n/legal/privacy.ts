@@ -44,8 +44,9 @@ const it: LegalText = {
     {
       title: "Se ti abboni a Pro",
       paragraphs: [
-        "Il pagamento avviene sulle pagine di Stripe: noi non vediamo mai la carta. A Stripe mandiamo la tua email e un codice del tuo account. Da Stripe riceviamo solo lo stato dell'abbonamento e le sue date. Stripe tratta i dati di pagamento secondo la propria informativa.",
+        "Il pagamento avviene sulle pagine di Stripe: noi non vediamo mai la carta. A Stripe mandiamo la tua email e un codice del tuo account. Da Stripe riceviamo lo stato dell'abbonamento, le sue date e, per ogni pagamento, rimborso o disdetta, giorno, importo e numero della ricevuta. Stripe tratta i dati di pagamento secondo la propria informativa.",
         "Teniamo anche la prova che hai accettato le condizioni: versione, lingua, giorno e ora.",
+        "Il registro dei pagamenti e questa prova restano anche se cancelli l'account, collegati solo a un codice: servono per la contabilità e in caso di controlli o contestazioni. Li teniamo per il tempo richiesto dalla legge, di regola 10 anni.",
       ],
     },
     {
@@ -68,7 +69,7 @@ const it: LegalText = {
     },
     {
       title: "Cookie",
-      paragraphs: ["Usiamo solo cookie necessari, per questo non ti chiediamo il consenso: accesso (fino a un anno), lingua, tema chiaro o scuro, luoghi cercati nelle ultime ore. Nessun cookie di pubblicità o statistica."],
+      paragraphs: ["Usiamo solo cookie necessari, per questo non ti chiediamo il consenso: accesso (fino a un anno), lingua, tema chiaro o scuro, luoghi cercati nelle ultime ore, se hai già visto la guida iniziale. Nessun cookie di pubblicità o statistica."],
     },
     {
       title: "I tuoi diritti",
@@ -123,8 +124,9 @@ const en: LegalText = {
     {
       title: "If you subscribe to Pro",
       paragraphs: [
-        "You pay on Stripe's pages: we never see your card. We send Stripe your email and a code of your account. From Stripe we receive only the state of the subscription and its dates. Stripe handles payment data under its own privacy notice.",
+        "You pay on Stripe's pages: we never see your card. We send Stripe your email and a code of your account. From Stripe we receive the state of the subscription, its dates and, for each payment, refund or cancellation, the day, the amount and the number of the receipt. Stripe handles payment data under its own privacy notice.",
         "We also keep the proof that you accepted the terms: version, language, day and time.",
+        "The register of payments and this proof stay even if you delete your account, linked only to a code: they are needed for the accounts and in case of checks or disputes. We keep them for as long as the law requires, normally 10 years.",
       ],
     },
     {
@@ -147,7 +149,7 @@ const en: LegalText = {
     },
     {
       title: "Cookies",
-      paragraphs: ["We only use necessary cookies, which is why we do not ask for consent: signing in (up to a year), language, light or dark theme, places searched in the last hours. No advertising or statistics cookies."],
+      paragraphs: ["We only use necessary cookies, which is why we do not ask for consent: signing in (up to a year), language, light or dark theme, places searched in the last hours, whether you have already seen the first guide. No advertising or statistics cookies."],
     },
     {
       title: "Your rights",

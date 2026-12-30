@@ -15,6 +15,7 @@ import { StoredEventProvider } from "./events/stored-event-provider";
 import type { CurrentUser } from "./auth/current-user";
 import { Billing } from "./billing/billing";
 import type { PaymentGateway } from "./billing/payment-gateway";
+import { PaymentLog } from "./billing/payment-log";
 import { SimulatedGateway } from "./billing/simulated-gateway";
 import { SubscriptionRepository } from "./billing/subscription-repository";
 import { LegalAcceptances } from "./legal/legal-acceptances";
@@ -239,7 +240,7 @@ export function createSubscriptionRepository(env: Env): SubscriptionRepository {
 /** Null when no Stripe key is configured: then nobody can subscribe, and the pages say so. */
 export async function createBilling(env: Env): Promise<Billing | null> {
   const gateway = await createPaymentGateway(env);
-  return gateway && new Billing(gateway, createSubscriptionRepository(env));
+  return gateway && new Billing(gateway, createSubscriptionRepository(env), new PaymentLog(createDatabase(env.DB)));
 }
 
 /** Stripe's library (it is large) is loaded only by the few requests that need it. */

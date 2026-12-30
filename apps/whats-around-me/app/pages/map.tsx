@@ -7,6 +7,7 @@ import { SignInRequired } from "../components/auth/sign-in-required";
 import { centredPage } from "../components/ui/centred-page";
 import { LocationSearch } from "../components/search/location-search";
 import { NoPlacesLeft } from "../components/plans/no-places-left";
+import { SearchHint } from "../components/search/search-hint";
 import { SearchProblem } from "../components/search/search-problem";
 import type { EventMapProps } from "../components/map/event-map";
 import { EventGroupSheet } from "../components/map/event-group-sheet";
@@ -16,6 +17,7 @@ import { MapDistanceFilter } from "../components/map/map-distance-filter";
 import { Spinner } from "@heroui/react";
 import { EventDetails } from "../components/events/event-details/event-details";
 import { onlyOpensEvent, useOpenEvent } from "../hooks/use-open-event";
+import { finishSearchGuide } from "../hooks/use-search-guide";
 import { useKept } from "../hooks/use-kept";
 import { useHydrated } from "../hooks/use-hydrated";
 import { useMessages } from "../hooks/use-messages";
@@ -92,6 +94,9 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
   useEffect(() => {
     if (!stopped) rememberSearch(search);
   }, [search, stopped]);
+  useEffect(() => {
+    if (found) finishSearchGuide();
+  }, [found !== null]);
   useEffect(() => choose(null), [search]);
   /** An event chosen earlier would keep the list hidden. */
   const openGroup = (events: EventOutline[]) => {
@@ -121,7 +126,7 @@ export default function MapPage({ loaderData: data }: Route.ComponentProps) {
         <LocationSearch defaultValue={placeName} chosenRange={data.chosenRange} page="/map" alone />
         {!searching && <SearchProblem status={data.status} query={data.query} />}
         {limitWindow}
-        {data.status === "idle" && <p className="animate-fade-in text-center text-muted md:text-lg">{t.map.hint}</p>}
+        {data.status === "idle" && <SearchHint text={t.map.hint} />}
       </div>
     );
   }

@@ -1,4 +1,5 @@
 import type { Locale } from "../../i18n/messages";
+import type { PaymentFact } from "../../models/payment-record";
 import type { Subscription } from "../../models/subscription";
 
 /** What the payment service says about someone's subscription now. */
@@ -15,6 +16,14 @@ export interface CheckoutRequest {
   cancelUrl: string;
 }
 
+/** What a message of the service says; both null when it does not matter to us. */
+export interface PaymentMessage {
+  /** Whose subscription changed. */
+  changedCustomerId: string | null;
+  /** The line for the register. */
+  fact: PaymentFact | null;
+}
+
 /** The service that takes the payments. The app never sees a card: people pay and change card on the service's pages. */
 export interface PaymentGateway {
   /** The same person always gets the same customer. */
@@ -25,6 +34,6 @@ export interface PaymentGateway {
   checkout(request: CheckoutRequest): Promise<string>;
   /** The address of the page to change card or billing details, see the invoices and cancel. */
   portal(customerId: string, locale: Locale, returnUrl: string): Promise<string>;
-  /** Whose subscription changed, from a signed message of the service; null for messages that do not matter. Throws when the signature is wrong. */
-  customerOfMessage(body: string, signature: string): Promise<string | null>;
+  /** Reads a signed message of the service. Throws when the signature is wrong. */
+  readMessage(body: string, signature: string): Promise<PaymentMessage>;
 }

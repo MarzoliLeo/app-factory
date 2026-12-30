@@ -6,7 +6,7 @@ import { createBilling } from "../services/container";
 const MAX_BYTES = 200_000;
 
 /**
- * POST /stripe/webhook: Stripe tells us that a subscription changed (renewed, not paid, cancelled…). Only signed
+ * POST /stripe/webhook: Stripe tells us what happened: paid, not paid, refunded, cancelled… Only signed
  * messages count. Any other error answers 500 on purpose: Stripe sends the message again, for days.
  */
 export async function action({ request, context }: Route.ActionArgs) {

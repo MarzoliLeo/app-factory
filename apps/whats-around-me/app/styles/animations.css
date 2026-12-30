@@ -292,3 +292,147 @@
 .notice-mark {
   animation: save-pop 0.45s var(--ease-out-soft) 0.2s both;
 }
+
+/* 10. The guide for who never searched (models/search-guide.ts). A text typed letter by letter, behind a cursor. */
+@keyframes letter-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes typed-cursor {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes typed-cursor-rest {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.typed-letter {
+  --typed-at: calc(var(--typed-start) + var(--index) * var(--typed-step));
+  position: relative;
+  animation: letter-in 1ms linear var(--typed-at) both;
+}
+
+.typed-letter::after {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  left: calc(100% + 1px);
+  width: 2px;
+  height: 1.05em;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  animation: typed-cursor var(--typed-step) linear var(--typed-at);
+}
+
+.typed-letter:last-child::after {
+  animation: typed-cursor-rest 0.7s linear var(--typed-at);
+}
+
+.typed-question .typed-letter:last-child::after {
+  animation-iteration-count: 3;
+}
+
+/* Someone quicker than the guide: their own letters take the place of the question. */
+:has(> input:not(:placeholder-shown)) > .typed-question {
+  display: none;
+}
+
+/* The search bar lights up twice, in gold, while its question is typed. */
+@keyframes guide-light {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--gold),
+      0 0 28px color-mix(in srgb, var(--gold) 60%, transparent);
+  }
+}
+
+.guide-light {
+  position: relative;
+  animation: guide-light 0.9s ease-in-out 3.6s 2;
+}
+
+/* Golden sparks around a button: small stars that light up one after the other. */
+@keyframes spark {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes spark-halo {
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparks::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 38%, transparent);
+  opacity: 0;
+  transform: scale(0.7);
+  animation: spark-halo 1.8s ease-in-out infinite;
+}
+
+.sparks i {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  background: radial-gradient(circle, var(--gold) 25%, var(--gold-deep));
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+  animation: spark 1.8s ease-in-out infinite;
+}
+
+.sparks i:nth-child(1) {
+  top: -3px;
+  right: -1px;
+}
+
+.sparks i:nth-child(2) {
+  bottom: -1px;
+  left: -1px;
+  animation-delay: 0.45s;
+}
+
+.sparks i:nth-child(3) {
+  top: 0;
+  left: 0;
+  scale: 0.7;
+  animation-delay: 0.9s;
+}
+
+.sparks i:nth-child(4) {
+  right: -1px;
+  bottom: 1px;
+  scale: 0.75;
+  animation-delay: 1.35s;
+}

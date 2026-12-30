@@ -1,5 +1,5 @@
 import { addDays } from "../../models/day-range";
-import type { CheckoutRequest, PaymentGateway, SubscriptionFacts } from "./payment-gateway";
+import type { CheckoutRequest, PaymentGateway, PaymentMessage, SubscriptionFacts } from "./payment-gateway";
 
 /** Lives as long as the test server. */
 const subscriptions = new Map<string, SubscriptionFacts>();
@@ -26,7 +26,7 @@ export class SimulatedGateway implements PaymentGateway {
     return returnUrl;
   }
 
-  async customerOfMessage(): Promise<null> {
-    return null;
+  async readMessage(): Promise<PaymentMessage> {
+    return { changedCustomerId: null, fact: null };
   }
 }

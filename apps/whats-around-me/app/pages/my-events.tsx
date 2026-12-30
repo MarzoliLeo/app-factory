@@ -102,7 +102,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
 }
 
 /** On a phone the invitation fills the screen between the header and the tabs, without scrolling. */
-const firstEventScreen = "max-md:min-h-[calc(100dvh-11.5rem-env(safe-area-inset-top))] max-md:content-center";
+const firstEventScreen = "max-md:min-h-[calc(100dvh-16.25rem-env(safe-area-inset-top))] max-md:content-center";
 
 /** Before the first event: what publishing gives, the three steps, and one clear way to start. */
 function FirstEvent() {

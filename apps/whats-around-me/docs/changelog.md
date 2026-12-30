@@ -109,3 +109,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-29 — Codice promozionale in Account: un mese di Pro gratis, una volta per persona. Pagamenti in prova anche sul sito ([payments.md](payments.md)).
 - 2026-12-29 — Piani: prezzo dopo la prova scritto in modo più chiaro, tolte due frasi sotto il pulsante di Pro, pulsanti di Free e Business in marrone.
 - 2026-12-30 — Piani: torna l'avviso che i pagamenti sono in prova, finché la chiave di Stripe è quella della Sandbox.
+- 2026-12-30 — Registro dei pagamenti (tabella `payment_record`): resta anche se l'account viene cancellato, come le accettazioni ([payments.md](payments.md)). Privacy aggiornata.
+- 2026-12-30 — Guida animata alla prima ricerca, in Eventi e Mappa. Condizioni e Privacy in fondo a Mappa (con le Fonti) e I miei eventi.

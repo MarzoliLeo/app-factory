@@ -7,8 +7,10 @@ import { EventList } from "../components/events/event-list";
 import { PlaceholderCards, SearchingState } from "../components/events/searching-state";
 import { NoPlacesLeft } from "../components/plans/no-places-left";
 import { LocationSearch } from "../components/search/location-search";
+import { SearchHint } from "../components/search/search-hint";
 import { SearchProblem } from "../components/search/search-problem";
 import { useLocale, useMessages } from "../hooks/use-messages";
+import { finishSearchGuide } from "../hooks/use-search-guide";
 import { useKept } from "../hooks/use-kept";
 import { usePreloadedMap } from "../hooks/use-preloaded-map";
 import { usePageLoading } from "../hooks/use-page-loading";
@@ -62,6 +64,9 @@ export default function EventsPage({ loaderData: answer }: Route.ComponentProps)
   useEffect(() => {
     if (!stopped) rememberSearch(search);
   }, [search, stopped]);
+  useEffect(() => {
+    if (answer.status === "found") finishSearchGuide();
+  }, [answer.status]);
   const searching = next !== null && next.pathname === "/" && hasPlace(next.search);
   const idle = answer.status === "idle";
   usePreloadedMap(answer.signedIn && found !== null);
@@ -78,7 +83,7 @@ export default function EventsPage({ loaderData: answer }: Route.ComponentProps)
         <SearchingState place={new URLSearchParams(next.search).get("q") ?? ""} />
       ) : (
         <>
-          {idle && <p className="animate-fade-in text-center text-muted md:text-lg">{t.emptyHint}</p>}
+          {idle && <SearchHint text={t.emptyHint} />}
 
           <SearchProblem status={answer.status} query={answer.query} />
           {stopped && !found && <PlaceholderCards />}

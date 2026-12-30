@@ -13,6 +13,7 @@ import { cloudflareContext } from "../server/cloudflare-context";
 import { getCurrentUser } from "./services/auth/current-user";
 import { createAuthService, createReviewers } from "./services/container";
 import { visitorTimeZone } from "./services/visitor-time-zone";
+import { guideDone } from "./models/search-guide";
 import { BROWSER_BAR_COLORS, themeFromCookies } from "./models/theme";
 import { readTownPath } from "./models/town-page";
 import { dayIn, TIME_ZONE_UNKNOWN } from "./models/time-zone";
@@ -39,7 +40,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const cloudflare = context.get(cloudflareContext);
   const today = dayIn(new Date(), visitorTimeZone(cloudflare, request));
   const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
-  return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), signedIn: user !== null, reviewer: createReviewers(cloudflare.env).includes(user), today };
+  return { locale: await localeFromRequest(request), theme: themeFromCookies(request.headers.get("Cookie")), guide: !guideDone(request.headers.get("Cookie")), signedIn: user !== null, reviewer: createReviewers(cloudflare.env).includes(user), today };
 }
 
 /**

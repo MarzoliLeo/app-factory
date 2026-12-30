@@ -29,7 +29,8 @@ Il resto lo fa `scripts/stripe-setup.mjs`, che si può rilanciare senza creare d
 pagina di gestione, e controlla che Managed Payments sia attivo. Carta di prova: `4242 4242 4242 4242`, scadenza futura, codice qualsiasi.
 
 Quando va bene in locale, `pnpm stripe:setup --online` collega anche il sito pubblicato: crea in Stripe l'indirizzo dei
-messaggi (`/stripe/webhook`) e carica nel Worker i segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`. Lo script rifiuta
+messaggi (`/stripe/webhook`) e carica nel Worker i segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`. Se l'indirizzo c'è già
+aggiorna solo l'elenco dei messaggi; per rifare anche i segreti si cancella prima l'indirizzo in Stripe. Lo script rifiuta
 le chiavi vere. Senza chiavi la pagina dei piani dice che gli abbonamenti non sono ancora attivi, e il resto funziona.
 
 **Dove finisce un pagamento lo decide la chiave**, non il sito né la pagina aperta in Stripe. Oggi `pnpm try-out` (`.dev.vars`) e il
@@ -67,6 +68,19 @@ Un mese di Pro gratis, senza carta, da Account → "Riscatta un codice promozion
 pagamento, **rilegge l'abbonamento da Stripe** e copia lo stato nella tabella `subscription`. Così l'ordine dei messaggi non
 conta. Il resto dell'app chiede solo il piano della persona a `PlanRepository`, che unisce abbonamento e codice promozionale, senza contattare Stripe. `StripeGateway` è l'unica classe che
 conosce Stripe; i test nel browser usano `SimulatedGateway`, che non spende e non contatta nessuno.
+
+## Registro dei pagamenti
+
+Per controlli e contestazioni teniamo una copia nostra di ciò che succede: D1, tabella `payment_record`, una riga per ogni prova
+iniziata, addebito, pagamento fallito, rimborso, contestazione, disdetta (anche ritirata) e fine dell'abbonamento.
+
+- **Che cosa c'è**: momento, tipo, account, cliente Stripe, numero della ricevuta (o codice Stripe), importo in centesimi, valuta, e
+  `live`: 0 = soldi finti della Sandbox, 1 = soldi veri. Mai nomi, email o carte: si trovano in Stripe con il numero.
+- **Si aggiunge soltanto**: nessuna riga viene cambiata o cancellata, nemmeno con l'account. Lo stesso messaggio ripetuto non crea doppioni.
+- **Da dove arriva**: dai messaggi firmati di Stripe (`stripe-messages.ts`, `PaymentLog`), quindi **solo sul sito pubblicato**: in locale
+  Stripe non può chiamarci. Se il salvataggio fallisce, Stripe rimanda il messaggio per giorni.
+- **Quanto si tiene**: di regola 10 anni; il fiduciario conferma durata e contenuto.
+- **Leggerlo**: `pnpm exec wrangler d1 execute DB --remote --command "SELECT datetime(happened_at/1000,'unixepoch') AS utc, kind, reference, amount/100.0 AS amount, currency, live FROM payment_record ORDER BY happened_at DESC LIMIT 50"`
 
 ## Prima dei soldi veri
 

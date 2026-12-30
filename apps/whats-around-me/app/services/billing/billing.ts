@@ -2,7 +2,8 @@ import type { Locale } from "../../i18n/messages";
 import { TRIAL_DAYS } from "../../models/plan";
 import { blocksAnother } from "../../models/subscription";
 import type { CurrentUser } from "../auth/current-user";
-import type { PaymentGateway } from "./payment-gateway";
+import type { PaymentGateway, PaymentMessage } from "./payment-gateway";
+import type { PaymentLog } from "./payment-log";
 import type { SubscriptionRepository } from "./subscription-repository";
 
 export interface Visitor {
@@ -18,7 +19,7 @@ export const RETURN_PATH = "/plans/done";
 /**
  * Subscribing, managing and staying in step with Stripe. Stripe decides what someone has; our table is a copy, and
  * `sync` is the only thing that writes it. It always reads the present state, so messages that arrive twice, late or
- * in the wrong order do no harm.
+ * in the wrong order do no harm. What happened, message by message, goes into the register (PaymentLog).
  */
 export class Billing {
   private static readonly OVERDUE_PER_RUN = 20;
@@ -28,6 +29,7 @@ export class Billing {
   constructor(
     private readonly gateway: PaymentGateway,
     private readonly subscriptions: SubscriptionRepository,
+    private readonly log: PaymentLog,
   ) {}
 
   /** The address where the person starts Pro; whoever has it already goes to manage it. */
@@ -61,14 +63,15 @@ export class Billing {
 
   /** A message from Stripe. False when it was not signed by Stripe. */
   async receive(body: string, signature: string): Promise<boolean> {
-    let customerId: string | null;
+    let message: PaymentMessage;
     try {
-      customerId = await this.gateway.customerOfMessage(body, signature);
+      message = await this.gateway.readMessage(body, signature);
     } catch (error) {
       console.warn("Refused a message to the Stripe address:", error instanceof Error ? error.message : error);
       return false;
     }
-    if (customerId) await this.sync(customerId);
+    if (message.fact) await this.log.add(message.fact);
+    if (message.changedCustomerId) await this.sync(message.changedCustomerId);
     return true;
   }
 

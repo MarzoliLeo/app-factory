@@ -10,9 +10,13 @@ import { readTownPath } from "../models/town-page";
 import { useMessages } from "../hooks/use-messages";
 
 /** The pages that list events taken from the sources: the others have nothing to credit. */
-const SOURCES_ON = ["/", "/saved"];
+const SOURCES_ON = ["/", "/map", "/saved"];
 /** Where the legal pages are linked too; the account page has its own links, and the sign-up form a sentence. */
-const LEGAL_ON = [...SOURCES_ON, "/plans", "/terms", "/privacy", "/sign-in"];
+const LEGAL_ON = [...SOURCES_ON, "/my-events", "/plans", "/terms", "/privacy", "/sign-in"];
+
+/** On the full-screen map the same links lie in its corner, until a panel opens there. */
+const OVER_THE_MAP =
+  "group-has-[.map-page]/shell:fixed group-has-[.map-page]/shell:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] group-has-[.map-page]/shell:left-2 group-has-[.map-page]/shell:mt-0 group-has-[.map-page]/shell:flex-nowrap group-has-[.map-page]/shell:rounded-full group-has-[.map-page]/shell:bg-overlay group-has-[.map-page]/shell:shadow-md group-has-[.map-page]/shell:md:bottom-2 group-has-[.event-sheet]/shell:hidden";
 
 /**
  * Shared frame for every page: brand and account on top. The four main pages are tabs at the bottom on a phone,
@@ -49,7 +53,7 @@ export default function AppShell() {
           <Outlet />
         </div>
         {(LEGAL_ON.includes(pathname) || town) && (
-          <footer className="mt-10 flex flex-wrap items-center justify-center">
+          <footer className={`mt-10 flex flex-wrap items-center justify-center ${OVER_THE_MAP}`}>
             {(SOURCES_ON.includes(pathname) || town) && <SourcesPanel />}
             <LegalLinks />
           </footer>

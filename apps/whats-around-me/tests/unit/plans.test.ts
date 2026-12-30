@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { EventListing } from "../../app/models/event-listing";
 import type { Submission } from "../../app/models/event-submission";
 import { TRIAL_DAYS } from "../../app/models/plan";
+import type { PaymentFact } from "../../app/models/payment-record";
 import type { SubscriptionStatus } from "../../app/models/subscription";
 import { Billing } from "../../app/services/billing/billing";
-import type { CheckoutRequest, PaymentGateway, SubscriptionFacts } from "../../app/services/billing/payment-gateway";
+import type { CheckoutRequest, PaymentGateway, PaymentMessage, SubscriptionFacts } from "../../app/services/billing/payment-gateway";
+import { PaymentLog } from "../../app/services/billing/payment-log";
 import { planStatusOf } from "../../app/services/billing/plan-status";
 import { SubscriptionRepository } from "../../app/services/billing/subscription-repository";
 import { TrialNoticeSender } from "../../app/services/billing/trial-notice-sender";
@@ -14,6 +16,7 @@ import { user } from "../../app/services/database/schema";
 import { EngagementRepository } from "../../app/services/engagement/engagement-repository";
 import { FeaturedEvents } from "../../app/services/featured/featured-events";
 import { FindEventsUseCase } from "../../app/services/find-events-use-case";
+import { LegalAcceptances } from "../../app/services/legal/legal-acceptances";
 import type { Email } from "../../app/services/mail/mailer";
 import { AccountPlaces } from "../../app/services/search/allowance/account-places";
 import { PlaceAllowance } from "../../app/services/search/allowance/place-allowance";
@@ -96,14 +99,15 @@ describe("the places of a plan", () => {
 /** Stripe as the rules see it: one subscription, set by each test. */
 class FakeStripe implements PaymentGateway {
   facts: SubscriptionFacts | null = null;
+  fact: PaymentFact | null = null;
   readonly checkouts: CheckoutRequest[] = [];
   createCustomer = async (userId: string) => `cus_${userId}`;
   subscriptionOf = async () => this.facts;
   checkout = async (request: CheckoutRequest) => (this.checkouts.push(request), "https://stripe.example/pay");
   portal = async () => "https://stripe.example/portal";
-  customerOfMessage = async (body: string, signature: string) => {
+  readMessage = async (body: string, signature: string): Promise<PaymentMessage> => {
     if (signature !== "signed") throw new Error("wrong signature");
-    return body || null;
+    return { changedCustomerId: body || null, fact: this.fact };
   };
   now(status: SubscriptionStatus, more: Partial<SubscriptionFacts> = {}) {
     this.facts = { status, periodEndsAt: new Date(START + 7 * 24 * HOUR), endsAt: null, trialUsed: true, ...more };
@@ -111,10 +115,10 @@ class FakeStripe implements PaymentGateway {
 }
 
 async function billing() {
-  const { db } = await database();
+  const { db, sqlite } = await database();
   const stripe = new FakeStripe();
   const subscriptions = new SubscriptionRepository(db);
-  return { db, stripe, subscriptions, plans: new PlanRepository(db), billing: new Billing(stripe, subscriptions) };
+  return { db, sqlite, stripe, subscriptions, plans: new PlanRepository(db), billing: new Billing(stripe, subscriptions, new PaymentLog(db)) };
 }
 
 describe("the subscription", () => {
@@ -168,6 +172,25 @@ describe("the subscription", () => {
     expect(await plans.of("anna")).toBe("free");
     expect(await app.receive("cus_unknown", "signed")).toBe(true);
     expect(await app.receive("", "signed")).toBe(true);
+  });
+
+  it("keeps a register that a repeated message does not double and a deleted account does not empty", async () => {
+    const { db, sqlite, stripe, billing: app } = await billing();
+    await app.subscribe(anna, visitor);
+    await new LegalAcceptances(db).record("anna", "it", new Date(START));
+    const fact: PaymentFact = { id: "evt_1", kind: "paid", happenedAt: new Date(START), customerId: "cus_anna", reference: "R-1", amount: 2000, currency: "chf", live: false };
+    stripe.fact = fact;
+    await app.receive("", "signed");
+    await app.receive("", "signed");
+    stripe.fact = { ...fact, id: "evt_2", kind: "disputed", customerId: null };
+    await app.receive("", "signed");
+    sqlite.exec("PRAGMA foreign_keys = ON; DELETE FROM user WHERE id = 'anna'");
+    expect(sqlite.prepare("SELECT id, kind, user_id, amount, live FROM payment_record ORDER BY id").all().map((row) => ({ ...row }))).toEqual([
+      { id: "evt_1", kind: "paid", user_id: "anna", amount: 2000, live: 0 },
+      { id: "evt_2", kind: "disputed", user_id: null, amount: 2000, live: 0 },
+    ]);
+    expect(sqlite.prepare("SELECT count(*) AS n FROM legal_acceptance").get()).toMatchObject({ n: 1 });
+    expect(sqlite.prepare("SELECT count(*) AS n FROM subscription").get()).toMatchObject({ n: 0 });
   });
 
   it("asks Stripe again when a period ended and no message came", async () => {

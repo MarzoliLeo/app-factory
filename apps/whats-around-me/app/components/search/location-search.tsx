@@ -5,14 +5,17 @@ import { Form, useNavigate, useSearchParams, type NavigateOptions } from "react-
 import { useDeviceLocation } from "../../hooks/use-device-location";
 import { useMessages } from "../../hooks/use-messages";
 import { usePageLoading } from "../../hooks/use-page-loading";
+import { useSearchGuide } from "../../hooks/use-search-guide";
 import type { DayRange } from "../../models/day-range";
 import { readFilter, writeFilter, type FilterChoice } from "../../models/event-filter";
+import { GUIDE_STEPS, PLACE_LETTERS } from "../../models/search-guide";
 import { CloseIcon, NavigateIcon, SearchIcon } from "../icons";
 import { DateChoices } from "./date-choices";
 import { DateRangePopover } from "./date-range-popover";
 import { EventFilterPopover } from "./event-filter-popover";
 import { searchUrl, type SearchPlace } from "./search-url";
 import { Notice } from "../ui/notice";
+import { TypedText } from "../ui/typed-text";
 
 type Props = {
   defaultValue?: string;
@@ -33,6 +36,7 @@ const DATES_BESIDE_BAR = "md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:g
  * The search: where (typed place or device position) and, optionally, when (DateChoices under the bar, or the calendar
  * inside it on the map). The magnifying glass is the submit button, at the end of the bar, where people look for it, with
  * the filter beside it; the position is at the start. On a phone, the keyboard's own "search" key works too.
+ * Who never searched is guided to it (models/search-guide.ts).
  * Every search navigates with a view transition, which animates the bar from the centre of the page to the top.
  */
 export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onMap = false, alone = false }: Props) {
@@ -44,6 +48,9 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(defaultValue);
   const [range, setRange] = useState(chosenRange);
+  const guide = useSearchGuide();
+  const guided = alone && guide.typing && text === "";
+  const pointsToSubmit = alone && guide.searching && !loading && text.trim().length >= PLACE_LETTERS;
   // Read from the address, the coming one while it loads: a quick second choice adds to the first instead of replacing it.
   const filter = readFilter((next ? new URLSearchParams(next.search) : searchParams).get("kind"));
 
@@ -89,7 +96,7 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
       <Form method="get" role="search" viewTransition>
         <TextField type="search" name="q" value={text} onChange={setText} fullWidth>
           <Label className="sr-only">{t.searchLabel}</Label>
-          <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"} ${alone ? ALONE_BAR : ""}`}>
+          <InputGroup fullWidth className={`h-13 rounded-control ${onMap ? "bg-overlay shadow-md" : "shadow-none"} ${alone ? ALONE_BAR : ""} ${guided ? "guide-light" : ""}`}>
             {/* HeroUI moves the cursor into the text at any tap in the bar, even in the panels that open from it: on a phone
                 the keyboard would open over them. The buttons keep their taps to themselves. */}
             <InputGroup.Prefix className="gap-0 pr-0 pl-1" onClick={(event) => event.stopPropagation()}>
@@ -110,8 +117,15 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
               placeholder={t.searchLabel}
               autoComplete="address-level2"
               enterKeyHint="search"
-              className="pl-1 text-[1.0625rem] font-semibold placeholder:font-normal"
+              className={`pl-1 text-[1.0625rem] font-semibold placeholder:font-normal ${guided ? "placeholder:text-transparent" : ""}`}
             />
+            {guided && (
+              <TypedText
+                text={t.searchLabel}
+                {...GUIDE_STEPS.question}
+                className="typed-question pointer-events-none absolute inset-y-0 left-13 flex items-center whitespace-pre text-[1.0625rem] text-field-placeholder md:left-15 md:text-lg"
+              />
+            )}
             <InputGroup.Suffix className="gap-0 pr-1 pl-0" onClick={(event) => event.stopPropagation()}>
               {text !== "" && (
                 <Button isIconOnly variant="ghost" onPress={clearText} aria-label={t.clearSearch} className="animate-fade-in size-11 min-w-9 w-9 text-muted">
@@ -127,8 +141,9 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
                 isPending={loading}
                 isDisabled={busy}
                 aria-label={t.searchSubmit}
-                className="size-11 min-w-11 text-accent-soft-foreground"
+                className="relative size-11 min-w-11 overflow-visible text-accent-soft-foreground"
               >
+                {pointsToSubmit && <Sparks />}
                 {loading ? <Spinner color="current" size="sm" /> : <SearchIcon className="size-5" />}
               </Button>
             </InputGroup.Suffix>
@@ -155,5 +170,17 @@ export function LocationSearch({ defaultValue = "", chosenRange, page = "/", onM
         </div>
       )}
     </div>
+  );
+}
+
+/** Golden sparks around the magnifying glass: the next thing to press. */
+function Sparks() {
+  return (
+    <span aria-hidden="true" className="sparks">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }

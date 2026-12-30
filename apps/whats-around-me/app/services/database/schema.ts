@@ -11,6 +11,7 @@ import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, Translat
 import { SOURCE_AREAS } from "../../models/data-source";
 import type { Event, EventOrganiser } from "../../models/event";
 import type { SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
+import type { PaymentKind } from "../../models/payment-record";
 import type { SubscriptionStatus } from "../../models/subscription";
 
 const timestamps = {
@@ -276,14 +277,12 @@ export const subscription = sqliteTable(
 
 /**
  * Each time someone accepted the terms and confirmed to have read the privacy page, which paying asks for
- * (services/legal). Rows are never changed: they go only with the account.
+ * (services/legal). Rows are never changed, and stay when the account goes: they are a proof.
  */
 export const legalAcceptance = sqliteTable(
   "legal_acceptance",
   {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
     acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }).notNull(),
     /** LEGAL_VERSION of that moment: the words are in git, at that day. */
     version: text("version").notNull(),
@@ -291,6 +290,31 @@ export const legalAcceptance = sqliteTable(
     locale: text("locale", { enum: ["en", "it"] }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.acceptedAt] })],
+);
+
+/**
+ * The register of payments: a line for each trial, payment, failure, refund and cancellation Stripe tells us about
+ * (services/billing/payment-log.ts). Lines are only added, and stay when the account goes: they are accounting documents.
+ */
+export const paymentRecord = sqliteTable(
+  "payment_record",
+  {
+    /** Stripe's id of the message ("evt_…"). */
+    id: text("id").primaryKey(),
+    happenedAt: integer("happened_at", { mode: "timestamp_ms" }).notNull(),
+    kind: text("kind").$type<PaymentKind>().notNull(),
+    /** Null when Stripe does not say whose it was. */
+    userId: text("user_id"),
+    customerId: text("customer_id"),
+    /** Number of the receipt, or Stripe's id of the subscription, refund or dispute. */
+    reference: text("reference").notNull(),
+    /** In cents. */
+    amount: integer("amount"),
+    currency: text("currency"),
+    /** False for the pretend payments of a Sandbox. */
+    live: integer("live", { mode: "boolean" }).notNull(),
+  },
+  (table) => [index("payment_record_customer_id_idx").on(table.customerId), index("payment_record_happened_at_idx").on(table.happenedAt)],
 );
 
 /** Who used the promotional code, once per person, and until when they have Pro (services/promotions). Never the code. */

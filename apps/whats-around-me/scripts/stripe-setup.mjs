@@ -14,7 +14,9 @@ const PRICE = { lookupKey: "pro-monthly-chf", amount: 2000, currency: "chf" };
 const PRODUCT_ID = "whats-around-me-pro";
 /** Software used online by private people: what Stripe needs to know to apply the right VAT. */
 const TAX_CODE = "txcd_10103000";
-const EVENTS = ["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.resumed"];
+const EVENTS = ["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.resumed",
+  // For the register of payments (app/services/billing/stripe-messages.ts).
+  "invoice.paid", "invoice.payment_failed", "refund.created", "refund.failed", "charge.dispute.created"];
 
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) stop("STRIPE_SECRET_KEY is missing in .dev.vars.");
@@ -100,8 +102,13 @@ async function checkManagedPayments(price) {
 async function goOnline() {
   const url = `${SITE}/stripe/webhook`;
   const { data } = await stripe.webhookEndpoints.list({ limit: 100 });
-  // The signing secret is given only once, at creation: the old address is replaced.
-  for (const old of data.filter((endpoint) => endpoint.url === url)) await stripe.webhookEndpoints.del(old.id);
+  const known = data.find((endpoint) => endpoint.url === url);
+  if (known) {
+    // The signing secret is given only once, at creation: the Worker has it already.
+    await stripe.webhookEndpoints.update(known.id, { enabled_events: EVENTS });
+    console.log("Messages to the published site updated");
+    return;
+  }
   const { secret } = await stripe.webhookEndpoints.create({ url, enabled_events: EVENTS });
   putSecret("STRIPE_SECRET_KEY", key);
   putSecret("STRIPE_WEBHOOK_SECRET", secret);

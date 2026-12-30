@@ -2,7 +2,8 @@ import Stripe from "stripe";
 
 import type { Locale } from "../../i18n/messages";
 import { hasAccess, type SubscriptionStatus } from "../../models/subscription";
-import type { CheckoutRequest, PaymentGateway, SubscriptionFacts } from "./payment-gateway";
+import type { CheckoutRequest, PaymentGateway, PaymentMessage, SubscriptionFacts } from "./payment-gateway";
+import { readStripeMessage } from "./stripe-messages";
 
 /** The name of the price in Stripe, given by scripts/stripe-setup.mjs. */
 const PRICE_LOOKUP_KEY = "pro-monthly-chf";
@@ -58,12 +59,9 @@ export class StripeGateway implements PaymentGateway {
     return (await this.stripe.billingPortal.sessions.create({ customer: customerId, locale, return_url: returnUrl })).url;
   }
 
-  async customerOfMessage(body: string, signature: string): Promise<string | null> {
+  async readMessage(body: string, signature: string): Promise<PaymentMessage> {
     const secret = required(this.webhookSecret, "STRIPE_WEBHOOK_SECRET is missing");
-    const event = await this.stripe.webhooks.constructEventAsync(body, signature, secret, undefined, Stripe.createSubtleCryptoProvider());
-    if (!event.type.startsWith("customer.subscription.")) return null;
-    const { customer } = event.data.object as Stripe.Subscription;
-    return typeof customer === "string" ? customer : customer.id;
+    return readStripeMessage(await this.stripe.webhooks.constructEventAsync(body, signature, secret, undefined, Stripe.createSubtleCryptoProvider()));
   }
 
   private async priceId(): Promise<string> {

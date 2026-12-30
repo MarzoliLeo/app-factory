@@ -8,7 +8,7 @@ Prima bozza scritta il 2026-12-29, **da far rivedere a un avvocato**. Testi in i
 - **Accettazione prima di pagare**: la casella nel riquadro Pro è controllata dal server (`app/pages/plans.tsx`). Senza, il
   pagamento non parte.
 - **Prova**: a ogni accettazione una riga in D1, tabella `legal_acceptance`: account, versione, lingua, momento
-  (`LegalAcceptances`). Le parole di ogni versione sono in git, alla data della versione.
+  (`LegalAcceptances`). Resta anche se l'account viene cancellato. Le parole di ogni versione sono in git, alla data della versione.
 - Chi crea un account trova la stessa informazione sotto il modulo, senza casella.
 
 ## Da dove vengono i fatti della privacy
@@ -17,5 +17,5 @@ Prima bozza scritta il 2026-12-29, **da far rivedere a un avvocato**. Testi in i
 |---|---|
 | dati salvati | `app/services/database/schema.ts` |
 | quanto restano | `app/services/database/database-cleanup.ts`, `EventSubmissions.KEEP_DAYS`, sessione in `app/services/auth/auth.ts` |
-| cookie | `better-auth.*`, lingua, tema, `places` |
+| cookie | `better-auth.*`, lingua, tema, `places`, `guide` |
 | servizi esterni | geocoder, mappa, Gmail, Google, Microsoft, Stripe, Cloudflare; alcune foto si caricano dal sito della fonte |

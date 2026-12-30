@@ -12,6 +12,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Data di nascita, solo di chi ha aperto un evento per adulti | D1, tabella `user`, colonna `birth_date` |
 | Eventi salvati e promemoria | D1, tabelle `saved_event` e `reminder` |
 | Abbonamento di ogni persona (stato, date, prova usata) | D1, tabella `subscription`; carte, indirizzi e fatture solo in Stripe |
+| Registro dei pagamenti: prove, addebiti, pagamenti falliti, rimborsi, contestazioni, disdette (per sempre) | D1, tabella `payment_record` ([payments.md](payments.md)); ricevute, nomi e carte solo in Stripe |
 | Eventi in evidenza | D1, tabella `featured_event` |
 | Chi ha accettato condizioni e privacy (versione, lingua, momento) | D1, tabella `legal_acceptance` ([legal.md](legal.md)) |
 | Chi ha usato il codice promozionale e fino a quando | D1, tabella `promo_redemption`; del codice solo l'impronta, nel segreto `PROMO_CODE_HASH` del Worker |
