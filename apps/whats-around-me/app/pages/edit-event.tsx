@@ -8,6 +8,7 @@ import { localeFromRequest } from "../i18n/locale-cookie";
 import { dayIn } from "../models/time-zone";
 import { requireUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createEventSubmissions, createReviewers, createSubmissionNotifier, createSubmissionRepository } from "../services/container";
+import { sendEvent } from "../services/submissions/send-event";
 import { problemOf, readDraft } from "../services/submissions/submission-request";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -32,6 +33,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   }
   if (result === "notFound") throw data(null, { status: 404 });
   return problemOf(result) ?? redirect("/my-events?sent=1");
+}
+
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return sendEvent(serverAction);
 }
 
 export default function EditEventPage({ loaderData: { submission }, actionData }: Route.ComponentProps) {

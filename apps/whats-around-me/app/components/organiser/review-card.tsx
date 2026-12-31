@@ -3,15 +3,18 @@ import { Button } from "@heroui/react";
 import { Form } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
-import { pictureUrl } from "../../models/event-submission";
+import type { EventImage } from "../../models/event";
 import type { ReviewedSubmission } from "../../services/submissions/submission-repository";
 import { CheckField } from "../forms/check-field";
 import { TextAreaField } from "../forms/text-area-field";
 import { ExternalIcon } from "../icons";
+import { SubmissionPhotos } from "./submission-photos";
 import { SubmissionSummary } from "./submission-summary";
 
 type Props = {
   submission: ReviewedSubmission;
+  /** The abstract image it shows when it has no picture. */
+  cover: EventImage | null;
   /** "waiting": approve or send back; "online": take offline. */
   list: "waiting" | "online";
   /** The reviewer pressed a button without writing the reason. */
@@ -19,29 +22,21 @@ type Props = {
 };
 
 /** An event as its author sent it, whole, with the reviewer's buttons. */
-export function ReviewCard({ submission, list, reasonMissing }: Props) {
+export function ReviewCard({ submission, cover, list, reasonMissing }: Props) {
   const messages = useMessages();
   const t = messages.organiser;
   const [askReason, setAskReason] = useState(false);
-  const { id, details, pictures, email, publishedAt, submittedAt } = submission;
+  const { id, details, email, publishedAt, submittedAt } = submission;
   const refusal = list === "waiting" ? "reject" : "takeOffline";
   return (
-    <article className="grid gap-4 py-6 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6">
-      {pictures.length > 0 && (
-        <div className="grid content-start gap-2">
-          {pictures.map((picture) => (
-            <a key={picture.key} href={pictureUrl(picture)} target="_blank" rel="noopener noreferrer">
-              <img src={pictureUrl(picture)} alt={t.posterAlt(details.title)} width={picture.width} height={picture.height} className="h-auto max-h-96 w-full rounded-card bg-default object-contain" />
-            </a>
-          ))}
-        </div>
-      )}
-      <div className="grid min-w-0 content-start gap-3 md:col-start-2">
+    <article className="animate-fade-in grid gap-4">
+      <SubmissionPhotos submission={submission} cover={cover} className="aspect-[3/2] w-full md:aspect-[2/1] overflow-hidden rounded-card" />
+      <div className="grid min-w-0 content-start gap-3">
         {list === "waiting" && publishedAt && <p className="text-sm font-semibold text-accent-soft-foreground">{t.review.changeOfOnline}</p>}
-        <h3 className="text-lg leading-snug font-bold tracking-tight">{details.title}</h3>
+        <h3 className="text-xl leading-snug font-extrabold tracking-tight break-words max-md:sr-only">{details.title}</h3>
         <SubmissionSummary details={details} />
         {details.admission && <p className="text-sm">{[messages.admission[details.admission.kind], details.admission.prices].filter(Boolean).join(": ")}</p>}
-        {details.description && <p className="text-sm whitespace-pre-line">{details.description}</p>}
+        {details.description && <p className="text-sm break-words whitespace-pre-line">{details.description}</p>}
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <OutsideLink href={`https://www.google.com/maps/search/?api=1&query=${details.latitude},${details.longitude}`}>{t.checkMap}</OutsideLink>
           {details.link && <OutsideLink href={details.link}>{new URL(details.link).hostname}</OutsideLink>}

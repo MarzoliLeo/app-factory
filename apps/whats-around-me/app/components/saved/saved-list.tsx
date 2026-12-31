@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMessages } from "../../hooks/use-messages";
 import type { LocalHour } from "../../models/reminder-time";
 import type { ListedSavedEvent } from "../../models/saved-event";
+import { matchesWords } from "../../models/search-text";
 import { SearchField } from "@heroui/react";
 
 import { ChevronDownIcon } from "../icons";
@@ -78,11 +79,5 @@ export function SavedList({ saved, now, author }: Props) {
 
 /** Name or place contains the text, ignoring case and accents ("citta" finds "Città"). */
 function matches({ event }: ListedSavedEvent, query: string): boolean {
-  const wanted = plain(query.trim());
-  if (!wanted) return true;
-  return [event.title, event.venueName, event.address].some((text) => text && plain(text).includes(wanted));
-}
-
-function plain(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return matchesWords(query, [event.title, event.venueName, event.address]);
 }

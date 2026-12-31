@@ -63,6 +63,7 @@ import { PictureStore } from "./pictures/picture-store";
 import { Sitemap } from "./towns/sitemap";
 import { TownEvents } from "./towns/town-events";
 import { Reviewers } from "./submissions/reviewers";
+import { SubmissionCovers } from "./submissions/submission-covers";
 import { SubmissionNotifier } from "./submissions/submission-notifier";
 import { SubmissionPublisher } from "./submissions/submission-publisher";
 import { SubmissionRepository } from "./submissions/submission-repository";
@@ -171,6 +172,11 @@ export function createEventSubmissions(env: Env): EventSubmissions {
 /** The same events from the reviewer's side. */
 export function createSubmissionReview(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionReview {
   return new SubmissionReview(createSubmissionRepository(env), createPictureStore(env), createSubmissionPublisher(env), createSubmissionNotifier(env, ctx), createFeaturedEvents(env));
+}
+
+/** The image each of those events shows. */
+export function createSubmissionCovers(env: Env): SubmissionCovers {
+  return new SubmissionCovers(createStoredEvents(env));
 }
 
 export function createSubmissionNotifier(env: Env, ctx: Pick<ExecutionContext, "waitUntil">): SubmissionNotifier {

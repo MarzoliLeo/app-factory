@@ -35,7 +35,7 @@ export function PlaceMap({ at, day, label }: { at: Coordinates; day: string | un
   useEffect(() => map?.recolour(theme), [map, theme]);
 
   return (
-    <div role="img" aria-label={label} className="animate-fade-in relative h-52 overflow-hidden rounded-card bg-default md:h-60">
+    <div role="img" aria-label={label} className="animate-fade-in relative h-52 overflow-hidden bg-default md:h-60">
       <div ref={container} className="size-full" />
       {map && day && createPortal(<DateSign day={day} />, map.pin)}
     </div>

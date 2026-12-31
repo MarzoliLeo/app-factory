@@ -44,6 +44,35 @@ test("an event with several photos shows them all, one at a time", async ({ page
   await expect(gallery.getByText("Photo 3 of 3")).toBeAttached();
 });
 
+test("the photos turn by themselves until somebody uses them, with the dots or the mouse", async ({ page }) => {
+  await page.goto("/?q=Cesena");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Fair of day 3" }).click();
+  const gallery = page.getByRole("dialog", { name: "Fair of day 3" }).getByRole("group", { name: "3 photos" });
+  await expect(gallery.getByText("Photo 2 of 3")).toBeAttached({ timeout: 10_000 });
+  // No arrow that looks like the one that goes back.
+  await expect(gallery.getByRole("button", { name: /Previous|Next/ })).toHaveCount(0);
+
+  await gallery.getByRole("button", { name: "Photo 1 of 3" }).click();
+  await expect(gallery.getByText("Photo 1 of 3")).toBeAttached();
+  // Longer than a turn: it has stopped.
+  await page.waitForTimeout(4600);
+  await expect(gallery.getByText("Photo 1 of 3")).toBeAttached();
+
+  const box = (await gallery.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4, { steps: 8 });
+  await page.mouse.up();
+  await expect(gallery.getByText("Photo 2 of 3")).toBeAttached();
+  // The end of a drag does not open the whole photo; it settles exactly on one, and a click still opens it.
+  await expect(page.getByRole("dialog", { name: "See the whole photo" })).toHaveCount(0);
+  await page.waitForTimeout(700);
+  expect(await gallery.locator("div").first().evaluate((element) => element.scrollLeft / element.clientWidth)).toBeCloseTo(1, 1);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4);
+  await expect(page.getByRole("dialog", { name: "See the whole photo" })).toBeVisible();
+});
+
 test("a photo that is only on the source's server is not shown", async ({ page }) => {
   await page.goto("/?q=Cesena");
   await expect(page.locator(".event-card").filter({ hasText: "Fair of day 1" }).first().locator(".photo-placeholder").first()).toBeVisible();

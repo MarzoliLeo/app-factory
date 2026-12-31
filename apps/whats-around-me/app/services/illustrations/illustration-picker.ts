@@ -46,6 +46,15 @@ export function pickIllustrations(toAssign: PlacedEvent[], nearby: IllustratedEv
   return chosen;
 }
 
+/**
+ * The image of an event published by a person: chosen from its id alone, so the author and the reviewer see, before it is
+ * online, the same one everybody will see after.
+ */
+export function ownIllustration({ id, category }: Pick<PlacedEvent, "id" | "category">, catalogue = ILLUSTRATIONS): IllustrationKey | null {
+  const candidates = catalogue.of(category);
+  return candidates.length > 0 ? leastUsed(candidates, new Map(), id) : null;
+}
+
 function leastUsed(candidates: readonly IllustrationKey[], uses: Map<IllustrationKey, number>, eventId: string): IllustrationKey {
   let best = candidates[0];
   let bestScore = Infinity;

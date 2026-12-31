@@ -10,6 +10,8 @@ export interface SubmissionProblem {
   picture?: "unreadable";
   tooManyWaiting?: true;
   monthlyLimit?: true;
+  /** It did not reach the server, or the server failed: the code of the report. Only the browser says this. */
+  notSent?: string;
 }
 
 /** Reads what the form sent. Oversized requests are refused before they are read. */

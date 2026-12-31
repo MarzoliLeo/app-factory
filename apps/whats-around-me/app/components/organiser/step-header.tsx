@@ -22,7 +22,7 @@ export function StepHeader({ step, exitLabel, onBack, onExit, onGo }: Props) {
           <ArrowLeftIcon className="size-5" />
         </Button>
         <span className="text-sm font-semibold text-muted">{t.position(step + 1, STEPS.length)}</span>
-        <Button variant="ghost" onPress={onExit} className="-mr-3 ml-auto text-foreground">
+        <Button variant="ghost" onPress={onExit} className="ml-auto border-2 border-accent text-foreground">
           {exitLabel}
         </Button>
       </div>

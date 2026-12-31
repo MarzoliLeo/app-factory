@@ -107,6 +107,8 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await page.goto("/my-events/new");
   await page.waitForLoadState("networkidle");
   await answerUpToDetails(page, { title: "Mercatino gratuito", kind: "Festival" });
+  // A box to tick like the others; without Pro it says what it takes.
+  await page.getByText("Feature this event", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Feature this event" }).getByRole("link", { name: "Feature it with Pro" })).toBeVisible();
   await page.goto("/plans");
   await page.waitForLoadState("networkidle");

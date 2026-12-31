@@ -431,11 +431,14 @@ con le sue stesse regole (`submission-input.ts`, passi in `models/submission-ste
 
 **Bozza**: mentre si scrive, testi e foto restano nel browser (`draft-store.ts`, IndexedDB), legati all'account; si
 riprende da "I miei eventi". Se ne tiene una; sparisce con l'invio, con "Ricomincia da capo" o alla prima apertura dopo 30 giorni.
+Le foto si conservano come contenuto, non come file: Safari non riesce a inviare un file riletto da lì. Se l'invio non riesce (`send-event.ts`) il
+modulo resta com'è, con il codice dell'errore.
 La dichiarazione sui diritti non si conserva: si fa al momento dell'invio. Le modifiche a un evento già inviato non hanno bozza.
 
-Titolo, tipo, quando, dove e descrizione sono obbligatori (Leo, 2026-12-22); foto o locandina è facoltativa (Leo, 2026-12-27): il campo avvisa che senza foto si vedrà un'immagine illustrativa;
+Titolo, tipo, quando, dove e descrizione sono obbligatori (Leo, 2026-12-22); foto o locandina è facoltativa (Leo, 2026-12-27). Senza foto l'evento ha un'immagine astratta del suo tipo, scelta
+dall'identificativo (`ownIllustration`): chi pubblica e il revisore vedono già quella che vedranno tutti (`SubmissionCovers`);
 ingresso, link, punto di ritrovo e telefono no. Un'immagine verticale vale come locandina e l'evento aperto la mostra
-intera; una orizzontale è una foto. **Quando**: un calendario aperto con gli orari sotto; un tocco è un giorno, due sono il primo
+intera; una orizzontale è una foto. Titolo, descrizione e punto di ritrovo cominciano sempre con la maiuscola (`capitalised.ts`, sul server). **Quando**: un calendario aperto con gli orari sotto; un tocco è un giorno, due sono il primo
 e l'ultimo. Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
 
 ```
@@ -446,6 +449,8 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 - **La ricerca legge solo `event`**: finché non è approvato, un evento non può comparire. Una volta copiato è un evento
   come gli altri; la colonna `event.organiser` (nome, link, "è una locandina") serve a mostrare "Pubblicato da" e la
   locandina intera. Se la stessa serata arriva anche da una fonte, si vede quella dell'organizzatore.
+- **La pagina di revisione** (`ReviewDesk`): da approvare a sinistra, online a destra, l'evento scelto al centro; sul telefono due sezioni
+  che si aprono. La ricerca filtra nel browser per titolo, luogo, chi organizza e account.
 - **Si approva quello che si è letto**: la pagina manda il momento d'invio della versione a schermo; se nel frattempo
   è cambiata, non succede niente e si vede quella nuova.
 - **Modificare un evento online** lo rimanda in revisione; intanto resta online la versione approvata, con la sua immagine.

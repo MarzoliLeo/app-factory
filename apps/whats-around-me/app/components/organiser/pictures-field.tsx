@@ -6,6 +6,7 @@ import { useMessages } from "../../hooks/use-messages";
 import { MAX_PICTURES, pictureUrl } from "../../models/event-submission";
 import type { StoredPicture } from "../../models/stored-picture";
 import { ImageIcon } from "../icons";
+import { InfoTip } from "../info-tip";
 import { ChosenPictureFrame } from "../pictures/chosen-picture-frame";
 import { PictureInputs } from "../pictures/picture-inputs";
 
@@ -20,7 +21,7 @@ type Props = {
 
 /**
  * Up to five photos, or the poster and some photos. The first is the cover: any other can take its place. Without any the
- * event shows an illustrative image, and the field says so before sending. The browser reduces each file (useChosenPictures).
+ * event shows an abstract image, and the "i" beside the label says so. The browser reduces each file (useChosenPictures).
  */
 export function PicturesField({ sent, kept, error, onChange }: Props) {
   const t = useMessages().organiser.picture;
@@ -41,7 +42,10 @@ export function PicturesField({ sent, kept, error, onChange }: Props) {
 
   return (
     <div className="grid content-start gap-2" data-invalid={problem ? true : undefined}>
-      <span className="text-sm font-medium">{t.label}</span>
+      <span className="flex items-center gap-1 text-sm font-medium">
+        {t.label}
+        {!cover && <InfoTip label={t.withoutPictureLabel}>{t.withoutPicture}</InfoTip>}
+      </span>
       <PictureInputs pictures={pictures} chooser={chooser} label={t.choose} onChoose={add} />
 
       {cover ? (
@@ -65,10 +69,9 @@ export function PicturesField({ sent, kept, error, onChange }: Props) {
               </button>
             )}
           </div>
-          <p className="text-sm text-muted">{others.length > 0 ? t.coverHint : t.moreHint(MAX_PICTURES)}</p>
+          {others.length > 0 && <p className="text-sm text-muted">{t.coverHint}</p>}
         </>
       ) : (
-        <>
           <button
             type="button"
             onClick={open}
@@ -79,8 +82,6 @@ export function PicturesField({ sent, kept, error, onChange }: Props) {
             <span className="font-semibold">{preparing ? t.preparing : t.choose}</span>
             <span className="text-sm text-muted">{t.hint(MAX_PICTURES)}</span>
           </button>
-          <p className="animate-fade-in text-sm text-muted">{t.withoutPicture}</p>
-        </>
       )}
       {problem && (
         <p role="alert" className="text-xs text-danger">

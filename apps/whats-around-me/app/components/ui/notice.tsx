@@ -2,11 +2,11 @@ import { useRef } from "react";
 import { Alert, CloseButton } from "@heroui/react";
 
 import { useMessages } from "../../hooks/use-messages";
-import { AlertIcon, CheckIcon } from "../icons";
+import { AlertIcon, CheckIcon, InfoIcon } from "../icons";
 
 type Props = {
-  /** "done" for good news; "warning" for something that went wrong (wrong password, location denied); "gold" for Pro. */
-  tone?: "done" | "warning" | "gold";
+  /** "done" for good news; "info" for something to know before going on; "warning" for something that went wrong (wrong password, location denied); "gold" for Pro. */
+  tone?: "done" | "info" | "warning" | "gold";
   /** The news in a few words, when there is more to say under it. */
   title?: string;
   /** "alert" interrupts screen readers (errors); "status" is read when they are free (confirmations). */
@@ -18,6 +18,7 @@ type Props = {
 
 const LOOKS = {
   done: { box: "border border-accent/25 bg-accent-soft text-foreground", mark: "bg-accent text-accent-foreground", icon: <CheckIcon className="size-5" /> },
+  info: { box: "border border-accent/25 bg-accent-soft text-foreground", mark: "border-2 border-accent text-accent-soft-foreground", icon: <InfoIcon className="size-5" /> },
   warning: { box: "border border-warning-soft-foreground/25 bg-warning-soft text-warning-soft-foreground", mark: "bg-warning-soft-foreground text-warning-soft", icon: <AlertIcon className="size-5" /> },
   gold: { box: "gold-frame gold-surface", mark: "", icon: <span aria-hidden="true" className="gold-star gold-star-twinkle size-8" /> },
 };
@@ -39,7 +40,7 @@ export function Notice({ tone = "done", title, role, onClose, children }: Props)
       <Alert.Indicator className={`notice-mark size-9 shrink-0 rounded-full p-0 text-inherit ${look.mark}`}>{look.icon}</Alert.Indicator>
       <Alert.Content className="h-auto min-w-0 gap-0.5">
         {title && <Alert.Title className="text-lg leading-snug font-extrabold text-inherit">{title}</Alert.Title>}
-        <Alert.Description className={`text-[0.9375rem] leading-snug text-inherit ${title ? "" : "font-semibold"}`}>{children}</Alert.Description>
+        <Alert.Description className={`text-[0.9375rem] leading-snug text-balance text-inherit ${title ? "" : "font-semibold"}`}>{children}</Alert.Description>
       </Alert.Content>
       {onClose && <CloseButton aria-label={t.close} onPress={close} className="size-9 shrink-0" />}
     </Alert>

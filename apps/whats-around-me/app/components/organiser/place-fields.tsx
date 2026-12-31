@@ -103,7 +103,7 @@ export function PlaceFields({ sent, shown, day, error, onChange }: Props) {
         <TextField
           name="address"
           label={t.address}
-          hint={point ? undefined : places.length > 0 ? t.choosePlace : t.addressHint}
+          hint={places.length > 0 ? t.choosePlace : undefined}
           placeholder={t.addressPlaceholder}
           required
           maxLength={300}
@@ -129,23 +129,24 @@ export function PlaceFields({ sent, shown, day, error, onChange }: Props) {
         <>
           <input type="hidden" name="latitude" value={point.latitude} />
           <input type="hidden" name="longitude" value={point.longitude} />
-          <p role="status" className="animate-fade-in flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="flex items-center gap-1.5 font-semibold">
-              <CheckIcon className="size-4 text-accent-soft-foreground" />
-              {t.placeFound}
-            </span>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 underline underline-offset-3"
-            >
-              {t.checkMap}
-              <ExternalIcon className="size-3.5" />
-            </a>
-            {point.streetOnly && <span className="basis-full text-muted">{t.streetOnly}</span>}
-          </p>
-          {shown && <PlaceMap at={point} day={day} label={t.steps.mapOf(address)} />}
+          <div className="animate-fade-in overflow-hidden rounded-card border border-border">
+            {shown && <PlaceMap at={point} day={day} label={t.steps.mapOf(address)} />}
+            <div className="flex items-center gap-2 px-3.5 text-sm">
+              {point.streetOnly ? <PinIcon className="size-4 shrink-0 text-accent-soft-foreground" /> : <CheckIcon className="size-4 shrink-0 text-accent-soft-foreground" />}
+              <p role="status" className="flex-1 py-2.5 leading-snug font-semibold">
+                {point.streetOnly ? t.streetOnly : t.placeFound}
+              </p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 shrink-0 items-center gap-1 underline underline-offset-3"
+              >
+                {t.openMap}
+                <ExternalIcon className="size-3.5" />
+              </a>
+            </div>
+          </div>
         </>
       )}
 
@@ -155,7 +156,7 @@ export function PlaceFields({ sent, shown, day, error, onChange }: Props) {
         </p>
       )}
 
-      <TextField name="venueName" label={t.venueName} hint={t.venueNameHint} value={venueName} onChange={setVenueName} maxLength={150} />
+      <TextField name="venueName" label={t.venueName} placeholder={t.venueNamePlaceholder} value={venueName} onChange={setVenueName} maxLength={150} />
     </div>
   );
 }

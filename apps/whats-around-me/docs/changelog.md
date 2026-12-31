@@ -129,3 +129,7 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-31 — Recensioni come nei negozi online: cinque stelle con la media, barre da toccare, foto in alto e a schermo grande, soprannome con iniziali al posto dell'email.
 - 2026-12-31 — Piani: riquadri col bordo marrone, etichetta "Best deal" su Pro, niente più casella delle condizioni prima di pagare ([legal.md](legal.md)).
 - 2026-12-31 — Altre 56 immagini astratte: 349 in tutto.
+- 2026-12-31 — Corretto l'invio di un evento ripreso dalla bozza (errore 96B461D0, causa probabile: le foto rilette da Safari); se l'invio non riesce il modulo resta com'è, e se il server lo rifiuta (per esempio limite del mese) il motivo si vede.
+- 2026-12-31 — Modulo dell'evento: meno testo, calendario che sta in uno schermo, "Mettilo in evidenza" come casella, maiuscola iniziale automatica, immagine astratta visibile da subito. Mappa senza link legali.
+- 2026-12-31 — "Eventi da approvare": ricerca, due colonne (da approvare e online), foto a scorrimento; sul telefono sezioni che si aprono.
+- 2026-12-31 — Foto di un evento: niente più frecce sul computer (quella a sinistra sembrava "torna indietro"); scorrono da sole finché non le si tocca, poi pallini, trascinamento col mouse o dito.

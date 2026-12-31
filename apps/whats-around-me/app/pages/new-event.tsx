@@ -12,6 +12,7 @@ import { dayIn } from "../models/time-zone";
 import { requireUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createEventSubmissions, createFeaturedEvents, createReviewers, createSubmissionNotifier, createSubmissionRepository, createPlanRepository } from "../services/container";
 import { draftStore } from "../services/submissions/draft-store";
+import { sendEvent } from "../services/submissions/send-event";
 import { problemOf, readDraft } from "../services/submissions/submission-request";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -43,14 +44,9 @@ export async function action({ request, context }: Route.ActionArgs) {
   return (result === "notFound" ? null : problemOf(result)) ?? redirect(featured ? "/my-events?sent=1&featured=1" : "/my-events?sent=1");
 }
 
-/** Once it is sent, the answer is a redirect: the draft has done its job. */
-export async function clientAction({ serverAction }: Route.ClientActionArgs) {
-  try {
-    return await serverAction();
-  } catch (answer) {
-    if (answer instanceof Response) await draftStore.clear().catch(() => {});
-    throw answer;
-  }
+/** Once it is sent the draft has done its job. */
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return sendEvent(serverAction, () => draftStore.clear());
 }
 
 export default function NewEventPage({ loaderData: { owner, known, plan, featuredLeft }, actionData }: Route.ComponentProps) {

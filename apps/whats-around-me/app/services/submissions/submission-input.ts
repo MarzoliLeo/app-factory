@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { addDays, isDay, MAX_RANGE_DAYS } from "../../models/day-range";
+import { capitalised } from "../../models/capitalised";
 import { EVENT_CATEGORIES } from "../../models/event";
 import type { DraftDetails } from "../../models/event-submission";
 
@@ -26,14 +27,14 @@ const link = line(2000)
   .pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/, hostname: z.regexes.domain })]));
 
 const formSchema = z.object({
-  title: line(150, 3),
-  description: z.string().trim().max(4000),
+  title: line(150, 3).transform(capitalised),
+  description: z.string().trim().max(4000).transform(capitalised),
   category: z.enum(EVENT_CATEGORIES),
   firstDay: z.string().refine(isDay),
   lastDay: z.union([z.literal(""), z.string().refine(isDay)]),
   startTime: time,
   endTime: time,
-  venueName: line(150),
+  venueName: line(150).transform(capitalised),
   address: line(300, 1),
   latitude: coordinate(90),
   longitude: coordinate(180),

@@ -5,7 +5,7 @@ import { MAX_DETAIL_LENGTH } from "../../models/error-report";
 /** What a browser may send to /log: short texts only, never trusted beyond their length and shape. */
 const clientErrorSchema = z.object({
   id: z.string().regex(/^[A-Z0-9]{8}$/),
-  kind: z.enum(["error-page", "window-error", "unhandled-rejection"]),
+  kind: z.enum(["error-page", "window-error", "unhandled-rejection", "event-not-sent"]),
   message: z.string().min(1).max(500),
   path: z.string().startsWith("/").max(500),
   detail: z.string().max(MAX_DETAIL_LENGTH).nullable(),

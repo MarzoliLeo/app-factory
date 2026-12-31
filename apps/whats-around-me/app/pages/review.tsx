@@ -2,12 +2,12 @@ import { data } from "react-router";
 
 import type { Route } from "./+types/review";
 import { cloudflareContext } from "../../server/cloudflare-context";
-import { ReviewCard } from "../components/organiser/review-card";
+import { ReviewDesk } from "../components/organiser/review-desk";
 import { ReportedReview } from "../components/reviews/reported-review";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { requireReviewer, requireReviewerOrRefuse } from "../services/auth/require-reviewer";
-import { createReviewRemoval, createReviewRepository, createSubmissionReview } from "../services/container";
+import { createReviewRemoval, createReviewRepository, createSubmissionCovers, createSubmissionReview } from "../services/container";
 
 /** The reviewer's page: from the account menu, which shows it only to reviewers, or from their email. */
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -15,7 +15,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   await requireReviewer(cloudflare, request);
   const review = createSubmissionReview(cloudflare.env, cloudflare.ctx);
   const [waiting, online, reported] = await Promise.all([review.waiting(), review.online(), createReviewRepository(cloudflare.env).reported()]);
-  return { waiting, online, reported };
+  const covers = await createSubmissionCovers(cloudflare.env).of([...waiting, ...online]);
+  return { waiting, online, reported, covers };
 }
 
 type Outcome = { id: string; outcome: "approved" | "done" | "changed" | "reasonMissing" | "reviewDone" };
@@ -40,44 +41,25 @@ export async function action({ request, context }: Route.ActionArgs): Promise<Ou
   return { id, outcome: intent === "reject" ? await review.reject(id, seenAt, reason) : await review.takeOffline(id, reason) };
 }
 
-export default function ReviewPage({ loaderData: { waiting, online, reported }, actionData }: Route.ComponentProps) {
+export default function ReviewPage({ loaderData: { waiting, online, reported, covers }, actionData }: Route.ComponentProps) {
   const messages = useMessages();
   const t = messages.organiser.review;
   const missing = actionData?.outcome === "reasonMissing" ? actionData.id : null;
   return (
-    <section className="animate-fade-in mx-auto grid w-full max-w-3xl gap-4">
+    <section className="animate-fade-in grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <h1 className="text-2xl font-extrabold tracking-tight">{t.title}</h1>
       {actionData && actionData.outcome !== "reasonMissing" && (
         <Notice role="status" tone={actionData.outcome === "changed" ? "warning" : "done"}>
           {actionData.outcome === "reviewDone" ? messages.reviews.check.done : t[actionData.outcome]}
         </Notice>
       )}
-      {waiting.length === 0 ? (
-        <p className="py-4 text-muted">{t.empty}</p>
-      ) : (
-        <div className="divide-y divide-separator">
-          {/* A new version is a new card: nothing typed for the old one stays. */}
-          {waiting.map((submission) => (
-            <ReviewCard key={`${submission.id}:${submission.submittedAt.getTime()}`} submission={submission} list="waiting" reasonMissing={missing === submission.id} />
-          ))}
-        </div>
-      )}
+      <ReviewDesk waiting={waiting} online={online} covers={covers} reasonMissing={missing} answered={missing ? null : (actionData ?? null)} />
       {reported.length > 0 && (
         <>
           <h2 className="mt-6 text-xl font-extrabold tracking-tight">{messages.reviews.check.title(reported.length)}</h2>
-          <div className="divide-y divide-separator">
+          <div className="max-w-2xl divide-y divide-separator">
             {reported.map((review) => (
               <ReportedReview key={review.id} review={review} />
-            ))}
-          </div>
-        </>
-      )}
-      {online.length > 0 && (
-        <>
-          <h2 className="mt-6 text-xl font-extrabold tracking-tight">{t.onlineTitle(online.length)}</h2>
-          <div className="divide-y divide-separator">
-            {online.map((submission) => (
-              <ReviewCard key={submission.id} submission={submission} list="online" reasonMissing={missing === submission.id} />
             ))}
           </div>
         </>

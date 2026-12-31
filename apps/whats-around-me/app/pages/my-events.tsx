@@ -13,7 +13,7 @@ import { useMessages } from "../hooks/use-messages";
 import { PLAN_LIMITS } from "../models/plan";
 import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
-import { createAuthService, createEventSubmissions, createFeaturedEvents, createPlanRepository } from "../services/container";
+import { createAuthService, createEventSubmissions, createFeaturedEvents, createPlanRepository, createSubmissionCovers } from "../services/container";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 import { ONE_MINUTE, pageData } from "../services/page-data-cache";
 
@@ -27,7 +27,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const [submissions, featuredIds, featuredLeft] = await Promise.all([createEventSubmissions(env).list(user.id), featured.ofUser(user.id), featured.left(user.id, plan)]);
   // The counts are part of Pro: without it they do not leave the server.
   const visible = PLAN_LIMITS[plan].statistics ? submissions : submissions.map((submission) => ({ ...submission, opened: 0, saved: 0 }));
-  return { signedIn: true as const, owner: user.id, submissions: visible, plan, featuredIds, featuredLeft };
+  const covers = await createSubmissionCovers(env).of(submissions);
+  return { signedIn: true as const, owner: user.id, submissions: visible, covers, plan, featuredIds, featuredLeft };
 }
 
 export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
@@ -61,7 +62,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
   const { organiser: t, plans } = useMessages();
   const [searchParams] = useSearchParams();
   if (!loaderData.signedIn) return <SignInRequired title={t.gateTitle} body={t.gateBody} />;
-  const { owner, submissions, plan, featuredIds, featuredLeft } = loaderData;
+  const { owner, submissions, covers, plan, featuredIds, featuredLeft } = loaderData;
   const featured = searchParams.get("featured");
   const notice = searchParams.has("sent")
     ? featured
@@ -95,7 +96,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
       ) : (
         <div className="divide-y divide-separator">
           {submissions.map((submission) => (
-            <MyEventCard key={submission.id} submission={submission} plan={plan} featured={featuredIds.includes(submission.id)} featuredLeft={featuredLeft} />
+            <MyEventCard key={submission.id} submission={submission} illustration={covers[submission.id] ?? null} plan={plan} featured={featuredIds.includes(submission.id)} featuredLeft={featuredLeft} />
           ))}
         </div>
       )}

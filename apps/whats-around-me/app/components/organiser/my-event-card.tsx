@@ -3,6 +3,7 @@ import { Form } from "react-router";
 
 import { useMessages } from "../../hooks/use-messages";
 import { useToday } from "../../hooks/use-today";
+import type { EventImage } from "../../models/event";
 import { publishedEventUrl, submissionImage, type Submission } from "../../models/event-submission";
 import { canBeFeatured } from "../../models/featured";
 import { PLAN_LIMITS, type Plan } from "../../models/plan";
@@ -17,6 +18,8 @@ const CHIP_COLORS = { pending: "warning", approved: "success", rejected: "danger
 
 type Props = {
   submission: Submission;
+  /** The abstract image it shows when it has no picture. */
+  illustration: EventImage | null;
   plan: Plan;
   /** It is on top of the searches now, or will be once online. */
   featured: boolean;
@@ -25,7 +28,7 @@ type Props = {
 };
 
 /** One of the author's own events: where it stands, and what they can do with it. */
-export function MyEventCard({ submission, plan, featured, featuredLeft }: Props) {
+export function MyEventCard({ submission, illustration, plan, featured, featuredLeft }: Props) {
   const { organiser: t, plans } = useMessages();
   const today = useToday();
   const { id, status, details, pictures: [cover], publishedAt, rejectionReason } = submission;
@@ -33,7 +36,7 @@ export function MyEventCard({ submission, plan, featured, featuredLeft }: Props)
   const shown = past ? "past" : status;
   return (
     <article className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-      <EventPhoto image={cover ? submissionImage(cover) : null} className="aspect-[4/5] w-full rounded-field" />
+      <EventPhoto image={cover ? submissionImage(cover) : illustration} className="aspect-[4/5] w-full rounded-field" />
       <div className="grid min-w-0 content-start gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Chip color={CHIP_COLORS[shown]} variant="soft" size="sm">

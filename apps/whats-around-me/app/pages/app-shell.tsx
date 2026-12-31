@@ -11,10 +11,10 @@ import { useMessages } from "../hooks/use-messages";
 
 /** The pages that list events taken from the sources: the others have nothing to credit. */
 const SOURCES_ON = ["/", "/map", "/saved"];
-/** Where the legal pages are linked too; the account page has its own links, and the sign-up form a sentence. */
-const LEGAL_ON = [...SOURCES_ON, "/my-events", "/plans", "/terms", "/privacy", "/sign-in"];
+/** Where the legal pages are linked too: not over the map, which needs the room (Leo). The account page has its own links, the sign-up form a sentence. */
+const LEGAL_ON = ["/", "/saved", "/my-events", "/plans", "/terms", "/privacy", "/sign-in"];
 
-/** On the full-screen map the same links lie in its corner, until a panel opens there. */
+/** On the full-screen map the sources lie in its corner, until a panel opens there. */
 const OVER_THE_MAP =
   "group-has-[.map-page]/shell:fixed group-has-[.map-page]/shell:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] group-has-[.map-page]/shell:left-2 group-has-[.map-page]/shell:mt-0 group-has-[.map-page]/shell:flex-nowrap group-has-[.map-page]/shell:rounded-full group-has-[.map-page]/shell:bg-overlay group-has-[.map-page]/shell:shadow-md group-has-[.map-page]/shell:md:bottom-2 group-has-[.event-sheet]/shell:hidden";
 
@@ -27,6 +27,8 @@ export default function AppShell() {
   const t = useMessages();
   const { pathname } = useLocation();
   const town = readTownPath(pathname) !== null;
+  const credits = SOURCES_ON.includes(pathname) || town;
+  const legal = LEGAL_ON.includes(pathname) || town;
   return (
     <div className="group/shell flex min-h-dvh flex-col">
       <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden group-has-[.step-form]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
@@ -50,15 +52,15 @@ export default function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-3 pb-28 md:px-6 md:pt-2 md:pb-12">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-3 pb-28 group-has-[.step-form]/shell:max-md:pb-24 md:px-6 md:pt-2 md:pb-12">
         {/* However short the page is, the sources stay at the bottom. */}
         <div className="flex-1">
           <Outlet />
         </div>
-        {(LEGAL_ON.includes(pathname) || town) && (
+        {(credits || legal) && (
           <footer className={`mt-10 flex flex-wrap items-center justify-center ${OVER_THE_MAP}`}>
-            {(SOURCES_ON.includes(pathname) || town) && <SourcesPanel />}
-            <LegalLinks />
+            {credits && <SourcesPanel />}
+            {legal && <LegalLinks />}
           </footer>
         )}
       </main>

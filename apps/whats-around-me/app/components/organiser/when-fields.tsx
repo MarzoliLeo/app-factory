@@ -39,7 +39,7 @@ export function WhenFields({ sent, today, errors, onChange }: Props) {
     };
 
   return (
-    <div className="grid max-w-md gap-5" data-invalid={error ? true : undefined}>
+    <div className="grid max-w-md gap-5 max-md:gap-3" data-invalid={error ? true : undefined}>
       <input type="hidden" name="firstDay" value={days?.first ?? ""} />
       <input type="hidden" name="lastDay" value={days?.last ?? ""} />
       <input type="hidden" name="startTime" value={startTime} />
@@ -47,7 +47,7 @@ export function WhenFields({ sent, today, errors, onChange }: Props) {
 
       <RangeCalendar
         aria-label={t.when}
-        className="w-full max-w-full"
+        className="event-calendar w-full max-w-full"
         minValue={parseDate(today)}
         maxValue={parseDate(addDays(today, 365))}
         defaultFocusedValue={parseDate(days && days.first > today ? days.first : today)}
@@ -66,12 +66,9 @@ export function WhenFields({ sent, today, errors, onChange }: Props) {
         </RangeCalendar.Grid>
       </RangeCalendar>
 
-      <div className="grid gap-2">
-        <div className="grid grid-cols-2 gap-3">
-          <TimeChoice label={t.startTime} value={startTime} onChange={noting(setStartTime)} />
-          <TimeChoice label={t.endTime} value={endTime} onChange={noting(setEndTime)} isDisabled={!startTime} />
-        </div>
-        <p className="text-sm text-muted">{t.timesHint}</p>
+      <div className="grid grid-cols-2 gap-3">
+        <TimeChoice label={t.startTime} value={startTime} onChange={noting(setStartTime)} />
+        <TimeChoice label={t.endTime} value={endTime} onChange={noting(setEndTime)} isDisabled={!startTime} />
       </div>
 
       {error ? (

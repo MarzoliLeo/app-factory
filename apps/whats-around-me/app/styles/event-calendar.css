@@ -1,0 +1,22 @@
+/*
+ * The calendar in the form of an event. On a phone the whole question fits the screen without scrolling, also in a month
+ * of six weeks: the rows share the height the rest leaves (27.5rem), and never get too low for a finger.
+ */
+@media (width < 48rem) {
+  .event-calendar {
+    --row: clamp(2.125rem, calc((100dvh - 27.5rem) / 6 - 4px), 2.75rem);
+
+    .range-calendar__header {
+      padding-bottom: 0.5rem;
+    }
+
+    .range-calendar__header-cell {
+      padding-bottom: 0.25rem;
+    }
+
+    .range-calendar__cell-button {
+      aspect-ratio: auto;
+      height: var(--row);
+    }
+  }
+}

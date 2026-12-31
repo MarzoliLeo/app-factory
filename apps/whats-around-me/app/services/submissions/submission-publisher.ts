@@ -15,7 +15,7 @@ export class SubmissionPublisher {
     private readonly events: StoredEventRepository,
     private readonly duplicates: DuplicateHider,
     /** The image shown when the author gave no picture. */
-    private readonly illustrations: Pick<IllustrationAssigner, "assignMissing">,
+    private readonly illustrations: Pick<IllustrationAssigner, "assignOwn">,
     private readonly runs: ImportRunRepository,
     /** Address of the site, for the page of the events without a link of their own. */
     private readonly origin: string,
@@ -28,7 +28,7 @@ export class SubmissionPublisher {
     const { imported, organiser } = toEvent(submission, this.origin);
     await this.events.write(ORGANISER_SOURCE, [{ imported, organiser, adultsOnly: submission.details.adultsOnly, contentHash: await fingerprint(imported) }]);
     await this.duplicates.hideAround([imported]);
-    await this.illustrations.assignMissing(ORGANISER_SOURCE);
+    await this.illustrations.assignOwn(ORGANISER_SOURCE);
     await this.log({ received: 1, added: 1, removed: 0 });
   }
 

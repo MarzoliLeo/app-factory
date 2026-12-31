@@ -18,7 +18,7 @@ export function ExtraFields({ sent, errors }: Props) {
       <TextAreaField
         name="description"
         label={t.description}
-        hint={t.descriptionHint}
+        placeholder={t.descriptionPlaceholder}
         required
         maxLength={4000}
         defaultValue={sent?.description ?? undefined}
@@ -37,7 +37,7 @@ export function ExtraFields({ sent, errors }: Props) {
       />
       {admission === "paid" && (
         <div className="animate-fade-in">
-          <TextField name="prices" label={t.prices} hint={t.pricesHint} maxLength={200} defaultValue={sent?.admission?.prices ?? undefined} />
+          <TextField name="prices" label={t.prices} placeholder={t.pricesPlaceholder} maxLength={200} defaultValue={sent?.admission?.prices ?? undefined} />
         </div>
       )}
       <TextField name="link" type="url" label={t.link} maxLength={2000} defaultValue={sent?.link ?? undefined} error={errors.link && t.errors.link} />

@@ -4,9 +4,11 @@ import { answerUpToDetails, chooseToday, findPlace, goOn } from "./event-form";
 import { localDay } from "./local-day.mjs";
 import { signUp } from "./sign-up";
 
-// Two people, each with their own browser: the organiser and the reviewer (the account the test mode lets review).
+// Three people, each with their own browser: two organisers and the reviewer (the account the test mode lets review).
 let organiser: Page;
 let reviewer: Page;
+/** Another organiser, with their month still to use. */
+let writer: Page;
 
 test.describe.configure({ mode: "serial" });
 
@@ -15,9 +17,17 @@ test.beforeAll(async ({ browser }) => {
   const from = (address: string) => browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": address } });
   organiser = await (await from("192.0.2.1")).newPage();
   reviewer = await (await from("192.0.2.2")).newPage();
+  writer = await (await from("192.0.2.3")).newPage();
   await signUp(organiser, "organiser@example.com");
+  await signUp(writer, "writer@example.com");
   await signUp(reviewer, "reviewer@example.com");
 });
+
+/** From the reviewer's queue to the event itself. */
+async function openToReview(title: string) {
+  await reviewer.getByRole("region", { name: /^To approve/ }).getByRole("button", { name: title }).click();
+  return reviewer.getByRole("article").filter({ has: reviewer.getByRole("heading", { name: title }) });
+}
 
 const searchTonight = `/?lat=44.1390&lon=12.2460&from=${localDay(0)}&to=${localDay(0)}`;
 
@@ -37,8 +47,10 @@ test("publishing asks to sign in first, and the review is closed to everyone but
 test("every field that is missing says what it needs, and an upright picture becomes the poster", async () => {
   await organiser.goto("/my-events/new");
   await organiser.waitForLoadState("networkidle");
-  // The note is there before sending, not after.
-  await expect(organiser.getByText(/Without a photo, your event will show an illustrative image/)).toBeVisible();
+  // What happens without a photo is said before sending, for who asks.
+  await organiser.getByRole("button", { name: "What if I have no photo?" }).click();
+  await expect(organiser.getByText(/The event will show one of our abstract images/)).toBeVisible();
+  await organiser.keyboard.press("Escape");
   // Going on too early: each question says what it needs, and only that one.
   const next = organiser.locator("button[type=submit]", { hasText: "Next" });
   await next.click();
@@ -51,7 +63,7 @@ test("every field that is missing says what it needs, and an upright picture bec
   const poster = await organiser.screenshot();
   await organiser.setViewportSize({ width: 1280, height: 720 });
   await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
-  await expect(organiser.getByText(/Without a photo/)).toHaveCount(0);
+  await expect(organiser.getByRole("button", { name: "What if I have no photo?" })).toHaveCount(0);
   // Two more; the last one taken away again, and the poster stays the cover.
   await organiser.setViewportSize({ width: 900, height: 600 });
   const photo = { name: "photo.png", mimeType: "image/png", buffer: await organiser.screenshot() };
@@ -115,7 +127,10 @@ test("nobody sees it, picture included, until the reviewer approves it", async (
   await expect(reviewer).toHaveURL(/\/review$/);
   await expect(reviewer).toHaveTitle("What's around me?");
   await reviewer.waitForLoadState("networkidle");
-  await reviewer.locator("article", { hasText: "Festa con la locandina" }).getByRole("button", { name: "Approve" }).click();
+  const poster = await openToReview("Festa con la locandina");
+  // Its photos side by side, in the room of one.
+  await expect(poster.getByRole("group", { name: "2 photos" })).toBeVisible();
+  await poster.getByRole("button", { name: "Approve" }).click();
   await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();
 
   await page.goto(searchTonight);
@@ -171,7 +186,7 @@ test("an event for adults: hidden details for everyone else, open after a birth 
   // The author's tick reaches the reviewer already set.
   await reviewer.goto("/review");
   await reviewer.waitForLoadState("networkidle");
-  const card = reviewer.locator("article", { hasText: "Serata riservata" });
+  const card = await openToReview("Serata riservata");
   await expect(card.getByRole("checkbox", { name: "Adults only (18+)" })).toBeChecked();
   await card.getByRole("button", { name: "Approve" }).click();
   await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();
@@ -228,14 +243,14 @@ test("a rejected event comes back with the reason, and the reviewer saw the phon
   // Asked once: the organiser of the last event is already there.
   await expect(organiser.getByRole("textbox", { name: "Organiser" })).toHaveValue("Sala di prova");
   await organiser.getByLabel("Description").fill("Un concerto di prova.");
-  await organiser.getByLabel("Phone (optional)").fill("+41 79 123 45 67");
+  await organiser.getByLabel("Phone").fill("+41 79 123 45 67");
   await organiser.getByText(/I declare that I have the rights/).click();
   await organiser.getByRole("button", { name: "Send for review" }).click();
   await expect(organiser.getByText(/Got it/)).toBeVisible();
 
   await reviewer.goto("/review");
   await reviewer.waitForLoadState("networkidle");
-  const card = reviewer.locator("article", { hasText: "Serata senza locandina" });
+  const card = await openToReview("Serata senza locandina");
   await expect(card.getByText("+41 79 123 45 67")).toBeVisible();
   await card.getByRole("button", { name: "Send back" }).click();
   await card.getByLabel(/Reason/).fill("Manca il nome della band");
@@ -282,6 +297,99 @@ test("an event left half written waits in this browser, and one sent back is cha
   await organiser.getByText(/I declare that I have the rights/).click();
   await organiser.getByRole("button", { name: "Send for review" }).click();
   await expect(organiser.getByText(/Got it/)).toBeVisible();
+});
+
+test("an event over the month's limit is refused, and the reason is on screen", async () => {
+  await organiser.goto("/my-events/new");
+  await organiser.waitForLoadState("networkidle");
+  await answerUpToDetails(organiser, { title: "Uno di troppo", kind: "Music" });
+  await organiser.getByLabel("Description").fill("Il quarto del mese.");
+  await organiser.getByText(/I declare that I have the rights/).click();
+  await organiser.getByRole("button", { name: "Send for review" }).click();
+  await expect(organiser.getByText(/You have sent all of this month's events/)).toBeVisible();
+});
+
+test("a draft with a photo is sent after coming back to it, and a failed send loses nothing", async () => {
+  await writer.goto("/my-events/new");
+  await writer.waitForLoadState("networkidle");
+  const photo = await writer.screenshot();
+  await writer.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await writer.getByRole("textbox", { name: "Title" }).fill("concerto ripreso");
+  await writer.getByText("Music", { exact: true }).click();
+  await writer.getByRole("button", { name: "Save and exit" }).click();
+  await expect(writer).toHaveURL(/\/my-events$/);
+  // The content of the photo, not the file: Safari cannot send a file read back from here.
+  const kept = await writer.evaluate(
+    () =>
+      new Promise((done) => {
+        const opening = (globalThis as unknown as { indexedDB: { open: (name: string) => any } }).indexedDB.open("event-draft");
+        opening.onsuccess = () => {
+          const asking = opening.result.transaction("drafts").objectStore("drafts").get("current");
+          asking.onsuccess = () => done(asking.result.files.map((file: { bytes?: unknown }) => file.bytes instanceof ArrayBuffer));
+        };
+      }),
+  );
+  expect(kept).toEqual([true]);
+
+  await writer.reload();
+  await writer.getByRole("link", { name: "Resume" }).click();
+  await expect(writer.getByRole("button", { name: "Remove photo 1" })).toBeVisible();
+  await goOn(writer, "When does it start?");
+  await chooseToday(writer);
+  await goOn(writer, "Where is it?");
+  await findPlace(writer);
+  await goOn(writer, "Tell the details");
+  await writer.getByLabel("Description").fill("una sera di prova.");
+  await writer.getByRole("textbox", { name: "Organiser" }).fill("Sala di prova");
+  await writer.getByText(/I declare that I have the rights/).click();
+  // The network fails: the form stays, with a notice.
+  await writer.route("**/my-events/new.data*", (route) => route.abort());
+  await writer.getByRole("button", { name: "Send for review" }).click();
+  await expect(writer.getByText(/It wasn't sent, but what you wrote is still here/)).toBeVisible();
+  await writer.unroute("**/my-events/new.data*");
+  await writer.getByRole("button", { name: "Send for review" }).click();
+  await expect(writer.getByText(/Got it/)).toBeVisible();
+  // Written small, it starts with a capital like every other event; and the photo is there.
+  const sent = writer.getByRole("article").filter({ has: writer.getByRole("heading", { name: "Concerto ripreso" }) });
+  expect((await writer.request.get((await sent.locator("img").getAttribute("src"))!)).status()).toBe(200);
+});
+
+test("an event without a photo has the same abstract image for its author, the reviewer and everybody", async ({ page }) => {
+  // The images are in the bucket of the real app: here any picture stands for them.
+  const picture = await page.screenshot();
+  for (const browser of [writer, reviewer, page]) await browser.route("**/illustrations/**", (route) => route.fulfill({ contentType: "image/png", body: picture }));
+  await writer.goto("/my-events/new");
+  await writer.waitForLoadState("networkidle");
+  await answerUpToDetails(writer, { title: "mercatino senza foto", kind: "Fair" });
+  await writer.getByLabel("Description").fill("un mercatino di prova.");
+  await writer.getByText(/I declare that I have the rights/).click();
+  await writer.getByRole("button", { name: "Send for review" }).click();
+  await expect(writer.getByText(/Got it/)).toBeVisible();
+  const mine = await writer.getByRole("article").filter({ hasText: "Mercatino senza foto" }).locator("img").getAttribute("src");
+  expect(mine).toMatch(/^\/illustrations\/fair\/paper-\d+\.webp$/);
+
+  await reviewer.goto("/review");
+  await reviewer.waitForLoadState("networkidle");
+  // Found by the words of its title among all the others.
+  await reviewer.getByRole("searchbox", { name: "Search by title, place or organiser" }).fill("senza foto");
+  await expect(reviewer.getByRole("region", { name: "To approve (1)" })).toBeVisible();
+  const card = await openToReview("Mercatino senza foto");
+  await expect(card.locator("img")).toHaveAttribute("src", mine!);
+  await expect(card.getByText("Un mercatino di prova.")).toBeVisible();
+  await card.getByRole("button", { name: "Approve" }).click();
+  await expect(reviewer.getByText("Approved: it's online.")).toBeVisible();
+
+  await page.goto(searchTonight);
+  await expect(page.getByRole("article").filter({ hasText: "Mercatino senza foto" }).locator("img").first()).toHaveAttribute("src", mine!);
+  // Taken offline from the other column.
+  await reviewer.getByRole("region", { name: /^Online/ }).getByRole("button", { name: "Mercatino senza foto" }).click();
+  await reviewer.getByRole("button", { name: "Take offline" }).click();
+  await reviewer.getByLabel(/Reason/).fill("Prova finita");
+  await reviewer.getByRole("button", { name: "Send the reason" }).click();
+  await expect(reviewer.getByText(/Done\./)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Fair of day 0").first()).toBeVisible();
+  await expect(page.getByText("Mercatino senza foto")).toHaveCount(0);
 });
 
 test("a deleted event leaves the search at once", async ({ page }) => {
