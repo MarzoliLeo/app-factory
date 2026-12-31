@@ -218,6 +218,20 @@
       "when": 1798664020269,
       "tag": "0030_drop_single_picture",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798708161429,
+      "tag": "0031_review_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798708162321,
+      "tag": "0032_review_author_from_account",
+      "breakpoints": true
     }
   ]
 }

@@ -44,7 +44,7 @@ const it: LegalText = {
     },
     {
       title: "Se scrivi una recensione",
-      paragraphs: ["Stelle, testo, mese e le prime una o due lettere della tua email (per esempio ma•••) sono pubblici. L'email intera non si vede mai. Puoi modificarla o eliminarla dall'evento, o scriverci per farla togliere. La cancelliamo dopo due anni, o con il tuo account."],
+      paragraphs: ["Stelle, testo, foto, mese e un soprannome scelto dal sistema (per esempio Volpe curiosa 42) sono pubblici. Il soprannome è lo stesso in tutte le tue recensioni; email e nome non si vedono mai. Dalle foto togliamo i dati nascosti, come il luogo dello scatto. Puoi modificarla o eliminarla dall'evento, foto comprese, o scriverci per farla togliere. La cancelliamo dopo due anni, o con il tuo account."],
     },
     {
       title: "Se ti abboni a Pro",
@@ -129,7 +129,7 @@ const en: LegalText = {
     },
     {
       title: "If you write a review",
-      paragraphs: ["Stars, text, month and the first one or two letters of your email (for example ma•••) are public. The whole email is never shown. You can change or delete it from the event, or write to us to have it removed. We delete it after two years, or with your account."],
+      paragraphs: ["Stars, text, photos, month and a nickname chosen by the system (for example Curious Fox 42) are public. The nickname is the same in all your reviews; your email and name are never shown. We remove the hidden data of the photos, such as where they were taken. You can change or delete it from the event, photos included, or write to us to have it removed. We delete it after two years, or with your account."],
     },
     {
       title: "If you subscribe to Pro",

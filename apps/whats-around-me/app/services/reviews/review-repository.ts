@@ -1,11 +1,17 @@
-import { and, count, desc, eq, gt, isNotNull, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNotNull, isNull, lt } from "drizzle-orm";
 
 import type { Stars } from "../../models/event-review";
+import type { StoredPicture } from "../../models/stored-picture";
 import type { Database } from "../database/database";
 import { eventReview } from "../database/schema";
-import type { ReviewInput } from "./review-input";
 
 export type ReviewRow = typeof eventReview.$inferSelect;
+
+export interface ReviewContent {
+  stars: Stars;
+  text: string | null;
+  photos: StoredPicture[];
+}
 
 /** Where a review goes: the subject, and the event it was written on. */
 export interface ReviewedEvent {
@@ -36,16 +42,20 @@ export class ReviewRepository {
     return this.db.select().from(eventReview).where(eq(eventReview.userId, userId)).orderBy(desc(eventReview.createdAt));
   }
 
-  /** One per person and subject: writing again replaces it, and what was reported about the old words no longer counts. */
-  async write(userId: string, event: ReviewedEvent, input: ReviewInput & { authorName: string }, now: Date): Promise<void> {
-    await this.db
-      .insert(eventReview)
-      .values({ id: crypto.randomUUID(), userId, ...event, ...input, createdAt: now })
-      .onConflictDoUpdate({ target: [eventReview.subject, eventReview.userId], set: { ...event, ...input, createdAt: now, reportedAt: null } });
+  async find(id: string): Promise<ReviewRow | null> {
+    return (await this.db.select().from(eventReview).where(eq(eventReview.id, id)))[0] ?? null;
   }
 
-  async removeOwn(userId: string, id: string): Promise<void> {
-    await this.db.delete(eventReview).where(and(eq(eventReview.id, id), eq(eventReview.userId, userId)));
+  writtenBefore(moment: Date, limit: number): Promise<ReviewRow[]> {
+    return this.db.select().from(eventReview).where(lt(eventReview.createdAt, moment)).limit(limit);
+  }
+
+  /** `id`: the one of a new review. One per person and subject: writing again replaces it, and what was reported about the old words no longer counts. */
+  async write(id: string, userId: string, event: ReviewedEvent, content: ReviewContent, now: Date): Promise<void> {
+    await this.db
+      .insert(eventReview)
+      .values({ id, userId, ...event, ...content, createdAt: now })
+      .onConflictDoUpdate({ target: [eventReview.subject, eventReview.userId], set: { ...event, ...content, createdAt: now, reportedAt: null } });
   }
 
   /** The first report counts: until the reviewer answers, the others add nothing. */

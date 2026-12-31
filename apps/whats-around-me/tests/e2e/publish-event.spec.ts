@@ -300,12 +300,12 @@ test("a reported review stays online, and the reviewer decides", async () => {
   await organiser.goto("/?q=Cesena&event=e2e%3Arunning-1#event/e2e%3Arunning-1");
   await organiser.waitForLoadState("networkidle");
   await organiser.getByRole("button", { name: /7 reviews/ }).click();
-  await organiser.getByRole("button", { name: "Report the review by Marta" }).click();
+  await organiser.getByRole("article").filter({ hasText: "Le sale al primo piano" }).getByRole("button", { name: /^Report the review by [A-Z]/ }).click();
   await expect(organiser.getByText("Reported: we'll check it.")).toBeVisible();
   await organiser.reload();
   await organiser.waitForLoadState("networkidle");
   await organiser.getByRole("button", { name: /7 reviews/ }).click();
-  await expect(organiser.getByRole("article").filter({ hasText: "Marta" })).toBeVisible();
+  await expect(organiser.getByRole("article").filter({ hasText: "Le sale al primo piano" })).toBeVisible();
 
   await reviewer.goto("/review");
   await reviewer.waitForLoadState("networkidle");

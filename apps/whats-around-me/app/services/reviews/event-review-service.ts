@@ -1,6 +1,7 @@
-import { reviewSubject, signatureOf, summaryOf, type EventReview, type EventReviews, type ReviewRefusal } from "../../models/event-review";
+import { authorNumber, REVIEW_PHOTOS_FOLDER, reviewSubject, summaryOf, type EventReview, type EventReviews, type ReviewRefusal } from "../../models/event-review";
 import { dayIn } from "../../models/time-zone";
 import type { CurrentUser } from "../auth/current-user";
+import { without, type PictureStore } from "../pictures/picture-store";
 import type { StoredEventRepository } from "../import/stored-event-repository";
 import type { SavedEventRepository } from "../saved/saved-event-repository";
 import type { SubmissionRepository } from "../submissions/submission-repository";
@@ -26,6 +27,7 @@ export class EventReviewService {
     private readonly events: Pick<StoredEventRepository, "byIds">,
     private readonly saved: Pick<SavedEventRepository, "forReview">,
     private readonly submissions: Pick<SubmissionRepository, "find">,
+    private readonly pictures: Pick<PictureStore, "keep" | "remove">,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -51,10 +53,10 @@ export class EventReviewService {
     const mine = own.find((row) => row.subject === event.subject);
     return {
       summary: summaryOf(counts),
-      reviews: latest.filter((row) => row.id !== mine?.id).map(toReview),
+      reviews: latest.filter((row) => row.id !== mine?.id).map(toPublicReview),
       mine: mine ? toReview(mine) : null,
       refusal,
-      signature: user && signatureOf(user.email),
+      author: user && authorNumber(user.id),
     };
   }
 
@@ -64,12 +66,17 @@ export class EventReviewService {
     return new Map(own.map((row) => [row.eventId, toReview(row)]));
   }
 
-  /** Null once it is written. */
-  async write(event: Reviewable, { id: userId, email }: CurrentUser, input: ReviewInput, today: string): Promise<ReviewRefusal | null> {
-    const refusal = (await this.refusal(event, userId, today)) ?? ((await this.wroteTooMany(userId)) ? "tooMany" : null);
+  /** Null once it is written. An event for adults only takes no photos: nobody checks them before they are online. */
+  async write(event: Reviewable, userId: string, { stars, text, photos }: ReviewInput, today: string): Promise<ReviewRefusal | null> {
+    const own = await this.reviews.ofUser(userId);
+    const refusal = (await this.refusal(event, userId, today)) ?? (this.wroteTooMany(own) ? "tooMany" : null);
     if (refusal) return refusal;
     const { subject, eventId, eventTitle } = event;
-    await this.reviews.write(userId, { subject, eventId, eventTitle }, { ...input, authorName: signatureOf(email) }, this.now());
+    const before = own.find((row) => row.subject === subject);
+    const id = before?.id ?? crypto.randomUUID();
+    const kept = await this.pictures.keep(`${REVIEW_PHOTOS_FOLDER}/${id}`, event.adultsOnly ? [] : photos, before?.photos ?? []);
+    await this.reviews.write(id, userId, { subject, eventId, eventTitle }, { stars, text, photos: kept }, this.now());
+    await this.pictures.remove(without(before?.photos ?? [], kept));
     return null;
   }
 
@@ -80,13 +87,18 @@ export class EventReviewService {
     return submission?.userId === userId ? "ownEvent" : null;
   }
 
-  private async wroteTooMany(userId: string): Promise<boolean> {
+  private wroteTooMany(own: ReviewRow[]): boolean {
     const since = this.now().getTime() - DAY_MS;
-    return (await this.reviews.ofUser(userId)).filter((row) => row.createdAt.getTime() > since).length >= MAX_A_DAY;
+    return own.filter((row) => row.createdAt.getTime() > since).length >= MAX_A_DAY;
   }
 }
 
-/** Without anything about who wrote it but the signature. */
+/** Without anything about who wrote it but their number. */
 function toReview(row: ReviewRow): EventReview {
-  return { id: row.id, stars: starsOf(row), text: row.text, authorName: row.authorName, day: dayIn(row.createdAt, "UTC") };
+  return { id: row.id, stars: starsOf(row), text: row.text, photos: row.photos, author: authorNumber(row.userId), day: dayIn(row.createdAt, "UTC") };
+}
+
+/** For the others: the photos of a reported one wait for the reviewer, its stars and words stay. */
+function toPublicReview(row: ReviewRow): EventReview {
+  return row.reportedAt ? { ...toReview(row), photos: [] } : toReview(row);
 }

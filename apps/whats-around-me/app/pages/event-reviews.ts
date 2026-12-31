@@ -2,10 +2,11 @@ import { data, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/event-reviews";
 import { cloudflareContext, type CloudflareRequestContext } from "../../server/cloudflare-context";
-import type { EventReviews, ReviewField, ReviewRefusal } from "../models/event-review";
+import { MAX_REVIEW_PHOTOS, type EventReviews, type ReviewField, type ReviewRefusal } from "../models/event-review";
 import { dayIn } from "../models/time-zone";
 import { getCurrentUser, requireUserOrRefuse, type CurrentUser } from "../services/auth/current-user";
-import { createAgeCheck, createAuthService, createEventReviews, createReviewRepository } from "../services/container";
+import { createAgeCheck, createAuthService, createEventReviews, createReviewRemoval, createReviewRepository } from "../services/container";
+import { isTooHeavy } from "../services/pictures/chosen-pictures";
 import { parseReview } from "../services/reviews/review-input";
 import { visitorTimeZone } from "../services/visitor-time-zone";
 
@@ -23,23 +24,23 @@ export type ReviewAnswer = { done: true } | { done: false; errors?: ReviewField[
 export async function action({ request, context }: Route.ActionArgs) {
   const cloudflare = context.get(cloudflareContext);
   const user = await requireUserOrRefuse(createAuthService(cloudflare.env, request), request);
+  if (isTooHeavy(request, MAX_REVIEW_PHOTOS)) return data<ReviewAnswer>({ done: false, errors: ["photos"] }, { status: 413 });
   const form = await request.formData();
-  const reviews = createReviewRepository(cloudflare.env);
   const id = String(form.get("id") ?? "");
 
   switch (form.get("intent")) {
     case "write": {
       const { service, event, today } = await reviewable(cloudflare, request, user, form.get("event"));
-      const parsed = parseReview(form);
+      const parsed = await parseReview(form);
       if (!parsed.ok) return data<ReviewAnswer>({ done: false, errors: parsed.errors }, { status: 400 });
-      const refusal = await service.write(event, user, parsed.review, today);
+      const refusal = await service.write(event, user.id, parsed.review, today);
       return refusal ? data<ReviewAnswer>({ done: false, refusal }, { status: 409 }) : data<ReviewAnswer>({ done: true });
     }
     case "delete":
-      await reviews.removeOwn(user.id, id);
+      await createReviewRemoval(cloudflare.env).byAuthor(user.id, id);
       return data<ReviewAnswer>({ done: true });
     case "report":
-      await reviews.report(id, new Date());
+      await createReviewRepository(cloudflare.env).report(id, new Date());
       return data<ReviewAnswer>({ done: true });
     default:
       throw data(null, { status: 400 });

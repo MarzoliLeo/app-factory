@@ -52,9 +52,16 @@
   }
 }
 
+/* An outline of gold: of a star filled only in part, the rest is still seen. */
+.star-row {
+  --review-star-empty: var(--gold-edge);
+}
+
 /* On a button even the empty ones must be seen. Reached by a finger a little outside its border too. */
 .rating-button {
-  --review-star-empty: var(--accent);
+  & .star-row {
+    --review-star-empty: var(--accent);
+  }
 
   &::after {
     content: "";
@@ -118,4 +125,13 @@
     transform: none;
     visibility: visible;
   }
+}
+
+/* A photo in a row answers the pointer by coming a little closer. */
+.photo-button img {
+  transition: transform 0.35s var(--ease-out-soft);
+}
+
+.photo-button:hover img {
+  transform: scale(1.06);
 }

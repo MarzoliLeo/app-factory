@@ -1,24 +1,34 @@
 // What people say of an event they went to: the rules of what counts, in which order it is read, and who can write.
 
+import type { StoredPicture } from "./stored-picture";
+
 export const STARS = [5, 4, 3, 2, 1] as const;
 export type Stars = (typeof STARS)[number];
 
 export const MAX_REVIEW_TEXT = 1000;
+export const MAX_REVIEW_PHOTOS = 4;
 
 export interface EventReview {
   id: string;
   stars: Stars;
   text: string | null;
-  /** See signatureOf. */
-  authorName: string;
+  photos: StoredPicture[];
+  /** See authorNumber. */
+  author: number;
   /** YYYY-MM-DD. */
   day: string;
 }
 
+/** A photo with the review it comes from. */
+export interface ReviewPhoto {
+  photo: StoredPicture;
+  review: EventReview;
+}
+
 export interface ReviewSummary {
   count: number;
-  /** Null below MIN_FOR_AVERAGE: one or two opinions are not an average yet. */
-  average: number | null;
+  /** 0 when there are none. */
+  average: number;
   /** How many of each, five stars first. Every review counts, whatever it says. */
   byStars: { stars: Stars; count: number }[];
 }
@@ -32,30 +42,42 @@ export interface EventReviews {
   mine: EventReview | null;
   /** Why the visitor cannot write one, or null when they can. */
   refusal: ReviewRefusal | null;
-  /** How theirs would be signed; null when signed out. */
-  signature: string | null;
+  /** The visitor's own number, for how theirs would be signed; null when signed out. */
+  author: number | null;
 }
 
 /** What can be wrong in the form; each has its own message (i18n: reviews.errors). */
-export type ReviewField = "stars" | "text";
+export type ReviewField = "stars" | "text" | "photos";
 /** Why a review that is well written is refused. */
 export type ReviewRefusal = "notStarted" | "ownEvent" | "tooMany";
 
 /**
- * How a review is signed: accounts have no name, and everyone reads the reviews, so of the email only its beginning is shown.
+ * Accounts have no name and everyone reads the reviews, so nothing of the email or of the account is shown: only a number
+ * worked out from its id, always the same for the same person, which the pages turn into a nickname and a colour
+ * (i18n/nicknames.ts). FNV-1a, 32 bits.
  */
-export function signatureOf(email: string): string {
-  const name = email.split("@")[0];
-  return `${name.slice(0, name.length > 3 ? 2 : 1)}•••`;
+export function authorNumber(userId: string): number {
+  let number = 0x811c9dc5;
+  for (const letter of userId) number = Math.imul(number ^ letter.charCodeAt(0), 0x01000193) >>> 0;
+  return number;
 }
 
-const MIN_FOR_AVERAGE = 3;
+/** A photo of a review: "reviews/<review id>/<random>.jpg" in the picture store. */
+export function reviewPhotoUrl({ key }: StoredPicture): string {
+  return `/review-photos/${key.slice(REVIEW_PHOTOS_FOLDER.length + 1)}`;
+}
+export const REVIEW_PHOTOS_FOLDER = "reviews";
 
 export function summaryOf(counts: ReadonlyMap<number, number>): ReviewSummary {
   const byStars = STARS.map((stars) => ({ stars, count: counts.get(stars) ?? 0 }));
   const count = byStars.reduce((sum, row) => sum + row.count, 0);
   const total = byStars.reduce((sum, row) => sum + row.stars * row.count, 0);
-  return { count, average: count < MIN_FOR_AVERAGE ? null : Math.round((total / count) * 10) / 10, byStars };
+  return { count, average: count === 0 ? 0 : Math.round((total / count) * 10) / 10, byStars };
+}
+
+/** All the photos, in the order of their reviews. */
+export function photosOf(reviews: EventReview[]): ReviewPhoto[] {
+  return reviews.flatMap((review) => review.photos.map((photo) => ({ photo, review })));
 }
 
 const POSITIVE_FROM = 4;

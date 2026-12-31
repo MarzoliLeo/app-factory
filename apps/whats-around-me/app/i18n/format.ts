@@ -51,6 +51,11 @@ export function formatStars(stars: number, locale: Locale): string {
   return reused(`stars:${locale}`, () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })).format(stars);
 }
 
+/** "57%", without decimals. */
+export function formatPercent(part: number, locale: Locale): string {
+  return reused(`percent:${locale}`, () => new Intl.NumberFormat(locale, { style: "percent" })).format(part);
+}
+
 /** "sabato 12 dicembre" / "Saturday, December 12". */
 export function formatWeekdayDay(day: string, locale: Locale): string {
   return dateFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(asDate(day));

@@ -9,7 +9,7 @@ export function Stars({ value, className = "size-4" }: { value: number; classNam
   const locale = useLocale();
   const row = (lit: boolean) => STARS.map((star) => <ReviewStar key={star} lit={lit} className={`shrink-0 ${className}`} />);
   return (
-    <span role="img" aria-label={t.stars(formatStars(value, locale))} className="relative inline-flex w-fit">
+    <span role="img" aria-label={t.stars(formatStars(value, locale))} className="star-row relative inline-flex w-fit">
       {row(false)}
       <span className="absolute inset-y-0 left-0 flex overflow-hidden" style={{ width: `${(value / STARS.length) * 100}%` }}>
         {row(true)}

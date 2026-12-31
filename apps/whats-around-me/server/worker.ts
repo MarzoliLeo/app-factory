@@ -13,6 +13,7 @@ import {
   createEventSubmissions,
   createReminderSender,
   createReviewers,
+  createReviewRemoval,
   createReviewRepository,
   createSubmissionNotifier,
   createSubmissionRepository,
@@ -57,6 +58,7 @@ export default {
       ctx.waitUntil(createCoverageRecorder(env).then((recorder) => recorder.run(now)));
       ctx.waitUntil(new DatabaseCleanup(createDatabase(env.DB)).run(now));
       ctx.waitUntil(createEventSubmissions(env).removeOld(dayIn(now, "UTC")));
+      ctx.waitUntil(createReviewRemoval(env).ofOldOnes(now));
     }
     ctx.waitUntil(createReminderSender(env).run(now));
     ctx.waitUntil(createTrialNoticeSender(env).run(now));

@@ -49,6 +49,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /api/auth/*     pages/auth-api.ts      solo endpoint: quelli di Better Auth (accesso, verifica email, Google, Microsoft)
 /language       pages/set-language.ts  solo azione (POST): salva la lingua in un cookie e torna alla pagina
 /event-reviews  pages/event-reviews.ts  solo dati: le recensioni di un evento; scrivere, eliminare e segnalare (solo con account)
+/review-photos  pages/review-photo.ts  le foto delle recensioni
 /event-contents pages/event-contents.ts solo dati: testi e dettagli di alcuni eventi di una ricerca, per id (solo con account)
 /find-address   pages/find-address.ts  solo dati: i luoghi con quel nome o indirizzo, per il modulo degli eventi (solo con account)
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
@@ -487,16 +488,21 @@ Chieste solo quando un evento si apre (`EventReviewService`, regole in `models/e
   Un evento finito lascia la ricerca: si recensisce da Salvati, "Passati".
 - **Di che cosa parla** (`reviewSubject`): stesso titolo nello stesso posto (circa 1 km), senza anno e numero d'edizione. Così
   una recensione vale per le altre date e per l'edizione dopo. Un titolo di una parola sola vale solo per quell'evento.
-- **Firma** (`signatureOf`): gli account non hanno un nome, quindi le prime due lettere dell'email (`ma•••`). Mai l'email intera: l'elenco è pubblico.
-- **Media e barre**: contano tutte le recensioni allo stesso modo. Sotto le 3 recensioni non si mostra una media.
+- **Firma** (`authorNumber`, `i18n/nicknames.ts`): gli account non hanno un nome e l'elenco è pubblico, quindi ognuno ha un soprannome
+  ("Volpe curiosa 42") con iniziali e colore, calcolati dall'id dell'account: sempre gli stessi, e non salvati da nessuna parte.
+- **Media e barre**: dalla prima recensione, contano tutte allo stesso modo; le cinque stelle si riempiono quanto la media (4,3 = quattro e
+  un pezzo). Toccando una barra restano solo le recensioni con quelle stelle.
+- **Foto**: fino a 4 (`MAX_REVIEW_PHOTOS`), ridotte dal browser come quelle degli eventi. Compaiono tutte insieme in alto e sotto la loro
+  recensione; si aprono grandi con le parole accanto (`ReviewPhotoViewer`). Le serve `/review-photos`. Sugli eventi per adulti non si possono mettere.
+  Spariscono dal bucket con la recensione, o quando si tolgono (`ReviewRemoval`).
 - **Ordine** (`positiveFirst`, Leo, 2026-12-30): prima le positive (4 e 5 stelle), una delle altre ogni tre, partendo dalle meno
   severe. Nessuna è nascosta e la pagina lo dice: nasconderle o non dichiararlo sarebbe ingannevole per i consumatori.
 - **Controllo**: si pubblicano subito; link, email e telefoni sono rifiutati (`review-input.ts`). Una segnalata resta visibile finché
-  il revisore decide in `/review`; un'email all'ora avvisa. Dopo due anni si cancellano (`DatabaseCleanup`).
+  il revisore decide in `/review`, ma le sue foto si nascondono subito; un'email all'ora avvisa. Dopo due anni si cancellano (`ReviewRemoval`).
 
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
-| `event_review` | id; una per argomento e persona | stelle, testo, firma, evento su cui è stata scritta, quando è stata segnalata |
+| `event_review` | id; una per argomento e persona | stelle, testo, foto (JSON), evento su cui è stata scritta, quando è stata segnalata |
 
 ### Filtro e eventi privati
 

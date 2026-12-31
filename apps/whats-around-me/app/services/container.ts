@@ -42,6 +42,7 @@ import { ErrorLogger } from "./logging/error-logger";
 import { AUTOMATED_TESTS, TRY_OUT } from "./run-mode";
 import { ReminderSender } from "./saved/reminder-sender";
 import { EventReviewService } from "./reviews/event-review-service";
+import { ReviewRemoval } from "./reviews/review-removal";
 import { ReviewRepository } from "./reviews/review-repository";
 import { SavedEventRepository } from "./saved/saved-event-repository";
 import { EventImportService } from "./import/event-import-service";
@@ -58,7 +59,7 @@ import { SourceFactsRepository } from "./sources/source-facts-repository";
 import { SourceReporter } from "./sources/source-report";
 import type { TownList } from "./sources/town-coverage";
 import { EventSubmissions } from "./submissions/event-submissions";
-import { PictureStore } from "./submissions/picture-store";
+import { PictureStore } from "./pictures/picture-store";
 import { Sitemap } from "./towns/sitemap";
 import { TownEvents } from "./towns/town-events";
 import { Reviewers } from "./submissions/reviewers";
@@ -212,7 +213,11 @@ export function createReviewRepository(env: Env): ReviewRepository {
 }
 
 export function createEventReviews(env: Env): EventReviewService {
-  return new EventReviewService(createReviewRepository(env), createStoredEvents(env), createSavedEventRepository(env), createSubmissionRepository(env));
+  return new EventReviewService(createReviewRepository(env), createStoredEvents(env), createSavedEventRepository(env), createSubmissionRepository(env), createPictureStore(env));
+}
+
+export function createReviewRemoval(env: Env): ReviewRemoval {
+  return new ReviewRemoval(createReviewRepository(env), createPictureStore(env));
 }
 
 export function createEngagementRepository(env: Env): EngagementRepository {

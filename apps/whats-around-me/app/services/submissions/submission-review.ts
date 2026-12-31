@@ -1,5 +1,5 @@
 import type { FeaturedEvents } from "../featured/featured-events";
-import { without, type PictureStore } from "./picture-store";
+import { without, type PictureStore } from "../pictures/picture-store";
 import type { SubmissionNotifier } from "./submission-notifier";
 import type { SubmissionPublisher } from "./submission-publisher";
 import type { ReviewedSubmission, SubmissionRepository } from "./submission-repository";

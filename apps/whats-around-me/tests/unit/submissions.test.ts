@@ -10,8 +10,8 @@ import { ImportRunRepository } from "../../app/services/import/import-run-reposi
 import { StoredEventRepository } from "../../app/services/import/stored-event-repository";
 import type { Email } from "../../app/services/mail/mailer";
 import { EventSubmissions } from "../../app/services/submissions/event-submissions";
-import { readJpeg, type Jpeg } from "../../app/services/submissions/jpeg";
-import { PictureStore } from "../../app/services/submissions/picture-store";
+import { readJpeg, type Jpeg } from "../../app/services/pictures/jpeg";
+import { PictureStore } from "../../app/services/pictures/picture-store";
 import { Reviewers } from "../../app/services/submissions/reviewers";
 import { parseSubmission } from "../../app/services/submissions/submission-input";
 import { SubmissionNotifier } from "../../app/services/submissions/submission-notifier";

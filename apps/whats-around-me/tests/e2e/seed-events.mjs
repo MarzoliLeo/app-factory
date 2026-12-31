@@ -102,19 +102,19 @@ const gallery = `UPDATE event SET more_images = ${quote(JSON.stringify(morePhoto
 
 // Seven people and what they say of "Exhibition already on 1", the latest first.
 const REVIEWS = [
-  [1, "Coda lunghissima e poca luce, non ci tornerei.", "Ivo"],
-  [5, "Le sale al primo piano valgono da sole il viaggio. Noi siamo andati di giovedì sera e c'era poca gente.", "Marta"],
-  [4, "Bella e ben spiegata, anche per i bambini.", "Paolo R."],
-  [2, "Mi aspettavo più opere.", "Giulia"],
-  [5, null, "Sam"],
-  [5, "Audioguida gratis e personale gentile.", "Nadia"],
-  [4, "Parcheggio comodo dietro la piazza.", "Luca"],
+  [1, "Coda lunghissima e poca luce, non ci tornerei."],
+  [5, "Le sale al primo piano valgono da sole il viaggio. Noi siamo andati di giovedì sera e c'era poca gente."],
+  [4, "Bella e ben spiegata, anche per i bambini."],
+  [2, "Mi aspettavo più opere."],
+  [5, null],
+  [5, "Audioguida gratis e personale gentile."],
+  [4, "Parcheggio comodo dietro la piazza."],
 ];
-const reviews = REVIEWS.map(([stars, text, name], n) => {
+const reviews = REVIEWS.map(([stars, text], n) => {
   const at = Date.now() - n * 86_400_000;
   return `INSERT INTO user (id, name, email, email_verified) VALUES ('reader-${n}', '', 'reader-${n}@example.com', 1);
-INSERT INTO event_review (id, subject, user_id, event_id, event_title, stars, text, author_name, created_at) VALUES
-('review-${n}', 'mostra in corso 1|44.13,12.25', 'reader-${n}', 'e2e:running-1', 'Mostra in corso 1', ${stars}, ${quote(text)}, ${quote(name)}, ${at});
+INSERT INTO event_review (id, subject, user_id, event_id, event_title, stars, text, created_at) VALUES
+('review-${n}', 'mostra in corso 1|44.13,12.25', 'reader-${n}', 'e2e:running-1', 'Mostra in corso 1', ${stars}, ${quote(text)}, ${at});
 `;
 }).join("");
 writeFileSync(process.argv[2], sql + gallery + reviews);

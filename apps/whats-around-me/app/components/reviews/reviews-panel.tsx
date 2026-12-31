@@ -3,19 +3,16 @@ import { Button, buttonVariants } from "@heroui/react";
 import { Link, useLocation } from "react-router";
 
 import type { EventReviews } from "../../models/event-review";
-import type { EventImage } from "../../models/event";
 import { useMessages, useSignedIn } from "../../hooks/use-messages";
 import { ArrowLeftIcon } from "../icons";
 import { InfoTip } from "../info-tip";
 import { ScrollArea } from "../ui/scroll-area";
-import { OwnReview } from "./own-review";
 import { ReviewList } from "./review-list";
-import { ReviewSummary } from "./review-summary";
-import { ReviewWindow } from "./review-window";
+import { ReviewWindow, type ReviewedEvent } from "./review-window";
 import { Stars } from "./stars";
 
 type Props = {
-  event: { id: string; title: string; image: EventImage | null };
+  event: ReviewedEvent;
   reviews: EventReviews;
   isOpen: boolean;
   onClose: () => void;
@@ -25,7 +22,7 @@ type Props = {
  * The reviews, which slide over the open event and fill its window: three or three hundred, the window keeps its size.
  * "Write a review" stays at the bottom, always in reach.
  */
-export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal, signature }, isOpen, onClose }: Props) {
+export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal, author }, isOpen, onClose }: Props) {
   const t = useMessages().reviews;
   const [writing, setWriting] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
@@ -62,9 +59,7 @@ export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal
         <>
           <ScrollArea>
             <div className="flex shrink-0 grow flex-col gap-4 px-4 pt-5 pb-8 sm:px-6">
-              {summary.count === 0 ? <NoReviews text={refusal ? t.refusals[refusal] : t.none} /> : <ReviewSummary summary={summary} />}
-              {mine && <OwnReview review={mine} onEdit={refusal ? null : () => setWriting(true)} />}
-              {reviews.length > 0 && <ReviewList reviews={reviews} />}
+              {summary.count === 0 ? <NoReviews text={refusal ? t.refusals[refusal] : t.none} /> : <ReviewList summary={summary} reviews={reviews} mine={mine} onEdit={refusal ? null : () => setWriting(true)} />}
             </div>
           </ScrollArea>
           {!mine && (
@@ -74,7 +69,7 @@ export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal
           )}
         </>
       )}
-      <ReviewWindow event={event} mine={mine} signature={signature} isOpen={writing} onOpenChange={setWriting} />
+      <ReviewWindow event={event} mine={mine} author={author} isOpen={writing} onOpenChange={setWriting} />
     </section>
   );
 }

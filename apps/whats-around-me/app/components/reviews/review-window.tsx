@@ -2,20 +2,30 @@ import { useState } from "react";
 import { Button, Modal, Spinner } from "@heroui/react";
 import { useFetcher } from "react-router";
 
-import { MAX_REVIEW_TEXT, STARS, type EventReview, type Stars } from "../../models/event-review";
+import { MAX_REVIEW_TEXT, STARS, type EventReview, type ReviewField, type Stars } from "../../models/event-review";
 import type { EventImage } from "../../models/event";
 import { useMessages } from "../../hooks/use-messages";
 import type { ReviewAnswer } from "../../pages/event-reviews";
 import { EventPhoto } from "../events/event-card/event-photo";
 import { TextAreaField } from "../forms/text-area-field";
+import { AuthorAvatar } from "./author-avatar";
+import { ReviewPhotosField } from "./review-photos-field";
 import { ReviewStar } from "./review-star";
 import { StarsField } from "./stars-field";
 
+export interface ReviewedEvent {
+  id: string;
+  title: string;
+  image: EventImage | null;
+  adultsOnly?: boolean;
+}
+
 type Props = {
-  event: { id: string; title: string; image: EventImage | null };
+  event: ReviewedEvent;
   /** Theirs, to change it. */
   mine: EventReview | null;
-  signature: string | null;
+  /** See authorNumber; null when signed out. */
+  author: number | null;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -42,19 +52,19 @@ export function ReviewWindow({ isOpen, onOpenChange, ...form }: Props) {
   );
 }
 
-function ReviewForm({ event, mine, signature, onDone }: Omit<Props, "isOpen" | "onOpenChange"> & { onDone: () => void }) {
+function ReviewForm({ event, mine, author, onDone }: Omit<Props, "isOpen" | "onOpenChange"> & { onDone: () => void }) {
   const t = useMessages().reviews;
   const fetcher = useFetcher<ReviewAnswer>();
   const [stars, setStars] = useState<Stars | null>(mine?.stars ?? null);
   const answer = fetcher.data;
   const sending = fetcher.state !== "idle";
   const sent = answer?.done === true && !sending;
-  const errorOf = (field: "stars" | "text") => (answer?.done === false && answer.errors?.includes(field) ? t.errors[field] : null);
+  const errorOf = (field: ReviewField) => (answer?.done === false && answer.errors?.includes(field) ? t.errors[field] : null);
 
   return (
     <div className="relative">
       {/* Once sent the form stays, unseen: the window keeps its size under the thanks. */}
-      <fetcher.Form method="post" action="/event-reviews" noValidate inert={sent} className={`grid gap-4 ${sent ? "invisible" : ""}`}>
+      <fetcher.Form method="post" action="/event-reviews" encType="multipart/form-data" noValidate inert={sent} className={`grid gap-4 ${sent ? "invisible" : ""}`}>
         <input type="hidden" name="intent" value="write" />
         <input type="hidden" name="event" value={event.id} />
         <div className="grid gap-1">
@@ -62,6 +72,7 @@ function ReviewForm({ event, mine, signature, onDone }: Omit<Props, "isOpen" | "
           <StarsField value={stars} onChange={setStars} error={errorOf("stars")} />
         </div>
         <TextAreaField name="text" label={questionFor(stars, t.form.questions)} rows={4} fixedSize maxLength={MAX_REVIEW_TEXT} defaultValue={mine?.text ?? ""} error={errorOf("text")} />
+        {!event.adultsOnly && <ReviewPhotosField sent={mine?.photos ?? []} error={errorOf("photos")} />}
         {answer?.done === false && answer.refusal && (
           <p role="alert" className="text-sm text-danger">
             {t.refusals[answer.refusal]}
@@ -71,10 +82,22 @@ function ReviewForm({ event, mine, signature, onDone }: Omit<Props, "isOpen" | "
           {sending && <Spinner color="current" size="sm" />}
           {t.form.send}
         </Button>
-        {signature && <p className="-mt-1 text-center text-sm text-muted">{t.form.signedAs(signature)}</p>}
+        {author !== null && <Signature author={author} />}
       </fetcher.Form>
       {sent && stars && <Thanks stars={stars} onDone={onDone} />}
     </div>
+  );
+}
+
+/** How the others will see who wrote it. */
+function Signature({ author }: { author: number }) {
+  const t = useMessages().reviews;
+  const { name, initials } = t.nickname(author);
+  return (
+    <p className="-mt-1 flex items-center justify-center gap-2 text-sm text-muted">
+      <AuthorAvatar author={author} initials={initials} className="size-7 text-[0.6875rem]" />
+      {t.form.signedAs(name)}
+    </p>
   );
 }
 

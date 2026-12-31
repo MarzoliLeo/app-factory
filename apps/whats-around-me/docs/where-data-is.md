@@ -19,6 +19,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 | Chi ha usato il codice promozionale e fino a quando | D1, tabella `promo_redemption`; del codice solo l'impronta, nel segreto `PROMO_CODE_HASH` del Worker |
 | Luoghi cercati nelle ultime 5 ore, per i limiti dei piani | con un account: D1, tabella `searched_place`; senza: cookie firmato `places` nel browser |
 | Recensioni degli eventi, comprese quelle segnalate | D1, tabella `event_review` |
+| Foto delle recensioni | R2 `whats-around-me-event-pictures`, `reviews/<id della recensione>/`; l'elenco in D1, `event_review`, colonna `photos` |
 | Quante volte un evento pubblicato è stato aperto e salvato | D1, tabella `event_submission`, colonne `opened` e `saved` |
 | Limiti di ogni piano | `app/models/plan.ts` |
 | Paesi con le pagine per Google | `app/models/towns.ts` |

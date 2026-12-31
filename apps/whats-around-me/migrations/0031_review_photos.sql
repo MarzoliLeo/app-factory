@@ -1,0 +1,1 @@
+ALTER TABLE `event_review` ADD `photos` text DEFAULT '[]' NOT NULL;

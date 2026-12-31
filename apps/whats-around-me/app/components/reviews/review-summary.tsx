@@ -1,30 +1,47 @@
-import type { ReviewSummary as Summary } from "../../models/event-review";
+import type { ReviewSummary as Summary, Stars as StarsCount } from "../../models/event-review";
 import { useLocale, useMessages } from "../../hooks/use-messages";
-import { formatStars } from "../../i18n/format";
+import { formatPercent, formatStars } from "../../i18n/format";
 import { Stars } from "./stars";
 
-/** The average and how many reviews gave each number of stars. With one or two reviews there is only how many they are. */
-export function ReviewSummary({ summary: { count, average, byStars } }: { summary: Summary }) {
+type Props = {
+  summary: Summary;
+  /** The rows that can be tapped, to read only the reviews with that many stars. */
+  choices: ReadonlySet<StarsCount>;
+  chosen: StarsCount | null;
+  onChoose: (stars: StarsCount | null) => void;
+};
+
+/** At a glance, as shops do: the average, and how many reviews out of a hundred gave each number of stars. */
+export function ReviewSummary({ summary: { count, average, byStars }, choices, chosen, onChoose }: Props) {
   const t = useMessages().reviews;
   const locale = useLocale();
-  if (average === null) return <p className="text-sm text-muted">{t.count(count)}</p>;
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6">
-      <div className="grid justify-items-start gap-1">
-        <span className="text-[2.5rem] leading-none font-extrabold tracking-tight">{formatStars(average, locale)}</span>
-        <Stars value={average} />
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 sm:gap-x-8">
+      <div className="grid justify-items-start gap-1.5">
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-5xl leading-none font-extrabold tracking-tight">{formatStars(average, locale)}</span>
+          <span className="text-sm text-muted">{t.outOfFive}</span>
+        </p>
+        <Stars value={average} className="size-5" />
         <span className="text-sm text-muted">{t.count(count)}</span>
       </div>
-      <ul className="grid gap-1.5">
+      <ul className="grid">
         {byStars.map((row) => (
-          <li key={row.stars} aria-label={t.row(row.stars, row.count)} className="grid grid-cols-[0.75rem_minmax(0,1fr)_1.5rem] items-center gap-2 text-xs text-muted tabular-nums">
-            <span aria-hidden>{row.stars}</span>
-            <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-default">
-              <span className="block h-full origin-left animate-grow rounded-full bg-(--gold)" style={{ width: `${(row.count / count) * 100}%` }} />
-            </span>
-            <span aria-hidden className="text-right">
-              {row.count}
-            </span>
+          <li key={row.stars}>
+            <button
+              type="button"
+              aria-label={t.row(row.stars, row.count)}
+              aria-pressed={chosen === row.stars}
+              disabled={!choices.has(row.stars)}
+              onClick={() => onChoose(chosen === row.stars ? null : row.stars)}
+              className={`grid w-full grid-cols-[0.75rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-lg px-1.5 py-1 text-sm text-muted tabular-nums transition enabled:cursor-pointer enabled:hover:bg-accent-soft ${chosen === row.stars ? "bg-accent-soft font-semibold text-foreground" : ""} ${chosen !== null && chosen !== row.stars ? "opacity-55" : ""}`}
+            >
+              <span>{row.stars}</span>
+              <span className="h-2.5 overflow-hidden rounded-full bg-default">
+                <span className="block h-full origin-left animate-grow rounded-full bg-(--gold)" style={{ width: `${(row.count / count) * 100}%` }} />
+              </span>
+              <span className="text-right">{formatPercent(row.count / count, locale)}</span>
+            </button>
           </li>
         ))}
       </ul>

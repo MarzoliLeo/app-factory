@@ -60,9 +60,10 @@ const it: LegalText = {
       points: [
         "Racconta un evento a cui sei stato, con parole tue. Non puoi recensire i tuoi eventi, né scrivere in cambio di un compenso.",
         "Niente insulti, dati di altre persone, link o pubblicità.",
+        "Solo foto fatte da te, con il permesso delle persone riconoscibili.",
         "Non verifichiamo che chi scrive sia stato all'evento.",
         "La media conta tutte le recensioni allo stesso modo. Nell'elenco mostriamo prima le positive; puoi scegliere di vedere prima le più recenti.",
-        "Ognuno può segnalarne una: la leggiamo e la togliamo se non rispetta queste regole, mai solo perché è negativa.",
+        "Ognuno può segnalarne una: le sue foto si nascondono subito, poi la leggiamo e la togliamo se non rispetta queste regole, mai solo perché è negativa.",
       ],
     },
     { title: "Eventi in evidenza", paragraphs: [`Gli eventi con la stella e il bordo dorato compaiono in alto perché chi li organizza usa Pro: è una promozione a pagamento. Vale solo nelle ricerche in cui l'evento comparirebbe comunque, a rotazione con gli altri, fino alla fine dell'evento e per ${FEATURED_DAYS} giorni al massimo. Non garantiamo un numero di visite. Una volta attivata non si annulla.`] },
@@ -128,9 +129,10 @@ const en: LegalText = {
       points: [
         "Write about an event you went to, in your own words. You cannot review your own events, nor write in exchange for payment.",
         "No insults, other people's data, links or advertising.",
+        "Only photos you took, with the permission of the people who can be recognised.",
         "We do not check that whoever writes went to the event.",
         "The average counts every review the same. In the list we show the positive ones first; you can choose to see the most recent first.",
-        "Anyone can report one: we read it and remove it if it breaks these rules, never just because it is negative.",
+        "Anyone can report one: its photos are hidden at once, then we read it and remove it if it breaks these rules, never just because it is negative.",
       ],
     },
     { title: "Featured events", paragraphs: [`Events with the star and the golden frame are at the top because their organiser uses Pro: it is a paid promotion. It works only in searches where the event would appear anyway, in turn with the others, until the event ends and for ${FEATURED_DAYS} days at most. We do not guarantee a number of visits. Once active it cannot be undone.`] },

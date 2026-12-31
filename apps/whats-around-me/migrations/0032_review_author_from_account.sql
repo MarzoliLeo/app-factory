@@ -1,0 +1,1 @@
+ALTER TABLE `event_review` DROP COLUMN `author_name`;

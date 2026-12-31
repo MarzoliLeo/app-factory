@@ -2,7 +2,7 @@ import { and, eq, lt } from "drizzle-orm";
 
 import type { Database } from "./database";
 import { dayIn } from "../../models/time-zone";
-import { event, eventReview, featuredEvent, importRun, rateLimit, searchedPlace, session, sourceEngagement, user, verification } from "./schema";
+import { event, featuredEvent, importRun, rateLimit, searchedPlace, session, sourceEngagement, user, verification } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Time given to confirm the email before an unconfirmed sign-up is removed. */
@@ -12,8 +12,6 @@ const UNVERIFIED_GRACE_DAYS = 7;
  * when an alert arrives, whether the problem is new or has been growing (fewer events each day, failures every Monday).
  */
 const IMPORT_LOG_DAYS = 30;
-/** Long enough for next year's edition to show them, and the one after to start with fresh ones. */
-const REVIEW_DAYS = 730;
 /** Thirteen months: a season can be compared with the one of the year before. */
 const ENGAGEMENT_DAYS = 396;
 
@@ -45,7 +43,6 @@ export class DatabaseCleanup {
       // Places searched too long ago to count, and events no longer on top.
       this.db.delete(searchedPlace).where(lt(searchedPlace.searchedAt, oneDayAgo)),
       this.db.delete(featuredEvent).where(lt(featuredEvent.until, oneDayAgo)),
-      this.db.delete(eventReview).where(lt(eventReview.createdAt, new Date(now.getTime() - REVIEW_DAYS * DAY_MS))),
       this.db.delete(importRun).where(lt(importRun.startedAt, importLogLimit)),
       this.db.delete(sourceEngagement).where(lt(sourceEngagement.day, dayIn(new Date(now.getTime() - ENGAGEMENT_DAYS * DAY_MS), "UTC"))),
     ]);

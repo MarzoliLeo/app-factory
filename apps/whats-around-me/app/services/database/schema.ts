@@ -10,7 +10,8 @@ import type { Admission, EventImage, SuggestedCompany, TranslatedTexts, Translat
 
 import { SOURCE_AREAS } from "../../models/data-source";
 import type { Event, EventOrganiser } from "../../models/event";
-import type { SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
+import type { SubmissionDetails } from "../../models/event-submission";
+import type { StoredPicture } from "../../models/stored-picture";
 import type { PaymentKind } from "../../models/payment-record";
 import type { SubscriptionStatus } from "../../models/subscription";
 
@@ -233,9 +234,9 @@ export const eventSubmission = sqliteTable(
     status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull(),
     details: text("details", { mode: "json" }).$type<SubmissionDetails>().notNull(),
     /** At most MAX_PICTURES; the first is the cover. */
-    pictures: text("pictures", { mode: "json" }).$type<SubmissionPicture[]>().notNull().default([]),
+    pictures: text("pictures", { mode: "json" }).$type<StoredPicture[]>().notNull().default([]),
     /** Those of the version online. */
-    publishedPictures: text("published_pictures", { mode: "json" }).$type<SubmissionPicture[]>().notNull().default([]),
+    publishedPictures: text("published_pictures", { mode: "json" }).$type<StoredPicture[]>().notNull().default([]),
     publishedAt: integer("published_at", { mode: "timestamp_ms" }),
     /** Copied from the details, to delete old submissions. */
     lastDay: text("last_day").notNull(),
@@ -531,8 +532,8 @@ export const eventReview = sqliteTable(
     eventTitle: text("event_title").notNull(),
     stars: integer("stars").notNull(),
     text: text("text"),
-    /** How it is signed (signatureOf): the profile has no name. */
-    authorName: text("author_name").notNull(),
+    /** At most MAX_REVIEW_PHOTOS. */
+    photos: text("photos", { mode: "json" }).$type<StoredPicture[]>().notNull().default([]),
     /** When it was written, or changed. */
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     /** Someone reported it and the reviewer has not answered yet. */

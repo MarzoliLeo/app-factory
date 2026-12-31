@@ -7,7 +7,7 @@ import { ReportedReview } from "../components/reviews/reported-review";
 import { Notice } from "../components/ui/notice";
 import { useMessages } from "../hooks/use-messages";
 import { requireReviewer, requireReviewerOrRefuse } from "../services/auth/require-reviewer";
-import { createReviewRepository, createSubmissionReview } from "../services/container";
+import { createReviewRemoval, createReviewRepository, createSubmissionReview } from "../services/container";
 
 /** The reviewer's page: from the account menu, which shows it only to reviewers, or from their email. */
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -30,8 +30,7 @@ export async function action({ request, context }: Route.ActionArgs): Promise<Ou
   const intent = form.get("intent");
 
   if (intent === "keepReview" || intent === "removeReview") {
-    const reviews = createReviewRepository(cloudflare.env);
-    await (intent === "keepReview" ? reviews.keep(id) : reviews.remove(id));
+    await (intent === "keepReview" ? createReviewRepository(cloudflare.env).keep(id) : createReviewRemoval(cloudflare.env).byReviewer(id));
     return { id, outcome: "reviewDone" };
   }
   if (intent === "approve") return { id, outcome: (await review.approve(id, seenAt, form.get("adultsOnly") === "on")) === "done" ? "approved" : "changed" };

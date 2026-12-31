@@ -1,7 +1,8 @@
 import { and, asc, count, desc, eq, gt, gte, isNotNull, lt, type SQL } from "drizzle-orm";
 
 import type { Locale } from "../../i18n/messages";
-import type { Submission, SubmissionDetails, SubmissionPicture } from "../../models/event-submission";
+import type { Submission, SubmissionDetails } from "../../models/event-submission";
+import type { StoredPicture } from "../../models/stored-picture";
 import type { Database } from "../database/database";
 import { eventSubmission, user } from "../database/schema";
 
@@ -13,7 +14,7 @@ export interface ReviewedSubmission extends Submission {
 
 export interface SentVersion {
   details: SubmissionDetails;
-  pictures: SubmissionPicture[];
+  pictures: StoredPicture[];
   locale: Locale;
   submittedAt: Date;
 }

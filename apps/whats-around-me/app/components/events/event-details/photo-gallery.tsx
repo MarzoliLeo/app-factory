@@ -1,9 +1,7 @@
-import { useRef, useState } from "react";
-import { Button } from "@heroui/react";
-
 import type { EventImage } from "../../../models/event";
 import { useMessages } from "../../../hooks/use-messages";
-import { ArrowLeftIcon, ArrowRightIcon } from "../../icons";
+import { photoInStrip, photoStrip, usePhotoStrip } from "../../../hooks/use-photo-strip";
+import { StripArrow } from "../../pictures/strip-arrow";
 import { WholePhoto } from "./whole-photo";
 
 type Props = {
@@ -18,25 +16,19 @@ type Props = {
  */
 export function PhotoGallery({ photos, className }: Props) {
   const t = useMessages().gallery;
-  const strip = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
-  const go = (index: number) => strip.current?.scrollTo({ left: index * strip.current.clientWidth });
+  const { strip, current, go, onScroll } = usePhotoStrip();
 
   return (
     <div role="group" aria-label={t.label(photos.length)} className={`group relative ${className}`}>
-      <div
-        ref={strip}
-        onScroll={({ currentTarget }) => setCurrent(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))}
-        className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto"
-      >
+      <div ref={strip} onScroll={onScroll} className={photoStrip}>
         {photos.map((photo) => (
-          <div key={photo.url} className="w-full shrink-0 snap-center snap-always">
+          <div key={photo.url} className={photoInStrip}>
             <WholePhoto image={photo} className="h-full" />
           </div>
         ))}
       </div>
-      <Arrow side="left" label={t.previous} hidden={current === 0} onPress={() => go(current - 1)} />
-      <Arrow side="right" label={t.next} hidden={current === photos.length - 1} onPress={() => go(current + 1)} />
+      <StripArrow side="left" label={t.previous} hidden={current === 0} onPress={() => go(current - 1)} />
+      <StripArrow side="right" label={t.next} hidden={current === photos.length - 1} onPress={() => go(current + 1)} />
       <p className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
         <span className="flex gap-1.5 rounded-full bg-black/55 px-2.5 py-2">
           {photos.map((photo, index) => (
@@ -48,20 +40,5 @@ export function PhotoGallery({ photos, className }: Props) {
         </span>
       </p>
     </div>
-  );
-}
-
-function Arrow({ side, label, hidden, onPress }: { side: "left" | "right"; label: string; hidden: boolean; onPress: () => void }) {
-  if (hidden) return null;
-  return (
-    <Button
-      isIconOnly
-      variant="ghost"
-      aria-label={label}
-      onPress={onPress}
-      className={`absolute top-1/2 hidden size-11 min-w-11 -translate-y-1/2 bg-white/95 text-[#171412] hover:bg-white [@media(hover:hover)]:inline-flex ${side === "left" ? "left-3.5" : "right-3.5"}`}
-    >
-      {side === "left" ? <ArrowLeftIcon className="size-5" /> : <ArrowRightIcon className="size-5" />}
-    </Button>
   );
 }

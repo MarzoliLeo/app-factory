@@ -24,11 +24,18 @@ test("anyone reads them: every one is counted, the positive ones come first", as
   const panel = await openReviews(page, /^3\.7 stars out of 5, 7 reviews$/);
   expect(await open(page).boundingBox()).toEqual(window);
   await expect(panel.getByText("3.7", { exact: true })).toBeVisible();
-  await expect(panel.getByRole("listitem", { name: "1 star: 1" })).toBeAttached();
+  await expect(panel.getByRole("button", { name: "1 star: 1" })).toBeAttached();
   await expect(panel.locator("article")).toHaveCount(7);
-  expect(await panel.locator("article").evaluateAll((all) => all.map((one) => one.querySelector("p")!.textContent))).toEqual(["Marta", "Paolo R.", "Sam", "Giulia", "Nadia", "Luca", "Ivo"]);
+  expect(await panel.locator("article").evaluateAll((all) => all.map((one) => one.querySelector("[role=img]")!.ariaLabel![0]).join(""))).toBe("5452541");
+  // Nobody's email or account: a nickname, with its initials.
+  await expect(panel.locator("article").first()).toContainText(/^[A-Z]{2}[A-Z][a-z]+ [A-Z][a-z]+ \d\d/);
+  // A row of the bars leaves only the reviews with that many stars; again, and they are all back.
+  await panel.getByRole("button", { name: "4 stars: 2" }).click();
+  await expect(panel.locator("article")).toHaveCount(2);
+  await panel.getByRole("button", { name: "4 stars: 2" }).click();
+  await expect(panel.locator("article")).toHaveCount(7);
   await panel.getByRole("button", { name: "Most recent" }).click();
-  await expect(panel.locator("article").first()).toContainText("Ivo");
+  await expect(panel.locator("article").first()).toContainText("Coda lunghissima");
   await expect(panel.getByRole("link", { name: "Write a review" })).toHaveAttribute("href", /^\/sign-in\?redirectTo=/);
 
   // Escape closes the reviews and not the event, and the keyboard is back on the stars.
@@ -63,15 +70,29 @@ test("someone with an account writes one, changes it, and deletes it", async ({ 
   await form.getByRole("radio", { name: "5 stars" }).check({ force: true });
   await expect(form.getByText("Fantastic!")).toBeVisible();
   await expect(form.locator(".flying-spark")).toHaveCount(16);
-  await expect(form.getByText("Everyone sees it, signed cr•••")).toBeVisible();
+  await expect(form.getByText(/Everyone sees it, signed [A-Z][a-z]+ [A-Z][a-z]+ \d\d$/)).toBeVisible();
   await form.getByLabel("What did you like most? (optional)").fill("Ci torno di sicuro.");
+  const photo = { name: "photo.png", mimeType: "image/png", buffer: await page.screenshot() };
+  await form.getByLabel("Add your photos (optional)").first().setInputFiles([photo, photo]);
+  await form.getByRole("button", { name: "Remove photo 2" }).click();
+  await expect(form.getByRole("button", { name: /Remove photo/ })).toHaveCount(1);
   await send.click();
   await expect(form.getByText("Thank you, it's online")).toBeVisible();
   await form.getByRole("button", { name: "Done" }).click();
   await expect(form).toBeHidden();
   await expect(event.getByText("8 reviews")).toBeVisible();
   await expect(event.getByText("Ci torno di sicuro.")).toBeVisible();
-  await expect(event.getByText("cr•••")).toBeVisible();
+  // Its photo is among those of all the reviews and under its words; it opens large, with the review beside it.
+  await expect(event.getByRole("heading", { name: "Reviews with photos" })).toBeVisible();
+  await expect(event.getByRole("button", { name: "Open photo 1" })).toHaveCount(2);
+  await event.getByRole("button", { name: "Open photo 1" }).first().click();
+  const viewer = page.getByRole("dialog", { name: "Reviews with photos" });
+  await expect(viewer.getByText("Ci torno di sicuro.")).toBeVisible();
+  const url = await viewer.locator("img").getAttribute("src");
+  expect((await page.request.get(url!)).headers()["content-type"]).toBe("image/jpeg");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(event).toBeVisible();
 
   await event.getByRole("button", { name: "Edit" }).click();
   await form.getByRole("radio", { name: "4 stars" }).check({ force: true });
@@ -79,8 +100,10 @@ test("someone with an account writes one, changes it, and deletes it", async ({ 
   await expect(form.getByText("Thank you, it's online")).toBeVisible();
   await form.getByRole("button", { name: "Done" }).click();
   await expect(form).toBeHidden();
-  await expect(event.getByRole("listitem", { name: "4 stars: 3" })).toBeAttached();
+  await expect(event.getByRole("button", { name: "4 stars: 3" })).toBeAttached();
 
   await event.getByRole("button", { name: "Delete" }).click();
   await expect(event.getByText("7 reviews")).toBeVisible();
+  await expect(event.getByRole("heading", { name: "Reviews with photos" })).toHaveCount(0);
+  expect((await page.request.get(url!)).status()).toBe(404);
 });

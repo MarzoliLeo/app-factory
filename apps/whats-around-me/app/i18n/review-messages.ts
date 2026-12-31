@@ -1,9 +1,11 @@
 // The texts of the reviews of an event. Part of messages.ts (t.reviews).
 
 import { MAX_REVIEW_TEXT, type ReviewField, type ReviewRefusal } from "../models/event-review";
+import { nickname } from "./nicknames";
 
 export const reviewsIt = {
   title: "Recensioni",
+  nickname: (author: number) => nickname(author, "it"),
   count: (count: number) => (count === 1 ? "1 recensione" : `${count} recensioni`),
   /** The first of an event. */
   none: "Ci sei stato? La tua è la prima che leggerà chi sta decidendo se venire.",
@@ -13,6 +15,7 @@ export const reviewsIt = {
   how: "Può scrivere chi ha un account, da quando l'evento è iniziato. Non verifichiamo che ci sia stato davvero. Media e barre contano tutte le recensioni allo stesso modo; nell'elenco le positive vengono prima. Valgono per tutte le date dello stesso evento.",
   stars: (stars: string) => `${stars} stelle su 5`,
   row: (stars: number, count: number) => `${stars === 1 ? "1 stella" : `${stars} stelle`}: ${count}`,
+  outOfFive: "su 5",
   order: "Ordine",
   positiveFirst: "Prima le positive",
   latestFirst: "Più recenti",
@@ -23,6 +26,14 @@ export const reviewsIt = {
   remove: "Elimina",
   report: (name: string) => `Segnala la recensione di ${name}`,
   reported: "Segnalata: la controlliamo.",
+  photos: {
+    title: "Recensioni con foto",
+    open: (position: number) => `Apri la foto ${position}`,
+    choose: "Aggiungi le tue foto (facoltativo)",
+    more: "Aggiungi",
+    remove: (position: number) => `Togli la foto ${position}`,
+    rights: "Solo foto fatte da te, con il permesso di chi si riconosce.",
+  },
   form: {
     title: "Com'è stato?",
     yours: "La tua recensione",
@@ -45,6 +56,7 @@ export const reviewsIt = {
   errors: {
     stars: "Scegli da 1 a 5 stelle.",
     text: `Al massimo ${MAX_REVIEW_TEXT} caratteri, senza link, email o numeri di telefono.`,
+    photos: "Non riesco ad aprire una delle foto. Prova con un'altra.",
   } satisfies Record<ReviewField, string>,
   refusals: {
     notStarted: "Si può scrivere da quando l'evento è iniziato.",
@@ -59,6 +71,7 @@ export type ReviewMessages = typeof reviewsIt;
 
 export const reviewsEn: ReviewMessages = {
   title: "Reviews",
+  nickname: (author) => nickname(author, "en"),
   count: (count) => (count === 1 ? "1 review" : `${count} reviews`),
   none: "Have you been? Yours is the first that people deciding whether to come will read.",
   noneYet: "No reviews yet",
@@ -67,6 +80,7 @@ export const reviewsEn: ReviewMessages = {
   how: "Anyone with an account can write one once the event has started. We don't check that they really went. The average and the bars count every review the same; in the list the positive ones come first. They cover every date of the same event.",
   stars: (stars) => `${stars} stars out of 5`,
   row: (stars, count) => `${stars === 1 ? "1 star" : `${stars} stars`}: ${count}`,
+  outOfFive: "out of 5",
   order: "Order",
   positiveFirst: "Positive first",
   latestFirst: "Most recent",
@@ -77,6 +91,14 @@ export const reviewsEn: ReviewMessages = {
   remove: "Delete",
   report: (name) => `Report the review by ${name}`,
   reported: "Reported: we'll check it.",
+  photos: {
+    title: "Reviews with photos",
+    open: (position) => `Open photo ${position}`,
+    choose: "Add your photos (optional)",
+    more: "Add",
+    remove: (position) => `Remove photo ${position}`,
+    rights: "Only photos you took, with the permission of anyone who can be recognised.",
+  },
   form: {
     title: "How was it?",
     yours: "Your review",
@@ -99,6 +121,7 @@ export const reviewsEn: ReviewMessages = {
   errors: {
     stars: "Choose from 1 to 5 stars.",
     text: `At most ${MAX_REVIEW_TEXT} characters, without links, emails or phone numbers.`,
+    photos: "Can't open one of the photos. Try another one.",
   },
   refusals: {
     notStarted: "You can write one once the event has started.",

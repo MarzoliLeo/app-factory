@@ -12,6 +12,7 @@ export default [
   route("event-reviews", "pages/event-reviews.ts"),
   route("find-address", "pages/find-address.ts"),
   route("event-pictures/:submissionId/:file", "pages/event-picture.ts"),
+  route("review-photos/:reviewId/:file", "pages/review-photo.ts"),
   route("source-pictures/:source/:file", "pages/source-picture.ts"),
   route("illustrations/:category/:file", "pages/illustration.ts"),
 

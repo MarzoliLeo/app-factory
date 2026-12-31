@@ -5,6 +5,7 @@ import { MAX_MORE_IMAGES } from "whats-around-me-event-contract";
 import type { Admission, EventCategory, EventImage } from "./event";
 import { sharedEventUrl } from "./event-address";
 import type { Coordinates } from "./location";
+import type { StoredPicture } from "./stored-picture";
 
 /** The source name of these events in the "event" table: their ids are "organiser:<submission id>". */
 export const ORGANISER_SOURCE = "organiser";
@@ -41,16 +42,6 @@ export type DraftDetails = Omit<SubmissionDetails, "poster">;
 /** The cover and four more. */
 export const MAX_PICTURES = 1 + MAX_MORE_IMAGES;
 
-/** In the form's "pictureOrder": the next of the files sent, instead of the key of a picture already there. */
-export const NEW_PICTURE = "new";
-
-export interface SubmissionPicture {
-  /** "<submission id>/<random>.jpg" in the picture store. */
-  key: string;
-  width: number;
-  height: number;
-}
-
 /**
  * pending: waiting for the reviewer; approved: as it is, online; rejected: sent back with a reason.
  * A pending or rejected change of an event that is already online leaves the approved version online (publishedAt).
@@ -63,9 +54,9 @@ export interface Submission {
   status: SubmissionStatus;
   details: SubmissionDetails;
   /** The first is the cover; none: the event shows an illustrative image. */
-  pictures: SubmissionPicture[];
+  pictures: StoredPicture[];
   /** Those of the version online; they differ from `pictures` while a change waits for approval. */
-  publishedPictures: SubmissionPicture[];
+  publishedPictures: StoredPicture[];
   /** When the version online was approved; null when nothing is online. */
   publishedAt: Date | null;
   rejectionReason: string | null;
@@ -84,12 +75,12 @@ export function submissionIdOf(eventId: string): string | null {
   return eventId.startsWith(`${ORGANISER_SOURCE}:`) ? eventId.slice(ORGANISER_SOURCE.length + 1) : null;
 }
 
-export function pictureUrl(picture: SubmissionPicture): string {
+export function pictureUrl(picture: StoredPicture): string {
   return `/event-pictures/${picture.key}`;
 }
 
 /** A picture of a submission as the pages show it. */
-export function submissionImage(picture: SubmissionPicture, credit: string | null = null): EventImage {
+export function submissionImage(picture: StoredPicture, credit: string | null = null): EventImage {
   return { url: pictureUrl(picture), width: picture.width, height: picture.height, credit, licence: null, licenceUrl: null };
 }
 
