@@ -472,3 +472,14 @@
   scale: 0.75;
   animation-delay: 1.35s;
 }
+
+/* The form of an event: each question comes in from the side it is on. */
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+.question {
+  animation: question-in 0.3s var(--ease-out-soft);
+}

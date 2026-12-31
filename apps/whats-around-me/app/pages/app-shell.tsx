@@ -20,7 +20,8 @@ const OVER_THE_MAP =
 
 /**
  * Shared frame for every page: brand and account on top. The main pages are tabs at the bottom on a phone,
- * in the header on a computer. The map (.map-page) fills the screen: it takes the header's place on a phone.
+ * in the header on a computer. On a phone the map (.map-page) takes the header's place, and the form of an event
+ * (.step-form) that of the header and the tabs: it has its own way back and out.
  */
 export default function AppShell() {
   const t = useMessages();
@@ -28,7 +29,7 @@ export default function AppShell() {
   const town = readTownPath(pathname) !== null;
   return (
     <div className="group/shell flex min-h-dvh flex-col">
-      <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
+      <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] group-has-[.map-page]/shell:max-md:hidden group-has-[.step-form]/shell:max-md:hidden md:grid-cols-[1fr_auto_1fr] md:px-6 md:pb-4">
         {/* The logo always leads back to the start: the empty search bar. */}
         <Link to="/" viewTransition className="flex min-w-0 items-center gap-2.5 justify-self-start rounded-field">
           <BrandMark className="size-7 shrink-0" />
@@ -62,7 +63,7 @@ export default function AppShell() {
 
       <nav
         aria-label={t.appName}
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] group-has-[.step-form]/shell:hidden md:hidden"
       >
         <Tabs
           listClass="grid h-16 grid-cols-5"

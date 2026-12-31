@@ -107,7 +107,7 @@ app/                        codice dell'app (React)
 │   ├── search/             barra di ricerca, scelte rapide delle date, calendario, indirizzo della ricerca
 │   ├── events/             lista dei risultati, eventi per giorno (dalle date nel titolo), stato "sto cercando", la card (`event-card/`), l'evento aperto (`event-details/`)
 │   ├── saved/              pulsante Salva, pagina Salvati (ricerca, passati in fondo, card), "Ricordamelo" (calendario del telefono, Outlook, email)
-│   ├── organiser/          pubblicare un evento: modulo a pezzi (immagine, quando, dove, dettagli), "I miei eventi", revisione
+│   ├── organiser/          pubblicare un evento: modulo a passi (foto e titolo, quando, dove, dettagli), bozza, "I miei eventi", revisione
 │   ├── auth/               scheda di accesso/registrazione/password dimenticata, pulsanti Google e Microsoft, avviso "serve un account"
 │   ├── map/                mappa (MapLibre), segnaposto con la foto, gruppi di eventi vicini, pannello dell'evento toccato
 │   ├── forms/              campi di testo, scelta tra pillole, email e password, pulsante d'invio
@@ -423,10 +423,19 @@ Salvati, dà 404.
 ## Eventi pubblicati dalle persone
 
 Chi ha un account pubblica un evento dalla scheda **I miei eventi**, tra Mappa e Salvati.
-Il modulo è uno solo (Leo, 2026-12-22): titolo, tipo, quando, dove e descrizione sono obbligatori; foto o locandina è facoltativa (Leo, 2026-12-27): il campo avvisa che senza foto si vedrà un'immagine illustrativa;
+Il modulo fa **una domanda alla volta** (proposta B, scelta da Leo il 2026-12-30): foto e titolo, quando, dove, dettagli.
+È un solo modulo: le domande non a schermo sono solo nascoste, quindi il server riceve tutto insieme e "Avanti" controlla
+con le sue stesse regole (`submission-input.ts`, passi in `models/submission-steps.ts`). Ogni domanda ha il suo indirizzo
+(`#when`), così "indietro" del telefono torna alla precedente. Lo stesso modulo serve a modificare un evento.
+
+**Bozza**: mentre si scrive, testi e foto restano nel browser (`draft-store.ts`, IndexedDB), legati all'account; si
+riprende da "I miei eventi". Se ne tiene una; sparisce con l'invio, con "Ricomincia da capo" o alla prima apertura dopo 30 giorni.
+La dichiarazione sui diritti non si conserva: si fa al momento dell'invio. Le modifiche a un evento già inviato non hanno bozza.
+
+Titolo, tipo, quando, dove e descrizione sono obbligatori (Leo, 2026-12-22); foto o locandina è facoltativa (Leo, 2026-12-27): il campo avvisa che senza foto si vedrà un'immagine illustrativa;
 ingresso, link, punto di ritrovo e telefono no. Un'immagine verticale vale come locandina e l'evento aperto la mostra
-intera; una orizzontale è una foto. **Quando**: un calendario con gli orari sotto, che parte da un intervallo di giorni
-perché quasi ogni evento dura più di un giorno. Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
+intera; una orizzontale è una foto. **Quando**: un calendario aperto con gli orari sotto; un tocco è un giorno, due sono il primo
+e l'ultimo. Nessuna AI legge la locandina (decisione di Leo, 2026-12-21).
 
 ```
 modulo ──► event_submission (pending) ──► /review ──► approvato: copia in event ("organiser:<id>") ──► ricerca, mappa, Salvati
@@ -454,6 +463,7 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
   bucket R2 `EVENT_PICTURES`, separato da quello delle fonti. Prima dell'approvazione le vedono solo l'autore e i revisori.
 - **Luogo**: Nominatim, cercato da solo quando si lascia il campo o si preme Invio, mai mentre si scrive (le sue regole
   vietano i suggerimenti); con una sola risposta la sceglie da solo. Le risposte restano in cache 30 giorni. Il nome di un paese da solo non basta: il centro non è il luogo dell'evento.
+  Trovato il luogo, una piccola mappa ferma lo mostra (`still-map.ts`): MapLibre si scarica solo in quel momento.
 - **Diritti**: per inviare bisogna dichiarare di avere i diritti su testi e immagini, di risponderne e di autorizzarne l'uso,
   anche a fini commerciali; senza la spunta il server rifiuta l'invio. `submitted_at` è
   anche il momento di questa conferma.

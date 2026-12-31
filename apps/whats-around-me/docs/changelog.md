@@ -123,3 +123,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-30 — Evento aperto: finestra e foto hanno sempre la stessa misura; la foto intera si apre con un tocco, l'autore sta dietro una "i".
 - 2026-12-30 — Piani nel menu per tutti; "Diventa Pro" nel conto alla rovescia e a fine elenco anche senza account; pagine di accesso senza il logo ripetuto.
 - 2026-12-31 — Recensioni: stelle d'oro accanto alla categoria, elenco nella stessa finestra dell'evento, finestra per scriverle con stelle che tremano, si accendono e fanno scintille.
+- 2026-12-31 — "Pubblica un evento" fa una domanda alla volta: calendario aperto, mappa con il cartello, riepilogo sul computer; la bozza resta nel browser e si riprende.

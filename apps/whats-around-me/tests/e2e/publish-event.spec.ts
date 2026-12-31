@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { chooseToday } from "./choose-today";
+import { answerUpToDetails, chooseToday, findPlace, goOn } from "./event-form";
 import { localDay } from "./local-day.mjs";
 import { signUp } from "./sign-up";
 
@@ -21,14 +21,6 @@ test.beforeAll(async ({ browser }) => {
 
 const searchTonight = `/?lat=44.1390&lon=12.2460&from=${localDay(0)}&to=${localDay(0)}`;
 
-/** The search starts by itself on leaving the field; with a single answer there is nothing to choose. */
-async function findPlace(page: Page) {
-  await page.getByLabel("Where", { exact: true }).fill("sala di prova cesena");
-  await page.getByLabel("Where", { exact: true }).press("Tab");
-  await expect(page.getByText("Place found")).toBeVisible();
-  await expect(page.getByLabel("Where", { exact: true })).toHaveValue("Via Roma 12, Cesena");
-}
-
 test("publishing asks to sign in first, and the review is closed to everyone but the reviewer", async ({ page }) => {
   await page.goto("/my-events");
   await expect(page.getByRole("heading", { name: "Publish your event" })).toBeVisible();
@@ -47,11 +39,12 @@ test("every field that is missing says what it needs, and an upright picture bec
   await organiser.waitForLoadState("networkidle");
   // The note is there before sending, not after.
   await expect(organiser.getByText(/Without a photo, your event will show an illustrative image/)).toBeVisible();
-  // Sent too early: each missing field says what it needs.
-  await organiser.getByRole("button", { name: "Send for review" }).click();
+  // Going on too early: each question says what it needs, and only that one.
+  const next = organiser.locator("button[type=submit]", { hasText: "Next" });
+  await next.click();
+  await expect(organiser.getByText("Write a title of 3 to 150 characters.")).toBeVisible();
   await expect(organiser.getByText("Choose the type of event.")).toBeVisible();
-  await expect(organiser.getByText("Describe the event in a few lines.")).toBeVisible();
-  await expect(organiser.getByText("We need your confirmation to publish it.")).toBeVisible();
+  await expect(organiser.getByRole("heading", { name: "Show the event" })).toBeVisible();
 
   // Upright, like a poster: the open event will show it whole.
   await organiser.setViewportSize({ width: 600, height: 900 });
@@ -67,13 +60,29 @@ test("every field that is missing says what it needs, and an upright picture bec
   await expect(organiser.getByRole("button", { name: "Use photo 3 as the cover" })).toBeVisible();
   await organiser.getByRole("button", { name: "Remove photo 3" }).click();
   await expect(organiser.getByRole("button", { name: /as the cover/ })).toHaveCount(1);
-  await organiser.getByLabel("Title").fill("Festa con la locandina");
+  await organiser.getByRole("textbox", { name: "Title" }).fill("Festa con la locandina");
   await organiser.getByText("Festival", { exact: true }).click();
+  await goOn(organiser, "When does it start?");
+  await next.click();
+  await expect(organiser.getByText("Choose a day from today on.")).toBeVisible();
   await chooseToday(organiser, "21:00");
-  await expect(organiser.getByRole("button", { name: /^When/ })).toContainText("21:00");
+  await expect(organiser.getByRole("status").filter({ hasText: "21:00" })).toBeVisible();
+  await goOn(organiser, "Where is it?");
+  await next.click();
+  await expect(organiser.getByText("Type the place and choose the right one from the list.")).toBeVisible();
   await findPlace(organiser);
+  await goOn(organiser, "Tell the details");
+  // Beside the question, the answers so far; the browser's "back" is the question before.
+  const soFar = organiser.getByRole("complementary", { name: "So far" });
+  await expect(soFar.getByText("Festival, 2 photos")).toBeVisible();
+  await organiser.goBack();
+  await expect(organiser.getByRole("heading", { name: "Where is it?" })).toBeVisible();
+  await goOn(organiser, "Tell the details");
+  await organiser.getByRole("button", { name: "Send for review" }).click();
+  await expect(organiser.getByText("Describe the event in a few lines.")).toBeVisible();
+  await expect(organiser.getByText("We need your confirmation to publish it.")).toBeVisible();
   await organiser.getByLabel("Description").fill("Una festa di prova.");
-  await organiser.getByLabel("Organiser").fill("Sala di prova");
+  await organiser.getByRole("textbox", { name: "Organiser" }).fill("Sala di prova");
   await organiser.getByText(/I declare that I have the rights/).click();
   await organiser.getByRole("button", { name: "Send for review" }).click();
 
@@ -151,10 +160,7 @@ test("an event for adults: hidden details for everyone else, open after a birth 
   await organiser.waitForLoadState("networkidle");
   const photo = await organiser.screenshot();
   await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
-  await organiser.getByLabel("Title").fill("Serata riservata");
-  await organiser.getByText("Other", { exact: true }).click();
-  await chooseToday(organiser);
-  await findPlace(organiser);
+  await answerUpToDetails(organiser, { title: "Serata riservata", kind: "Other" });
   await organiser.getByLabel("Description").fill("Un testo riservato.");
   await organiser.getByText("Adults only (18+)").click();
   await organiser.getByText(/I declare that I have the rights/).click();
@@ -210,16 +216,17 @@ async function giveBirthDate(page: Page, birthDate: string) {
 }
 
 test("a rejected event comes back with the reason, and the reviewer saw the phone number", async () => {
+  // Nothing is left of those already sent.
+  await organiser.goto("/my-events");
+  await organiser.waitForLoadState("networkidle");
+  await expect(organiser.getByRole("region", { name: "Event to finish" })).toHaveCount(0);
   await organiser.goto("/my-events/new");
   await organiser.waitForLoadState("networkidle");
-  // Asked once: the organiser of the last event is already there.
-  await expect(organiser.getByLabel("Organiser")).toHaveValue("Sala di prova");
   const photo = await organiser.screenshot();
   await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
-  await organiser.getByLabel("Title").fill("Serata senza locandina");
-  await organiser.getByText("Music", { exact: true }).click();
-  await chooseToday(organiser);
-  await findPlace(organiser);
+  await answerUpToDetails(organiser, { title: "Serata senza locandina", kind: "Music" });
+  // Asked once: the organiser of the last event is already there.
+  await expect(organiser.getByRole("textbox", { name: "Organiser" })).toHaveValue("Sala di prova");
   await organiser.getByLabel("Description").fill("Un concerto di prova.");
   await organiser.getByLabel("Phone (optional)").fill("+41 79 123 45 67");
   await organiser.getByText(/I declare that I have the rights/).click();
@@ -238,6 +245,43 @@ test("a rejected event comes back with the reason, and the reviewer saw the phon
   await organiser.goto("/my-events");
   await expect(organiser.getByText("Needs a change")).toBeVisible();
   await expect(organiser.getByText("Manca il nome della band")).toBeVisible();
+});
+
+test("an event left half written waits in this browser, and one sent back is changed question by question", async () => {
+  await organiser.goto("/my-events/new");
+  await organiser.waitForLoadState("networkidle");
+  const photo = await organiser.screenshot();
+  await organiser.getByLabel("Upload photos or the poster").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await organiser.getByRole("textbox", { name: "Title" }).fill("Evento a metà");
+  await organiser.getByText("Music", { exact: true }).click();
+  await goOn(organiser, "When does it start?");
+  await chooseToday(organiser, "20:30");
+  await organiser.getByRole("button", { name: "Save and exit" }).click();
+  await expect(organiser).toHaveURL(/\/my-events$/);
+  await organiser.reload();
+  const draft = organiser.getByRole("region", { name: "Event to finish" });
+  await expect(draft.getByText("Evento a metà")).toBeVisible();
+  await draft.getByRole("link", { name: "Resume" }).click();
+  // The same question, with its answer; and the picture is still there.
+  await expect(organiser.getByRole("heading", { name: "When does it start?" })).toBeVisible();
+  await expect(organiser.getByRole("status").filter({ hasText: "20:30" })).toBeVisible();
+  await organiser.getByRole("button", { name: "Photos and title" }).click();
+  await expect(organiser.getByRole("textbox", { name: "Title" })).toHaveValue("Evento a metà");
+  await expect(organiser.getByRole("button", { name: "Remove photo 1" })).toBeVisible();
+  await organiser.getByRole("button", { name: "Start over" }).click();
+  await expect(organiser.getByRole("textbox", { name: "Title" })).toHaveValue("");
+  await organiser.goto("/my-events");
+  await organiser.waitForLoadState("networkidle");
+  await expect(draft).toHaveCount(0);
+
+  // The one sent back: straight to the last question, the others are already answered.
+  await organiser.locator("article", { hasText: "Serata senza locandina" }).getByRole("link", { name: "Edit" }).click();
+  await expect(organiser.getByRole("textbox", { name: "Title" })).toHaveValue("Serata senza locandina");
+  await organiser.getByRole("button", { name: "Details and organiser" }).first().click();
+  await organiser.getByLabel("Description").fill("Un concerto della band di prova.");
+  await organiser.getByText(/I declare that I have the rights/).click();
+  await organiser.getByRole("button", { name: "Send for review" }).click();
+  await expect(organiser.getByText(/Got it/)).toBeVisible();
 });
 
 test("a deleted event leaves the search at once", async ({ page }) => {

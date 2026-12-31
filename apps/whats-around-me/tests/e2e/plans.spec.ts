@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { chooseToday } from "./choose-today";
+import { answerUpToDetails, chooseToday, goOn } from "./event-form";
 import { localDay } from "./local-day.mjs";
 import { signUp } from "./sign-up";
 
@@ -109,6 +109,8 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await signUp(page, "featuring@example.com");
   // Free: the form says that Pro can do it.
   await page.goto("/my-events/new");
+  await page.waitForLoadState("networkidle");
+  await answerUpToDetails(page, { title: "Mercatino gratuito", kind: "Festival" });
   await expect(page.getByRole("region", { name: "Feature this event" }).getByRole("link", { name: "Feature it with Pro" })).toBeVisible();
   await page.goto("/plans");
   await page.waitForLoadState("networkidle");
@@ -123,11 +125,16 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
 
   await page.goto("/my-events/new");
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Title").fill("Mercatino in evidenza");
+  // What was written before going to the plans is still there.
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Mercatino gratuito");
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("textbox", { name: "Title" }).fill("Mercatino in evidenza");
   await page.getByText("Festival", { exact: true }).click();
+  await goOn(page, "When does it start?");
   await chooseToday(page);
+  await goOn(page, "Where is it?");
 
-  const where = page.getByRole("combobox", { name: "Where" });
+  const where = page.getByRole("combobox", { name: "Address" });
   await where.fill("two places");
   await where.press("Enter");
   await expect(page.getByRole("option")).toHaveCount(2);
@@ -140,8 +147,9 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await expect(where).toHaveValue("Piazza Guidazzi 8, Cesena");
   await expect(page.getByText("Place found")).toBeVisible();
 
+  await goOn(page, "Tell the details");
   await page.getByLabel("Description").fill("Un mercatino di prova.");
-  await page.getByLabel("Organiser").fill("Sala di prova");
+  await page.getByRole("textbox", { name: "Organiser" }).fill("Sala di prova");
   await page.getByText("Feature this event").click();
   await page.getByText(/I declare that I have the rights/).click();
   await page.getByRole("button", { name: "Send for review" }).click();
@@ -149,6 +157,8 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await expect(page.getByText("Featured as soon as it is online")).toBeVisible();
   // The trial includes one: the next form says so.
   await page.goto("/my-events/new");
+  await page.waitForLoadState("networkidle");
+  await answerUpToDetails(page, { title: "Un altro mercatino", kind: "Festival" });
   await expect(page.getByText("The free trial includes one featured event.", { exact: false })).toBeVisible();
 });
 

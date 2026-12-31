@@ -7,8 +7,7 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 
 - **Ordine deciso da Leo (2026-12-28)**: 1 immagini, 2 pagine per Google e piani (costruiti il 2026-12-29), 3 prove, 4 più fonti, tedesco e francese, 5 email alle fonti.
 - [ ] **Immagini fedeli all'evento: priorità assoluta** ([event-images.md](event-images.md)). Immagini di carta online dal 2026-12-30; altre se si ripetono troppo (meno: cinema, famiglie, mostre). Mancano: foto dei Comuni OpenCity con licenza aperta; più foto per evento dalle fonti: le fonti ne danno una sola, tranne circa 180 eventi di Eventfrog con foto diverse tra una data e l'altra (serve il contratto `1.2.0` su npm, poi gli importatori).
-- [ ] **Modulo "Pubblica un evento"**: Leo ha scelto la proposta B, una domanda alla volta (2026-12-30).
-- [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono.
+- [ ] **Prove di Leo** ancora da finire (online dal 2026-12-29, pagamenti in prova): disdetta, codice promozionale, limiti del piano Free, pagine per Google, telefono, nuovo modulo "Pubblica un evento" (bozza e mappa su iPhone).
 - [ ] **Tester**: finite le prove, Leo dà app e codice promozionale a chi vuole e raccoglie i pareri.
 - [ ] **Logo** (la W con due persone, scelto da Leo il 2026-12-30): controllare che non esistano marchi simili prima di usarlo a pagamento.
 - [ ] **Avvocato e fiduciario**: Leo porta loro il foglio di domande; poi si correggono i testi ([legal.md](legal.md)).
@@ -21,8 +20,6 @@ si cancella da qui e si scrive nel [changelog](changelog.md). Le fasi sono nella
 - [ ] **Altri prodotti di siti comunali** (ePublic, Drupal, MyCity): circa 60 Comuni con eventi, manca il lettore.
 - [ ] **Lavori manuali sui dati** (pagine da salvare a mano, note legali da rileggere, doppioni dubbi): stanno nella
   tabella `manual_task`, con motivo, passi e scadenza. Si leggono con `pnpm manual-tasks`; un giorno li farà un agente.
-- [ ] **Grafica del modulo "Pubblica un evento"** (Leo, 2026-12-22): tre proposte con la skill `proposte-design`, sceglie
-  Leo. Le modifiche ai campi sono già online.
 - [ ] **Bologna Agenda Cultura**: importatore pronto nello `git stash` di `whats-around-me-data`, fermo finché il Comune
   non dà il permesso.
 - [ ] **Storico delle revisioni** (da proporre a Leo): una tabella con chi ha deciso, che cosa e quando, per ogni evento;

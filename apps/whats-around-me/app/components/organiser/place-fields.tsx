@@ -8,9 +8,18 @@ import type { loader } from "../../pages/find-address";
 import type { AddressMatch } from "../../services/geo/address-finder";
 import { TextField } from "../forms/text-field";
 import { CheckIcon, ExternalIcon, PinIcon } from "../icons";
+import { PlaceMap } from "./place-map";
 import { PLACE_LIST_ID, PlaceList, placeOptionId } from "./place-list";
 
-type Props = { sent: SubmissionDetails | null; error: string | null };
+type Props = {
+  sent: Partial<SubmissionDetails> | null;
+  /** On screen now: the map is drawn, and downloaded, only then. */
+  shown: boolean;
+  /** The event's first day, for the sign on the map. */
+  day: string | undefined;
+  error: string | null;
+  onChange: () => void;
+};
 type Point = Pick<AddressMatch, "latitude" | "longitude" | "streetOnly">;
 
 /**
@@ -18,12 +27,15 @@ type Point = Pick<AddressMatch, "latitude" | "longitude" | "streetOnly">;
  * Enter, and a single answer is taken at once (otherwise they choose from the list that opens from the field). Its position is what puts the event on the map,
  * so changing the text afterwards searches again. Not while typing: Nominatim's policy forbids suggestions as you type.
  */
-export function PlaceFields({ sent, error }: Props) {
+export function PlaceFields({ sent, shown, day, error, onChange }: Props) {
   const t = useMessages().organiser;
   const finder = useFetcher<typeof loader>();
   const [address, setAddress] = useState(sent?.address ?? "");
   const [venueName, setVenueName] = useState(sent?.venueName ?? "");
-  const [point, setPoint] = useState<Point | null>(sent && { ...sent, streetOnly: false });
+  const [point, setPoint] = useState<Point | null>(() => {
+    const { latitude, longitude } = sent ?? {};
+    return latitude === undefined || longitude === undefined ? null : { latitude, longitude, streetOnly: false };
+  });
   /** The answer on screen is about this text; typing something else hides it. */
   const [asked, setAsked] = useState<string | null>(null);
   /** The list was closed without choosing: going back to the field opens it again. */
@@ -65,6 +77,7 @@ export function PlaceFields({ sent, error }: Props) {
     setPoint(match);
     setAddress(match.address);
     if (match.venueName) setVenueName(match.venueName);
+    onChange();
   }
 
   function onKey(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -85,7 +98,7 @@ export function PlaceFields({ sent, error }: Props) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid max-w-xl gap-4">
       <div ref={field}>
         <TextField
           name="address"
@@ -132,6 +145,7 @@ export function PlaceFields({ sent, error }: Props) {
             </a>
             {point.streetOnly && <span className="basis-full text-muted">{t.streetOnly}</span>}
           </p>
+          {shown && <PlaceMap at={point} day={day} label={t.steps.mapOf(address)} />}
         </>
       )}
 

@@ -7,14 +7,14 @@ import { CheckField } from "../forms/check-field";
 export type Featuring = { plan: Plan; left: number };
 
 /** In the form of a new event: put it on top of the searches as soon as it is online, or how to get there. */
-export function FeatureOffer({ plan, left }: Featuring) {
+export function FeatureOffer({ plan, left, chosen }: Featuring & { chosen: boolean }) {
   const t = useMessages().plans.featured;
   const available = plan !== "free" && left > 0;
   return (
     <section aria-label={t.offer} className="gold-frame gold-tint grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-card p-4">
       <span aria-hidden="true" className="gold-star gold-star-twinkle size-7" />
       {available ? (
-        <CheckField name="feature" hint={`${t.offerBody(left)} ${t.notForAdults}`}>
+        <CheckField name="feature" defaultSelected={chosen} hint={`${t.offerBody(left)} ${t.notForAdults}`}>
           <span className="text-base leading-snug font-bold">{t.offer}</span>
         </CheckField>
       ) : (

@@ -5,6 +5,7 @@ import type { Route } from "./+types/my-events";
 import { cloudflareContext } from "../../server/cloudflare-context";
 import { SignInRequired } from "../components/auth/sign-in-required";
 import { ImageIcon, PlusIcon } from "../components/icons";
+import { DraftCard } from "../components/organiser/draft-card";
 import { MyEventCard } from "../components/organiser/my-event-card";
 import { ButtonLink } from "../components/ui/button-link";
 import { Notice } from "../components/ui/notice";
@@ -26,7 +27,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const [submissions, featuredIds, featuredLeft] = await Promise.all([createEventSubmissions(env).list(user.id), featured.ofUser(user.id), featured.left(user.id, plan)]);
   // The counts are part of Pro: without it they do not leave the server.
   const visible = PLAN_LIMITS[plan].statistics ? submissions : submissions.map((submission) => ({ ...submission, opened: 0, saved: 0 }));
-  return { signedIn: true as const, submissions: visible, plan, featuredIds, featuredLeft };
+  return { signedIn: true as const, owner: user.id, submissions: visible, plan, featuredIds, featuredLeft };
 }
 
 export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
@@ -60,7 +61,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
   const { organiser: t, plans } = useMessages();
   const [searchParams] = useSearchParams();
   if (!loaderData.signedIn) return <SignInRequired title={t.gateTitle} body={t.gateBody} />;
-  const { submissions, plan, featuredIds, featuredLeft } = loaderData;
+  const { owner, submissions, plan, featuredIds, featuredLeft } = loaderData;
   const featured = searchParams.get("featured");
   const notice = searchParams.has("sent")
     ? featured
@@ -88,6 +89,7 @@ export default function MyEventsPage({ loaderData }: Route.ComponentProps) {
         )}
       </header>
       {notice && <Notice role="status">{notice}</Notice>}
+      <DraftCard owner={owner} />
       {empty ? (
         <FirstEvent />
       ) : (

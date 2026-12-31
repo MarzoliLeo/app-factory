@@ -11,7 +11,7 @@ import { MAX_MAP_ZOOM } from "./map-groups";
  * Free vector maps from OpenFreeMap (OpenStreetMap data, no key, no request limit): light and dark styles.
  * Their attribution is shown by MapLibre in the corner of the map, as the licence asks.
  */
-const MAP_STYLES = {
+export const MAP_STYLES = {
   light: "https://tiles.openfreemap.org/styles/bright",
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
@@ -48,9 +48,14 @@ export async function preloadMap(): Promise<void> {
   await Promise.all([import("maplibre-gl"), fetch(MAP_STYLES[shownTheme()]).then((style) => style.text())]);
 }
 
-async function createMap(center: Coordinates): Promise<LiveMap> {
+export async function loadMapLibre() {
   const maplibre = await import("maplibre-gl");
   maplibre.setWorkerUrl(workerUrl);
+  return maplibre;
+}
+
+async function createMap(center: Coordinates): Promise<LiveMap> {
+  const maplibre = await loadMapLibre();
   const element = document.createElement("div");
   element.className = "size-full";
   const theme = shownTheme();
@@ -125,7 +130,7 @@ function startingViewControl(button: HTMLButtonElement): IControl {
  * MapLibre opens the credits (OpenStreetMap licence) on small maps and closes them only at the first drag: here they
  * start closed, as the round (i) button that opens them. Closed or open, they stay on the map, as the licence asks.
  */
-function collapseCredits(instance: MapLibreMap) {
+export function collapseCredits(instance: MapLibreMap) {
   const credits = instance.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
   credits?.classList.remove("maplibregl-compact-show");
   credits?.removeAttribute("open");

@@ -17,6 +17,9 @@ interface Chosen {
 type Props = {
   /** Those already sent, when editing. */
   sent: SubmissionPicture[];
+  /** Those chosen before, from a draft. */
+  kept: File[];
+  onChange: () => void;
   error: string | null;
 };
 
@@ -25,11 +28,11 @@ type Props = {
  * event shows an illustrative image, and the field says so before sending. The browser reduces each file (preparePicture)
  * and puts it in the hidden "picture" field; "pictureOrder" is the whole list, with those already sent.
  */
-export function PicturesField({ sent, error }: Props) {
+export function PicturesField({ sent, kept, error, onChange }: Props) {
   const t = useMessages().organiser.picture;
   const chooser = useRef<HTMLInputElement>(null);
   const toSend = useRef<HTMLInputElement>(null);
-  const [pictures, setPictures] = useState<Chosen[]>(() => sent.map((picture) => ({ entry: picture.key, url: pictureUrl(picture) })));
+  const [pictures, setPictures] = useState<Chosen[]>(() => [...sent.map((picture) => ({ entry: picture.key, url: pictureUrl(picture) })), ...kept.map(newPicture)]);
   const [state, setState] = useState<"ready" | "preparing" | "unreadable">("ready");
   const preparing = state === "preparing";
   const [cover, ...others] = pictures;
@@ -40,16 +43,19 @@ export function PicturesField({ sent, error }: Props) {
     if (toSend.current) toSend.current.files = files.files;
   }, [pictures]);
 
-  // The previews of the chosen files live in the browser's memory until they are let go.
-  const previews = useRef<string[]>([]);
-  useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  // After the files are in their field: only then the form is complete to read.
+  const shown = useRef(pictures);
+  useEffect(() => {
+    if (shown.current === pictures) return;
+    shown.current = pictures;
+    onChange();
+  }, [pictures]);
 
   async function add(files: File[]) {
     if (files.length === 0) return;
     setState("preparing");
     const ready = await Promise.allSettled(files.slice(0, MAX_PICTURES - pictures.length).map(preparePicture));
-    const added = ready.flatMap((one) => (one.status === "fulfilled" ? [{ entry: NEW_PICTURE, url: URL.createObjectURL(one.value), file: one.value }] : []));
-    previews.current.push(...added.map(({ url }) => url));
+    const added = ready.flatMap((one) => (one.status === "fulfilled" ? [newPicture(one.value)] : []));
     setPictures((before) => [...before, ...added].slice(0, MAX_PICTURES));
     setState(added.length < ready.length ? "unreadable" : "ready");
     // The same file can be chosen again after an error.
@@ -73,7 +79,7 @@ export function PicturesField({ sent, error }: Props) {
       {cover ? (
         <>
           <Picture key={cover.url} removeLabel={t.remove(1)} onRemove={() => remove(cover)}>
-            <img src={cover.url} alt="" className="max-h-[60dvh] w-full object-contain" />
+            <img src={cover.url} alt="" className="max-h-[45dvh] w-full object-contain" />
             {others.length > 0 && <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-1 text-xs leading-none font-medium text-white">{t.cover}</span>}
           </Picture>
           <div className="grid grid-cols-4 gap-2">
@@ -99,7 +105,7 @@ export function PicturesField({ sent, error }: Props) {
             type="button"
             onClick={open}
             disabled={preparing}
-            className={`grid w-full cursor-pointer place-content-center justify-items-center gap-1.5 rounded-card border-2 border-dashed px-4 text-center transition-colors hover:border-accent hover:bg-accent-soft ${problem ? "border-danger" : "border-border-strong"} h-52 md:aspect-[4/5] md:h-auto`}
+            className={`grid w-full cursor-pointer place-content-center justify-items-center gap-1.5 rounded-card border-2 border-dashed px-4 text-center transition-colors hover:border-accent hover:bg-accent-soft ${problem ? "border-danger" : "border-border-strong"} h-52 md:h-64`}
           >
             {preparing ? <Spinner size="sm" /> : <ImageIcon className="size-7 text-accent-soft-foreground" />}
             <span className="font-semibold">{preparing ? t.preparing : t.choose}</span>
@@ -116,6 +122,9 @@ export function PicturesField({ sent, error }: Props) {
     </div>
   );
 }
+
+/** Its preview lives in the browser's memory until the page is left. */
+const newPicture = (file: File): Chosen => ({ entry: NEW_PICTURE, url: URL.createObjectURL(file), file });
 
 /** A picture with its button to take it away. */
 function Picture({ small, removeLabel, onRemove, children }: { small?: boolean; removeLabel: string; onRemove: () => void; children: React.ReactNode }) {

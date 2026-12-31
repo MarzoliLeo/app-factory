@@ -19,6 +19,7 @@ const it: LegalText = {
       points: [
         "Il luogo che cerchi: serve a trovare gli eventi. Se usi la tua posizione, il telefono ti chiede prima il permesso.",
         `I luoghi cercati nelle ultime ${PLACE_WINDOW_HOURS} ore: restano in un cookie del tuo browser, non nel nostro database.`,
+        "L'evento che stai scrivendo e non hai ancora inviato, foto comprese: resta nel tuo browser finché non lo invii o ricominci da capo.",
         "Il fuso orario, ricavato dall'indirizzo di rete: serve a sapere che giorno è da te.",
         "I registri tecnici del server (pagina richiesta, compreso il luogo cercato, ora, tipo di browser, errori): servono a far funzionare e proteggere il sito, e si cancellano entro 7 giorni.",
         "Quante volte si apre un evento: solo il totale, senza sapere chi.",
@@ -66,7 +67,7 @@ const it: LegalText = {
         "Microsoft: solo se scegli di entrare con Microsoft.",
         "Stripe: pagamenti e abbonamenti.",
         "Photon (komoot) e Nominatim (OpenStreetMap): ricevono dal nostro server il luogo cercato, senza sapere chi sei.",
-        "OpenFreeMap: quando apri la mappa, il tuo browser scarica da lì le immagini, quindi vede il tuo indirizzo di rete.",
+        "OpenFreeMap: quando apri la mappa o controlli il luogo di un tuo evento, il tuo browser scarica da lì le immagini, quindi vede il tuo indirizzo di rete.",
         "I siti di alcune fonti: certe foto degli eventi si scaricano direttamente da lì, con lo stesso effetto.",
       ],
       after: "Alcune di queste aziende hanno sede negli Stati Uniti. Il trasferimento avviene con le garanzie previste dalla legge, come le clausole contrattuali standard o il Data Privacy Framework. Non vendiamo i tuoi dati a nessuno.",
@@ -103,6 +104,7 @@ const en: LegalText = {
       points: [
         "The place you search: it is needed to find the events. If you use your position, your phone asks you first.",
         `The places searched in the last ${PLACE_WINDOW_HOURS} hours: they stay in a cookie of your browser, not in our database.`,
+        "The event you are writing and have not sent yet, photos included: it stays in your browser until you send it or start over.",
         "Your time zone, worked out from your network address: it tells us which day it is where you are.",
         "The server's technical logs (page asked for, including the place searched, time, type of browser, errors): they keep the site working and safe, and are deleted within 7 days.",
         "How many times an event is opened: only the total, not who.",
@@ -150,7 +152,7 @@ const en: LegalText = {
         "Microsoft: only if you choose to sign in with Microsoft.",
         "Stripe: payments and subscriptions.",
         "Photon (komoot) and Nominatim (OpenStreetMap): our server sends them the place searched, without saying who you are.",
-        "OpenFreeMap: when you open the map your browser downloads the images from there, so it sees your network address.",
+        "OpenFreeMap: when you open the map, or check the place of your event, your browser downloads the images from there, so it sees your network address.",
         "The sites of some sources: certain event photos are downloaded straight from there, with the same effect.",
       ],
       after: "Some of these companies are based in the United States. Data goes there with the safeguards required by law, such as standard contractual clauses or the Data Privacy Framework. We sell your data to nobody.",

@@ -7,7 +7,7 @@ import { ChoiceField } from "../forms/choice-field";
 import { TextAreaField } from "../forms/text-area-field";
 import { TextField } from "../forms/text-field";
 
-type Props = { sent: SubmissionDetails | null; errors: SubmissionErrors };
+type Props = { sent: Partial<SubmissionDetails> | null; errors: SubmissionErrors };
 
 /** Description (required), entry and link. */
 export function ExtraFields({ sent, errors }: Props) {

@@ -8,6 +8,7 @@ R2 → nome del bucket. Come è fatta ogni tabella: `app/services/database/schem
 |---|---|
 | Eventi delle fonti, e quelli approvati delle persone | D1, tabella `event` |
 | Eventi scritti dalle persone, con lo stato della revisione | D1, tabella `event_submission` |
+| Evento non ancora inviato (bozza, foto comprese) | solo nel browser di chi scrive: IndexedDB `event-draft`, tabella `drafts` |
 | Se un evento è per adulti | D1, tabella `event`, colonna `adults_only` |
 | Data di nascita, solo di chi ha aperto un evento per adulti | D1, tabella `user`, colonna `birth_date` |
 | Eventi salvati e promemoria | D1, tabelle `saved_event` e `reminder` |
