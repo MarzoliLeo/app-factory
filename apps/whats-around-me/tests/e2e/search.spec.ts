@@ -129,6 +129,8 @@ test("every event of a long search is there: the list goes on by itself, the map
   // The map counts them all too, and opens also those far down the list.
   await page.goto("/map?lat=45.05&lon=9.7");
   await expect(page.getByRole("status").filter({ hasText: "150 events on the map" })).toBeVisible();
+  // From an empty page, like someone opening a link: on the same page only the "#" would change, maybe before its code runs.
+  await page.goto("about:blank");
   await page.goto("/map?lat=45.05&lon=9.7#event/e2e%3Amany-149");
   await expect(page.getByRole("dialog").getByText("Evento di prova")).toBeVisible();
 });
