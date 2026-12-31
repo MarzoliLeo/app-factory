@@ -5,9 +5,10 @@ Prima bozza scritta il 2026-12-29, **da far rivedere a un avvocato**. Testi in i
 
 - **Descrivono ciò che l'app fa davvero.** Se cambia un dato raccolto, un servizio esterno, un limite o un prezzo, si cambia il
   testo e si aggiorna `LEGAL_VERSION` in `app/models/legal.ts`. Numeri e prezzi arrivano da `app/models/plan.ts`.
-- **Accettazione prima di pagare**: la casella nel riquadro Pro è controllata dal server (`app/pages/plans.tsx`). Senza, il
-  pagamento non parte.
-- **Prova**: a ogni accettazione una riga in D1, tabella `legal_acceptance`: account, versione, lingua, momento
+- **Accettazione prima di pagare**: nessuna casella (Leo, 2026-12-31). La frase sotto il pulsante di Pro dice che premendolo si
+  accettano le condizioni e si chiede che Pro parta subito. La richiesta di partire subito serve per il recesso di 14 giorni (direttiva
+  2011/83/UE, art. 8, par. 8: "richiesta espressa", senza una forma precisa): da confermare con l'avvocato che basti la frase.
+- **Prova**: a ogni pressione del pulsante una riga in D1, tabella `legal_acceptance`: account, versione, lingua, momento
   (`LegalAcceptances`). Resta anche se l'account viene cancellato. Le parole di ogni versione sono in git, alla data della versione.
 - Chi crea un account trova la stessa informazione sotto il modulo, senza casella.
 

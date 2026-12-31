@@ -83,12 +83,8 @@ test("free sees 40 events, starts the trial, sees them all, then cancels", async
   await expect(page.getByRole("heading", { name: "Choose your plan" })).toBeVisible();
   await expect(page.getByText(/Free for 7 days, then CHF 20 a month\. It renews by itself until you cancel/)).toBeVisible();
   await expect(page.getByText("Payments are being tested")).toBeVisible();
-  // Nothing starts without accepting the terms.
+  await expect(page.getByText(/By pressing the button you accept the Terms of use/)).toBeVisible();
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Try it free for 7 days" }).click();
-  await expect(page.getByText("We need your confirmation to continue.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Terms of use" }).first()).toHaveAttribute("href", "/terms");
-  await page.getByText(/I have read and accept the/).click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Try it free for 7 days" }).click();
   await expect(page).toHaveURL(/\/account\?started=1/);
   await expect(page.getByRole("status").filter({ hasText: "Pro is active" })).toBeVisible();
@@ -114,12 +110,6 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   await expect(page.getByRole("region", { name: "Feature this event" }).getByRole("link", { name: "Feature it with Pro" })).toBeVisible();
   await page.goto("/plans");
   await page.waitForLoadState("networkidle");
-  // Nothing starts without accepting the terms.
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Try it free for 7 days" }).click();
-  await expect(page.getByText("We need your confirmation to continue.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Terms of use" }).first()).toHaveAttribute("href", "/terms");
-  await page.getByText(/I have read and accept the/).click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Try it free for 7 days" }).click();
   await expect(page).toHaveURL(/\/account\?started=1/);
 

@@ -4,9 +4,8 @@ export const legalIt = {
   terms: "Condizioni d'uso",
   privacy: "Privacy",
   updated: (day: string) => `In vigore dal ${day}`,
-  /** Before paying: between the parts go the links to the two pages. */
-  accept: ["Ho letto e accetto le ", "Condizioni d'uso", " e ho letto la pagina ", "Privacy", ". Chiedo che Pro parta subito."],
-  acceptMissing: "Per continuare serve la tua conferma.",
+  /** Under the button that pays: between the parts go the links to the two pages. */
+  accept: ["Premendo il pulsante accetti le ", "Condizioni d'uso", " e chiedi che Pro parta subito. I tuoi dati: ", "Privacy", "."],
   signUp: ["Creando un account accetti le ", "Condizioni d'uso", ". Come usiamo i tuoi dati: ", "Privacy", "."],
 };
 
@@ -14,7 +13,6 @@ export const legalEn: typeof legalIt = {
   terms: "Terms of use",
   privacy: "Privacy",
   updated: (day) => `In force since ${day}`,
-  accept: ["I have read and accept the ", "Terms of use", " and I have read the ", "Privacy", " page. I ask for Pro to start right away."],
-  acceptMissing: "We need your confirmation to continue.",
+  accept: ["By pressing the button you accept the ", "Terms of use", " and ask for Pro to start right away. Your data: ", "Privacy", "."],
   signUp: ["By creating an account you accept the ", "Terms of use", ". How we use your data: ", "Privacy", "."],
 };

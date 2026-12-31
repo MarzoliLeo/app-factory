@@ -22,6 +22,9 @@ export const plansIt = {
     perMonth: "al mese",
     noteTrial: `IVA inclusa. I primi ${TRIAL_DAYS} giorni sono gratis`,
     note: "IVA inclusa",
+    /** The same in every language (Leo). */
+    bestDeal: "Best deal",
+    above: "Tutto quello di Free, e in più:",
     gives: ["Luoghi ed eventi senza limiti", `${pro.featured} eventi in evidenza ogni mese, con il riquadro dorato`, `${pro.eventsPerMonth} eventi da pubblicare al mese`, "Quante volte i tuoi eventi vengono aperti e salvati"],
     startTrial: `Prova gratis per ${TRIAL_DAYS} giorni`,
     start: "Passa a Pro",
@@ -125,6 +128,8 @@ export const plansEn: PlanMessages = {
     perMonth: "a month",
     noteTrial: `VAT included. The first ${TRIAL_DAYS} days are free`,
     note: "VAT included",
+    bestDeal: "Best deal",
+    above: "Everything in Free, plus:",
     gives: ["Unlimited places and events", `${pro.featured} featured events a month, with the golden frame`, `${pro.eventsPerMonth} events to publish a month`, "How often your events are opened and saved"],
     startTrial: `Try it free for ${TRIAL_DAYS} days`,
     start: "Go Pro",

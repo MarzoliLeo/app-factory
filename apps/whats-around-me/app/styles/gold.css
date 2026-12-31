@@ -150,3 +150,23 @@
     transform: scale(1.14) rotate(8deg);
   }
 }
+
+/* The ticks of what Pro gives. */
+.gold-check {
+  background: linear-gradient(170deg, var(--gold-light), var(--gold));
+  color: #7a4421;
+}
+
+/* The label on the top edge of the Pro plan: it drops onto the card when the page opens. */
+.gold-label {
+  position: absolute;
+  box-shadow: 0 4px 12px rgb(74 42 18 / 0.3);
+  animation: gold-label-in 0.5s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes gold-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.8);
+  }
+}

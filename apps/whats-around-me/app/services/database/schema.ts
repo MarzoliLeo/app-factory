@@ -283,8 +283,8 @@ export const subscription = sqliteTable(
 );
 
 /**
- * Each time someone accepted the terms and confirmed to have read the privacy page, which paying asks for
- * (services/legal). Rows are never changed, and stay when the account goes: they are a proof.
+ * Each time someone accepted the terms by pressing the button that pays, which says so under it (services/legal).
+ * Rows are never changed, and stay when the account goes: they are a proof.
  */
 export const legalAcceptance = sqliteTable(
   "legal_acceptance",

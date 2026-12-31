@@ -1,10 +1,8 @@
 import { buttonVariants } from "@heroui/react";
-import { useState } from "react";
-import { data, Form, redirect, useActionData } from "react-router";
+import { Form, redirect } from "react-router";
 
 import type { Route } from "./+types/plans";
 import { cloudflareContext } from "../../server/cloudflare-context";
-import { CheckField } from "../components/forms/check-field";
 import { LegalSentence } from "../components/legal/legal-links";
 import { goldButton } from "../components/plans/gold";
 import { GoldLink, PRO_FROM_SIGN_UP } from "../components/plans/gold-link";
@@ -30,8 +28,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 /**
- * To Stripe's pages: to subscribe, or to manage the subscription. Subscribing needs the terms accepted, and the acceptance
- * is written down first. The price is never read from the form.
+ * To Stripe's pages: to subscribe, or to manage the subscription. Pressing the button accepts the terms and asks for Pro at
+ * once, as the page says under it, and that is written down first. The price is never read from the form.
  */
 export async function action({ request, context }: Route.ActionArgs) {
   const cloudflare = context.get(cloudflareContext);
@@ -41,13 +39,12 @@ export async function action({ request, context }: Route.ActionArgs) {
   const visitor = { locale: await localeFromRequest(request), timeZone: visitorTimeZone(cloudflare, request), origin: new URL(request.url).origin };
   const form = await request.formData();
   if (form.get("intent") === "manage") return redirect((await billing.manage(user, visitor)) ?? "/plans");
-  if (form.get("legal") !== "on") return data({ legalMissing: true }, { status: 400 });
   await createLegalAcceptances(cloudflare.env).record(user.id, visitor.locale, new Date());
   return redirect((await billing.subscribe(user, visitor)) ?? "/plans");
 }
 
 export default function PlansPage({ loaderData: { plan, trial, payments } }: Route.ComponentProps) {
-  const t = useMessages().plans;
+  const { plans: t, legal } = useMessages();
   const pro = plan === "pro" || plan === "trial";
   return (
     <section className="animate-fade-in grid gap-6">
@@ -55,7 +52,7 @@ export default function PlansPage({ loaderData: { plan, trial, payments } }: Rou
         <h1 className="text-[1.625rem] leading-tight font-extrabold tracking-tight md:text-[2rem]">{t.title}</h1>
         <p className="text-muted">{t.intro}</p>
       </header>
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 pt-3 lg:grid-cols-3">
         <PlanCard {...t.free}>
           {plan === "anonymous" && (
             <ButtonLink to="/sign-up" size="lg" fullWidth>
@@ -73,6 +70,11 @@ export default function PlansPage({ loaderData: { plan, trial, payments } }: Rou
             <>
               {plan === "anonymous" ? <GoldLink to={PRO_FROM_SIGN_UP}>{t.pro.startTrial}</GoldLink> : <Subscribe label={trial ? t.pro.startTrial : t.pro.start} />}
               <p>{trial ? t.pro.termsTrial : t.pro.terms}</p>
+              {plan !== "anonymous" && (
+                <p>
+                  <LegalSentence parts={legal.accept} />
+                </p>
+              )}
               {payments === "test" && <p className="font-semibold">{t.pro.testing}</p>}
             </>
           )}
@@ -97,15 +99,9 @@ function Current() {
 }
 
 function Subscribe({ label }: { label: string }) {
-  const { legal } = useMessages();
   const leaving = usePageLoading() !== null;
-  const refused = useActionData<typeof action>()?.legalMissing;
-  const [answered, setAnswered] = useState(false);
   return (
-    <Form method="post" className="grid gap-3 text-left" noValidate onSubmit={() => setAnswered(false)}>
-      <CheckField name="legal" error={refused && !answered ? legal.acceptMissing : null} onChange={() => setAnswered(true)}>
-        <LegalSentence parts={legal.accept} />
-      </CheckField>
+    <Form method="post">
       <button type="submit" name="intent" value="subscribe" disabled={leaving} className={goldButton}>
         {label}
       </button>

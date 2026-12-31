@@ -127,3 +127,4 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-31 — Recensioni: niente più nome da scrivere, la firma viene dall'account (`ma•••`).
 - 2026-12-31 — Evento aperto: stelle in un pulsante col bordo marrone, freccia quando c'è altro da leggere, autore della foto che si apre dalla "i"; cuore rosso con scintille; nel menu "Prezzi" al posto di "Piani".
 - 2026-12-31 — Recensioni come nei negozi online: cinque stelle con la media, barre da toccare, foto in alto e a schermo grande, soprannome con iniziali al posto dell'email.
+- 2026-12-31 — Piani: riquadri col bordo marrone, etichetta "Best deal" su Pro, niente più casella delle condizioni prima di pagare ([legal.md](legal.md)).

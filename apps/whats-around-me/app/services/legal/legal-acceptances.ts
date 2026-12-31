@@ -3,7 +3,7 @@ import { LEGAL_VERSION } from "../../models/legal";
 import type { Database } from "../database/database";
 import { legalAcceptance } from "../database/schema";
 
-/** The proof that someone accepted the terms and read the privacy page before paying: which texts, in which language, when. */
+/** The proof that someone accepted the terms by pressing the button that pays: which texts, in which language, when. */
 export class LegalAcceptances {
   constructor(private readonly db: Database) {}
 
