@@ -54,7 +54,7 @@ Quali URL aprono quale pagina è scritto in [app/routes.ts](../app/routes.ts):
 /event-pictures/… pages/event-picture.ts  solo file: la locandina di un evento pubblicato da una persona
 /source-pictures/… pages/source-picture.ts  solo file: la nostra copia della foto di una fonte, dal bucket R2
 /illustrations/… pages/illustration.ts   solo file: le immagini astratte, dal bucket R2 ([event-images.md](event-images.md))
-layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 4 schede (Eventi, Mappa, I miei eventi, Salvati) in basso sul telefono, in alto sul computer; "Sources"
+layout          pages/app-shell.tsx    cornice comune: logo e menu account (con lingua e tema) in alto; le 5 schede (Eventi, Mappa, I miei eventi, Salvati, Prezzi) in basso sul telefono, in alto sul computer; "Sources"
 ├── /             pages/events.tsx       Eventi (ricerca)
 ├── /admin/sources pages/source-monitor.tsx  Monitoraggio delle fonti: solo per il revisore ([source-benchmark.md](source-benchmark.md))
 ├── /map          pages/map.tsx          Mappa: la stessa ricerca di Eventi, ogni evento un punto (solo con account)
@@ -481,12 +481,13 @@ modulo ──► event_submission (pending) ──► /review ──► approvat
 Chieste solo quando un evento si apre (`EventReviewService`, regole in `models/event-review.ts`). Le stelle accanto alla categoria
 (`RatingButton`) aprono l'elenco, che scorre sopra l'evento nella stessa finestra (`ReviewsPanel`): la misura non cambia mai.
 
+- **Si scorre senza barra** (`ui/scroll-area.tsx`, anche nell'evento): finché sotto c'è altro il testo sfuma e una freccia lo dice e fa scorrere; se c'è tutto, non compare niente.
 - **Nessuna recensione**: cinque stelle vuote e (0); l'elenco lo dice e invita a scrivere la prima, o spiega perché non si può ancora.
-
 - **Chi e quando**: con un account, da quando l'evento è iniziato; una per persona, che si può cambiare. Non sui propri eventi.
   Un evento finito lascia la ricerca: si recensisce da Salvati, "Passati".
 - **Di che cosa parla** (`reviewSubject`): stesso titolo nello stesso posto (circa 1 km), senza anno e numero d'edizione. Così
   una recensione vale per le altre date e per l'edizione dopo. Un titolo di una parola sola vale solo per quell'evento.
+- **Firma** (`signatureOf`): gli account non hanno un nome, quindi le prime due lettere dell'email (`ma•••`). Mai l'email intera: l'elenco è pubblico.
 - **Media e barre**: contano tutte le recensioni allo stesso modo. Sotto le 3 recensioni non si mostra una media.
 - **Ordine** (`positiveFirst`, Leo, 2026-12-30): prima le positive (4 e 5 stelle), una delle altre ogni tre, partendo dalle meno
   severe. Nessuna è nascosta e la pagina lo dice: nasconderle o non dichiararlo sarebbe ingannevole per i consumatori.
@@ -495,7 +496,7 @@ Chieste solo quando un evento si apre (`EventReviewService`, regole in `models/e
 
 | Tabella | Chiave | Cosa contiene |
 |---|---|---|
-| `event_review` | id; una per argomento e persona | stelle, testo, nome scelto, evento su cui è stata scritta, quando è stata segnalata |
+| `event_review` | id; una per argomento e persona | stelle, testo, firma, evento su cui è stata scritta, quando è stata segnalata |
 
 ### Filtro e eventi privati
 

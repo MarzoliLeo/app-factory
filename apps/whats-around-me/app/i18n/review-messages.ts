@@ -36,8 +36,7 @@ export const reviewsIt = {
       better: "Che cosa si può fare meglio? (facoltativo)",
       wrong: "Che cosa non ha funzionato? (facoltativo)",
     },
-    name: "Nome da mostrare",
-    nameHint: "Basta il nome, o un soprannome: lo vedono tutti",
+    signedAs: (name: string) => `La vedono tutti, firmata ${name}`,
     send: "Pubblica la recensione",
     thanks: "Grazie, è online",
     thanksText: "Aiuterà chi sta decidendo se venire.",
@@ -46,7 +45,6 @@ export const reviewsIt = {
   errors: {
     stars: "Scegli da 1 a 5 stelle.",
     text: `Al massimo ${MAX_REVIEW_TEXT} caratteri, senza link, email o numeri di telefono.`,
-    authorName: "Scrivi un nome tra 2 e 40 caratteri, senza link o contatti.",
   } satisfies Record<ReviewField, string>,
   refusals: {
     notStarted: "Si può scrivere da quando l'evento è iniziato.",
@@ -92,8 +90,7 @@ export const reviewsEn: ReviewMessages = {
       better: "What could be better? (optional)",
       wrong: "What went wrong? (optional)",
     },
-    name: "Name to show",
-    nameHint: "A first name or a nickname is enough: everyone sees it",
+    signedAs: (name) => `Everyone sees it, signed ${name}`,
     send: "Publish the review",
     thanks: "Thank you, it's online",
     thanksText: "It will help people deciding whether to come.",
@@ -102,7 +99,6 @@ export const reviewsEn: ReviewMessages = {
   errors: {
     stars: "Choose from 1 to 5 stars.",
     text: `At most ${MAX_REVIEW_TEXT} characters, without links, emails or phone numbers.`,
-    authorName: "Write a name of 2 to 40 characters, without links or contacts.",
   },
   refusals: {
     notStarted: "You can write one once the event has started.",

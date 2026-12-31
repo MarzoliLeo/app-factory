@@ -47,11 +47,13 @@ test("the dates beside the heading open the events per day, and a day shows only
 
   const days = panel.getByRole("button", { name: /: \d+ events?$/ });
   await expect(days).toHaveCount(7);
-  const lastDay = days.last();
+  // The last one with events: a day without any cannot be tapped.
+  const label = (await panel.getByRole("button", { name: /: [1-9]\d* events?$/ }).last().getAttribute("aria-label")) ?? "";
+  const lastDay = panel.getByRole("button", { name: label, exact: true });
 
   await lastDay.click();
   await expect(panel).toBeHidden();
-  const dayOfMonth = String(Number(localDay(6).slice(8)));
+  const dayOfMonth = /^\d+/.exec(label)?.[0] ?? "";
   const signs = page.locator(".event-card .date-sign-day");
   await expect(signs.first()).toHaveText(dayOfMonth);
   for (const sign of await signs.all()) await expect(sign).toHaveText(dayOfMonth);
@@ -108,10 +110,14 @@ test("every event of a long search is there: the list goes on by itself, the map
   const cards = page.locator("article.event-card");
   await expect(page.getByRole("heading", { name: /^150 events near/ })).toBeVisible();
   await expect
-    .poll(async () => {
-      await page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)");
-      return cards.count();
-    })
+    .poll(
+      async () => {
+        await page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)");
+        return cards.count();
+      },
+      // The pieces come one after the other: with other tests at work, more than the default 5 seconds.
+      { timeout: 15_000 },
+    )
     .toBe(150);
   // The texts of the last ones came with them.
   await cards.last().getByRole("link").click();

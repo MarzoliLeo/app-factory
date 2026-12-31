@@ -4,13 +4,12 @@ export const STARS = [5, 4, 3, 2, 1] as const;
 export type Stars = (typeof STARS)[number];
 
 export const MAX_REVIEW_TEXT = 1000;
-export const MAX_AUTHOR_NAME = 40;
 
 export interface EventReview {
   id: string;
   stars: Stars;
   text: string | null;
-  /** The name its author chose to show. */
+  /** See signatureOf. */
   authorName: string;
   /** YYYY-MM-DD. */
   day: string;
@@ -33,14 +32,22 @@ export interface EventReviews {
   mine: EventReview | null;
   /** Why the visitor cannot write one, or null when they can. */
   refusal: ReviewRefusal | null;
-  /** The name of their last review, to propose it again. */
-  usualName: string | null;
+  /** How theirs would be signed; null when signed out. */
+  signature: string | null;
 }
 
 /** What can be wrong in the form; each has its own message (i18n: reviews.errors). */
-export type ReviewField = "stars" | "text" | "authorName";
+export type ReviewField = "stars" | "text";
 /** Why a review that is well written is refused. */
 export type ReviewRefusal = "notStarted" | "ownEvent" | "tooMany";
+
+/**
+ * How a review is signed: accounts have no name, and everyone reads the reviews, so of the email only its beginning is shown.
+ */
+export function signatureOf(email: string): string {
+  const name = email.split("@")[0];
+  return `${name.slice(0, name.length > 3 ? 2 : 1)}•••`;
+}
 
 const MIN_FOR_AVERAGE = 3;
 

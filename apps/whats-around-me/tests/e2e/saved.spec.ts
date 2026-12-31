@@ -216,9 +216,10 @@ async function pinInView(page: Page) {
 
 /** How many events the pins stand for: one per single pin, the badge's number for a group. */
 async function eventsOnPins(page: Page) {
-  const pins = await page.locator(".event-pin").all();
-  const counts = await Promise.all(pins.map(async (pin) => Number((await pin.textContent())?.match(/\d+/)?.[0] ?? 1)));
-  return counts.reduce((sum, n) => sum + n, 0);
+  // All at one moment: read one by one, a pin that joins a group meanwhile would be waited for in vain.
+  const labels = await page.locator(".event-pin").evaluateAll((pins) => pins.map((pin) => pin.getAttribute("aria-label") ?? ""));
+  // Only a group says how many ("4 events close together"): a number in the title of a single event is not a count.
+  return labels.reduce((sum, label) => sum + Number(/^(\d+) events/.exec(label)?.[1] ?? 1), 0);
 }
 
 /** The session of the first sign-in, reused: signing in again and again would hit the limit of attempts per minute. */

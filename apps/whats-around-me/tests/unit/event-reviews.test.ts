@@ -53,13 +53,13 @@ describe("what a review is about", () => {
 describe("the form", () => {
   const form = (fields: Record<string, string>) => {
     const data = new FormData();
-    for (const [name, value] of Object.entries({ stars: "5", text: "", authorName: "Marta", ...fields })) data.set(name, value);
+    for (const [name, value] of Object.entries({ stars: "5", text: "", ...fields })) data.set(name, value);
     return parseReview(data);
   };
 
-  it("needs only stars and a name", () => {
-    expect(form({ authorName: "  Marta  B. " })).toEqual({ ok: true, review: { stars: 5, text: null, authorName: "Marta B." } });
-    expect(form({ stars: "", authorName: "M" })).toEqual({ ok: false, errors: ["stars", "authorName"] });
+  it("needs only stars", () => {
+    expect(form({})).toEqual({ ok: true, review: { stars: 5, text: null } });
+    expect(form({ stars: "" })).toEqual({ ok: false, errors: ["stars"] });
     expect(form({ stars: "6" }).ok).toBe(false);
   });
 
@@ -75,7 +75,7 @@ describe("the form", () => {
 describe("writing a review", () => {
   const today = "2026-12-30";
   const event = { id: "town:1", title: "Fiera del Formaggio", firstDay: "2026-12-29", latitude: 44.139, longitude: 12.246, adultsOnly: false } as StoredEventRow;
-  const five = { stars: 5 as const, text: "Bella", authorName: "Anna" };
+  const five = { stars: 5 as const, text: "Bella" };
   let events: StoredEventRow[];
   let saved: { event: never; subject: string | null } | null;
   let reviews: ReviewRepository;
@@ -90,16 +90,17 @@ describe("writing a review", () => {
     const submissions = { find: async () => ({ userId: "anna" }) as never };
     service = new EventReviewService(reviews, { byIds: async ([id]) => events.filter((row) => row.id === id) }, { forReview: async () => saved }, submissions, () => new Date("2026-12-30T12:00:00Z"));
   });
-  const write = async (eventId: string, userId: string, input = five) => service.write((await service.find(eventId, userId))!, userId, input, today);
-  const read = async (eventId: string, userId: string | null) => service.of((await service.find(eventId, userId))!, userId, today);
+  const account = (id: string) => ({ id, email: `${id}@example.com` });
+  const write = async (eventId: string, userId: string, input = five) => service.write((await service.find(eventId, userId))!, account(userId), input, today);
+  const read = async (eventId: string, userId: string | null) => service.of((await service.find(eventId, userId))!, userId ? account(userId) : null, today);
 
   it("shows it to everyone, also on another date of the same event, and once per person", async () => {
     expect(await write("town:1", "anna")).toBeNull();
     expect(await write("town:1", "anna", { ...five, text: "Bellissima" })).toBeNull();
     const seen = await read("town:later", "bruno");
-    expect(seen).toMatchObject({ summary: { count: 1 }, reviews: [{ text: "Bellissima", authorName: "Anna" }], mine: null, refusal: "notStarted" });
+    expect(seen).toMatchObject({ summary: { count: 1 }, reviews: [{ text: "Bellissima", authorName: "an•••" }], mine: null, refusal: "notStarted" });
     expect(JSON.stringify(seen)).not.toContain("anna@");
-    expect(await read("town:1", "anna")).toMatchObject({ reviews: [], mine: { text: "Bellissima" }, refusal: null, usualName: "Anna" });
+    expect(await read("town:1", "anna")).toMatchObject({ reviews: [], mine: { text: "Bellissima" }, refusal: null, signature: "an•••" });
   });
 
   it("refuses an event that has not started, and one's own", async () => {
@@ -115,7 +116,7 @@ describe("writing a review", () => {
     expect(await write("town:1", "bruno")).toBeNull();
     events = [event];
     expect((await read("town:1", null)).summary.count).toBe(1);
-    expect((await service.writtenBy("bruno")).byEvent.get("town:1")).toMatchObject({ stars: 5 });
+    expect((await service.writtenBy("bruno")).get("town:1")).toMatchObject({ stars: 5 });
   });
 
   it("stays when reported until the reviewer answers, and only its author can delete it", async () => {

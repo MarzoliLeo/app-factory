@@ -8,6 +8,7 @@ import { useMessages } from "../hooks/use-messages";
 import { localeFromRequest } from "../i18n/locale-cookie";
 import { getCurrentUser, requireUserOrRefuse } from "../services/auth/current-user";
 import { createAuthService, createCalendarLinks, createEventReviews, createSavedEventRepository } from "../services/container";
+import { signatureOf } from "../models/event-review";
 import { isStillToCome, localHour, readReminderTime, reminderMoment } from "../models/reminder-time";
 import { pageData, TEN_MINUTES } from "../services/page-data-cache";
 import { parseSaveRequest } from "../services/saved/saved-event-input";
@@ -23,8 +24,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const [saved, reviews] = await Promise.all([createSavedEventRepository(cloudflare.env).list(user.id), createEventReviews(cloudflare.env).writtenBy(user.id)]);
   return {
     signedIn: true as const,
-    saved: await Promise.all(saved.map(async (item) => ({ ...item, calendarUrl: await links.create(user.id, item.event.id), review: reviews.byEvent.get(item.event.id) ?? null }))),
-    usualName: reviews.usualName,
+    saved: await Promise.all(saved.map(async (item) => ({ ...item, calendarUrl: await links.create(user.id, item.event.id), review: reviews.get(item.event.id) ?? null }))),
+    signature: signatureOf(user.email),
     now: localHour(new Date(), timeZone),
   };
 }
@@ -76,5 +77,5 @@ export async function action({ request, context }: Route.ActionArgs) {
 export default function SavedPage({ loaderData }: Route.ComponentProps) {
   const t = useMessages();
   if (!loaderData.signedIn) return <SignInRequired title={t.gate.savedTitle} body={t.gate.savedBody} />;
-  return <SavedList saved={loaderData.saved} now={loaderData.now} usualName={loaderData.usualName} />;
+  return <SavedList saved={loaderData.saved} now={loaderData.now} signature={loaderData.signature} />;
 }

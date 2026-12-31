@@ -19,7 +19,7 @@ type Props = {
   saved: ListedSavedEvent;
   /** The visitor's day and hour: a past event has no calendar or reminder any more. */
   now: LocalHour;
-  usualName: string | null;
+  signature: string | null;
   /** Position in the list, used to stagger the entrance animation. */
   index: number;
 };
@@ -29,7 +29,7 @@ type Props = {
  * The card takes two rows of the list's grid (subgrid): the event and its buttons. Cards side by side share those rows,
  * so the buttons line up even when one title is longer.
  */
-export function SavedEventCard({ saved, now, usualName, index }: Props) {
+export function SavedEventCard({ saved, now, signature, index }: Props) {
   const t = useMessages();
   const locale = useLocale();
   const gaps = eventGaps(saved.event).map((gap) => t.gap[gap]);
@@ -84,7 +84,7 @@ export function SavedEventCard({ saved, now, usualName, index }: Props) {
             {t.savedTab.remindMe}
           </Button>
         )}
-        <ReviewWindow event={event} mine={saved.review} usualName={usualName} isOpen={reviewOpen} onOpenChange={setReviewOpen} />
+        <ReviewWindow event={event} mine={saved.review} signature={signature} isOpen={reviewOpen} onOpenChange={setReviewOpen} />
         <ReminderWindow saved={saved} now={now} isOpen={remindersOpen && !past} onOpenChange={setRemindersOpen} />
       </div>
     </article>

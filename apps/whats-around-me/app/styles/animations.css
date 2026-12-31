@@ -173,6 +173,72 @@
   animation: save-pop 0.35s var(--ease-out-soft) both;
 }
 
+/* Small stars out of what was just tapped: the heart, a star of a review (ui/sparks.tsx). */
+@keyframes flying-spark {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(1.1) rotate(120deg);
+  }
+}
+
+.flying-spark {
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: 0;
+  pointer-events: none;
+  animation: flying-spark 0.8s ease-out;
+}
+
+/* The arrow that says there is more below (ui/scroll-area.tsx) nods a few times, then stays still. */
+@keyframes scroll-hint {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.scroll-hint {
+  animation: scroll-hint 1.3s ease-in-out 0.8s 3;
+}
+
+/* The author of a photo: as large as its words all the time, cut to the circle of the "i" until it opens. */
+.photo-credit {
+  background: rgb(0 0 0 / 0.6);
+  clip-path: inset(calc(100% - 2.25rem) 0 0 calc(100% - 2.25rem) round 1.125rem);
+  transition:
+    clip-path 0.35s var(--ease-out-soft),
+    background-color 0.35s;
+
+  &[data-open="true"] {
+    background: rgb(0 0 0 / 0.8);
+    clip-path: inset(0 round 1.125rem);
+  }
+}
+
+.photo-credit-name {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.35s;
+
+  .photo-credit[data-open="true"] & {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.1s, 0s;
+  }
+}
+
 /* Switching between light and dark: the new icon turns into place (the page cross-fades, see use-theme.ts). */
 @keyframes theme-icon-in {
   from {

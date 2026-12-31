@@ -1,13 +1,12 @@
 /* The golden stars of the reviews, and the panel they open. The colours of the gold are in tokens.css. */
 
 .review-star {
-  --review-star-edge: #d9920c;
   overflow: visible;
 }
 
 .review-star-shape {
   fill: transparent;
-  stroke: var(--border-strong);
+  stroke: var(--review-star-empty, var(--border-strong));
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -22,7 +21,7 @@
 
 .review-star[data-lit="true"] .review-star-shape {
   fill: var(--gold);
-  stroke: var(--review-star-edge);
+  stroke: var(--gold-edge);
 }
 
 /* The large ones to choose from: each lights up a moment after the one before it. */
@@ -50,6 +49,17 @@
     & .review-star-light {
       opacity: 0.9;
     }
+  }
+}
+
+/* On a button even the empty ones must be seen. Reached by a finger a little outside its border too. */
+.rating-button {
+  --review-star-empty: var(--accent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -7px -6px;
   }
 }
 
@@ -83,33 +93,6 @@
 
 .star-jump {
   animation: star-jump 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-}
-
-@keyframes star-spark {
-  0% {
-    opacity: 1;
-    transform: scale(0.3);
-  }
-  60% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--x), var(--y)) scale(1.1) rotate(120deg);
-  }
-}
-
-.star-spark {
-  --review-star-edge: #d9920c;
-  position: absolute;
-  top: calc(50% - var(--size) / 2);
-  left: calc(50% - var(--size) / 2);
-  width: var(--size);
-  height: var(--size);
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  opacity: 0;
-  pointer-events: none;
-  animation: star-spark 0.8s ease-out;
 }
 
 @keyframes word-in {

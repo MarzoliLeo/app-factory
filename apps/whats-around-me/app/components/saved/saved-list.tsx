@@ -14,14 +14,14 @@ type Props = {
   /** The visitor's day and hour, from the server: an event is past when the day saved is before today. */
   now: LocalHour;
   /** The name of their last review, to propose it again. */
-  usualName: string | null;
+  signature: string | null;
 };
 
 /**
  * The Saved tab: a search field to find an event by name or place, the upcoming events by date,
  * and the past ones folded away at the bottom. Search runs in the browser: a person's list is small.
  */
-export function SavedList({ saved, now, usualName }: Props) {
+export function SavedList({ saved, now, signature }: Props) {
   const t = useMessages();
   const [query, setQuery] = useState("");
 
@@ -52,7 +52,7 @@ export function SavedList({ saved, now, usualName }: Props) {
           {upcoming.length > 0 && (
             <div className={cardGrid}>
               {upcoming.map((item, index) => (
-                <SavedEventCard key={item.event.id} saved={item} now={now} usualName={usualName} index={index} />
+                <SavedEventCard key={item.event.id} saved={item} now={now} signature={signature} index={index} />
               ))}
             </div>
           )}
@@ -65,7 +65,7 @@ export function SavedList({ saved, now, usualName }: Props) {
               </summary>
               <div className={`pt-2 ${cardGrid}`}>
                 {past.map((item, index) => (
-                  <SavedEventCard key={item.event.id} saved={item} now={now} usualName={usualName} index={index} />
+                  <SavedEventCard key={item.event.id} saved={item} now={now} signature={signature} index={index} />
                 ))}
               </div>
             </details>

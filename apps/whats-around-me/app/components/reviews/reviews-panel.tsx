@@ -7,6 +7,7 @@ import type { EventImage } from "../../models/event";
 import { useMessages, useSignedIn } from "../../hooks/use-messages";
 import { ArrowLeftIcon } from "../icons";
 import { InfoTip } from "../info-tip";
+import { ScrollArea } from "../ui/scroll-area";
 import { OwnReview } from "./own-review";
 import { ReviewList } from "./review-list";
 import { ReviewSummary } from "./review-summary";
@@ -24,7 +25,7 @@ type Props = {
  * The reviews, which slide over the open event and fill its window: three or three hundred, the window keeps its size.
  * "Write a review" stays at the bottom, always in reach.
  */
-export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal, usualName }, isOpen, onClose }: Props) {
+export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal, signature }, isOpen, onClose }: Props) {
   const t = useMessages().reviews;
   const [writing, setWriting] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
@@ -59,19 +60,21 @@ export function ReviewsPanel({ event, reviews: { summary, reviews, mine, refusal
       </header>
       {opened && (
         <>
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-5 [scrollbar-width:none] sm:px-6">
-            {summary.count === 0 ? <NoReviews text={refusal ? t.refusals[refusal] : t.none} /> : <ReviewSummary summary={summary} />}
-            {mine && <OwnReview review={mine} onEdit={refusal ? null : () => setWriting(true)} />}
-            {reviews.length > 0 && <ReviewList reviews={reviews} />}
-          </div>
+          <ScrollArea>
+            <div className="flex shrink-0 grow flex-col gap-4 px-4 pt-5 pb-8 sm:px-6">
+              {summary.count === 0 ? <NoReviews text={refusal ? t.refusals[refusal] : t.none} /> : <ReviewSummary summary={summary} />}
+              {mine && <OwnReview review={mine} onEdit={refusal ? null : () => setWriting(true)} />}
+              {reviews.length > 0 && <ReviewList reviews={reviews} />}
+            </div>
+          </ScrollArea>
           {!mine && (
-            <footer className="relative px-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-background before:to-transparent pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6">
+            <footer className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6">
               {refusal === null ? <WriteButton onPress={() => setWriting(true)} /> : summary.count > 0 && <p className="text-center text-sm text-muted">{t.refusals[refusal]}</p>}
             </footer>
           )}
         </>
       )}
-      <ReviewWindow event={event} mine={mine} usualName={usualName} isOpen={writing} onOpenChange={setWriting} />
+      <ReviewWindow event={event} mine={mine} signature={signature} isOpen={writing} onOpenChange={setWriting} />
     </section>
   );
 }

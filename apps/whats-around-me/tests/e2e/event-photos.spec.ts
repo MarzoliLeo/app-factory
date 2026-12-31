@@ -18,9 +18,11 @@ test("the event's photo is on the card, and whole with its author in the open ev
   await card.getByRole("link", { name: title }).click();
   const event = page.getByRole("dialog", { name: title });
   await expect(event.locator("img.event-photo")).toBeVisible();
-  await event.getByRole("button", { name: "Whose photo it is" }).click();
-  await expect(page.getByText("Photo: Archivio di prova")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await event.getByRole("button", { name: "Whose photo it is" }).locator("svg").click();
+  const credit = event.getByRole("button", { name: "Photo: Archivio di prova" });
+  await expect(credit.getByText("Photo: Archivio di prova")).toBeVisible();
+  await credit.click();
+  await expect(credit).toHaveCount(0);
   // Whole, with a tap: the fixture is 3:2, and nothing is cut off.
   await event.getByRole("button", { name: "See the whole photo" }).click();
   const whole = page.getByRole("dialog", { name: "See the whole photo" });

@@ -50,9 +50,13 @@
   /* The two people of the logo, the same in light and dark: brighter than --gold, which means Pro. */
   --logo-people: #ffca1f;
 
+  /* The heart of a saved event: red, as everywhere, the same in light and dark. */
+  --heart: #e0313f;
+
   /* Gold: only Pro, the featured events and the invitation to see more events (gold.css). The same in light and dark. */
   --gold: #f0b429;
   --gold-light: #ffe9a3;
+  --gold-edge: #d9920c;
   --gold-deep: #a86a08;
   --gold-ground: #2a1609;
   --gold-ground-light: #4a2a12;

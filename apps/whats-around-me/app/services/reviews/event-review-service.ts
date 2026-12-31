@@ -1,5 +1,6 @@
-import { reviewSubject, summaryOf, type EventReview, type EventReviews, type ReviewRefusal } from "../../models/event-review";
+import { reviewSubject, signatureOf, summaryOf, type EventReview, type EventReviews, type ReviewRefusal } from "../../models/event-review";
 import { dayIn } from "../../models/time-zone";
+import type { CurrentUser } from "../auth/current-user";
 import type { StoredEventRepository } from "../import/stored-event-repository";
 import type { SavedEventRepository } from "../saved/saved-event-repository";
 import type { SubmissionRepository } from "../submissions/submission-repository";
@@ -44,7 +45,8 @@ export class EventReviewService {
     return (await this.find(eventId, null))?.subject ?? null;
   }
 
-  async of(event: Reviewable, userId: string | null, today: string): Promise<EventReviews> {
+  async of(event: Reviewable, user: CurrentUser | null, today: string): Promise<EventReviews> {
+    const userId = user?.id ?? null;
     const [{ latest, counts }, own, refusal] = await Promise.all([this.reviews.of(event.subject), userId ? this.reviews.ofUser(userId) : [], this.refusal(event, userId, today)]);
     const mine = own.find((row) => row.subject === event.subject);
     return {
@@ -52,22 +54,22 @@ export class EventReviewService {
       reviews: latest.filter((row) => row.id !== mine?.id).map(toReview),
       mine: mine ? toReview(mine) : null,
       refusal,
-      usualName: own[0]?.authorName ?? null,
+      signature: user && signatureOf(user.email),
     };
   }
 
-  /** Someone's own reviews by event, and the name they last used. */
-  async writtenBy(userId: string): Promise<{ byEvent: Map<string, EventReview>; usualName: string | null }> {
+  /** Someone's own reviews by event. */
+  async writtenBy(userId: string): Promise<Map<string, EventReview>> {
     const own = await this.reviews.ofUser(userId);
-    return { byEvent: new Map(own.map((row) => [row.eventId, toReview(row)])), usualName: own[0]?.authorName ?? null };
+    return new Map(own.map((row) => [row.eventId, toReview(row)]));
   }
 
   /** Null once it is written. */
-  async write(event: Reviewable, userId: string, input: ReviewInput, today: string): Promise<ReviewRefusal | null> {
+  async write(event: Reviewable, { id: userId, email }: CurrentUser, input: ReviewInput, today: string): Promise<ReviewRefusal | null> {
     const refusal = (await this.refusal(event, userId, today)) ?? ((await this.wroteTooMany(userId)) ? "tooMany" : null);
     if (refusal) return refusal;
     const { subject, eventId, eventTitle } = event;
-    await this.reviews.write(userId, { subject, eventId, eventTitle }, input, this.now());
+    await this.reviews.write(userId, { subject, eventId, eventTitle }, { ...input, authorName: signatureOf(email) }, this.now());
     return null;
   }
 
@@ -84,7 +86,7 @@ export class EventReviewService {
   }
 }
 
-/** Without anything about who wrote it but the name they chose. */
+/** Without anything about who wrote it but the signature. */
 function toReview(row: ReviewRow): EventReview {
   return { id: row.id, stars: starsOf(row), text: row.text, authorName: row.authorName, day: dayIn(row.createdAt, "UTC") };
 }

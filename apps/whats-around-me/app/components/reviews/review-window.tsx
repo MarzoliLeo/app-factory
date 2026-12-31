@@ -2,13 +2,12 @@ import { useState } from "react";
 import { Button, Modal, Spinner } from "@heroui/react";
 import { useFetcher } from "react-router";
 
-import { MAX_AUTHOR_NAME, MAX_REVIEW_TEXT, STARS, type EventReview, type Stars } from "../../models/event-review";
+import { MAX_REVIEW_TEXT, STARS, type EventReview, type Stars } from "../../models/event-review";
 import type { EventImage } from "../../models/event";
 import { useMessages } from "../../hooks/use-messages";
 import type { ReviewAnswer } from "../../pages/event-reviews";
 import { EventPhoto } from "../events/event-card/event-photo";
 import { TextAreaField } from "../forms/text-area-field";
-import { TextField } from "../forms/text-field";
 import { ReviewStar } from "./review-star";
 import { StarsField } from "./stars-field";
 
@@ -16,7 +15,7 @@ type Props = {
   event: { id: string; title: string; image: EventImage | null };
   /** Theirs, to change it. */
   mine: EventReview | null;
-  usualName: string | null;
+  signature: string | null;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -43,14 +42,14 @@ export function ReviewWindow({ isOpen, onOpenChange, ...form }: Props) {
   );
 }
 
-function ReviewForm({ event, mine, usualName, onDone }: Omit<Props, "isOpen" | "onOpenChange"> & { onDone: () => void }) {
+function ReviewForm({ event, mine, signature, onDone }: Omit<Props, "isOpen" | "onOpenChange"> & { onDone: () => void }) {
   const t = useMessages().reviews;
   const fetcher = useFetcher<ReviewAnswer>();
   const [stars, setStars] = useState<Stars | null>(mine?.stars ?? null);
   const answer = fetcher.data;
   const sending = fetcher.state !== "idle";
   const sent = answer?.done === true && !sending;
-  const errorOf = (field: "stars" | "text" | "authorName") => (answer?.done === false && answer.errors?.includes(field) ? t.errors[field] : null);
+  const errorOf = (field: "stars" | "text") => (answer?.done === false && answer.errors?.includes(field) ? t.errors[field] : null);
 
   return (
     <div className="relative">
@@ -63,7 +62,6 @@ function ReviewForm({ event, mine, usualName, onDone }: Omit<Props, "isOpen" | "
           <StarsField value={stars} onChange={setStars} error={errorOf("stars")} />
         </div>
         <TextAreaField name="text" label={questionFor(stars, t.form.questions)} rows={4} fixedSize maxLength={MAX_REVIEW_TEXT} defaultValue={mine?.text ?? ""} error={errorOf("text")} />
-        <TextField name="authorName" label={t.form.name} hint={t.form.nameHint} required autoComplete="given-name" maxLength={MAX_AUTHOR_NAME} defaultValue={mine?.authorName ?? usualName ?? ""} error={errorOf("authorName")} />
         {answer?.done === false && answer.refusal && (
           <p role="alert" className="text-sm text-danger">
             {t.refusals[answer.refusal]}
@@ -73,6 +71,7 @@ function ReviewForm({ event, mine, usualName, onDone }: Omit<Props, "isOpen" | "
           {sending && <Spinner color="current" size="sm" />}
           {t.form.send}
         </Button>
+        {signature && <p className="-mt-1 text-center text-sm text-muted">{t.form.signedAs(signature)}</p>}
       </fetcher.Form>
       {sent && stars && <Thanks stars={stars} onDone={onDone} />}
     </div>

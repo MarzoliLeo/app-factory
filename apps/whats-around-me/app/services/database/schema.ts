@@ -531,7 +531,7 @@ export const eventReview = sqliteTable(
     eventTitle: text("event_title").notNull(),
     stars: integer("stars").notNull(),
     text: text("text"),
-    /** The name its author chose to show: the profile has none. */
+    /** How it is signed (signatureOf): the profile has no name. */
     authorName: text("author_name").notNull(),
     /** When it was written, or changed. */
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),

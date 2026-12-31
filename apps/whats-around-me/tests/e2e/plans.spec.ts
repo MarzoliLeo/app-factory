@@ -128,6 +128,8 @@ test("a new event: its place is chosen in the list of the field, and Pro feature
   // What was written before going to the plans is still there.
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Mercatino gratuito");
   await page.getByRole("button", { name: "Start over" }).click();
+  // The empty form takes the place of the written one.
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("");
   await page.getByRole("textbox", { name: "Title" }).fill("Mercatino in evidenza");
   await page.getByText("Festival", { exact: true }).click();
   await goOn(page, "When does it start?");

@@ -1,11 +1,10 @@
 import { z } from "zod";
 
-import { MAX_AUTHOR_NAME, MAX_REVIEW_TEXT, STARS, type ReviewField, type Stars } from "../../models/event-review";
+import { MAX_REVIEW_TEXT, STARS, type ReviewField, type Stars } from "../../models/event-review";
 
 export interface ReviewInput {
   stars: Stars;
   text: string | null;
-  authorName: string;
 }
 
 /** Links, emails and phone numbers: a review with one is advertising, or somebody's private data. */
@@ -18,10 +17,6 @@ const schema = z.object({
     .transform(Number)
     .refine((value): value is Stars => (STARS as readonly number[]).includes(value)),
   text: z.string().trim().max(MAX_REVIEW_TEXT).refine(withoutContacts),
-  authorName: z
-    .string()
-    .transform((name) => name.replace(/\s+/g, " ").trim())
-    .pipe(z.string().min(2).max(MAX_AUTHOR_NAME).refine(withoutContacts)),
 });
 
 export function parseReview(form: FormData): { ok: true; review: ReviewInput } | { ok: false; errors: ReviewField[] } {

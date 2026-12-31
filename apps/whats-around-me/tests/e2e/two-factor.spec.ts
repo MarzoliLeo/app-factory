@@ -21,6 +21,7 @@ let backupCodes: string[] = [];
 
 async function signInWithPassword(page: Page) {
   await page.goto("/sign-in?redirectTo=%2Fsaved");
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();

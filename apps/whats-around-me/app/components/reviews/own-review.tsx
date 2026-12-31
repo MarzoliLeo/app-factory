@@ -16,11 +16,11 @@ export function OwnReview({ review, onEdit }: { review: EventReview; onEdit: (()
         actions={
           <span className="flex shrink-0">
             {onEdit && (
-              <Button size="sm" variant="ghost" onPress={onEdit}>
+              <Button size="sm" variant="ghost" className="px-2" onPress={onEdit}>
                 {t.edit}
               </Button>
             )}
-            <Button size="sm" variant="ghost" isPending={remover.state !== "idle"} onPress={() => remover.submit({ intent: "delete", id: review.id }, { method: "post", action: "/event-reviews" })}>
+            <Button size="sm" variant="ghost" className="px-2" isPending={remover.state !== "idle"} onPress={() => remover.submit({ intent: "delete", id: review.id }, { method: "post", action: "/event-reviews" })}>
               {t.remove}
             </Button>
           </span>

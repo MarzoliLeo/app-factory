@@ -33,9 +33,11 @@ export default function AppShell() {
         {/* The logo always leads back to the start: the empty search bar. */}
         <Link to="/" viewTransition className="flex min-w-0 items-center gap-2.5 justify-self-start rounded-field">
           <BrandMark className="size-7 shrink-0" />
-          <span className="truncate text-lg font-extrabold tracking-tight">{t.appName}</span>
+          {/* On a tablet the five tabs need its place: the logo is enough. */}
+          <span className="truncate text-lg font-extrabold tracking-tight md:max-lg:sr-only">{t.appName}</span>
         </Link>
-        <nav aria-label={t.appName} className="hidden md:block">
+        {/* A little to the right of the middle: the logo is much wider than the account button. */}
+        <nav aria-label={t.appName} className="hidden md:block lg:ml-16">
           <Tabs
             listClass="flex gap-1"
             tabClass="flex items-center gap-2 rounded-full px-2.5 py-2.5 lg:px-4 transition-colors"
@@ -78,7 +80,7 @@ export default function AppShell() {
 type TabsProps = { listClass: string; tabClass: string; activeClass?: string; iconClass: string };
 
 /**
- * Events, Map, My events (what the person publishes), Saved, Plans (for everyone: who has no account must know Pro exists). Events and Map bring back the last search (place and
+ * Events, Map, My events (what the person publishes), Saved, Pricing (for everyone: who has no account must know Pro exists). Events and Map bring back the last search (place and
  * dates), so changing tab never loses it. The tapped tab lights up at once, and the code of every tab is downloaded in
  * advance (prefetch), so only the data of a page never seen is waited for.
  */

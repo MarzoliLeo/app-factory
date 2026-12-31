@@ -27,7 +27,7 @@ export function ReviewItem({ review, actions }: Props) {
           </p>
           <p className="flex items-center gap-2 text-sm leading-none text-muted">
             <Stars value={review.stars} className="size-3.5" />
-            {formatMonth(review.day, locale)}
+            <span className="whitespace-nowrap">{formatMonth(review.day, locale)}</span>
           </p>
         </div>
         {actions ?? <ReportButton review={review} />}

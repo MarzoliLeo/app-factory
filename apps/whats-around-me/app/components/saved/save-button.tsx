@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button, buttonVariants } from "@heroui/react";
 import { Link, useFetcher, useLocation } from "react-router";
 
@@ -6,6 +7,7 @@ import { useReportEngagement } from "../../hooks/use-report-engagement";
 import type { Event } from "../../models/event";
 import type { EventListing } from "../../models/event-listing";
 import { HeartIcon } from "../icons";
+import { Sparks } from "../ui/sparks";
 
 type Props = {
   event: EventListing;
@@ -16,8 +18,10 @@ type Props = {
   onPhoto?: boolean;
 };
 
+const SPARKS = ["var(--heart)", "var(--gold)", "var(--gold-light)"];
+
 /**
- * The heart that saves an event. Switches at once (the request runs in the background) and stays on the page.
+ * The heart that saves an event: red once saved, with a few sparks as it is tapped. Switches at once (the request runs in the background) and stays on the page.
  * Anonymous visitors are taken to sign in and brought back here.
  */
 export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
@@ -27,10 +31,13 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   // One request per event, shared by every heart of that event on the page (the card and the open event).
   const fetcher = useFetcher<{ saved?: boolean }>({ key: `save:${event.id}` });
   const location = useLocation();
+  // Tapped here: a heart that was already red when the page came does not move.
+  const [tapped, setTapped] = useState(false);
   const look = onPhoto ? "size-11 min-w-11 bg-transparent hover:bg-transparent" : "size-12.5 min-w-12.5 rounded-control border border-border";
-  const heart = (className: string) => (
-    <span className={onPhoto ? "grid size-8.5 place-items-center rounded-full bg-white/95 text-[#171412]" : "contents"}>
+  const heart = (className: string, sparks = false) => (
+    <span className={`relative ${onPhoto ? "grid size-8.5 place-items-center rounded-full bg-white/95 text-[#171412]" : "grid"}`}>
       <HeartIcon className={className} />
+      {sparks && <Sparks count={10} colours={SPARKS} reach={17} size={7} />}
     </span>
   );
 
@@ -52,8 +59,13 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
   const pending = fetcher.formData?.get("intent");
   const isSaved = pending ? pending === "save" : (fetcher.data?.saved ?? saved);
 
+  function onSubmit() {
+    setTapped(true);
+    if (!isSaved) report(event.id, "saved");
+  }
+
   return (
-    <fetcher.Form method="post" action="/saved" onSubmit={() => void (isSaved || report(event.id, "saved"))}>
+    <fetcher.Form method="post" action="/saved" onSubmit={onSubmit}>
       <input type="hidden" name="intent" value={isSaved ? "remove" : "save"} />
       <input type="hidden" name="eventId" value={event.id} />
       <input type="hidden" name="event" value={JSON.stringify(eventOnly(event))} />
@@ -66,7 +78,7 @@ export function SaveButton({ event, day, saved, onPhoto = false }: Props) {
         aria-label={isSaved ? t.savedTab.saved : t.save}
         className={look}
       >
-        {heart(isSaved ? `save-pop size-5 fill-current ${onPhoto ? "text-sign" : "text-accent"}` : "size-5")}
+        {heart(isSaved ? `size-5 fill-current text-(--heart) ${tapped ? "save-pop" : ""}` : "size-5", isSaved && tapped)}
       </Button>
     </fetcher.Form>
   );

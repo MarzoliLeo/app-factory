@@ -14,7 +14,7 @@ export async function loader({ request, context }: Route.LoaderArgs): Promise<Ev
   const cloudflare = context.get(cloudflareContext);
   const user = await getCurrentUser(createAuthService(cloudflare.env, request), request);
   const { service, event, today } = await reviewable(cloudflare, request, user, new URL(request.url).searchParams.get("event"));
-  return service.of(event, user?.id ?? null, today);
+  return service.of(event, user, today);
 }
 
 export type ReviewAnswer = { done: true } | { done: false; errors?: ReviewField[]; refusal?: ReviewRefusal };
@@ -32,7 +32,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       const { service, event, today } = await reviewable(cloudflare, request, user, form.get("event"));
       const parsed = parseReview(form);
       if (!parsed.ok) return data<ReviewAnswer>({ done: false, errors: parsed.errors }, { status: 400 });
-      const refusal = await service.write(event, user.id, parsed.review, today);
+      const refusal = await service.write(event, user, parsed.review, today);
       return refusal ? data<ReviewAnswer>({ done: false, refusal }, { status: 409 }) : data<ReviewAnswer>({ done: true });
     }
     case "delete":

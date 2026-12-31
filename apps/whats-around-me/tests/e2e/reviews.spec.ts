@@ -52,7 +52,7 @@ test("someone with an account writes one, changes it, and deletes it", async ({ 
   test.slow(); // a sign-up and many pages
   // From a network address of its own: from a single one the app accepts three sign-ups a minute.
   const page = await (await browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.8" } })).newPage();
-  expect((await page.request.post("/event-reviews", { form: { intent: "write", event: "e2e:running-1", stars: "5", authorName: "X" } })).status()).toBe(401);
+  expect((await page.request.post("/event-reviews", { form: { intent: "write", event: "e2e:running-1", stars: "5" } })).status()).toBe(401);
   await signUp(page, "critic@example.com");
   await page.goto(EVENT);
   const event = await openReviews(page, /7 reviews/);
@@ -62,20 +62,18 @@ test("someone with an account writes one, changes it, and deletes it", async ({ 
   await expect(send).toBeDisabled();
   await form.getByRole("radio", { name: "5 stars" }).check({ force: true });
   await expect(form.getByText("Fantastic!")).toBeVisible();
-  await expect(form.locator(".star-spark")).toHaveCount(16);
-  await send.click();
-  await expect(form.getByText(/Write a name of 2 to 40/)).toBeVisible();
+  await expect(form.locator(".flying-spark")).toHaveCount(16);
+  await expect(form.getByText("Everyone sees it, signed cr•••")).toBeVisible();
   await form.getByLabel("What did you like most? (optional)").fill("Ci torno di sicuro.");
-  await form.getByLabel("Name to show").fill("Dora");
   await send.click();
   await expect(form.getByText("Thank you, it's online")).toBeVisible();
   await form.getByRole("button", { name: "Done" }).click();
   await expect(form).toBeHidden();
   await expect(event.getByText("8 reviews")).toBeVisible();
   await expect(event.getByText("Ci torno di sicuro.")).toBeVisible();
+  await expect(event.getByText("cr•••")).toBeVisible();
 
   await event.getByRole("button", { name: "Edit" }).click();
-  await expect(form.getByLabel("Name to show")).toHaveValue("Dora");
   await form.getByRole("radio", { name: "4 stars" }).check({ force: true });
   await send.click();
   await expect(form.getByText("Thank you, it's online")).toBeVisible();

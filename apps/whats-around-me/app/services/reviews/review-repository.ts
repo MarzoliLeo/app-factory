@@ -37,7 +37,7 @@ export class ReviewRepository {
   }
 
   /** One per person and subject: writing again replaces it, and what was reported about the old words no longer counts. */
-  async write(userId: string, event: ReviewedEvent, input: ReviewInput, now: Date): Promise<void> {
+  async write(userId: string, event: ReviewedEvent, input: ReviewInput & { authorName: string }, now: Date): Promise<void> {
     await this.db
       .insert(eventReview)
       .values({ id: crypto.randomUUID(), userId, ...event, ...input, createdAt: now })

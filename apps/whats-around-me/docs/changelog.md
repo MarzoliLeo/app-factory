@@ -124,3 +124,5 @@ Una riga per cambiamento visibile o decisione. I dettagli stanno nel codice, nei
 - 2026-12-30 — Piani nel menu per tutti; "Diventa Pro" nel conto alla rovescia e a fine elenco anche senza account; pagine di accesso senza il logo ripetuto.
 - 2026-12-31 — Recensioni: stelle d'oro accanto alla categoria, elenco nella stessa finestra dell'evento, finestra per scriverle con stelle che tremano, si accendono e fanno scintille.
 - 2026-12-31 — "Pubblica un evento" fa una domanda alla volta: calendario aperto, mappa con il cartello, riepilogo sul computer; la bozza resta nel browser e si riprende.
+- 2026-12-31 — Recensioni: niente più nome da scrivere, la firma viene dall'account (`ma•••`).
+- 2026-12-31 — Evento aperto: stelle in un pulsante col bordo marrone, freccia quando c'è altro da leggere, autore della foto che si apre dalla "i"; cuore rosso con scintille; nel menu "Prezzi" al posto di "Piani".

@@ -23,6 +23,7 @@ import { WholePhoto } from "./whole-photo";
 import { useEventReviews } from "../../../hooks/use-event-reviews";
 import { RatingButton } from "../../reviews/rating-button";
 import { ReviewsPanel } from "../../reviews/reviews-panel";
+import { ScrollArea } from "../../ui/scroll-area";
 
 type Props = {
   /** The event to show, or null when none is open. */
@@ -87,7 +88,7 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
         </Button>
         <ShareButton event={event} className={`right-3.5 ${onPicture}`} />
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]">
+        <ScrollArea>
           <div className="relative shrink-0">
             {photos ? (
               <PhotoGallery photos={photos} className={PICTURE} />
@@ -99,10 +100,10 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
             {credit && <PhotoCredit credit={credit} className={PICTURE_CORNER} />}
           </div>
           <div className="relative -mt-7 grid shrink-0 gap-4 rounded-t-3xl bg-background px-4 pt-5 pb-8 sm:px-6">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-start gap-3.5">
               {event.ongoing ? <DateSign day={event.lastDay} until /> : <DateSign day={event.nextDay} />}
-              <div className="grid min-w-0 flex-1 gap-0.5">
-                <div className="flex min-h-6 items-center justify-between gap-2">
+              <div className="grid min-w-0 flex-1 gap-1.5">
+                <div className="flex min-h-8 items-center justify-between gap-2">
                   <span className="truncate text-[0.9375rem] font-semibold text-accent-soft-foreground">{eventKind(event, t)}</span>
                   {reviews && <RatingButton ref={rating} summary={reviews.summary} onPress={() => setReading(true)} />}
                 </div>
@@ -121,10 +122,9 @@ function Details({ event, saved, onClose }: { event: EventListing; saved: boolea
             )}
             {event.organiser ? <OrganiserLine organiser={event.organiser} /> : <SourceLine event={event} />}
           </div>
-        </div>
+        </ScrollArea>
 
-        {/* What goes on under it fades out: the sign that there is more to read. */}
-        <div className="relative flex gap-2.5 px-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-background before:to-transparent pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="flex gap-2.5 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6">
           <EventActions event={event} className="flex-1" />
           <SaveButton event={event} day={event.nextDay} saved={saved} />
         </div>
